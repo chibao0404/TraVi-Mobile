@@ -86,13 +86,24 @@
       "camera": "PASS",
       "photoFixtureSha256Preserved": true,
       "initialCacheCopyFallback": "HASH_MATCHED_AND_EXACT_FILE_REMOVED",
-      "audio": "NOT_RUN",
+      "audio": "PASS",
       "stagedFixtureCopy": "HASH_VERIFIED_AND_REMOVED"
     },
     "microphone": {
       "permissionDenial": "PASS",
-      "recordAndPlayback": "NOT_RUN",
-      "ownerHearing": "NOT_RUN"
+      "permissionRecovery": "PASS",
+      "recordStopAndDecode": "PASS",
+      "ownerHearing": "FAIL",
+      "cleanup": "PASS",
+      "clip": {
+        "bytes": 91678,
+        "durationSeconds": 7.02,
+        "codec": "AAC LC",
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "peakDbfs": -23.92,
+        "rmsDbfs": -64.59
+      }
     },
     "secureStore": {
       "status": "PASS",
@@ -103,7 +114,16 @@
     },
     "tts": {
       "vietnameseVoicesReported": 11,
-      "ownerHearingAndStop": "NOT_RUN"
+      "ownerHearingAndStop": "FAIL_NO_AUDIBLE_SPEECH",
+      "retest": {
+        "source": "a8cb120",
+        "explicitVoiceSelection": true,
+        "androidSpeechTrackObserved": true,
+        "sdkReportsStopped": true,
+        "windowsOutputIdlePeak": 0,
+        "windowsOutputTtsPeak": 0.010315,
+        "ownerAudibilityAndStop": "NOT_RUN"
+      }
     },
     "notification": {
       "permissionDeniedAndRetry": "PASS",
@@ -112,6 +132,15 @@
       "ownerVisualConfirmation": "NOT_RUN",
       "background": "NOT_RUN",
       "remotePush": "NOT_RUN"
+    },
+    "audioOutputControl": {
+      "androidMediaMuted": false,
+      "androidMediaVolume": "5/15",
+      "windowsDefaultOutput": "Speakers (Realtek)",
+      "windowsDefaultInput": "Microphone Array (Realtek)",
+      "windowsControlTonePeak": 0.06,
+      "androidRingtonePreviewPeak": 0.000017,
+      "changedRingtoneSetting": false
     }
   },
   "regression": {
@@ -132,7 +161,7 @@
     "weather": 0,
     "expoPush": 0
   },
-  "userReview": "WAITING_FOR_USER",
+  "userReview": "WAITING_FOR_AUDIO_RETEST",
   "gate": "OPEN",
   "sl01": "NOT_STARTED",
   "acceptance": {
@@ -143,12 +172,12 @@
     "AN-05": "PASS",
     "AN-06": "PASS",
     "AN-07": "PASS",
-    "AN-08": "NOT_RUN",
-    "AN-09": "NOT_RUN",
+    "AN-08": "FAIL",
+    "AN-09": "PASS",
     "AN-10": "PASS",
-    "AN-11": "NOT_RUN",
+    "AN-11": "FAIL",
     "AN-12": "NOT_RUN",
-    "AN-13": "NOT_RUN",
+    "AN-13": "PASS",
     "AN-14": "PASS"
   }
 }

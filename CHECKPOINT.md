@@ -136,3 +136,9 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - Picker Android chọn/hủy/preview 1536×864. Camera giả lập từ chối quyền đúng, mở Android Settings cấp lại, hủy và preview ảnh chụp 1440×1920. Lỗi cleanup ban đầu do gọi AudioPlayer.replace(null) trên Android đã sửa ở `27c2c40`. Chạy lại cả camera và picker, mỗi lượt dọn 1 file tạm. File ảnh nguồn trên AVD khớp SHA-256 sau thử.
 - SecureStore ghi và đọc đúng sentinel, relaunch process 2617 → 6452 đọc đúng, xóa và đọc lại vắng mặt. Notification local từ chối/cấp lại đúng, khay hệ thống hiển thị tiêu đề và nội dung test. Micro denial có hướng Retry. SDK liệt kê 11 giọng TTS tiếng Việt.
 - WAITING_FOR_USER cho ghi/phát lại nghe được, nghe TTS và Stop, xác nhận hiển thị thông báo. Giữ AVD và Metro/8081 cùng verifier/8090 đang chạy. Không gọi Groq. GATE 0 OPEN · SL01 NOT_STARTED.
+
+### Android runtime · Điều tra sau xác nhận của anh
+
+- Anh không nghe được playback và TTS lần đầu. AN-08 và AN-11 giữ FAIL. Clip 7,02 s, AAC mono, 91.678 byte, RMS −64,59 dBFS. Mic đã qua cấp lại quyền. Đã dọn clip với nút app và xác minh vắng mặt. AN-09/AN-13 PASS.
+- Bản TTS `a8cb120` chọn rõ giọng Việt. Typecheck PASS. Retest Android tạo track, đầu ra Windows có tín hiệu và SDK báo ngừng khi bấm Stop. Chưa có xác nhận anh nghe thấy trên bản chỉnh. Notification còn chờ xác nhận thủ công.
+- Giữ Metro và AVD. Tiếp theo xác nhận TTS nghe được sau chỉnh và đối chiếu mức input Windows với clip mới nếu playback vẫn im. 0 request Groq. GATE 0 OPEN · SL01 NOT_STARTED.
