@@ -275,3 +275,5 @@ Regression tại source `e314a32`: diagnostic + Groq fixture 10/10, adapters 3/3
 ## Android Development Build · Runtime hiện hành
 
 APK Cloud `026115f` x86_64 chạy được màn SL00 trên `Travi_Android` API 36 với JS source `807638a` và bản sửa media `27c2c40`. Đã kiểm riêng lớp APK/cài/Dev Launcher/màn SL00 và probe. Firebase Anonymous và Email/Password native qua verifier, force refresh được xác minh, tạo và xóa 2/2 tài khoản test. Picker, camera giả lập, SecureStore và lỗi kết nối có bằng chứng runtime. Các bảng Cloud trước đây ghi lịch sử của từng lượt build. Theo dõi kết quả từng ca, xác nhận âm thanh và thông báo ở [báo cáo AN-01–AN-14](SL00_Android_Runtime.md) và [evidence runtime](evidence/sl00-android-runtime.json).
+
+**Chốt AVD:** AN-01–AN-14 PASS sau khi chủ dự án xác nhận ghi/phát audio rõ, nghe và dừng TTS, cùng thông báo local hiển thị. Giữ các lỗi âm thanh ban đầu trong báo cáo. GATE 0 vẫn OPEN. [Kết quả Android runtime](SL00_Android_Runtime.md).

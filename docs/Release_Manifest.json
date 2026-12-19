@@ -157,7 +157,7 @@
     "evidence": "docs/evidence/sl00-groq-cloud-v2.json"
   },
   "androidRuntime": {
-    "status": "OWNER_AUDIO_RETEST_PENDING_AFTER_REPORTED_FAILURES",
+    "status": "ANDROID_AVD_RUNTIME_ACCEPTANCE_PASS",
     "androidCloudBuild": {
       "nativeSource": "026115f576c2ea7cef50f9288d8c20b315d82640",
       "jsAuthSource": "807638a",
@@ -190,6 +190,15 @@
     "physicalAndroid": "NOT_RUN",
     "report": "docs/SL00_Android_Runtime.md",
     "evidence": "docs/evidence/sl00-android-runtime.json",
-    "audioDiagnosticSource": "a8cb120"
+    "audioDiagnosticSource": "a8cb120",
+    "acceptancePassed": 14,
+    "acceptanceTotal": 14,
+    "finalCompatibleSource": "50f382f",
+    "remainsOutOfScope": [
+      "Android physical device",
+      "iOS native runtime",
+      "Expo remote push",
+      "CI native preview"
+    ]
   }
 }

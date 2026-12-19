@@ -10,7 +10,8 @@
     "abi": "x86_64",
     "cameraBack": "virtualscene",
     "cameraFront": "emulated",
-    "hostMicrophonePassthroughEnabled": true
+    "hostMicrophoneLaunchOptionProvided": true,
+    "ownerEnabledHostMicrophoneInExtendedControls": true
   },
   "build": {
     "nativeSource": "026115f576c2ea7cef50f9288d8c20b315d82640",
@@ -24,7 +25,8 @@
     "bytes": 96798619,
     "sha256": "ac7cee701cace2ce5fbbca9133c24973f53f974888c931100b603bf849d21c4b",
     "signature": "V2_VERIFIED",
-    "lockfileSha256": "f3af309ccb18f43e32796b7d4ee520cfbf44aafae84add7f18bf60c3b8ba971"
+    "lockfileSha256": "f3af309ccb18f43e32796b7d4ee520cfbf44aafae84add7f18bf60c3b8ba971",
+    "finalCompatibleSource": "50f382f"
   },
   "runtime": {
     "apkInstall": "PASS",
@@ -93,7 +95,7 @@
       "permissionDenial": "PASS",
       "permissionRecovery": "PASS",
       "recordStopAndDecode": "PASS",
-      "ownerHearing": "FAIL",
+      "ownerHearing": "PASS_AFTER_ENABLING_HOST_MICROPHONE",
       "cleanup": "PASS",
       "clip": {
         "bytes": 91678,
@@ -119,8 +121,26 @@
         "rmsDbfs": -44.11,
         "peakDbfs": -5.61,
         "rmsIncreaseDb": 20.49,
-        "ownerHearing": "NOT_RUN_CONFIRMATION_PENDING",
-        "cleanup": "WAITING_FOR_OWNER_REVIEW"
+        "ownerHearing": "FAIL_STATIC_ONLY",
+        "cleanup": "PASS_PROBE_CACHE_EMPTY"
+      },
+      "noisyClipFollowUp": {
+        "durationSeconds": 7.48,
+        "bytes": 97078,
+        "rmsDbfs": -44.01,
+        "ownerHearing": "FAIL_STATIC_ONLY",
+        "cleanup": "PASS"
+      },
+      "finalRetest": {
+        "change": "Enable Host Microphone Access in Android Emulator Extended Controls",
+        "androidRecordingSource": "MIC",
+        "durationSeconds": 6.2,
+        "bytes": 81424,
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "rmsDbfs": -17.46,
+        "ownerHearing": "PASS_CLEAR_SPEECH",
+        "cleanup": "PASS_PROBE_CACHE_EMPTY"
       }
     },
     "secureStore": {
@@ -143,7 +163,8 @@
         "ownerAudibilityAndStop": "FAIL_NO_AUDIBLE_SPEECH_AFTER_VOICE_CHANGE",
         "ownerAudibleStop": "NOT_RUN_NO_AUDIBLE_START",
         "androidMediaVolumeAfterOwnerAdjustment": "15/15",
-        "ownerHearingAtAdjustedMediaVolume": "NOT_RUN_CONFIRMATION_PENDING"
+        "ownerHearingAtAdjustedMediaVolume": "PASS",
+        "ownerAudibleStopAtAdjustedMediaVolume": "PASS"
       },
       "followUp": "WAITING_FOR_OWNER_TEST_WITH_ANDROID_MEDIA_VOLUME_ADJUSTMENT"
     },
@@ -151,9 +172,10 @@
       "permissionDeniedAndRetry": "PASS",
       "foregroundScheduling": "PASS",
       "shadeTitleAndBody": "PASS",
-      "ownerVisualConfirmation": "NOT_RUN",
+      "ownerVisualConfirmation": "PASS",
       "background": "NOT_RUN",
-      "remotePush": "NOT_RUN"
+      "remotePush": "NOT_RUN",
+      "cleanup": "PASS_NOTIFICATION_ABSENT_FROM_SHADE"
     },
     "audioOutputControl": {
       "androidMediaMuted": false,
@@ -175,7 +197,9 @@
       "source": "27c2c40581a926b230341f7307427d4c64ee593d",
       "status": "PASS",
       "sha256": "27910ad6126309f8592496697bf0f34744ddf5a72726c205aa7747ea4b2dc951"
-    }
+    },
+    "finalSourceTypecheck": "PASS",
+    "temporaryVoiceSourceComparison": "REVERTED_DEFAULT_MIC_VALIDATED"
   },
   "prohibitedProviderRequests": {
     "groq": 0,
@@ -183,7 +207,7 @@
     "weather": 0,
     "expoPush": 0
   },
-  "userReview": "WAITING_FOR_AUDIO_RETEST",
+  "userReview": "COMPLETE",
   "gate": "OPEN",
   "sl01": "NOT_STARTED",
   "acceptance": {
@@ -194,11 +218,11 @@
     "AN-05": "PASS",
     "AN-06": "PASS",
     "AN-07": "PASS",
-    "AN-08": "FAIL",
+    "AN-08": "PASS",
     "AN-09": "PASS",
     "AN-10": "PASS",
-    "AN-11": "FAIL",
-    "AN-12": "NOT_RUN",
+    "AN-11": "PASS",
+    "AN-12": "PASS",
     "AN-13": "PASS",
     "AN-14": "PASS"
   }

@@ -150,3 +150,10 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - AVD và Metro vẫn hoạt động. Giữ evidence lượt trước, không gọi Groq. GATE 0 OPEN · SL01 NOT_STARTED.
 
 - Retest thiết bị sau chỉnh input: clip Android mới 3,23 s, AAC mono 44,1 kHz, 42.124 byte, RMS −44,11 dBFS (+20,49 dB so với clip trước). Android có AudioTrack phát. Media volume AVD đã lên 15/15. Chờ anh xác nhận nghe clip mới và TTS; sau đó dọn clip mới qua app.
+
+### Android runtime · Bàn giao AVD
+
+- AN-01–AN-14 PASS trên `Travi_Android`, Android 16/API 36; giữ giai đoạn đầu không nghe tiếng và retest rè trong evidence. Sau khi anh bật Extended Controls → Microphone → Enable Host Microphone Access, Android ghi nguồn MIC và anh nghe rõ khi phát lại. Clip cuối 6,20 s, 81.424 byte và RMS −17,46 dBFS.
+- TTS nghe và dừng được sau khi anh tăng media volume Android lên 15/15. Anh xác nhận thấy thông báo local trong khay. Đã dọn clip và thông báo test rồi xác minh vắng mặt.
+- Source checkpoint `50f382f`, typecheck PASS. Đã thu hồi nút thử nguồn nhận diện giọng; diff của app/API/lock so với `a8cb120` rỗng. [Báo cáo AN-01–AN-14](docs/SL00_Android_Runtime.md) · [Evidence](docs/evidence/sl00-android-runtime.json).
+- Android vật lý, iOS native, push từ xa, notification background và CI nằm ngoài bằng chứng lượt này. 0 request Groq. GATE 0 OPEN · SL01 NOT_STARTED.
