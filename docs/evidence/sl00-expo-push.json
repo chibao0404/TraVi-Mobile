@@ -85,7 +85,7 @@
     "usage": {
       "registration": 1,
       "send": 3,
-      "receipt": 0,
+      "receipt": 1,
       "sendRetry": 0,
       "groq": 0,
       "r2": 0
@@ -104,13 +104,20 @@
         "completedAt": 1797700480721,
         "latencyMs": 541
       },
-      "receipt": [],
+      "receipt": [
+        {
+          "at": 1797701387947,
+          "status": "PROVIDER_ACCEPTED",
+          "http": 200,
+          "completedAt": 1797701388346,
+          "latencyMs": 399
+        }
+      ],
       "observation": {
         "phase": "received",
         "at": 1797700481047
       },
-      "ticketDigest": "52284f589d6f492c",
-      "nextReceiptAt": 1797701380180
+      "ticketDigest": "52284f589d6f492c"
     },
     {
       "eventId": "8e9d3f5c-0ff2-453d-b743-ee58a4086032",
