@@ -202,7 +202,7 @@
     ]
   },
   "expoRemotePush": {
-    "status": "BLOCKED_FCM_V1_AND_TARGET_APPROVAL",
+    "status": "WAITING_FOR_OWNER_SETUP",
     "report": "docs/SL00_Expo_Remote_Push.md",
     "evidence": "docs/evidence/sl00-expo-push.json",
     "sourceCommit": "543fd0d",
@@ -264,6 +264,13 @@
       "r2": 0
     },
     "physicalAndroid": "NOT_RUN",
-    "iosNative": "NOT_RUN"
+    "iosNative": "NOT_RUN",
+    "pause": {
+      "state": "WAITING_FOR_OWNER_SETUP",
+      "atUtc": "2026-12-19T14:27:29.820Z",
+      "resumeFrom": "1aca3d7",
+      "resumeRequires": "EXPLICIT_OWNER_CONFIRMATION_OF_COMPLETED_SETUP",
+      "lastKnownBlocker": "FCM_V1_NOT_CONFIGURED_API_AND_IAM_UNVERIFIED_TARGET_NOT_CONFIRMED"
+    }
   }
 }

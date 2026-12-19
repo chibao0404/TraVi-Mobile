@@ -197,3 +197,10 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - Dashboard Expo hiện wizard yêu cầu keystore khi thêm identifier mới (ảnh owner cung cấp). Đã hướng dẫn menu FCM V1 riêng của EAS CLI 28.5.0 để tạo bản ghi Android/gán service account và giữ nguyên chữ ký APK local. Không tạo/upload keystore hay EAS Build.
 
 - 21:26:01 giờ VN / 14:26:01 UTC, kiểm lại metadata chỉ đọc sau khi hướng dẫn wizard. Expo vẫn trả 0 bản ghi Android và chưa có key FCM V1, security vẫn standard. Không có push/receipt/registration request. Chờ thao tác owner.
+
+### Expo remote push · WAITING_FOR_OWNER_SETUP
+
+- Chủ dự án yêu cầu tạm dừng để hoàn tất Expo/EAS/FCM với trợ lý tư vấn. Checkout local `main` sạch tại `1aca3d7` trước khi lưu lần bàn giao này. Màn probe, verifier, test fixture và tài liệu đã commit. Acceptance hiện hành 8 PASS, 8 BLOCKED, 1 NOT_RUN.
+- Đã link `@johndanny/ie307-compatibility`. Theo lần kiểm cuối, còn thiếu FCM V1 cho `com.travi.ie307`, chưa xác minh API v1 và IAM của service account FCM trong `travi-mobile-24db8`. Enhanced push security tắt tại thời điểm kiểm. Installation AVD sẽ xác nhận trên màn probe sau khi setup hoàn tất.
+- Anh xác minh API v1 và IAM scope, gán key service account FCM đúng project/package và báo xác nhận setup hoàn tất. Giữ key JSON và credential cục bộ. Các bước tham chiếu trong [báo cáo Expo remote push](docs/SL00_Expo_Remote_Push.md#điểm-tạm-dừng--waiting_for_owner_setup).
+- 0 registration, 0 send, 0 receipt, 0 retry, 0 Groq; không có state live hay receipt cần resume. Giữ nguyên project, credentials, IAM và chi phí trong thời gian chờ. Chỉ tiếp tục sau khi anh xác nhận, bắt đầu bằng kiểm metadata rồi xác nhận target và chạy L1–L3 theo cap. GATE 0 OPEN · SL01 NOT_STARTED.

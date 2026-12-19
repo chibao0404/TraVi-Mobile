@@ -2,6 +2,15 @@
 
 **GATE 0 OPEN · SL01 NOT_STARTED.** Đã chạy probe offline, kiểm Development Build trên AVD và xác minh Expo project. Live Android đang chờ FCM V1, xác nhận API/IAM và installation. Android vật lý, iOS native và CI không có kết quả mới.
 
+## Điểm tạm dừng · WAITING_FOR_OWNER_SETUP
+
+Chủ dự án sẽ hoàn tất Expo/EAS/FCM với trợ lý tư vấn, sau đó xác nhận để Work tiếp tục. Checkout `main` sạch tại `1aca3d7` trước khi ghi điểm dừng. Kết quả fixture, regression và ma trận PN-01–17 bên dưới giữ theo lần kiểm gần nhất.
+
+- Expo project `@johndanny/ie307-compatibility` đã liên kết. Lần đọc gần nhất ghi nhận FCM V1 chưa cấu hình cho `com.travi.ie307`, API v1 và quyền FCM của service account trong `travi-mobile-24db8` chưa xác minh. Enhanced push security ở project và tài khoản đang tắt tại thời điểm đọc.
+- Chủ dự án xác minh API v1, chọn hoặc thiết lập service account dành riêng cho FCM theo quyền đã duyệt, gán key FCM V1 cho application identifier Android và báo hoàn tất. Giữ JSON, mật khẩu và access token trong hệ thống cấu hình cục bộ.
+- Trong lúc chờ, giữ nguyên project, credentials, IAM và chi phí; ngân sách đã dùng 0 đăng ký, 0 send, 0 receipt, 0 retry và 0 Groq. Chưa có run state hay receipt pending.
+- Sau xác nhận rõ của chủ dự án, đối chiếu metadata và quyền, xác nhận installation AVD rồi chạy L1–L3 theo cap trong runbook. GATE 0 OPEN · SL01 NOT_STARTED.
+
 ## WP0 · Cấu hình và target
 
 | Mục | Kết quả hiện hành |

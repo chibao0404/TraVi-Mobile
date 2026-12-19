@@ -147,5 +147,12 @@
   "iosNative": "NOT_RUN",
   "ciNative": "NOT_RUN",
   "gate": "OPEN",
-  "sl01": "NOT_STARTED"
+  "sl01": "NOT_STARTED",
+  "pause": {
+    "state": "WAITING_FOR_OWNER_SETUP",
+    "atUtc": "2026-12-19T14:27:29.820Z",
+    "resumeFrom": "1aca3d7",
+    "resumeRequires": "EXPLICIT_OWNER_CONFIRMATION_OF_COMPLETED_SETUP",
+    "lastKnownBlocker": "FCM_V1_NOT_CONFIGURED_API_AND_IAM_UNVERIFIED_TARGET_NOT_CONFIRMED"
+  }
 }
