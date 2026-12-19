@@ -1,8 +1,8 @@
 # IE307 · SL00 · GATE 0
 
-**Trạng thái hiện hành · Có bằng chứng để review, GATE 0 còn mở.** Nhánh local main dành cho bản khởi tạo và kiểm tương thích. Chờ duyệt SL00 trước khi bắt đầu các slice sản phẩm. Công việc SL01 trước đó được bảo toàn ở nhánh local wip/sl01-identity.
+**Trạng thái hiện hành · Có bằng chứng để review, GATE 0 còn mở.** Nhánh local main dành cho bản khởi tạo và kiểm tương thích. Chờ duyệt SL00 trước khi bắt đầu các slice sản phẩm. Nhánh SL01 thử nghiệm và đầu ra build cũ đã được thu hồi khỏi workspace hoạt động. SL01 giữ NOT_STARTED trong backlog.
 
-- [Ma trận và bằng chứng SL00](docs/SL00_Compatibility.md)
+- [Checklist đối chiếu đặc tả, ma trận và bằng chứng SL00](docs/SL00_Compatibility.md)
 - [Manifest toolchain](docs/Release_Manifest.json) · [ADR toolchain](docs/ADR-001_SL00_Toolchain.md)
 - [Backlog 11 slice](docs/Implementation_Backlog.csv) · [Bảng 70 UAC](docs/UAC_Implementation_Matrix.csv)
 - [OpenAPI](packages/contracts/spec/openapi.json) · [UI Final Phase 3](https://www.figma.com/design/8K1dUxi6mLrXEN6pxPFbUC?version-id=2434218251336150015&node-id=1-4)
