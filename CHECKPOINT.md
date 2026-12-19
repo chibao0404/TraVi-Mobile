@@ -245,3 +245,5 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - L1 receipt #1 (UTC 2026-12-19T17:29:48.346Z / VN 2026-12-20T00:29:48.346+07:00): PROVIDER_ACCEPTED, HTTP 200, 399 ms, ticket fingerprint 52284f589d6f492c. Budget đã dùng 1/6 receipt; 3/3 send, 0 retry, 0 Groq.
 
 - L2 receipt #1 (UTC 2026-12-19T17:30:21.791Z / VN 2026-12-20T00:30:21.791+07:00): PROVIDER_ACCEPTED, HTTP 200, 334 ms, ticket fingerprint b77566e53d24ad6c. Budget đã dùng 2/6 receipt; 3/3 send, 0 retry, 0 Groq.
+
+- L3 receipt #1 (UTC 2026-12-19T17:31:27.750Z / VN 2026-12-20T00:31:27.750+07:00): PROVIDER_ACCEPTED, HTTP 200, 352 ms, ticket fingerprint b3e21d8fd172973d. Budget đã dùng 3/6 receipt; 3/3 send, 0 retry, 0 Groq.

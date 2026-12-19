@@ -263,7 +263,7 @@
     "usage": {
       "registration": 1,
       "send": 3,
-      "receipt": 2,
+      "receipt": 3,
       "sendRetry": 0,
       "groq": 0,
       "r2": 0

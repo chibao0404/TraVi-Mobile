@@ -85,7 +85,7 @@
     "usage": {
       "registration": 1,
       "send": 3,
-      "receipt": 2,
+      "receipt": 3,
       "sendRetry": 0,
       "groq": 0,
       "r2": 0
@@ -156,13 +156,20 @@
         "completedAt": 1797700577685,
         "latencyMs": 379
       },
-      "receipt": [],
+      "receipt": [
+        {
+          "at": 1797701487398,
+          "status": "PROVIDER_ACCEPTED",
+          "http": 200,
+          "completedAt": 1797701487750,
+          "latencyMs": 352
+        }
+      ],
       "observation": {
         "phase": "initial",
         "at": 1797700597862
       },
-      "ticketDigest": "b3e21d8fd172973d",
-      "nextReceiptAt": 1797701477306
+      "ticketDigest": "b3e21d8fd172973d"
     }
   ],
   "regression": {
@@ -200,7 +207,7 @@
   "cleanup": {
     "fixture": "PASS",
     "live": "PASS_DEVICE_AND_TOKEN_STATE",
-    "pendingReceipt": true,
+    "pendingReceipt": false,
     "pairingFileRemoved": true,
     "fixtureShadeCount": 0,
     "firebaseProbeAccountDeletedViaNativeSdk": true,
