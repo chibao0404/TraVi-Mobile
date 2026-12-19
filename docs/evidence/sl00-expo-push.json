@@ -56,10 +56,12 @@
       "accountPushSecurity": false
     },
     "fcmApiEnabled": "OWNER_CONFIRMED",
-    "fcmIam": "UNVERIFIED_READ_ONLY",
+    "fcmIam": "VERIFIED_FROM_OWNER_IAM_SCREENSHOTS",
     "expoPlan": "FREE_VERIFIED",
     "sendAuthorization": "NO_BEARER_STANDARD",
-    "planReadAtUtc": "2026-12-19T17:18:15Z"
+    "planReadAtUtc": "2026-12-19T17:18:15Z",
+    "fcmIamRole": "roles/firebasecloudmessaging.admin",
+    "fcmIamDisplayName": "Firebase Cloud Messaging API Admin"
   },
   "runtime": {
     "devProbeMounted": "PASS",
@@ -163,7 +165,7 @@
   },
   "acceptance": {
     "PN-01": "PASS",
-    "PN-02": "BLOCKED",
+    "PN-02": "PASS",
     "PN-03": "PASS",
     "PN-04": "PASS",
     "PN-05": "PASS",

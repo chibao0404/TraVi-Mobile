@@ -239,3 +239,5 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - 00:18:15 VN / 17:18:15 UTC: đọc metadata subscription của owner account Expo, xác minh Free. Đây là request cấu hình chỉ đọc, không dùng ngân sách gửi và không phát sinh thao tác billing.
 
 - Ảnh IAM owner gửi sau v1.1 xác nhận principal dedicated đúng project Firebase. Cột role hiển thị tiền tố Firebase Cloud Messaging nhưng bị cắt phần sau. Chờ tên role đầy đủ để chốt PN-02; không thao tác chỉnh IAM.
+
+- PN-02 PASS. Hai ảnh IAM từ anh đối chiếu đúng principal FCM dedicated và role đầy đủ Firebase Cloud Messaging API Admin (roles/firebasecloudmessaging.admin). Expo read-only metadata xác minh canonical owner/UUID, credential FCM cùng project, security OFF. Actual auth standard không bearer đã được Expo chấp nhận cả ba send. Không thao tác chỉnh IAM.

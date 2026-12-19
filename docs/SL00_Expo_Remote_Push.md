@@ -1,12 +1,12 @@
 # SL00 · Expo Remote Push Notification
 
-**GATE 0 OPEN · SL01 NOT_STARTED.** Đã chạy probe offline, kiểm Development Build trên AVD và xác minh Expo project. Cả ba lần gửi đã có ticket HTTP 200 và quan sát đúng event trên AVD. Đang chờ tra receipt theo lịch. IAM mapping chưa xác minh đọc trực tiếp. Android vật lý, iOS native và CI không có kết quả mới.
+**GATE 0 OPEN · SL01 NOT_STARTED.** Đã chạy probe offline, kiểm Development Build trên AVD và xác minh Expo project. Cả ba lần gửi đã có ticket HTTP 200 và quan sát đúng event trên AVD. Đang chờ tra receipt theo lịch. IAM role đã đối chiếu từ ảnh của chủ dự án. Android vật lý, iOS native và CI không có kết quả mới.
 
 ## B04.8 resume v1.1
 
 Chủ dự án đã xác nhận hoàn tất setup. Recovery `68960c1`; worktree lúc nhận có owner diff tại `apps/mobile/app.json`. Root app.json đã vắng. Resolved config trước/sau khớp bốn quyền Android và router plugin. Raw diff chỉ đổi Expo slug và UUID. Nguồn live đã chuẩn hóa ở `a8c2a68`.
 
-Expo metadata của project canonical xác nhận FCM V1 đã gán đúng package/Firebase project/tài khoản dịch vụ. Enhanced Push Security đang DISABLED ở project và owner account khi đọc. Expo bearer thử ở chế độ standard không sử dụng phiên EAS CLI. FCM V1 API Enabled theo xác nhận chủ dự án. IAM mapping và actual plan chưa có xác minh đọc trực tiếp.
+Expo metadata của project canonical xác nhận FCM V1 đã gán đúng package/Firebase project/tài khoản dịch vụ. Enhanced Push Security đang DISABLED ở project và owner account khi đọc. Expo bearer thử ở chế độ standard không sử dụng phiên EAS CLI. FCM V1 API Enabled theo xác nhận chủ dự án. Ảnh IAM do anh cung cấp xác nhận Firebase Cloud Messaging API Admin cho đúng principal; metadata Expo xác nhận Free Plan.
 
 Probe Android đã thấy UUID canonical sau khi mở lại Metro project từ Dev Launcher. Verifier loopback 8091 và journal riêng đang chạy. Đã thử quyền OS denied, màn báo chưa cấp quyền và chưa gọi SDK đăng ký. Anh đã cấp lại quyền, đăng ký SDK và xác nhận fingerprint trên AVD trước L1.
 
@@ -18,7 +18,7 @@ Probe Android đã thấy UUID canonical sau khi mở lại Metro project từ D
 | Expo | Expo SDK 57.0.34, expo-notifications 57.0.26, expo-constants 57.0.25. Chủ dự án link canonical `@johndanny/travi-mobile` theo v1.1. EAS CLI project info và Metro manifest khớp UUID `e2fce4f4-5631-4f26-b287-7805075cbe9b`. |
 | APK | Cloud Development Client 0.0.1 (1), native source `026115f`, x86_64, target API 36, v2 verified. SHA-256 `ac7cee701cace2ce5fbbca9133c24973f53f974888c931100b603bf849d21c4b`. Đọc trực tiếp resources xác nhận project `travi-mobile-24db8` và sender `405589337206`. Android package và iOS bundle `com.travi.ie307`. Expo Firebase Messaging service và POST_NOTIFICATIONS có trong bản đã cài. |
 | AVD | Travi_Android, `emulator-5554`, `sdk_gphone64_x86_64`, Android 16/API 36. GMS 26.45.31 có tiến trình, Android network VALIDATED. Metro 8081 chạy và đã reverse. Ổ C trống 9,63 GB lúc recovery. |
-| FCM và bảo mật | Metadata Expo kiểm chỉ đọc trả đúng 1 Android credential record, đã gán FCM V1 đúng Firebase và dedicated account. Enhanced Push Security tắt ở project và account. API v1 Enabled theo owner. IAM mapping đọc trực tiếp còn thiếu. |
+| FCM và bảo mật | Metadata Expo kiểm chỉ đọc trả đúng 1 Android credential record, đã gán FCM V1 đúng Firebase và dedicated account. Enhanced Push Security tắt ở project và account. API v1 Enabled theo owner. Ảnh Google Cloud IAM xác minh role Firebase Cloud Messaging API Admin (`roles/firebasecloudmessaging.admin`) cho đúng principal. |
 | Phạm vi build | Repo giữ owner, cập nhật slug và `extra.eas.projectId`. Các quyền Android/router do CLI ghi trùng với giá trị sau resolve của plugins, nên raw config giữ diff linkage tối thiểu. ABI, native stack, lockfile và profile giữ nguyên. |
 
 ## WP1–WP3 · Probe và quy trình live
@@ -85,7 +85,7 @@ Cả ba ca dùng cùng fingerprint `0bcce1f1a5f2dc71`, đăng ký qua Firebase a
 | ID | Mode | Trạng thái | Actual |
 | --- | --- | --- | --- |
 | PN-01 | INSPECTION | PASS | Source, lock, signed APK, sender, JS diagnostic trên dev client, GMS, ABI và kết nối kiểm trực tiếp. |
-| PN-02 | INSPECTION | BLOCKED | Owner/UUID và Firebase sender đã đối chiếu. FCM V1 và security mode đã đối chiếu; API Enabled do owner xác nhận. IAM mapping còn thiếu bằng chứng đọc riêng. |
+| PN-02 | INSPECTION | PASS | Expo canonical owner/UUID, Android package, Firebase sender, FCM V1 credential metadata và Enhanced Push Security đã đối chiếu. Ảnh Google Cloud IAM xác nhận đúng service account và role Firebase Cloud Messaging API Admin. L1 đến L3 được Expo chấp nhận với auth standard, không bearer. |
 | PN-03 | LIVE/native | PASS | Đã kiểm revoked khiến app từ chối đăng ký. Anh cấp lại quyền, channel sl00-push tồn tại trước đăng ký và chỉ một registration được phép vào SDK. |
 | PN-04 | LIVE | PASS | Một Expo registration trên canonical UUID, backend kiểm Firebase UID/project/provider, ứng dụng hiển thị fingerprint và anh xác nhận installation. |
 | PN-05 | FIXTURE | PASS | Thiếu/sai project ID, sai token, lỗi mạng và hạn permit có kiểm. AVD đã hiện lỗi thiếu Expo ID trước linkage. |
