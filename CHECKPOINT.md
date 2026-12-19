@@ -157,3 +157,10 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - TTS nghe và dừng được sau khi anh tăng media volume Android lên 15/15. Anh xác nhận thấy thông báo local trong khay. Đã dọn clip và thông báo test rồi xác minh vắng mặt.
 - Source checkpoint `50f382f`, typecheck PASS. Đã thu hồi nút thử nguồn nhận diện giọng; diff của app/API/lock so với `a8cb120` rỗng. [Báo cáo AN-01–AN-14](docs/SL00_Android_Runtime.md) · [Evidence](docs/evidence/sl00-android-runtime.json).
 - Android vật lý, iOS native, push từ xa, notification background và CI nằm ngoài bằng chứng lượt này. 0 request Groq. GATE 0 OPEN · SL01 NOT_STARTED.
+
+## Expo remote push · WP0
+
+- Checkout sạch `main` tại `6dc772b`. Đã đối chiếu bộ Implementation v1.0, Android runtime và các scope SL00/SL01/SL09. Local notification đã PASS ở đợt Android riêng.
+- AVD `emulator-5554`, Android 16/API 36, x86_64, Google Play Services 26.45.31 có PID, mạng Android VALIDATED. Metro 8081 đang chạy qua ADB reverse. Ổ C còn 9,63 GB. Node 24.18.0, pnpm 11.25.0, Java 21.0.10, ADB 37.0.1. EAS CLI chưa có trên PATH.
+- APK Cloud `026115f` khớp manifest và chữ ký v2. Manifest/package manager hiện có Expo Firebase Messaging service và POST_NOTIFICATIONS. Package `com.travi.ie307`, Firebase project `travi-mobile-24db8`, sender `405589337206`. Expo UUID thiếu trên app config, FCM V1/IAM/Enhanced security chưa có evidence. Đã yêu cầu anh xác minh metadata hợp lệ, không yêu cầu gửi secret.
+- Live BLOCKED ở credential/project/target. Tiếp tục fixture và chuẩn bị probe độc lập. Budget đã dùng registration 0/3, send 0/3, receipt 0/6, Groq 0. GATE 0 OPEN · SL01 NOT_STARTED.
