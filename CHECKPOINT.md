@@ -237,3 +237,5 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - Cleanup on-device PASS. App báo xóa phiên/tài khoản Firebase thử và notification fixture, listener chưa xác thực, verifier cleared=true. Khay không còn notification fixture. Mã pairing local dùng một lần đã được xóa. Giữ journal private chỉ để tra các receipt hợp lệ; quyền thông báo đã trở về granted như trước probe.
 
 - 00:18:15 VN / 17:18:15 UTC: đọc metadata subscription của owner account Expo, xác minh Free. Đây là request cấu hình chỉ đọc, không dùng ngân sách gửi và không phát sinh thao tác billing.
+
+- Ảnh IAM owner gửi sau v1.1 xác nhận principal dedicated đúng project Firebase. Cột role hiển thị tiền tố Firebase Cloud Messaging nhưng bị cắt phần sau. Chờ tên role đầy đủ để chốt PN-02; không thao tác chỉnh IAM.
