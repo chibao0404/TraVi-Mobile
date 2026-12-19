@@ -6,9 +6,11 @@ import { createCloudSpikeApp } from "./dist/firebase-cloud-spike.js";
 
 const results = new Map();
 const users = new Map();
+const withLoopback = process.argv.includes("--with-loopback");
 const cases = [
   "ADC", "ANONYMOUS", "REGISTER", "SIGN_IN", "ID_TOKEN", "ADMIN_LOOKUP", "WRONG_PROJECT",
   "ALTERED_TOKEN", "INVALID_TOKEN", "REFRESH", "LOCAL_SIGN_OUT", "ADMIN_DELETE", "CLEANUP",
+  ...(withLoopback ? ["LOOPBACK_ACCEPTS_TOKEN", "LOOPBACK_REJECTS_INVALID"] : []),
 ];
 class SpikeError extends Error {
   constructor(code) { super(code); this.safeCode = code; }
@@ -102,6 +104,22 @@ try {
     });
     const positive = session || registered || anonymous;
     if (positive) {
+      if (withLoopback) {
+        await run("LOOPBACK_ACCEPTS_TOKEN", async () => {
+          const response = await fetch("http://127.0.0.1:8090/__sl00/firebase/cloud/verify", {
+            method: "POST", headers: { Authorization: "Bearer " + positive.idToken },
+            redirect: "error", signal: AbortSignal.timeout(10000),
+          });
+          check(response.ok && (await response.json()).verified === true, "LOOPBACK_VALID_TOKEN_NOT_VERIFIED");
+        });
+        await run("LOOPBACK_REJECTS_INVALID", async () => {
+          const response = await fetch("http://127.0.0.1:8090/__sl00/firebase/cloud/verify", {
+            method: "POST", headers: { Authorization: "Bearer invalid" },
+            redirect: "error", signal: AbortSignal.timeout(10000),
+          });
+          check(response.status === 401, "LOOPBACK_INVALID_TOKEN_NOT_REJECTED");
+        });
+      }
       await run("ID_TOKEN", async () => {
         const claims = await auth.verifyIdToken(positive.idToken);
         check(claims.uid === positive.localId && claims.iss === "https://securetoken.google.com/" + projectId, "ID_TOKEN_CLAIMS_MISMATCH");
