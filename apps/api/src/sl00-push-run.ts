@@ -87,7 +87,7 @@ export function createPushRun(options: {
   const now = options.now ?? Date.now;
   const newEventId = options.newEventId ?? randomUUID;
   let currentToken: string | undefined;
-  let unusedRegistrationPermit = false;
+  let registrationPermitAt: number | undefined;
   let operatorBusy = false;
 
   const isOwner = (uid: string) => state.ownerHash === ownerHash(uid) && !state.cleared;
@@ -107,22 +107,22 @@ export function createPushRun(options: {
 
   function permit(uid: string) {
     if (!isOwner(uid) || receiptOnly || state.blocked || state.confirmed || state.registration.length >= limits.registration) return false;
-    if (unusedRegistrationPermit) return false;
+    if (registrationPermitAt !== undefined && now() - registrationPermitAt < minute) return false;
     state.registration.push(now());
     persist(state);
-    unusedRegistrationPermit = true;
+    registrationPermitAt = now();
     return true;
   }
 
   function abandonPermit(uid: string) {
     if (!isOwner(uid)) return false;
-    unusedRegistrationPermit = false;
+    registrationPermitAt = undefined;
     return true;
   }
 
   function register(uid: string, expoToken: unknown) {
-    if (!isOwner(uid) || receiptOnly || !unusedRegistrationPermit || state.blocked || state.confirmed) return undefined;
-    unusedRegistrationPermit = false;
+    if (!isOwner(uid) || receiptOnly || registrationPermitAt === undefined || now() - registrationPermitAt >= minute || state.blocked || state.confirmed) return undefined;
+    registrationPermitAt = undefined;
     if (!isExpoToken(expoToken)) return undefined;
     const digest = pushDigest(expoToken);
     state.targetDigest = digest;
@@ -154,7 +154,7 @@ export function createPushRun(options: {
     state.cleared = true;
     state.confirmed = false;
     currentToken = undefined;
-    unusedRegistrationPermit = false;
+    registrationPermitAt = undefined;
     persist(state);
     return state.events.map(event => event.eventId);
   }

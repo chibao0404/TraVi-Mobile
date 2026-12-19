@@ -176,6 +176,13 @@ test("PN-13: SDK registration attempts are bounded and a stale permit cannot reg
   assert.equal(run.permit(uid), false);
   assert.equal(run.register(uid, expoToken), undefined);
   assert.equal(run.status().usage.registration, 3);
+  const expired = fixture();
+  assert.equal(expired.run.pair(uid, pairing), true);
+  assert.equal(expired.run.permit(uid), true);
+  expired.time(1);
+  assert.equal(expired.run.register(uid, expoToken), undefined);
+  assert.equal(expired.run.permit(uid), true);
+  assert.equal(expired.run.status().usage.registration, 2);
 });
 
 test("PN-14: duplicate/concurrent send triggers reserve exactly one attempt", async () => {

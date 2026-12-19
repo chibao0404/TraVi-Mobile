@@ -98,15 +98,21 @@ export function RemotePushProbe() {
       if (!user) setListening(false);
       if (user) void hydrate(user).catch(() => setStatus("Verifier local chưa sẵn sàng khi mở app"));
     });
+    return () => {
+      authSub();
+      userRef.current = null;
+    };
+  }, [allowedBuild, hydrate]);
+
+  useEffect(() => {
+    if (!listening) return;
     const received = Notifications.addNotificationReceivedListener(note => void observe(note, "received"));
     const tapped = Notifications.addNotificationResponseReceivedListener(event => void observe(event.notification, "tap"));
     return () => {
-      authSub();
       received.remove();
       tapped.remove();
-      userRef.current = null;
     };
-  }, [allowedBuild, hydrate, observe]);
+  }, [listening, observe]);
 
   async function run(task: () => Promise<void>) {
     if (running.current) return;
