@@ -28,9 +28,9 @@ export function AndroidMediaProbe() {
   const audio = useRef<File | undefined>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [recording, setRecording] = useState(false);
-  const [audioReady, setAudioReady] = useState(false);
+  const [audioUri, setAudioUri] = useState<string>();
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
-  const player = useAudioPlayer(null);
+  const player = useAudioPlayer(audioUri);
   const playback = useAudioPlayerStatus(player);
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -93,8 +93,7 @@ export function AndroidMediaProbe() {
     }
     const file = audio.current;
     if (!file?.exists || file.size <= 0) throw new Error("SL00_AUDIO_EMPTY");
-    player.replace(file.uri);
-    setAudioReady(true);
+    setAudioUri(file.uri);
     report("Micro · Đã dừng, lưu " + file.size + " byte. Bấm Phát lại audio để kiểm âm.");
   }
 
@@ -122,9 +121,8 @@ export function AndroidMediaProbe() {
   }
 
   async function finish() {
-    player.pause();
-    player.replace(null);
-    setAudioReady(false);
+    if (playback.playing) player.pause();
+    setAudioUri(undefined);
     setPreview(undefined);
     const count = deleteProbeFiles(audio.current ? [...images.current, audio.current] : images.current);
     images.current = [];
@@ -149,12 +147,12 @@ export function AndroidMediaProbe() {
       )}
       <Button title="Ghi audio" disabled={busy || recording || !!audio.current} onPress={() => void run(startRecording)} />
       <Button title="Dừng ghi" disabled={busy || !recording} onPress={() => void run(stopRecording)} />
-      <Button title="Phát lại audio" disabled={busy || !audioReady || !playback.isLoaded} onPress={() => void run(async () => {
+      <Button title="Phát lại audio" disabled={busy || !audioUri || !playback.isLoaded} onPress={() => void run(async () => {
         await player.seekTo(0);
         player.play();
         report("Audio · Đã yêu cầu phát. Kiểm tra nghe thực tế.");
       })} />
-      {audioReady && <Text>Audio · {playback.duration.toFixed(2)} giây{playback.playing ? " · Đang phát" : ""}</Text>}
+      {audioUri && <Text>Audio · {playback.duration.toFixed(2)} giây{playback.playing ? " · Đang phát" : ""}</Text>}
       <Button title="Kết thúc và dọn media tạm" disabled={busy || recording} onPress={() => void run(finish)} />
       {needsSettings && <Button title="Mở Cài đặt quyền Media" onPress={() => void run(() => Linking.openSettings())} />}
       <Text accessibilityLiveRegion="polite">{result}</Text>
