@@ -8,7 +8,10 @@
       "package": "com.travi.ie307",
       "googleServicesFile": "./google-services.json"
     },
-    "ios": { "bundleIdentifier": "com.travi.ie307" },
+    "ios": {
+      "bundleIdentifier": "com.travi.ie307",
+      "googleServicesFile": "./GoogleService-Info.plist"
+    },
     "plugins": [
       "expo-router",
       "expo-dev-client",
@@ -16,7 +19,16 @@
       "expo-audio",
       "expo-image-picker",
       "expo-notifications",
-      "expo-secure-store"
+      "expo-secure-store",
+      "@react-native-firebase/auth",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static"
+          }
+        }
+      ]
     ]
   }
 }

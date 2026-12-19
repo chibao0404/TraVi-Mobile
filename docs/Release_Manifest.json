@@ -1,0 +1,37 @@
+{
+  "status": "SL00_GATE_IN_PROGRESS",
+  "baseline": "IE307 Implementation v1.0",
+  "phase3FigmaVersion": "2434218251336150015",
+  "commit": null,
+  "androidBuild": null,
+  "iosBuild": null,
+  "versions": {
+    "node": "24.18.0",
+    "pnpm": "11.25.0",
+    "expo": "57.0.34",
+    "reactNative": "0.86.3",
+    "reactNativeFirebase": "24.1.1",
+    "nestjs": "11.2.14",
+    "prisma": "7.10.1",
+    "postgres": "18.3",
+    "pgBoss": "12.43.0",
+    "groqSdk": "1.6.0",
+    "sharp": "0.34.5"
+  },
+  "imageDigests": {
+    "postgres": "sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db"
+  },
+  "promptVersions": {},
+  "schemaVersion": "1.0.0",
+  "ruleVersion": "rain-v1",
+  "profileVersion": "impl-profile-1",
+  "deviceMatrix": [],
+  "testReport": "docs/SL00_Compatibility.md",
+  "aiEvaluationReport": null,
+  "restoreEvidence": null,
+  "knownLimitations": [
+    "iOS build requires macOS/Xcode.",
+    "Live provider entitlement, quota and Data Controls are pending.",
+    "Product slices are held for SL00 owner review."
+  ]
+}

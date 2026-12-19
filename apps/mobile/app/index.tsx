@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, ScrollView, Text, View } from "react-native";
+import { Button, Platform, ScrollView, Text, View } from "react-native";
 import { getApp } from "@react-native-firebase/app";
 import { connectAuthEmulator, getAuth, signInAnonymously, signOut } from "@react-native-firebase/auth";
 import { AudioModule } from "expo-audio";
@@ -47,7 +47,30 @@ export default function CompatibilityScreen() {
           return selection.canceled ? "Đã hủy" : "Đã chọn ảnh cục bộ";
         })} />
         <Button title="Danh sách giọng TTS" onPress={() => void run("TTS", async () => String((await Speech.getAvailableVoicesAsync()).length))} />
+        <Button title="Đọc câu mẫu" onPress={() => {
+          setResult("TTS · Đang thử giọng tiếng Việt");
+          Speech.speak("Kiểm tra giọng nói của IE307", {
+            language: "vi-VN",
+            onDone: () => setResult("TTS · Đã đọc xong"),
+            onStopped: () => setResult("TTS · Đã dừng"),
+            onError: () => setResult("TTS · Thiết bị không đọc được câu mẫu"),
+          });
+        }} />
         <Button title="Quyền thông báo" onPress={() => void run("Thông báo", async () => (await Notifications.getPermissionsAsync()).status)} />
+        <Button title="Thông báo cục bộ" onPress={() => void run("Thông báo cục bộ", async () => {
+          if (Platform.OS === "android") {
+            await Notifications.setNotificationChannelAsync("sl00-local", {
+              name: "Kiểm thử SL00", importance: Notifications.AndroidImportance.DEFAULT,
+            });
+          }
+          const permission = await Notifications.requestPermissionsAsync();
+          if (!permission.granted) return "Chưa cấp quyền";
+          await Notifications.scheduleNotificationAsync({
+            content: { title: "Kiểm thử IE307", body: "Thông báo mô phỏng cục bộ" },
+            trigger: null,
+          });
+          return "Đã tạo thông báo mô phỏng";
+        })} />
       </View>
       <Text accessibilityLiveRegion="polite">{result}</Text>
     </ScrollView>

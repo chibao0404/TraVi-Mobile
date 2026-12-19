@@ -1,0 +1,19 @@
+name: ie307-local
+services:
+  postgres:
+    image: postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
+    environment:
+      POSTGRES_DB: ie307_sl00_dev
+      POSTGRES_USER: ie307
+      POSTGRES_PASSWORD: ${IE307_LOCAL_POSTGRES_PASSWORD:?Set an isolated local PostgreSQL password}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ie307 -d ie307_sl00_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  pg-data:

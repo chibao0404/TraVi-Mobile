@@ -1,5 +1,5 @@
 {
-  "name": "@ie307/mobile-compatibility",
+  "name": "@ie307/mobile",
   "private": true,
   "main": "expo-router/entry",
   "dependencies": {
@@ -23,12 +23,13 @@
     "@react-native-firebase/auth": "24.1.1",
     "@reduxjs/toolkit": "2.16.0",
     "react-redux": "9.3.1",
-    "react-hook-form": "7.94.0",
+    "react-hook-form": "7.93.0",
     "zod": "4.6.7",
     "react-native-paper": "5.15.5",
     "socket.io-client": "4.8.4",
     "@react-native-vector-icons/material-design-icons": "12.5.0",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "expo-build-properties": "57.0.24"
   },
   "devDependencies": {
     "jest": "29.7.0",

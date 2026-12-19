@@ -1,27 +1,43 @@
 # TraVi Mobile · IE307
 
-Triển khai Phase 4 dựa trên PRD v1.2, stack Phase 2 và UI Final Phase 3. Trạng thái, bằng chứng và các blocker nằm tại [checkpoint hiện hành](CHECKPOINT.md).
+Monorepo Phase 4 theo đặc tả IE307 Implementation v1.0, tech stack Phase 2 và UI Final Phase 3. Điểm bắt đầu hiện hành là [checkpoint SL00](CHECKPOINT.md).
 
-- [OpenAPI v1](packages/contracts/spec/openapi.json) và [runtime profile](packages/contracts/spec/runtime_profile.json)
-- [Backlog theo slice](docs/Implementation_Backlog.csv) và [70 UAC](docs/UAC_Implementation_Matrix.csv)
-- [Token v1.2](packages/design-tokens/Design_Tokens.v1.2.json), [asset provenance](packages/design-tokens/Asset_Provenance.csv) và [seed mô phỏng](packages/test-fixtures/data/Seed_Data.json)
+## Cấu trúc
 
-## Chạy kiểm SL00
+| Đường dẫn | Trách nhiệm |
+| --- | --- |
+| apps/mobile | Expo Router và màn chẩn đoán development build |
+| apps/api | NestJS liveness/readiness và cấu hình Prisma |
+| apps/worker | Khởi động thử pg-boss trên database fixture |
+| packages/domain | Biên dùng chung API/worker cho các slice nghiệp vụ |
+| packages/contracts | OpenAPI và các AI schema, registry, runtime profile |
+| packages/design-tokens | Token và asset theo provenance Phase 3 |
+| packages/test-fixtures | Seed tổng hợp và ánh xạ UUID |
+| infra | PostgreSQL Compose và SQL migrations do Prisma quản lý |
+| docs | ADR, backlog, UAC, ma trận tương thích và manifest build |
 
-Yêu cầu Node 24 và pnpm 11.25.0. Native development build dùng toolchain Expo và Android SDK/Xcode tương ứng. Tham số và các version trực tiếp xem `package.json` cùng lockfile.
+## Kiểm môi trường
+
+Dùng Node 24 và pnpm 11.25.0. Dependency kiểm bằng lockfile và strict peer dependencies.
 
 ```powershell
 pnpm install --frozen-lockfile --strict-peer-dependencies
-./scripts/sl00-postgres.ps1
-node --test apps/server/sl00.adapters.test.mjs
+pnpm build
+pnpm check:mobile
+pnpm test:adapters
+pnpm smoke:db:windows
 ```
 
-Auth Emulator chạy cục bộ với project `demo-ie307-sl00`.
+Lệnh smoke trên Windows tạo cluster SCRAM riêng, migrate hai lần, khởi động thử worker, kiểm giao dịch và HTTP health, rồi dừng cluster. Compose là phương án PostgreSQL local trên máy có Docker. Cấu hình mẫu nằm ở .env.example.
+
+Chạy Firebase Auth Emulator với project demo:
 
 ```powershell
-npx --yes --package firebase-tools@16.0.1 firebase emulators:start --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json
+npm exec --yes --package firebase-tools@16.0.1 -- firebase emulators:start --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json
 ```
 
-Trong terminal khác, đặt `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099` để chạy `node --test apps/server/sl00.firebase.test.mjs`. Chuẩn bị Android config giả lập bằng `node scripts/prepare-android-fixture.mjs`. Với Android Emulator, `EXPO_PUBLIC_FIREBASE_EMULATOR_URL=http://10.0.2.2:9099` bật nút probe. Dùng `pnpm --filter @ie307/mobile-compatibility exec expo run:android` để build tại máy có SDK.
+Trong terminal khác, đặt FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 và chạy node --test apps/api/sl00.firebase.test.mjs. Tạo Android config giả lập bằng node scripts/prepare-android-fixture.mjs. Đặt EXPO_PUBLIC_FIREBASE_EMULATOR_URL=http://10.0.2.2:9099 để kiểm từ Android Emulator. Dùng pnpm --filter @ie307/mobile exec expo run:android từ đường dẫn ngắn trên Windows. iOS cần macOS và Xcode.
 
-Màn Compatibility phục vụ SL00. Flags inference, dự báo live và push mặc định tắt trong fixture profile.
+Màn chẩn đoán kiểm Firebase SDK, permission và các module native theo thao tác rõ ràng. Các cờ inference, thời tiết live và push mặc định tắt trong fixture profile.
+
+Trên macOS, chạy node scripts/prepare-ios-fixture.mjs, khởi động Firebase Auth Emulator và đặt EXPO_PUBLIC_FIREBASE_EMULATOR_URL=http://127.0.0.1:9099 cho iOS Simulator. Dùng pnpm --filter @ie307/mobile exec expo run:ios để tạo development build. Profile EAS development và development-simulator chỉ là cấu hình, chưa chạy build cloud. Môi trường Firebase thật dùng plist của dev project, tách khỏi fixture.

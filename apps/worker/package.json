@@ -1,0 +1,8 @@
+{
+  "name": "@ie307/worker",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "pg-boss": "12.43.0"
+  }
+}

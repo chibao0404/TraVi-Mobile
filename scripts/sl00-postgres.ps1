@@ -15,7 +15,7 @@ $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopba
 $listener.Start()
 $port = $listener.LocalEndpoint.Port
 $listener.Stop()
-$started = $false
+$pgProcess = $null
 
 function Invoke-Native([string]$Program, [string[]]$Arguments) {
   & $Program @Arguments
@@ -28,21 +28,30 @@ try {
   try {
     Invoke-Native "$PostgresBin/initdb.exe" @('-D',$dataDir,'--username=ie307','--auth=scram-sha-256',"--pwfile=$pwFile",'--encoding=UTF8','--locale=C')
   } finally { Remove-Item -LiteralPath $pwFile }
-  Invoke-Native "$PostgresBin/pg_ctl.exe" @('-D',$dataDir,'-l',$log,'-o',"-h 127.0.0.1 -p $port",'-w','start')
-  $started = $true
+  $stderr = Join-Path $pgTestRoot 'postgres.error.log'
+  $pgProcess = Start-Process -FilePath "$PostgresBin/postgres.exe" -ArgumentList @('-D',('"' + $dataDir + '"'),'-h','127.0.0.1','-p',"$port") -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError $stderr -PassThru
+  $ready = $false
+  for ($attempt = 0; $attempt -lt 60; $attempt++) {
+    if ($pgProcess.HasExited) { break }
+    & "$PostgresBin/pg_isready.exe" -h 127.0.0.1 -p $port -q
+    if ($LASTEXITCODE -eq 0) { $ready = $true; break }
+    Start-Sleep -Milliseconds 300
+  }
+  if (-not $ready) { throw "PostgreSQL fixture did not start. See $stderr" }
   $env:PGPASSWORD = $localPassword
   Invoke-Native "$PostgresBin/createdb.exe" @('-h','127.0.0.1','-p',"$port",'-U','ie307','ie307_sl00_test')
   $env:DATABASE_URL = "postgresql://ie307:${localPassword}@127.0.0.1:${port}/ie307_sl00_test"
-  Push-Location 'apps/server'
+  Push-Location 'apps/api'
   try {
     Invoke-Native 'node' @('../../node_modules/prisma/build/index.js','migrate','deploy')
     Invoke-Native 'node' @('../../node_modules/prisma/build/index.js','migrate','deploy')
     Invoke-Native 'node' @('../../node_modules/prisma/build/index.js','generate')
   } finally { Pop-Location }
-  Invoke-Native 'node' @('node_modules/typescript/bin/tsc','-p','apps/server/tsconfig.json')
-  Invoke-Native 'node' @('--test','apps/server/sl00.database.test.mjs','apps/server/sl00.http.test.mjs')
+  Invoke-Native 'pnpm' @('build')
+  Invoke-Native 'node' @('apps/worker/dist/main.js','--check')
+  Invoke-Native 'node' @('--test','apps/api/sl00.database.test.mjs','apps/api/sl00.http.test.mjs')
 } finally {
-  if ($started) { & "$PostgresBin/pg_ctl.exe" -D $dataDir -m fast -w stop }
+  if ($pgProcess -and -not $pgProcess.HasExited) { & "$PostgresBin/pg_ctl.exe" -D $dataDir -m fast -w stop }
   $env:DATABASE_URL = $existingUrl
   $env:PGPASSWORD = $existingPassword
   Pop-Location

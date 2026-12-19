@@ -1,5 +1,5 @@
 {
-  "name": "ie307-sl00-compatibility",
+  "name": "ie307-travi-mobile",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "engines": {
@@ -7,5 +7,11 @@
   },
   "devDependencies": {
     "typescript": "5.9.3"
+  },
+  "scripts": {
+    "build": "tsc -p apps/api/tsconfig.json && tsc -p apps/worker/tsconfig.json",
+    "check:mobile": "tsc --noEmit -p apps/mobile/tsconfig.json",
+    "test:adapters": "node --test apps/api/sl00.adapters.test.mjs",
+    "smoke:db:windows": "pwsh -NoProfile -File scripts/sl00-postgres.ps1"
   }
 }
