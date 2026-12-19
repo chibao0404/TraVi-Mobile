@@ -10,3 +10,9 @@ apps/mobile/ios/
 apps/mobile/google-services.json
 apps/mobile/GoogleService-Info.plist
 *.log
+
+# Backend Firebase service-account files must live outside the repository.
+*firebase-adminsdk*.json
+/firebase-admin*.json
+/apps/api/firebase-admin*.json
+**/service-account*.json
