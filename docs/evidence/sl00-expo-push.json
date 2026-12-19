@@ -57,8 +57,9 @@
     },
     "fcmApiEnabled": "OWNER_CONFIRMED",
     "fcmIam": "UNVERIFIED_READ_ONLY",
-    "expoPlan": "OWNER_SELECTED_FREE_SUBSCRIPTION_UNVERIFIED",
-    "sendAuthorization": "NO_BEARER_STANDARD"
+    "expoPlan": "FREE_VERIFIED",
+    "sendAuthorization": "NO_BEARER_STANDARD",
+    "planReadAtUtc": "2026-12-19T17:18:15Z"
   },
   "runtime": {
     "devProbeMounted": "PASS",
