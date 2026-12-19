@@ -103,6 +103,12 @@
         "channels": 1,
         "peakDbfs": -23.92,
         "rmsDbfs": -64.59
+      },
+      "ownerWindowsInputCheck": {
+        "before": "VERY_QUIET_PLAYBACK_AT_LOW_INPUT_LEVEL",
+        "adjustment": "OWNER_RAISED_WINDOWS_INPUT_LEVEL",
+        "after": "OWNER_REPORTS_NORMAL_WINDOWS_TEST_PLAYBACK",
+        "newAndroidRecordingAfterAdjustment": "NOT_RUN"
       }
     },
     "secureStore": {
@@ -122,8 +128,10 @@
         "sdkReportsStopped": true,
         "windowsOutputIdlePeak": 0,
         "windowsOutputTtsPeak": 0.010315,
-        "ownerAudibilityAndStop": "NOT_RUN"
-      }
+        "ownerAudibilityAndStop": "FAIL_NO_AUDIBLE_SPEECH_AFTER_VOICE_CHANGE",
+        "ownerAudibleStop": "NOT_RUN_NO_AUDIBLE_START"
+      },
+      "followUp": "WAITING_FOR_OWNER_TEST_WITH_ANDROID_MEDIA_VOLUME_ADJUSTMENT"
     },
     "notification": {
       "permissionDeniedAndRetry": "PASS",

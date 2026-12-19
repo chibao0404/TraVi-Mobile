@@ -142,3 +142,9 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - Anh không nghe được playback và TTS lần đầu. AN-08 và AN-11 giữ FAIL. Clip 7,02 s, AAC mono, 91.678 byte, RMS −64,59 dBFS. Mic đã qua cấp lại quyền. Đã dọn clip với nút app và xác minh vắng mặt. AN-09/AN-13 PASS.
 - Bản TTS `a8cb120` chọn rõ giọng Việt. Typecheck PASS. Retest Android tạo track, đầu ra Windows có tín hiệu và SDK báo ngừng khi bấm Stop. Chưa có xác nhận anh nghe thấy trên bản chỉnh. Notification còn chờ xác nhận thủ công.
 - Giữ Metro và AVD. Tiếp theo xác nhận TTS nghe được sau chỉnh và đối chiếu mức input Windows với clip mới nếu playback vẫn im. 0 request Groq. GATE 0 OPEN · SL01 NOT_STARTED.
+
+### Android runtime · Xác nhận lại mic Windows và TTS
+
+- Anh xác nhận bản TTS đã chỉnh vẫn chưa nghe được. AN-11 giữ FAIL. Hiện chỉ xác minh có tín hiệu đầu ra và trạng thái dừng SDK. Cần thử với Media volume của AVD cao hơn mức đo 5/15.
+- Anh xác nhận đoạn kiểm thử input của Windows trước chỉnh rất nhỏ, sau khi anh tăng input thì nghe bình thường. Cache audio trên AVD hiện trống. AN-08 giữ FAIL của lượt Android trước và chờ clip Android mới để kiểm sau đổi mức input.
+- AVD và Metro vẫn hoạt động. Giữ evidence lượt trước, không gọi Groq. GATE 0 OPEN · SL01 NOT_STARTED.
