@@ -41,3 +41,5 @@ Trong terminal khác, đặt FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 và ch�
 Màn chẩn đoán kiểm Firebase SDK, permission và các module native theo thao tác rõ ràng. Các cờ inference, thời tiết live và push mặc định tắt trong fixture profile.
 
 Trên macOS, chạy node scripts/prepare-ios-fixture.mjs, khởi động Firebase Auth Emulator và đặt EXPO_PUBLIC_FIREBASE_EMULATOR_URL=http://127.0.0.1:9099 cho iOS Simulator. Dùng pnpm --filter @ie307/mobile exec expo run:ios để tạo development build. Profile EAS development và development-simulator chỉ là cấu hình, chưa chạy build cloud. Môi trường Firebase thật dùng plist của dev project, tách khỏi fixture.
+
+Windows có thể dựng APK từ Git commit vào đường dẫn ngắn để tránh lỗi Ninja trên OneDrive. Lệnh ./scripts/build-android-sl00.ps1 có tham số BuildRoot và Architecture. Kiểm lại kết quả ở [ma trận SL00](docs/SL00_Compatibility.md). [Mapping 179 trạng thái](docs/UI_State_Implementation_Matrix.csv) và [API conventions](packages/contracts/spec/API_Conventions.md) sẵn cho bước sau khi duyệt GATE.
