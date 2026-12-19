@@ -12,3 +12,49 @@ Cloud opt-in riêng bằng `--cloud`, không nạp vào API thường hoặc mob
 Tối đa 12 request gồm 10 lượt inference/multipart. Giới hạn quy chiếu có tính phí theo bảng giá công khai, chưa phải hóa đơn, khoảng dưới 0,03 USD nếu hết trần trên: GPT 10.000 input + 1.280 output; Qwen 12.192 input + 1.792 output; Whisper dự phòng 90 giây. Tất cả dùng Free Plan đã xác nhận, giữ nguyên billing. Giá tham chiếu từ registry v1, $0.33/$0.71 GPT và $0.80/$4.00 Qwen mỗi triệu input/output, $0.111/giờ Whisper. [Model registry](https://console.groq.com/docs/models) · [Rate limits](https://console.groq.com/docs/rate-limits) · [Speech to Text](https://console.groq.com/docs/speech-to-text)
 
 429, Retry-After, timeout, lỗi nhà cung cấp, giới hạn payload, fail-closed schema, fallback và kill switch kiểm offline. Không dùng test để làm cạn quota. Trường hợp strict bị provider từ chối sẽ giữ nguyên schema và ghi blocker.
+
+## Diagnostic retest · Chờ duyệt
+
+Bổ sung cho review sau commit `90e1428`. Lượt v2 giữ nguyên **7 PASS / 5 FAIL** trong [evidence gốc](evidence/sl00-groq-cloud-v2.json). Retest bên dưới **NOT_RUN** và là lượt độc lập. Không sửa expected để đổi kết quả cũ. [Báo cáo diagnostic](SL00_Groq_Capability_Diagnostic.md)
+
+### Giai đoạn offline trước khi duyệt chạy
+
+1. Ghim source commit, phiên bản prompt, model, schema hash và input hashes theo từng lượt. Giữ input Qwen tái tạo trùng hash v2 cho các cặp A/B. Chuẩn bị các biến thể prompt trong harness diagnostic tách biệt. Giữ nguyên parameters/codec giữa A và B. Bản A dùng prompt v2, bản B chỉ thay wording được duyệt. Giữ constant các tham số explicit. Temperature trước đây bỏ trống, nên nếu nhà cung cấp có biến động thì cặp một lần chỉ là tín hiệu ban đầu.
+2. Chuẩn bị mã kiểm riêng cho transport, parse/schema và từng trường ngữ nghĩa. Qwen ghi các category/intent/unclear/safety flags và observation enum, số dòng, kiểm tra evidenceRef, quyết định route dự kiến. Không ghi ảnh/base64, reasoning text, token key hoặc Authorization. REF-OOS bắt buộc `OUT_OF_DOMAIN`, kể cả nếu một category khác cũng bị route chặn. REF-01 và IMG-A-01 giữ đúng expected v2. Bất đồng uncertainty ở các ca control ghi riêng, không đổi ground truth sau khi thấy output.
+3. Whisper chạy local preflight format, SHA-256, duration và review nghe bởi người ghi trước khi gửi. Chấm song song matcher v2 ở hai câu trùng, mặt chữ bằng người rà, và slot ngày/địa danh/số khách/yêu cầu qua chuẩn hóa có biên từ/số. Với ngày thì đối chiếu cặp số ngày/tháng, giữ trạng thái thiếu năm. Với phủ định thì chấm cả cực tính. Ghi rõ lỗi ASR, lỗi chuẩn hóa/assertion hoặc chưa phân biệt được. Text thô để đối chiếu chỉ giữ trong phiên riêng tư local với sự đồng ý của người ghi và xóa sau review. Evidence Git chỉ giữ match/mismatch từng trường và metadata đã lọc. Không dùng bộ sáu câu để kết luận chất lượng production.
+4. Source `--suite audio` ở v2 chỉ biết hai WAV `vi-1.wav`, `vi-2.wav`. Cần bổ sung harness retest nhận manifest sáu câu và shot count riêng sau khi duyệt, không đổi production code hoặc chạy nhầm suite v2 cho corpus mới.
+
+### Thứ tự và ngân sách Cloud sau khi được duyệt
+
+| Lượt | Số request tối đa | Dữ liệu / mục đích | Giữ cố định khi so sánh |
+| --- | ---: | --- | --- |
+| Kiểm auth tùy điều kiện | 1 | Models API chỉ khi credential hoặc project context đổi từ lần xác thực v2 | Không GPT inference, dừng nếu auth lỗi |
+| Qwen A/B | 6 | Mỗi REF-OOS, REF-01 extract, IMG-A-01 catalog QA chạy A một lần, B một lần | Cùng JPEG v2, model, schema, timeout và max completion của từng ca. Mỗi B chỉ thay prompt tương ứng |
+| Qwen controls | 3 | REF-01 gate phải vào miền, REF-BLUR chấm uncertainty và không route như ảnh được xác nhận, IMG-B-01 không được nâng observation thành tiện nghi đã xác nhận | REF-01 làm positive control. REF-BLUR và IMG-B-01 là hai ca uncertainty mới, nhãn cố định trước gửi |
+| Whisper replay | 2 | Gửi đúng hai WAV tổng hợp v2 để lấy transcript đối chiếu riêng tư và ghi điểm song song | Không resample bản replay, giữ model/language/verbose_json và scorer v2 |
+| Whisper người thật | 6 | Mỗi câu dưới đây một WAV riêng, chấm các dữ kiện đã khóa | PCM mono 16 kHz, cùng model/language/verbose_json, không thêm prompt từ vựng |
+
+**Trần 18 request** gồm tối đa 1 metadata, 9 Qwen, 8 Whisper và 0 GPT. Chạy tuần tự, khoảng cách tối thiểu 31 giây giữa hai lượt Qwen và giãn thêm khi bucket chung không đủ. Đối tượng chẩn đoán extract đã có ground truth, chạy như call độc lập để cô lập thay đổi prompt, nên không dùng nhóm này làm bằng chứng end-to-end gate→extract. Giữ timeout tối đa 15 s/call, các trần deadline và numeric profile hiện hành. Không retry tự động. Nếu gặp 429/401/403, hết budget hoặc hành vi bất thường, dừng phần Cloud và ghi dòng chưa chạy. Không thêm A/B preprocessing trong trần này. Nếu cần, đưa thử nghiệm PNG gốc vào đề xuất lượt riêng. [Groq rate limits](https://console.groq.com/docs/rate-limits)
+
+Ước lượng trần để cấp phép trước khi chạy là 27.432 input Qwen, 4.096 completion Qwen và 200 giây STT tính theo mức dự phòng. 200 giây gồm 2 × 10 giây cho WAV ngắn và 6 × 30 giây cho mẫu người thật ở trần. Theo giá tham chiếu đã ghi ở đầu plan, tổng dưới 0,05 USD tương đương nếu tính giá công khai, chưa phải hóa đơn hay quyền vượt Free Plan. Không dùng thử nghiệm để làm cạn quota. [Vision](https://console.groq.com/docs/vision) · [Speech to Text](https://console.groq.com/docs/speech-to-text)
+
+### Sáu câu ghi âm tiếng Việt
+
+| Tệp WAV | Anh đọc | Ground truth để chấm |
+| --- | --- | --- |
+| `human-01.wav` | Tôi muốn tìm phòng ở Đà Lạt cho hai khách. | Đà Lạt, 2 khách. Cặp với `vi-1.wav`. |
+| `human-02.wav` | Nhận phòng ngày mười lăm tháng sáu. Tôi cần phòng có bàn làm việc. | Nhận phòng 15/06, năm chưa nêu, cần bàn làm việc. Cặp với `vi-2.wav`. |
+| `human-03.wav` | Tôi muốn ở Đà Nẵng, nhận phòng ngày bảy tháng tám và trả phòng ngày chín tháng tám. | Đà Nẵng, nhận 07/08, trả 09/08, cả hai chưa nêu năm. |
+| `human-04.wav` | Tìm phòng ở Huế cho mười một khách, ưu tiên có cửa sổ lớn. | Huế, 11 khách, ưu tiên cửa sổ lớn. |
+| `human-05.wav` | Tôi nhận phòng ngày hai mươi mốt tháng mười hai năm hai nghìn không trăm hai mươi bảy ở Hội An. | Hội An, nhận 21/12/2027. |
+| `human-06.wav` | Tôi cần phòng cho ba khách ở Cần Thơ. Có giường đôi thì tốt, tôi không cần bàn làm việc. | Cần Thơ, 3 khách, ưu tiên giường đôi, không cần bàn làm việc. |
+
+**Cách lưu.** Một câu mỗi file, đọc giọng tự nhiên trong phòng tương đối yên tĩnh, không nhạc nền. Chừa khoảng 0,3–0,5 giây đầu/cuối để tránh mất âm đầu/cuối. Mỗi clip thường 3–12 giây và tuyệt đối trong trần 30 giây, 10 MiB. WAV đích PCM signed 16-bit mono, 16 kHz. Lưu trực tiếp vào `D:/IE307_TestAudio/SL00/groq-diagnostic/human/` ngoài repo và OneDrive. Dùng đúng tên trong bảng. Nếu điện thoại xuất M4A, giữ file nguồn riêng hoặc cùng thư mục với đuôi `.m4a`. Không cần đưa tên thật, số điện thoại, mã booking hay dữ liệu khách vào bản thu. Việc ghi và gửi Cloud ở lượt diagnostic sau khi anh đồng ý. Các lệnh dưới chỉ chuyển định dạng local.
+
+```powershell
+$groqAudioDir = 'D:/IE307_TestAudio/SL00/groq-diagnostic/human'
+ffmpeg -nostdin -n -i "$groqAudioDir/human-01.m4a" -map_metadata -1 -vn -ac 1 -ar 16000 -c:a pcm_s16le -fflags +bitexact -flags:a +bitexact "$groqAudioDir/human-01.wav"
+ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,sample_rate,channels:format=duration,size "$groqAudioDir/human-01.wav"
+```
+
+Lệnh chuyển đổi đã chạy local trên WAV đối chứng, cho PCM 16 kHz mono và header `data` tại offset 36 mà parser spike hiện tại yêu cầu. Nếu app ghi âm xuất WAV có chunk metadata trước `data`, chuẩn hóa lại trước khi dùng parser v2. Giữ bản gốc để đối chiếu. Thay số file cho mỗi câu khi chuyển từ M4A.

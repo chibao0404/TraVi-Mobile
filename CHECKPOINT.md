@@ -25,6 +25,13 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 - Fixture mới 7/7, adapter 3/3, Firebase Emulator 1/1, build và mobile typecheck qua. Groq SDK 1.6.0, model IDs và contract giữ theo baseline. Source tại `3795453`.
 - [Ma trận Groq](docs/SL00_Compatibility.md#groq-cloud-integration-spike--kết-quả-hiện-hành) · [Evidence Cloud đã lọc](docs/evidence/sl00-groq-cloud-v2.json). ZDR và Free Plan do anh xác nhận. Header quan sát 100 request/ngày và 7.999 token/phút. Còn review quota, lỗi phân loại/trích xuất/Q&A ảnh và nhận dạng ngày/địa điểm trước khi bật inference cho app.
 
+## Groq Capability Diagnostic Review
+
+- Diagnostic local từ baseline `90e1428`. Giữ evidence v2 7 PASS / 5 FAIL nguyên byte. Vòng review phát 0 request Groq. Retest NOT_RUN, chờ anh duyệt.
+- Ảnh normalize tái tạo khớp SHA-256 payload Cloud; chi tiết ground truth còn rõ. Ba lỗi Qwen nằm sau JSON Schema. Evidence v2 chưa tách được từng điều kiện ở extract/catalog và chưa ghi category thật của ca ngoài miền.
+- Hai WAV gốc khớp hash. Chưa có transcript lịch sử để phân biệt lỗi nhận dạng với matcher; offline đã tái hiện lỗi ngày số, substring và phủ định. Bộ sáu câu và cách lưu ở plan.
+- [Báo cáo nguyên nhân và đề xuất admission](docs/SL00_Groq_Capability_Diagnostic.md) · [Plan retest và ghi âm](docs/SL00_Groq_Test_Plan.md#diagnostic-retest--chờ-duyệt). Ngân sách đề xuất tối đa 18 request sau duyệt. Profile, model và contract giữ nguyên.
+
 ## Tiếp tục GATE 0
 
 1. Giải phóng dung lượng ổ C, khởi động AVD và cài APK Cloud. Chạy hai probe bằng Metro trên máy anh rồi ghi kết quả backend verify và dọn tài khoản. Công cụ trong phiên này bị policy chặn mở Metro.
