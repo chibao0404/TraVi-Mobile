@@ -84,6 +84,13 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 - Kiểm offline 45/45 (scorer và diagnostic), preflight 8 audio/9 Qwen fixtures PASS, 0 dispatch.
 - Cập nhật manifest harness và [Cloud plan](docs/SL00_Groq_Test_Plan.md#cloud-sau-offline-hardening--chờ-duyệt). Phê duyệt Cloud mới vẫn đang chờ. 0 request Cloud. GATE 0 OPEN · SL01 NOT_STARTED.
 
+## Lượt Cloud sau offline hardening
+
+- Khóa ở eba0b12, runner 5cc352f. 3/5 request. 3 Qwen, 0 Whisper. Qwen 3/3 PASS, Whisper 0/2 PASS và 2 NOT_RUN.
+- [Khóa input/prompt/schema](docs/evidence/sl00-approved-cloud-lock.json) · [Evidence Cloud mới](docs/evidence/sl00-approved-cloud-run.json) · [Bảng kết quả](docs/SL00_Groq_Offline_Hardening.md#lượt-cloud-được-duyệt-sau-offline-hardening)
+- Whisper human-02 và human-03 NOT_RUN vì chưa có thao tác gửi và rà cùng phiên local. Không dùng request dư để gọi ca khác.
+- Giữ evidence Cloud lịch sử. Catalog candidate/human-06 ngoài lượt này. GATE 0 OPEN · SL01 NOT_STARTED. Lượt đã kết thúc và không dùng lại ngân sách dư.
+
 ## Tiếp tục GATE 0
 
 1. Giải phóng dung lượng ổ C, khởi động AVD và cài APK Cloud. Chạy hai probe bằng Metro trên máy anh rồi ghi kết quả backend verify và dọn tài khoản. Công cụ trong phiên này bị policy chặn mở Metro.

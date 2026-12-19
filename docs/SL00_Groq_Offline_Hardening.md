@@ -76,3 +76,23 @@ Source tổng hợp đã test `4020090`. Tất cả lệnh dưới trả exit 0.
 **Tổng hợp AC:** 17 PASS, 0 FAIL, 0 BLOCKED, 1 NOT_RUN (ST-04). Việc rà lời nói độc lập còn AUDIO_REVIEW_PENDING. Bản thử quality v1 có IQ-04 FAIL vẫn được giữ làm evidence. Cloud, auth thật và chất lượng production của các module mới chưa kiểm.
 
 [Checkpoint](../CHECKPOINT.md) · [Kế hoạch Cloud mới chờ duyệt](SL00_Groq_Test_Plan.md#cloud-sau-offline-hardening--chờ-duyệt). Chưa nghiệm thu Groq tổng thể hay gate production. Cloud mới cần approval riêng.
+
+## Lượt Cloud được duyệt sau offline hardening
+
+Baseline eba0b12, runner 5cc352f. Đã khóa reference human-02 nhận 25/06, năm chưa nêu, cần bàn làm việc. Human-03 tại Đà Nẵng nhận 07/08 và trả 09/08, không suy năm. SHA-256 audio gốc, payload normalized và ảnh JPEG khớp evidence trước. Prompt/schema khóa theo candidate; dùng đúng model trong plan. [Khóa đầu vào](evidence/sl00-approved-cloud-lock.json) · [Evidence lượt mới](evidence/sl00-approved-cloud-run.json)
+
+| Ca | Trạng thái | HTTP / latency | Evidence ngữ nghĩa |
+| --- | --- | --- | --- |
+| HC-GATE-ROOM | PASS | 200 / 905 ms | ROOM_INTERIOR, FIND_SIMILAR_ROOM, unclear=false, route=EXTRACT |
+| HC-EXTRACT-BOUND | PASS | 200 / 981 ms | Projection PUBLISHED, 3/3 đặc điểm VISIBLE |
+| HC-GATE-OOS | PASS | 200 / 1002 ms | OUT_OF_DOMAIN, UNSUPPORTED, unclear=false, route=ASK_OR_TEXT |
+| HC-STT-DATE1 | NOT_RUN | — | Không có thao tác gửi audio và rà đồng thời trên trang local |
+| HC-STT-DATE2 | NOT_RUN | — | Không có thao tác gửi audio và rà đồng thời trên trang local |
+
+Qwen ghi 2583 token input, 109 token output, tổng 2692. Pacing giữa các lượt Qwen 31.007 và 31.042 giây. Headers cuối có 100 RPD và 7999 TPM theo headers tương ứng. Không gọi GPT, metadata auth hoặc retry. [Groq rate limits](https://console.groq.com/docs/rate-limits)
+
+Trang loopback đã được chuẩn bị và thử với transcript synthetic. Phiên thực tế không nhận thao tác gửi để rà audio cùng phiên. Hai bản thu chưa gửi lên Groq, không sinh transcript và không có kết luận mới về ASR.
+
+Evidence v2 7 PASS/5 FAIL và diagnostic retest 7 PASS/10 FAIL giữ nguyên. Catalog candidate và human-06 vẫn chưa kiểm Cloud trong lượt này. Backend projection nếu PASS chỉ là binding mock/fixture đã khoá theo scope và phiên bản ảnh, không phải tích hợp nghiệp vụ hoặc xác nhận tiện nghi. GATE 0 OPEN · SL01 NOT_STARTED.
+
+Kiểm hồi quy trong lượt này qua 48/48 ca offline. Trang review được thử bằng transcript synthetic, trả Cache-Control no-store và từ chối gửi audio khi phiên chưa sẵn sàng.
