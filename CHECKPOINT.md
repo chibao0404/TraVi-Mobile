@@ -1,6 +1,6 @@
 # IE307 · SL00 · GATE 0
 
-**GATE 0 OPEN · Firebase Cloud smoke PASS · Groq Cloud smoke 7 PASS / 5 FAIL · SL01 NOT_STARTED.** Nhánh local main chỉ triển khai khởi tạo và kiểm tương thích SL00. Chủ dự án xác nhận GATE 0 sau khi hoàn tất các điều kiện nghiệm thu.
+**GATE 0 OPEN · Firebase Cloud smoke PASS · Groq v2 7 PASS / 5 FAIL · Diagnostic 7 PASS / 10 FAIL · R2 PASS · SL01 NOT_STARTED.** Nhánh local main chỉ triển khai khởi tạo và kiểm tương thích SL00. Chủ dự án xác nhận GATE 0 sau khi hoàn tất các điều kiện nghiệm thu.
 
 - [SL00 compatibility và kết quả Firebase theo từng ca](docs/SL00_Compatibility.md#firebase-cloud-integration-spike--kết-quả-hiện-hành)
 - [Manifest toolchain và Android build](docs/Release_Manifest.json) · [ADR toolchain](docs/ADR-001_SL00_Toolchain.md)
@@ -27,15 +27,21 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 
 ## Groq Capability Diagnostic Review
 
-- Diagnostic local từ baseline `90e1428`. Giữ evidence v2 7 PASS / 5 FAIL nguyên byte. Vòng review phát 0 request Groq. Retest NOT_RUN, chờ anh duyệt.
+- Diagnostic local từ baseline `90e1428`. Giữ evidence v2 7 PASS / 5 FAIL nguyên byte. Vòng review ban đầu phát 0 request Groq. Retest riêng đã được duyệt và có checkpoint bên dưới.
 - Ảnh normalize tái tạo khớp SHA-256 payload Cloud; chi tiết ground truth còn rõ. Ba lỗi Qwen nằm sau JSON Schema. Evidence v2 chưa tách được từng điều kiện ở extract/catalog và chưa ghi category thật của ca ngoài miền.
 - Hai WAV gốc khớp hash. Chưa có transcript lịch sử để phân biệt lỗi nhận dạng với matcher; offline đã tái hiện lỗi ngày số, substring và phủ định. Bộ sáu câu và cách lưu ở plan.
-- [Báo cáo nguyên nhân và đề xuất admission](docs/SL00_Groq_Capability_Diagnostic.md) · [Plan retest và ghi âm](docs/SL00_Groq_Test_Plan.md#diagnostic-retest--chờ-duyệt). Ngân sách đề xuất tối đa 18 request sau duyệt. Profile, model và contract giữ nguyên.
+- [Báo cáo nguyên nhân và đề xuất admission](docs/SL00_Groq_Capability_Diagnostic.md) · [Plan retest và ghi âm](docs/SL00_Groq_Test_Plan.md#diagnostic-retest--kế-hoạch-đã-duyệt). Ngân sách đề xuất tối đa 18 request sau duyệt. Profile, model và contract giữ nguyên.
+
+## Groq Diagnostic Retest và Cloudflare R2
+
+- Groq Cloud diagnostic **7 PASS / 10 FAIL / 0 BLOCKED / 0 NOT_RUN**. Qwen 4/9, Whisper 3/8, người thật 3/6. Đã giữ nguyên evidence 7 PASS / 5 FAIL của v2. [Evidence Groq retest](docs/evidence/sl00-groq-diagnostic-retest.json) · [Phân tích](docs/SL00_Groq_Capability_Diagnostic.md#retest-cloud-đã-thực-hiện-từ-2697ebd)
+- **R2 PASS 9/9.** Fixture private ở bucket travi-media-dev đọc ký đúng SHA-256, presigned GET 60 s, S3 anonymous bị từ chối, ownership xác minh trước khi xóa, GET sau đó 404. [Evidence R2](docs/evidence/sl00-r2-integration-spike.json)
+- Harness source `e314a32`. Local tests 10/10, adapters 3/3, Firebase Auth Emulator 1/1, build và mobile typecheck PASS. Còn chờ review lỗi REF-BLUR lọt gate, evidenceRef sai ở extract B, giới hạn bộ chấm ngày/số khách, độ lặp và admission quota. Model, billing, IAM, contract, profile và lockfile giữ nguyên.
 
 ## Tiếp tục GATE 0
 
 1. Giải phóng dung lượng ổ C, khởi động AVD và cài APK Cloud. Chạy hai probe bằng Metro trên máy anh rồi ghi kết quả backend verify và dọn tài khoản. Công cụ trong phiên này bị policy chặn mở Metro.
 2. Dùng môi trường macOS/Xcode đã có quyền để dựng iOS Development Client và chạy probe native.
-3. Hoàn tất các điều kiện SL00 khác còn chờ trong checklist. PostgreSQL, Prisma, pg-boss, Nest health và Firebase Auth Emulator đã có bằng chứng local. Groq đã xác thực và chạy cả ba model. Ba ca Qwen và hai ca nội dung Whisper còn FAIL, chờ review cùng corpus có nhãn. Lưu trữ đã có bằng chứng fixture. Native picker, micro, TTS, thông báo, push thật, R2 thật, entitlement và Data Controls còn chờ theo checklist.
+3. Hoàn tất các điều kiện SL00 khác còn chờ trong checklist. PostgreSQL, Prisma, pg-boss, Nest health và Firebase Auth Emulator đã có bằng chứng local. Groq đã xác thực và chạy cả ba model. Review các FAIL diagnostic và corpus có nhãn. R2 fixture private và cleanup đã có bằng chứng Cloud. Native picker, micro, TTS, thông báo, push thật và các mục provider ngoài phạm vi còn chờ theo checklist.
 
 Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementation/runtime. Chủ dự án duyệt GATE 0 trước SL01.

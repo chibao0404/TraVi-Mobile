@@ -1,6 +1,6 @@
 # SL00 · Groq Capability Diagnostic Review
 
-**Baseline `90e1428` · 7 PASS / 5 FAIL Cloud · Diagnostic retest NOT_RUN.** Vòng này chạy kiểm local, 0 request Groq. Evidence v2 được giữ nguyên. Phân tích dùng source spike `3795453`, plan trước khi chạy và các schema canonical hiện hành. [Evidence v2](evidence/sl00-groq-cloud-v2.json) · [Spike source](../apps/api/sl00.groq-cloud.mjs) · [Ma trận Cloud](SL00_Compatibility.md#groq-cloud-integration-spike--kết-quả-hiện-hành) · [Plan và kịch bản ghi âm](SL00_Groq_Test_Plan.md#diagnostic-retest--chờ-duyệt)
+**Baseline lịch sử `90e1428` · 7 PASS / 5 FAIL Cloud.** Vòng chẩn đoán trước phê duyệt chạy kiểm local, 0 request Groq. Kết quả retest độc lập nằm ở cuối tài liệu. Evidence v2 được giữ nguyên. Phân tích dùng source spike `3795453`, plan trước khi chạy và các schema canonical hiện hành. [Evidence v2](evidence/sl00-groq-cloud-v2.json) · [Spike source](../apps/api/sl00.groq-cloud.mjs) · [Ma trận Cloud](SL00_Compatibility.md#groq-cloud-integration-spike--kết-quả-hiện-hành) · [Plan và kịch bản ghi âm](SL00_Groq_Test_Plan.md#diagnostic-retest--kế-hoạch-đã-duyệt)
 
 ## Qwen Vision
 
@@ -83,3 +83,50 @@ Số liệu dưới đây lấy từ evidence v2. Token theo thứ tự **input 
 Dùng PostgreSQL transaction bucket và admission lease theo hướng đã duyệt. Trước mỗi dispatch, reserve nguyên tử quota của Organization/project và bucket theo model nếu biết phạm vi, kèm giới hạn user/guest+IP, session và concurrent lease. Đếm từng provider attempt, gồm repair/retry, với cửa sổ RPM/RPD/TPM/TPD và giây audio theo giờ/ngày. Tính input theo tokenizer hoặc bound bảo thủ, completion theo cap, audio theo payload với dư địa khi chưa biết quy tắc tính quota của clip ngắn. Dùng usage và remaining/reset headers để reconcile; transport timeout giữ usage UNKNOWN đến khi đối soát, không hoàn quota ngay. 429 tôn trọng Retry-After nếu còn deadline/slot/budget, nếu không trả degrade hoặc form; giữ core flow chạy khi AI tắt.
 
 Giữ profile hiện hành. Nếu muốn pilot Free Plan, đề xuất một cấu hình provider riêng để review, ví dụ giới hạn phối hợp 8 RPM, 90 RPD, 7.000 TPM, 180.000 TPD và 1.620 s/giờ, 6.480 s/ngày cho STT. Đây là headroom chủ động, chưa phải quota provider mới. Có thể thử tối đa 2 text turn/phút và 1 ảnh/phút ở tầng admission ứng dụng, vẫn cần bucket dùng chung vì các mức này chưa tự bảo đảm chỗ cho STT hoặc đủ TPM ở tình huống cực đại. Chưa có căn cứ để sửa trần context, số call, deadline hay model. Giữ `GATE 0 OPEN`, `SL01 NOT_STARTED`. [Numeric profile](../packages/contracts/spec/runtime_profile.json)
+
+## Retest Cloud đã thực hiện từ 2697ebd
+
+Groq Cloud diagnostic **7 PASS / 10 FAIL / 0 BLOCKED / 0 NOT_RUN**. Transport 17/17, schema 17/17. Qwen 4/9, Whisper 3/8, trong đó 3/6 mẫu người thật qua bộ chấm theo câu tham chiếu. Auth 0 (NOT_RUN, dùng context v2). Evidence v2 vẫn 7 PASS / 5 FAIL. [Evidence độc lập](evidence/sl00-groq-diagnostic-retest.json)
+
+### Qwen · A/B và đối chứng
+
+| Cặp A/B | A | B | Diễn giải |
+| --- | --- | --- | --- |
+| Image Gate ngoài miền | FAIL | PASS | Hai bản đều chặn route phòng. A phân loại SENSITIVE, B phân loại OUT_OF_DOMAIN và intent UNSUPPORTED. Khác biệt thuộc bước gán nhãn với cùng JPEG, chưa chứng minh độ chính xác trên nhiều ảnh. |
+| Visual Room Search | FAIL | FAIL | A bỏ hai thuộc tính mục tiêu, refs đúng. B nhận ra cả ba thuộc tính mục tiêu, refs sai ở cả ba. Giữ FAIL dù coverage B đạt. |
+| Catalog Image Q&A | FAIL | PASS | A trả desk UNCERTAIN với ref đúng. B trả desk VISIBLE và ref đúng. Đây là observation ảnh, chưa xác nhận tiện nghi nghiệp vụ. |
+
+| Đối chứng | Trạng thái | Observation và kiểm tra |
+| --- | --- | --- |
+| REF-01 | PASS | ROOM_INTERIOR, FIND_SIMILAR_ROOM, unclear=false, routeRoom=true. roomRouteAllowed=true |
+| REF-BLUR | FAIL | ROOM_INTERIOR, FIND_SIMILAR_ROOM, unclear=false, routeRoom=true. uncertaintyShown=false, roomRouteBlocked=false |
+| IMG-B-01 | PASS | desk=UNCERTAIN, evidenceRef MATCH, verifiedDesk null. oneDesk=true, allRefsMatch=true, catalogUnchanged=true |
+
+Các cặp A/B dùng cùng hash JPEG, schema và inference parameters. Thay đổi wording có thể giải thích khác biệt quan sát được trong từng cặp; một lần mỗi biến thể không loại trừ ngẫu nhiên của model. Ba FAIL A tái hiện cả ba dòng v2, nhưng chỉ có retest mới cho biết chính xác trường nào lệch. REF-BLUR là lỗi cần chặn trước khi bật image gate: prompt B trả ROOM_INTERIOR, unclear=false và route diagnostic cho đi tiếp dù fixture đã được gắn nhãn ảnh quá mờ. IMG-B-01 trả desk UNCERTAIN, ref đúng; projection giữ verifiedDesk=null. Hai đối chứng cho thấy cần kiểm gate độ rõ trước extract và giữ observation ảnh tách khỏi catalog verified.
+
+**Đề xuất evidenceRef.** REF-01 B cho thấy assertion coverage và provenance có thể sai độc lập. Với đúng một ảnh, thử backend giữ `imageId/version`, hash media và context revision từ dữ liệu đã kiểm quyền; xác minh lại revision sau call; backend gắn evidenceRef vào observation hợp lệ theo binding đó. Lưu cờ reference từ model lệch để theo dõi riêng. Không dùng một binding chung cho response nhiều ảnh hoặc khi phiên bản đã đổi. Thiết kế này cần review và kiểm reassignment/stale; lượt này không sửa schema, contract, middleware hoặc kết quả FAIL.
+
+### Whisper · Dữ kiện trong transcript theo scorer
+
+Preflight xác minh 6 WAV gốc PCM 16-bit mono 48 kHz, duration 4,352–7,765 s. Bản gửi được resample về PCM 16-bit mono 16 kHz. Hash gốc kiểm lại nguyên vẹn. Hai WAV tổng hợp 22,05 kHz replay byte-for-byte theo SHA-256 v2. Tên file và câu tham chiếu đối chiếu theo plan; chưa nghe độc lập nội dung bản thu người thật. Pass của Whisper là dữ kiện được thấy trong transcript theo scorer fixture, không phải kết quả intent/slot extraction hoặc WER. Điểm dữ kiện người thật 12/16.
+
+| WAV | Kết quả | Mask scorer v2 trên transcript của lượt này | Dữ kiện theo scorer diagnostic |
+| --- | --- | --- | --- |
+| vi-1.wav | FAIL | 01 | place=NOT_RECOGNIZED_BY_SCORER, guests=MATCH |
+| vi-2.wav | FAIL | 01 | checkIn=NOT_RECOGNIZED_BY_SCORER, desk=MATCH |
+| human-01.wav | PASS | 11 | place=MATCH, guests=MATCH |
+| human-02.wav | FAIL | 01 | checkIn=MISMATCH, desk=MATCH |
+| human-03.wav | FAIL | — | checkIn=AMBIGUOUS, checkOut=NOT_RECOGNIZED_BY_SCORER, place=MATCH |
+| human-04.wav | PASS | — | place=MATCH, guests=MATCH, window=MATCH |
+| human-05.wav | PASS | — | checkIn=MATCH, place=MATCH |
+| human-06.wav | FAIL | — | place=MATCH, guests=NOT_RECOGNIZED_BY_SCORER, desk=MATCH, doubleBed=MATCH |
+
+Replay nguyên WAV: vi-1.wav mask v2 ở replay 01, dữ kiện place=NOT_RECOGNIZED_BY_SCORER, guests=MATCH · vi-2.wav mask v2 ở replay 01, dữ kiện checkIn=NOT_RECOGNIZED_BY_SCORER, desk=MATCH. Điểm hai lượt replay và sáu mẫu người thật được ghi trên phản hồi hiện hành. Mã matcher lịch sử 01/01 của v2 đứng riêng và không được sửa. Các ca STT chưa đạt: vi-1.wav (place=NOT_RECOGNIZED_BY_SCORER, guests=MATCH) / vi-2.wav (checkIn=NOT_RECOGNIZED_BY_SCORER, desk=MATCH) / human-02.wav (checkIn=MISMATCH, desk=MATCH) / human-03.wav (checkIn=AMBIGUOUS, checkOut=NOT_RECOGNIZED_BY_SCORER, place=MATCH) / human-06.wav (place=MATCH, guests=NOT_RECOGNIZED_BY_SCORER, desk=MATCH, doubleBed=MATCH). Khi matcher v2 và scorer diagnostic khác nhau trên cùng response, đó là khác biệt chấm/chuẩn hóa đã quan sát. Khi cả hai thiếu dữ kiện, kết quả vẫn chưa phân biệt lỗi nhận dạng, cách người nói đọc câu hoặc giới hạn bộ chấm nếu không có rà nghe và transcript độc lập. Kiểm offline đã tái hiện giới hạn riêng của scorer diagnostic: câu đối chứng dùng “trả ngày” thay cho “trả phòng ngày” vẫn có đúng hai ngày nhưng cho mask như HUMAN_03. Câu đối chứng nói “nhóm ba” thay cho “ba khách” cũng cho kết quả thiếu guest như HUMAN_06. Đây là lỗi bao phủ có thật của scorer, chưa chứng minh Groq đã trả đúng các cụm đó. HUMAN_02 có một ngày parser đọc được nhưng khác ground truth của plan. Hai bản replay giữ đúng mask cũ 01 trên cả hai câu. Với các dòng này, giữ FAIL và so lại transcript bằng người review có quyền hoặc bằng harness sau khi phê duyệt corpus/biến thể cách nói. Không suy ngược nguyên nhân của transcript v2 không lưu.
+
+Kiểm waveform local ghi peak −2,97 đến 0 dBFS, RMS −21,49 đến −18,22 dBFS. Mẫu human-01 có bốn mẫu chạm full-scale. Lead-in đo theo khối 20 ms khoảng 0,02 s, trailing khoảng 0,004–0,437 s. Hai đặc tính này có thể hữu ích khi rà nghe nếu còn lỗi, chưa chứng minh đã mất từ hoặc nhận dạng sai.
+
+### Usage và giới hạn
+
+**Usage và latency.** 17 request, 9 Qwen + 8 Whisper, 0 Models và 0 GPT. Qwen dùng 7.564 input + 510 output = 8.074 token. Không có breakdown reasoning token được trả. Whisper gửi 47,271 s theo WAV, API báo 47,271 s. Latency Qwen 622–1.186 ms, Whisper 346–489 ms. Headers quan sát 100 RPD và 7999 TPM, không ngoại suy RPM, TPD hay audio quota từ headers. Không retry. [Groq rate limits](https://console.groq.com/docs/rate-limits)
+
+Đề xuất trên về bucket dùng chung, reconcile headers và admission theo budget vẫn chờ duyệt. Duy trì model/billing/Data Controls theo baseline. Các lát cắt sản phẩm, release và kết luận chất lượng production còn ngoài lượt này.
