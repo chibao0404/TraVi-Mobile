@@ -164,3 +164,9 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - AVD `emulator-5554`, Android 16/API 36, x86_64, Google Play Services 26.45.31 có PID, mạng Android VALIDATED. Metro 8081 đang chạy qua ADB reverse. Ổ C còn 9,63 GB. Node 24.18.0, pnpm 11.25.0, Java 21.0.10, ADB 37.0.1. EAS CLI chưa có trên PATH.
 - APK Cloud `026115f` khớp manifest và chữ ký v2. Manifest/package manager hiện có Expo Firebase Messaging service và POST_NOTIFICATIONS. Package `com.travi.ie307`, Firebase project `travi-mobile-24db8`, sender `405589337206`. Expo UUID thiếu trên app config, FCM V1/IAM/Enhanced security chưa có evidence. Đã yêu cầu anh xác minh metadata hợp lệ, không yêu cầu gửi secret.
 - Live BLOCKED ở credential/project/target. Tiếp tục fixture và chuẩn bị probe độc lập. Budget đã dùng registration 0/3, send 0/3, receipt 0/6, Groq 0. GATE 0 OPEN · SL01 NOT_STARTED.
+
+### Expo remote push · WP1
+
+- Đã triển khai màn probe Android trong SL00, dùng SDK đang khóa. Quyền được hỏi khi bấm nút, tạo channel riêng trước khi xin quyền và đăng ký. Kiểm UUID và mode Cloud trước khi gọi Expo. Listener chỉ xử lý fixture UUID, xác minh phiên và phản hồi qua backend local. UI chỉ dự kiến hiện fingerprint.
+- Typecheck mobile PASS. Expo SDK 57.0.26 gọi cùng URL đăng ký chính thức, truyền URL rõ để tránh SDK tự bật đăng ký lại token. Giữ flag pushDelivery mặc định false, không sửa lockfile/native config.
+- Chưa có Expo UUID hoặc metadata FCM V1/security. Không thử tạo phiên Firebase hay token thật lúc này. WP2 tiếp tục với guard backend, state và fixture. Budget registration 0, send 0, receipt 0, Groq 0.
