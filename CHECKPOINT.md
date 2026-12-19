@@ -1,6 +1,6 @@
 # IE307 · SL00 · GATE 0
 
-**GATE 0 OPEN · Firebase Cloud smoke PASS · Groq Cloud auth BLOCKED · SL01 NOT_STARTED.** Nhánh local main chỉ triển khai khởi tạo và kiểm tương thích SL00. Chủ dự án xác nhận GATE 0 sau khi hoàn tất các điều kiện nghiệm thu.
+**GATE 0 OPEN · Firebase Cloud smoke PASS · Groq Cloud smoke 7 PASS / 5 FAIL · SL01 NOT_STARTED.** Nhánh local main chỉ triển khai khởi tạo và kiểm tương thích SL00. Chủ dự án xác nhận GATE 0 sau khi hoàn tất các điều kiện nghiệm thu.
 
 - [SL00 compatibility và kết quả Firebase theo từng ca](docs/SL00_Compatibility.md#firebase-cloud-integration-spike--kết-quả-hiện-hành)
 - [Manifest toolchain và Android build](docs/Release_Manifest.json) · [ADR toolchain](docs/ADR-001_SL00_Toolchain.md)
@@ -21,14 +21,14 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 
 ## Groq Cloud Integration Spike
 
-- Cloud Models API trả HTTP 401 với cấu hình local. Khóa đối chứng trả 401 như mong đợi. Tổng 2 request metadata, 0 inference. GPT-OSS tool/strict, Qwen vision, Whisper STT và token/usage headers đều NOT_RUN.
+- Khóa v2 nạp trực tiếp từ file local. Models API trả HTTP 200, đủ ba model, khóa giả đối chứng trả 401. 12 request, gồm 2 metadata và 10 inference/multipart. Models 2/2 PASS, GPT-OSS 3/3 PASS, Qwen 1/4 PASS, Whisper 1/3 PASS.
 - Fixture mới 7/7, adapter 3/3, Firebase Emulator 1/1, build và mobile typecheck qua. Groq SDK 1.6.0, model IDs và contract giữ theo baseline. Source tại `3795453`.
-- Cập nhật khóa dự án trực tiếp ở file local rồi chạy lại theo [ma trận và hướng dẫn Groq](docs/SL00_Compatibility.md#groq-cloud-integration-spike--kết-quả-hiện-hành). ZDR và Free Plan do anh xác nhận. Admission theo quota provider đang chờ quyết định sau khi có usage thực tế.
+- [Ma trận Groq](docs/SL00_Compatibility.md#groq-cloud-integration-spike--kết-quả-hiện-hành) · [Evidence Cloud đã lọc](docs/evidence/sl00-groq-cloud-v2.json). ZDR và Free Plan do anh xác nhận. Header quan sát 100 request/ngày và 7.999 token/phút. Còn review quota, lỗi phân loại/trích xuất/Q&A ảnh và nhận dạng ngày/địa điểm trước khi bật inference cho app.
 
 ## Tiếp tục GATE 0
 
 1. Giải phóng dung lượng ổ C, khởi động AVD và cài APK Cloud. Chạy hai probe bằng Metro trên máy anh rồi ghi kết quả backend verify và dọn tài khoản. Công cụ trong phiên này bị policy chặn mở Metro.
 2. Dùng môi trường macOS/Xcode đã có quyền để dựng iOS Development Client và chạy probe native.
-3. Hoàn tất các điều kiện SL00 khác còn chờ trong checklist. PostgreSQL, Prisma, pg-boss, Nest health và Firebase Auth Emulator đã có bằng chứng local. Groq có bằng chứng fixture và phản hồi auth Cloud. Lưu trữ đã có bằng chứng fixture. Native picker, micro, TTS, thông báo, push thật, R2 thật, entitlement và Data Controls còn chờ theo checklist.
+3. Hoàn tất các điều kiện SL00 khác còn chờ trong checklist. PostgreSQL, Prisma, pg-boss, Nest health và Firebase Auth Emulator đã có bằng chứng local. Groq đã xác thực và chạy cả ba model. Ba ca Qwen và hai ca nội dung Whisper còn FAIL, chờ review cùng corpus có nhãn. Lưu trữ đã có bằng chứng fixture. Native picker, micro, TTS, thông báo, push thật, R2 thật, entitlement và Data Controls còn chờ theo checklist.
 
 Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementation/runtime. Chủ dự án duyệt GATE 0 trước SL01.

@@ -1,5 +1,5 @@
 {
-  "status": "SL00_GATE_0_OPEN_FIREBASE_CLOUD_SMOKE_PASSED_GROQ_AUTH_BLOCKED",
+  "status": "SL00_GATE_0_OPEN_FIREBASE_CLOUD_SMOKE_PASSED_GROQ_CLOUD_SMOKE_COMPLETED_WITH_FINDINGS",
   "baseline": "IE307 Implementation v1.0",
   "phase3FigmaVersion": "2434218251336150015",
   "commit": "3658735019b82f2b84ea159b6f6cf1ffc4a4c363",
@@ -50,10 +50,9 @@
   "restoreEvidence": null,
   "knownLimitations": [
     "iOS build requires macOS/Xcode.",
-    "Live provider entitlement, quota and Data Controls are pending.",
     "Product slices are held for SL00 owner review.",
     "The Cloud APK was built and signed. Android Emulator refused to start due to insufficient disk space. Metro local dev server start was blocked by policy, so Cloud native Firebase probes were not run.",
-    "Groq Cloud Models API rejected the configured dev credential with HTTP 401. Groq inference, live entitlement and rate-limit headers remain unverified."
+    "Groq Cloud smoke used synthetic data. Broader AI and STT quality, sustained quotas and owner-confirmed Data Controls remain separate acceptance items."
   ],
   "iosPreparation": {
     "expoConfigIntrospection": "PASSED",
@@ -109,16 +108,52 @@
   "groqCloudSpike": {
     "sourceCommit": "3795453f5f1e91fb0c5fa4ce74864d31a6e99877",
     "sdk": "1.6.0",
-    "auth": "BLOCKED_HTTP_401",
+    "auth": "PASS_HTTP_200",
     "negativeControl": "PASS_HTTP_401",
     "metadataRequests": 2,
-    "inferenceRequests": 0,
-    "gpt": "NOT_RUN",
-    "qwen": "NOT_RUN",
-    "whisper": "NOT_RUN",
+    "inferenceRequests": 10,
+    "gpt": {
+      "pass": 3,
+      "fail": 0,
+      "blocked": 0,
+      "notRun": 0,
+      "promptTokens": 1121,
+      "completionTokens": 342
+    },
+    "qwen": {
+      "pass": 1,
+      "fail": 3,
+      "blocked": 0,
+      "notRun": 0,
+      "promptTokens": 3261,
+      "completionTokens": 286
+    },
+    "whisper": {
+      "pass": 1,
+      "fail": 2,
+      "blocked": 0,
+      "notRun": 0,
+      "syntheticAudioSeconds": 6.739
+    },
     "retryAndValidationFixturePassed": 7,
     "adapterRegressionPassed": 3,
-    "headersObserved": false,
-    "dataControls": "OWNER_CONFIRMED_ONLY"
+    "headersObserved": true,
+    "dataControls": "OWNER_CONFIRMED_ONLY",
+    "startedFrom": "bfe8f799021101cac183fdb2713c77c053ff0d1c",
+    "caseResults": {
+      "pass": 7,
+      "fail": 5,
+      "blocked": 0,
+      "notRun": 0
+    },
+    "observedRateLimits": {
+      "requestsPerDay": [
+        100
+      ],
+      "tokensPerMinute": [
+        7999
+      ]
+    },
+    "evidence": "docs/evidence/sl00-groq-cloud-v2.json"
   }
 }
