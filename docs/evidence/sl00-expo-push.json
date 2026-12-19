@@ -6,7 +6,7 @@
   "nativeBuildCommit": "026115f576c2ea7cef50f9288d8c20b315d82640",
   "timestampUtc": "2026-12-19T14:18:20Z",
   "timestampVietnam": "2026-12-19T21:18:20+07:00",
-  "mode": "WAITING_FOR_TARGET_CONSENT",
+  "mode": "LIVE_AVD",
   "build": {
     "version": "0.0.1",
     "code": 1,
@@ -62,10 +62,14 @@
   },
   "runtime": {
     "devProbeMounted": "PASS",
-    "nativePermissionRead": "DENIED_TEST_REGISTRATION_BLOCKED",
+    "nativePermissionRead": "DENIED_THEN_GRANTED_CHANNEL_CREATED_BEFORE_REGISTER",
     "missingExpoIdBeforeLinkage": "REJECTED_NO_REGISTER_CALL",
     "linkedProjectResolvedByMetro": "PASS_ON_DEVICE",
-    "targetConsent": "WAITING"
+    "targetConsent": "CONFIRMED_IN_DEVICE_PROBE",
+    "tokenDigest": "0bcce1f1a5f2dc71",
+    "registrationsAt": [
+      1797700456655
+    ]
   },
   "budget": {
     "limits": {
@@ -76,8 +80,8 @@
       "sendRetry": 0
     },
     "usage": {
-      "registration": 0,
-      "send": 0,
+      "registration": 1,
+      "send": 1,
       "receipt": 0,
       "sendRetry": 0,
       "groq": 0,
@@ -87,25 +91,23 @@
   },
   "live": [
     {
+      "eventId": "2bd2a93e-2f68-4cc3-88b7-b647a1e77874",
       "scenario": "L1",
-      "state": "NOT_RUN",
-      "ticket": null,
-      "receipt": null,
-      "device": null
-    },
-    {
-      "scenario": "L2",
-      "state": "NOT_RUN",
-      "ticket": null,
-      "receipt": null,
-      "device": null
-    },
-    {
-      "scenario": "L3",
-      "state": "NOT_RUN",
-      "ticket": null,
-      "receipt": null,
-      "device": null
+      "tokenDigest": "0bcce1f1a5f2dc71",
+      "send": {
+        "at": 1797700480180,
+        "status": "TICKET_ACCEPTED",
+        "http": 200,
+        "completedAt": 1797700480721,
+        "latencyMs": 541
+      },
+      "receipt": [],
+      "observation": {
+        "phase": "received",
+        "at": 1797700481047
+      },
+      "ticketDigest": "52284f589d6f492c",
+      "nextReceiptAt": 1797701380180
     }
   ],
   "regression": {
@@ -123,8 +125,8 @@
   "acceptance": {
     "PN-01": "PASS",
     "PN-02": "BLOCKED",
-    "PN-03": "BLOCKED",
-    "PN-04": "BLOCKED",
+    "PN-03": "PASS",
+    "PN-04": "PASS",
     "PN-05": "PASS",
     "PN-06": "PASS",
     "PN-07": "BLOCKED",
@@ -143,7 +145,7 @@
   "cleanup": {
     "fixture": "PASS",
     "live": "NOT_RUN",
-    "pendingReceipt": false
+    "pendingReceipt": true
   },
   "physicalAndroid": "NOT_RUN",
   "iosNative": "NOT_RUN",

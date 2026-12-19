@@ -202,7 +202,7 @@
     ]
   },
   "expoRemotePush": {
-    "status": "WAITING_FOR_TARGET_CONSENT",
+    "status": "LIVE_AVD_VERIFICATION",
     "report": "docs/SL00_Expo_Remote_Push.md",
     "evidence": "docs/evidence/sl00-expo-push.json",
     "sourceCommit": "a8c2a68",
@@ -258,8 +258,8 @@
       "nativeRebuild": "NOT_REQUIRED_NO_NATIVE_CONFIG_CHANGE"
     },
     "usage": {
-      "registration": 0,
-      "send": 0,
+      "registration": 1,
+      "send": 1,
       "receipt": 0,
       "sendRetry": 0,
       "groq": 0,

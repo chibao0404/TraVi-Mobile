@@ -218,3 +218,8 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - WP2 build và 13/13 fixture PASS ở `a8c2a68`; test mới xác minh sender không tự lấy Expo session, standard/unknown bỏ bearer và UNAUTHORIZED chặn tiếp. Biến server-only chuẩn EXPO_ACCESS_TOKEN. FCM V1 dùng bởi Expo; backend vẫn xác minh Firebase bằng ADC Auth.
 
 - Ca denied quan sát UI chặn. Khi anh cấp lại, Android trả POST_NOTIFICATIONS granted và channel sl00-push có trước lần SDK đăng ký. Đã ghép Firebase anonymous đúng project với backend. Lần SDK registration đầu thành công; app chỉ hiện fingerprint 0bcce1f1a5f2dc71. Budget 1/3 reg, 0/3 send, 0/6 receipt. Chờ xác nhận installation.
+
+### B04.8 live · L1 send
+
+- Anh xác nhận installation fingerprint `0bcce1f1a5f2dc71` ngay trên AVD, backend ghi confirmed=true. L1 foreground event `2bd2a93e-2f68-4cc3-88b7-b647a1e77874`: Expo HTTP 200 TICKET_ACCEPTED trong 541 ms, ticket digest `52284f589d6f492c`. Sender dùng standard không bearer. Listener và journal xác nhận cùng event; khay không có bản copy của fixture. Receipt chưa đến hạn, epoch UTC ms 1797701380180.
+- Used 1/3 reg, 1/3 send, 0/6 receipt, 0 retry, 0 Groq.
