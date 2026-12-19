@@ -1,26 +1,25 @@
 # SL00 · Expo Remote Push Notification
 
-**GATE 0 OPEN · SL01 NOT_STARTED.** Đã chạy probe offline, kiểm Development Build trên AVD và xác minh Expo project. Live Android đang chờ FCM V1, xác nhận API/IAM và installation. Android vật lý, iOS native và CI không có kết quả mới.
+**GATE 0 OPEN · SL01 NOT_STARTED.** Đã chạy probe offline, kiểm Development Build trên AVD và xác minh Expo project. Live Android đang chờ xác nhận installation trên AVD. IAM mapping chưa xác minh đọc trực tiếp. Android vật lý, iOS native và CI không có kết quả mới.
 
-## Điểm tạm dừng · WAITING_FOR_OWNER_SETUP
+## B04.8 resume v1.1
 
-Chủ dự án sẽ hoàn tất Expo/EAS/FCM với trợ lý tư vấn, sau đó xác nhận để Work tiếp tục. Checkout `main` sạch tại `1aca3d7` trước khi ghi điểm dừng. Kết quả fixture, regression và ma trận PN-01–17 bên dưới giữ theo lần kiểm gần nhất.
+Chủ dự án đã xác nhận hoàn tất setup. Recovery `68960c1`; worktree lúc nhận có owner diff tại `apps/mobile/app.json`. Root app.json đã vắng. Resolved config trước/sau khớp bốn quyền Android và router plugin. Raw diff chỉ đổi Expo slug và UUID. Nguồn live đã chuẩn hóa ở `a8c2a68`.
 
-- Expo project `@johndanny/ie307-compatibility` đã liên kết. Lần đọc gần nhất ghi nhận FCM V1 chưa cấu hình cho `com.travi.ie307`, API v1 và quyền FCM của service account trong `travi-mobile-24db8` chưa xác minh. Enhanced push security ở project và tài khoản đang tắt tại thời điểm đọc.
-- Chủ dự án xác minh API v1, chọn hoặc thiết lập service account dành riêng cho FCM theo quyền đã duyệt, gán key FCM V1 cho application identifier Android và báo hoàn tất. Giữ JSON, mật khẩu và access token trong hệ thống cấu hình cục bộ.
-- Trong lúc chờ, giữ nguyên project, credentials, IAM và chi phí; ngân sách đã dùng 0 đăng ký, 0 send, 0 receipt, 0 retry và 0 Groq. Chưa có run state hay receipt pending.
-- Sau xác nhận rõ của chủ dự án, đối chiếu metadata và quyền, xác nhận installation AVD rồi chạy L1–L3 theo cap trong runbook. GATE 0 OPEN · SL01 NOT_STARTED.
+Expo metadata của project canonical xác nhận FCM V1 đã gán đúng package/Firebase project/tài khoản dịch vụ. Enhanced Push Security đang DISABLED ở project và owner account khi đọc. Expo bearer thử ở chế độ standard không sử dụng phiên EAS CLI. FCM V1 API Enabled theo xác nhận chủ dự án. IAM mapping và actual plan chưa có xác minh đọc trực tiếp.
+
+Probe Android đã thấy UUID canonical sau khi mở lại Metro project từ Dev Launcher. Verifier loopback 8091 và journal riêng đang chạy. Đã thử quyền OS denied, màn báo chưa cấp quyền và chưa gọi SDK đăng ký. Chờ anh khôi phục quyền, đăng ký chủ động và xác nhận fingerprint trên chính AVD trước L1.
 
 ## WP0 · Cấu hình và target
 
 | Mục | Kết quả hiện hành |
 | --- | --- |
 | Checkout | Recovery main tại `6dc772b`. Mobile probe `cf0bf26`, sender/verifier `a95a361`, cleanup/admission `543fd0d`, Expo linkage `0d636a0` và credential checkpoint `7bf37a4`. Node 24.18.0, pnpm 11.25.0, Java 21.0.10, ADB 37.0.1 và EAS CLI 28.5.0. |
-| Expo | Expo SDK 57.0.34, expo-notifications 57.0.26, expo-constants 57.0.25. Chủ dự án link `@johndanny/ie307-compatibility`. EAS CLI project info và Metro manifest khớp UUID `d1fba001-62f1-40a4-ba62-ec4c5d65fa96`. |
+| Expo | Expo SDK 57.0.34, expo-notifications 57.0.26, expo-constants 57.0.25. Chủ dự án link canonical `@johndanny/travi-mobile` theo v1.1. EAS CLI project info và Metro manifest khớp UUID `e2fce4f4-5631-4f26-b287-7805075cbe9b`. |
 | APK | Cloud Development Client 0.0.1 (1), native source `026115f`, x86_64, target API 36, v2 verified. SHA-256 `ac7cee701cace2ce5fbbca9133c24973f53f974888c931100b603bf849d21c4b`. Đọc trực tiếp resources xác nhận project `travi-mobile-24db8` và sender `405589337206`. Android package và iOS bundle `com.travi.ie307`. Expo Firebase Messaging service và POST_NOTIFICATIONS có trong bản đã cài. |
 | AVD | Travi_Android, `emulator-5554`, `sdk_gphone64_x86_64`, Android 16/API 36. GMS 26.45.31 có tiến trình, Android network VALIDATED. Metro 8081 chạy và đã reverse. Ổ C trống 9,63 GB lúc recovery. |
-| FCM và bảo mật | Metadata Expo kiểm chỉ đọc trả 0 Android credential record, FCM V1 chưa cấu hình. Enhanced push security ở cả project và account đang tắt. Chờ API v1/IAM và key FCM. Chưa mở live run. |
-| Phạm vi build | Config repo thêm owner và `extra.eas.projectId`. Quyền Android do CLI ghi trùng với plugins và APK đã cài nên app config chỉ giữ metadata linkage. ABI, native stack, lockfile và profile giữ nguyên. |
+| FCM và bảo mật | Metadata Expo kiểm chỉ đọc trả đúng 1 Android credential record, đã gán FCM V1 đúng Firebase và dedicated account. Enhanced Push Security tắt ở project và account. API v1 Enabled theo owner. IAM mapping đọc trực tiếp còn thiếu. |
+| Phạm vi build | Repo giữ owner, cập nhật slug và `extra.eas.projectId`. Các quyền Android/router do CLI ghi trùng với giá trị sau resolve của plugins, nên raw config giữ diff linkage tối thiểu. ABI, native stack, lockfile và profile giữ nguyên. |
 
 ## WP1–WP3 · Probe và quy trình live
 
@@ -38,14 +37,14 @@ Thành phần backend là tiến trình loopback riêng trên 8091. Verifier ki�
 
 ### Chuẩn bị của chủ dự án
 
-1. Mở [Android Credentials của project](https://expo.dev/accounts/johndanny/projects/ie307-compatibility/credentials). Chọn Android, `com.travi.ie307`, **Service credentials → FCM V1 service account key**. Xác minh credential thuộc đúng project/sender hiện hành. Nếu trống, chủ dự án duyệt một service account riêng cho FCM và upload JSON trực tiếp vào Expo sau khi kiểm đúng quyền. Giữ JSON ngoài repo. [Expo FCM V1](https://docs.expo.dev/push-notifications/fcm-credentials/)
+1. Mở [Android Credentials của project](https://expo.dev/accounts/johndanny/projects/travi-mobile/credentials). Chọn Android, `com.travi.ie307`, **Service credentials → FCM V1 service account key**. Xác minh credential thuộc đúng project/sender hiện hành. Nếu trống, chủ dự án duyệt một service account riêng cho FCM và upload JSON trực tiếp vào Expo sau khi kiểm đúng quyền. Giữ JSON ngoài repo. [Expo FCM V1](https://docs.expo.dev/push-notifications/fcm-credentials/)
    Trên dashboard của project mới, wizard **Add application identifier** yêu cầu keystore. Dùng menu FCM riêng từ `apps/mobile`: `npx eas-cli@28.5.0 credentials -p android` → **development → Google Service Account → Manage your Google Service Account Key for Push Notifications (FCM V1) → Set up a Google Service Account Key for Push Notifications (FCM V1)**. Menu này gán credential cho application identifier và không chạy EAS Build.
 2. Trong [Firebase Cloud Messaging settings](https://console.firebase.google.com/project/travi-mobile-24db8/settings/cloudmessaging), kiểm API v1. Xác nhận trạng thái Enhanced push security của Expo. Nếu bật, cấu hình access token đúng quyền vào môi trường **backend local**. [Expo push security](https://docs.expo.dev/push-notifications/sending-notifications/#additional-security)
 3. Sau khi xác minh credential và xác nhận target, reload Development Build để nhận manifest mới. Nếu lệnh reload/Metro bị policy chặn, dùng giao diện Dev Menu **Reload** và PowerShell Metro hiện có trên máy chủ dự án. Không cần EAS cloud build cho APK đang khớp.
 
 ### Runbook sau khi các điều kiện trên đạt
 
-Từ root repo, dùng PowerShell 7. ADC vẫn dùng file Firebase Admin local đã duyệt. Mã ghép cặp do operator giữ cục bộ và nhập trực tiếp vào app, tối thiểu 16 ký tự A–Z, a–z, 0–9, dấu gạch hoặc underscore. Với Enhanced security dùng `enhanced` và nạp `SL00_PUSH_ACCESS_TOKEN` qua secret store local. Với chế độ thường dùng `standard`.
+Từ root repo, dùng PowerShell 7. ADC vẫn dùng file Firebase Admin local đã duyệt. Mã ghép cặp do operator giữ cục bộ và nhập trực tiếp vào app, tối thiểu 16 ký tự A–Z, a–z, 0–9, dấu gạch hoặc underscore. Với Enhanced security dùng `enhanced` và nạp `EXPO_ACCESS_TOKEN` qua secret store local. Với chế độ thường dùng `standard`.
 
 ```powershell
 adb -s emulator-5554 reverse tcp:8091 tcp:8091
@@ -76,8 +75,8 @@ Nếu L1 thiếu observation, ticket có lỗi, outcome UNKNOWN hoặc target sa
 | ID | Mode | Trạng thái | Actual |
 | --- | --- | --- | --- |
 | PN-01 | INSPECTION | PASS | Source, lock, signed APK, sender, JS diagnostic trên dev client, GMS, ABI và kết nối kiểm trực tiếp. |
-| PN-02 | INSPECTION | BLOCKED | Owner/UUID và Firebase sender đã đối chiếu. Standard security đã được xác minh. Chờ FCM V1, API enablement và IAM. |
-| PN-03 | LIVE/native | BLOCKED | Đọc OS permission granted được trên AVD. Ca denied → recovery → channel trước đăng ký chưa chạy. |
+| PN-02 | INSPECTION | BLOCKED | Owner/UUID và Firebase sender đã đối chiếu. FCM V1 và security mode đã đối chiếu; API Enabled do owner xác nhận. IAM mapping còn thiếu bằng chứng đọc riêng. |
+| PN-03 | LIVE/native | BLOCKED | OS denied đã chạy và app chặn đăng ký. Chờ owner cấp lại quyền và chứng minh channel. |
 | PN-04 | LIVE | BLOCKED | Chưa gọi đăng ký qua Expo, chưa có fingerprint hoặc consent target. |
 | PN-05 | FIXTURE | PASS | Thiếu/sai project ID, sai token, lỗi mạng và hạn permit có kiểm. AVD đã hiện lỗi thiếu Expo ID trước linkage. |
 | PN-06 | FIXTURE | PASS | Sender backend-only, một recipient, generic payload, cap bytes. Loopback từ chối UID/mã ghép cặp sai, không có route send. |
@@ -95,7 +94,7 @@ Nếu L1 thiếu observation, ticket có lỗi, outcome UNKNOWN hoặc target sa
 
 ## WP5 · Regression, bằng chứng và delta v1.1
 
-- `pnpm build`, `pnpm check:mobile`, `node --test apps/api/sl00.adapters.test.mjs apps/api/sl00.firebase-native-binding.test.mjs apps/api/sl00.push.test.mjs`. Suite 17/17 gồm 12 Expo fixture, 3 adapter fixture và 2 Firebase native binding mock.
+- `pnpm build`, `pnpm check:mobile`, `node --test apps/api/sl00.adapters.test.mjs apps/api/sl00.firebase-native-binding.test.mjs apps/api/sl00.push.test.mjs`. Suite 18/18 gồm 13 Expo fixture, 3 adapter fixture và 2 Firebase native binding mock.
 - Firebase CLI cache `emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json "node --test apps/api/sl00.firebase.test.mjs"` PASS 1/1. Giữ tách Firebase Emulator và Cloud. Không chạy lại Auth Cloud/Groq/R2, DB hoặc Android 14 probe đã chốt.
 - `expo export --platform android --dev` PASS, scan marker chính của credentials trong bundle và Git diff PASS, gồm kiểm bundle thật có probe. App config owner link không đưa Expo access token hoặc FCM key vào app. [Evidence đã lọc](evidence/sl00-expo-push.json) · [Manifest](Release_Manifest.json) · [Checkpoint](../CHECKPOINT.md).
 - Delta đề xuất cho Implementation v1.1: ghi mapping Expo owner/UUID ↔ Firebase sender ↔ Android package, cách phân biệt ticket/receipt/quan sát thiết bị, guard UNKNOWN, quy trình proof warm/cold và cleanup. Chờ live trước khi chốt các delta. Binding version/lease, inbox, deep link sản phẩm, outbox production thuộc SL01/SL09.
