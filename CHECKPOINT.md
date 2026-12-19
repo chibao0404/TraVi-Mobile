@@ -170,3 +170,9 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - Đã triển khai màn probe Android trong SL00, dùng SDK đang khóa. Quyền được hỏi khi bấm nút, tạo channel riêng trước khi xin quyền và đăng ký. Kiểm UUID và mode Cloud trước khi gọi Expo. Listener chỉ xử lý fixture UUID, xác minh phiên và phản hồi qua backend local. UI chỉ dự kiến hiện fingerprint.
 - Typecheck mobile PASS. Expo SDK 57.0.26 gọi cùng URL đăng ký chính thức, truyền URL rõ để tránh SDK tự bật đăng ký lại token. Giữ flag pushDelivery mặc định false, không sửa lockfile/native config.
 - Chưa có Expo UUID hoặc metadata FCM V1/security. Không thử tạo phiên Firebase hay token thật lúc này. WP2 tiếp tục với guard backend, state và fixture. Budget registration 0, send 0, receipt 0, Groq 0.
+
+### Expo remote push · WP2 và admission WP3
+
+- Thêm sender/receipt transport riêng, verifier Firebase loopback 8091, ghép một UID bằng mã local, xác nhận fingerprint trên thiết bị trước khi mở quyền gửi từ terminal. Không có route gửi HTTP. Run ID cố định, journal private ghi reservation và kết quả; resume chỉ receipt. Cap 3 SDK registration, 3 send, 6 receipt, 0 retry send.
+- Build, typecheck và test Expo fixture 12/12 PASS, gồm HTTP/item validation, UNKNOWN, quota, delayed receipt, stale owner/target, duplicate race và resume. Test fixture không gọi Expo/FCM. Giữ lockfile/app ID và profile.
+- Anh đã xác nhận tài khoản Expo mới `johndanny`. Đã gửi thao tác owner `project:init` cho slug hiện có. Chưa có bằng chứng UUID, credential hoặc xác nhận installation. Budget thực 0 registration, 0 send, 0 receipt, 0 Groq. Tiếp theo ma trận WP4 và regression WP5; chờ cấu hình owner song song.

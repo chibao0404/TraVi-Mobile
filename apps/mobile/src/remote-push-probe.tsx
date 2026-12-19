@@ -184,6 +184,7 @@ export function RemotePushProbe() {
       setStatus("Đăng ký Expo chưa thành công. Kiểm kết nối, FCM và thử lại có giới hạn.");
     } finally {
       clearTimeout(deadline);
+      await request("abandon", {}, user).catch(() => undefined);
     }
   }
 
@@ -192,20 +193,24 @@ export function RemotePushProbe() {
     const pendingUid = await SecureStore.getItemAsync(sessionKey);
     const user = auth.currentUser;
     if (pendingUid && user?.uid !== pendingUid) return setStatus("Phiên test không còn đăng nhập. Cần rà cleanup cục bộ.");
+    const ownedEvents = new Set(displayedEvents.current);
     if (pendingUid && user) {
       const cleared = await request("clear", {}, user);
       if (cleared?.cleared !== true) return setStatus("Backend chưa xác nhận dọn phiên. Kiểm kết nối.");
+      if (Array.isArray(cleared.eventIds)) for (const id of cleared.eventIds) if (typeof id === "string") ownedEvents.add(id);
       await deleteUser(user);
       await SecureStore.deleteItemAsync(sessionKey);
     }
     const tray = await Notifications.getPresentedNotificationsAsync();
     for (const note of tray) {
-      if (pushFixtureEvent(note.request.content.data)) managedNotifications.current.add(note.request.identifier);
+      const eventId = pushFixtureEvent(note.request.content.data);
+      if (eventId && ownedEvents.has(eventId)) managedNotifications.current.add(note.request.identifier);
     }
     for (const id of managedNotifications.current) await Notifications.dismissNotificationAsync(id);
     managedNotifications.current.clear();
     const last = Notifications.getLastNotificationResponse();
-    if (last && pushFixtureEvent(last.notification.request.content.data)) Notifications.clearLastNotificationResponse();
+    const lastId = pushFixtureEvent(last?.notification.request.content.data);
+    if (lastId && ownedEvents.has(lastId)) Notifications.clearLastNotificationResponse();
     displayedEvents.current.clear();
     userRef.current = null;
     setListening(false);
