@@ -91,6 +91,13 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 - Whisper human-02 và human-03 NOT_RUN vì chưa có thao tác gửi và rà cùng phiên local. Không dùng request dư để gọi ca khác.
 - Giữ evidence Cloud lịch sử. Catalog candidate/human-06 ngoài lượt này. GATE 0 OPEN · SL01 NOT_STARTED. Lượt đã kết thúc và không dùng lại ngân sách dư.
 
+## Whisper · Phiên tiếp nối của cùng lượt đã duyệt
+
+- **WAITING_FOR_USER.** Runner `80f3c58` mở trang loopback. Đã kiểm HTTP 200, no-store, đúng human-02/human-03 và thử nút gửi/chấm với dữ liệu giả. 0 request của phần tiếp nối tại thời điểm mở trang.
+- Giai đoạn offline dùng 0 request Cloud. Lượt Cloud trước có 3 Qwen PASS và cả hai Whisper NOT_RUN. Catalog candidate và human-06 vẫn chưa kiểm Cloud. Evidence lượt trước giữ nguyên.
+- Đã khóa human-02 nhận 25/06, năm chưa nêu, cần bàn làm việc. Human-03 Đà Nẵng, nhận 07/08, trả 09/08, năm chưa nêu. Hash gốc và payload WAV chuẩn hóa khớp khóa. Tối đa hai Whisper mới trong cùng phạm vi 5. Không gọi Qwen, GPT, metadata auth hoặc retry.
+- Chờ anh gửi và chấm từng mẫu trên trang. Capability và transcript không nằm trong checkpoint, Git hay journal. Phiên local tự đóng sau tối đa 60 phút.
+
 ## Tiếp tục GATE 0
 
 1. Giải phóng dung lượng ổ C, khởi động AVD và cài APK Cloud. Chạy hai probe bằng Metro trên máy anh rồi ghi kết quả backend verify và dọn tài khoản. Công cụ trong phiên này bị policy chặn mở Metro.

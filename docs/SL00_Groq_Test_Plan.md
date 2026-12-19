@@ -102,3 +102,9 @@ Groq Cloud diagnostic **7 PASS / 10 FAIL / 0 BLOCKED / 0 NOT_RUN**. Qwen 4/9, Wh
 ### Kết quả lần chạy đã phê duyệt
 
 3/5 request. 3 Qwen, 0 Whisper. Qwen 3/3 PASS, Whisper 0/2 PASS và 2 NOT_RUN. [Evidence](evidence/sl00-approved-cloud-run.json) · [Chi tiết](SL00_Groq_Offline_Hardening.md#lượt-cloud-được-duyệt-sau-offline-hardening). Không dùng lại ngân sách đã đóng.
+
+### Phiên tiếp nối Whisper · human-02 và human-03
+
+Giai đoạn offline dùng **0 request Cloud**. Lượt Cloud trước dùng **3 Qwen, 3/3 PASS** và cả hai Whisper NOT_RUN. Catalog candidate và human-06 vẫn chưa kiểm Cloud. Hai lượt Whisper đã được duyệt còn lại thuộc phiên tiếp nối. Trần cộng dồn là 5, không có Qwen, GPT, metadata auth hay retry trong phiên này.
+
+Runner `node apps/api/sl00-offline/approved-cloud.mjs --resume-whisper` kiểm ba Qwen PASS trong evidence trước, hai Whisper NOT_RUN, đúng expected và hash trong khóa đã ghim, rồi mở trang chỉ trên 127.0.0.1. Dùng URL thực in ra sau `LOCAL_REVIEW`, giữ terminal chạy và chờ `WAITING_FOR_USER`. Journal nối tiếp ở `%TEMP%/ie307-approved-whisper-continuation.jsonl` được tạo độc quyền để chặn chạy lại ngoài ý muốn. Nếu journal đã tồn tại, kiểm phiên và số lượt đã dùng trước khi có thao tác khác. Capability không ghi vào journal hoặc Git.
