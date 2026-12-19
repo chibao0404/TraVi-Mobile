@@ -93,10 +93,9 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 
 ## Whisper · Phiên tiếp nối của cùng lượt đã duyệt
 
-- **WAITING_FOR_USER.** Runner `80f3c58` mở trang loopback. Đã kiểm HTTP 200, no-store, đúng human-02/human-03 và thử nút gửi/chấm với dữ liệu giả. 0 request của phần tiếp nối tại thời điểm mở trang.
-- Giai đoạn offline dùng 0 request Cloud. Lượt Cloud trước có 3 Qwen PASS và cả hai Whisper NOT_RUN. Catalog candidate và human-06 vẫn chưa kiểm Cloud. Evidence lượt trước giữ nguyên.
-- Đã khóa human-02 nhận 25/06, năm chưa nêu, cần bàn làm việc. Human-03 Đà Nẵng, nhận 07/08, trả 09/08, năm chưa nêu. Hash gốc và payload WAV chuẩn hóa khớp khóa. Tối đa hai Whisper mới trong cùng phạm vi 5. Không gọi Qwen, GPT, metadata auth hoặc retry.
-- Chờ anh gửi và chấm từng mẫu trên trang. Capability và transcript không nằm trong checkpoint, Git hay journal. Phiên local tự đóng sau tối đa 60 phút.
+- **Đã đóng phiên.** 2 request Whisper. Tổng lượt được duyệt 5/5.
+- Giai đoạn offline 0 request Cloud. Lượt Cloud trước 3/3 Qwen PASS, Whisper khi đó NOT_RUN. Catalog candidate và human-06 vẫn chưa kiểm Cloud.
+- [Evidence nối tiếp](docs/evidence/sl00-approved-whisper-continuation.json) · [Báo cáo](docs/SL00_Groq_Offline_Hardening.md#kết-quả-phiên-tiếp-nối-whisper). GATE 0 OPEN · SL01 NOT_STARTED.
 
 ## Tiếp tục GATE 0
 

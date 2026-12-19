@@ -103,3 +103,19 @@ Kiểm hồi quy trong lượt này qua 48/48 ca offline. Trang review được 
 Giai đoạn offline dùng **0 request Cloud**. Lượt Cloud trước dùng 3 request Qwen, **3/3 PASS**. Whisper khi đó NOT_RUN. Catalog candidate và human-06 vẫn chưa kiểm Cloud. Evidence của lượt đó giữ nguyên.
 
 Đã kiểm HTTP 200 và Cache-Control no-store cho trang loopback thật. Kiểm nút gửi, khóa phiên và ghi lựa chọn bằng dữ liệu giả. Ở thời điểm mở, tiến trình ở **WAITING_FOR_USER**, chưa gửi bản thu. Runner chỉ mở human-02 và human-03 theo hash/reference đã khóa. Tiến trình chốt riêng theo dõi journal đã lọc và ghi evidence, báo cáo cùng checkpoint khi phiên đóng.
+
+## Kết quả phiên tiếp nối Whisper
+
+Giai đoạn offline: 0 request Cloud. Lượt Cloud trước: 3 Qwen, 3/3 PASS; Whisper chưa chạy. Phiên tiếp nối chỉ có 2 lượt Whisper, tổng 5/5. Catalog candidate và human-06 vẫn chưa kiểm Cloud.
+
+| Mẫu | Kết quả | Scorer | Rà thủ công | Phân loại |
+| --- | --- | --- | --- | --- |
+| human-02 | PASS | checkIn=MATCH, desk=MATCH | Khớp dữ kiện | Scorer và người rà cùng khớp |
+| human-03 | FAIL | place=MATCH, checkIn=AMBIGUOUS, checkOut=MISSING | Khớp dữ kiện | Người rà xác nhận transcript khớp nhưng scorer không khớp |
+
+Reference khóa: human-02 nhận 25/06, năm chưa nêu, cần bàn làm việc; human-03 Đà Nẵng, nhận 07/08, trả 09/08, năm chưa nêu.
+Scorer và xác nhận thủ công được ghi riêng. Transcript không vào Git, log hay evidence. [Evidence nối tiếp](evidence/sl00-approved-whisper-continuation.json) · [Evidence lượt trước](evidence/sl00-approved-cloud-run.json).
+
+human-03 giữ FAIL của scorer. Người rà xác nhận transcript khớp dữ kiện, còn scorer trả check-in AMBIGUOUS và check-out MISSING. Đây là chênh lệch ở scorer theo xác nhận thủ công. Transcript thô đã bỏ nên chưa xác định được biểu thức hoặc cách viết cụ thể gây lệch.
+
+GATE 0 OPEN · SL01 NOT_STARTED.

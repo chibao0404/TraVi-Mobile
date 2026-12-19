@@ -20,7 +20,7 @@ const readJournal = async () => {
   // The live writer may be between writes. Only process complete newline-delimited records.
   return content.split(/\r?\n/u).slice(0, -1).filter(Boolean).map(line => JSON.parse(line));
 };
-const filterObject = (obj, predicate) => Object.fromEntries(Object.entries(obj ?? {}).filter(predicate));
+const filterObject = (obj, predicate) => Object.fromEntries(Object.entries(obj ?? {}).filter(([key, value]) => predicate(key, value)));
 const safeResult = (row) => {
   const scorerFields = filterObject(row?.scorerFields, (key, value) =>
     ["place", "checkIn", "checkOut", "desk"].includes(key) && scores.has(value));
@@ -95,8 +95,7 @@ async function finish(rows, done) {
   const report = repo("docs/SL00_Groq_Offline_Hardening.md");
   const text = await readFile(report, "utf8");
   const title = "## Kết quả phiên tiếp nối Whisper";
-  if (!text.includes(title)) {
-    await atomically(report, text.trimEnd() + "\n\n" + [
+  const section = [
       title, "",
       "Giai đoạn offline: 0 request Cloud. Lượt Cloud trước: 3 Qwen, 3/3 PASS; Whisper chưa chạy. Phiên tiếp nối chỉ có " +
         dispatched.length + " lượt Whisper, tổng " + done.cumulativeRequests + "/5. Catalog candidate và human-06 vẫn chưa kiểm Cloud.",
@@ -104,8 +103,11 @@ async function finish(rows, done) {
       "Reference khóa: human-02 nhận 25/06, năm chưa nêu, cần bàn làm việc; human-03 Đà Nẵng, nhận 07/08, trả 09/08, năm chưa nêu.",
       "Scorer và xác nhận thủ công được ghi riêng. Transcript không vào Git, log hay evidence. [Evidence nối tiếp](evidence/sl00-approved-whisper-continuation.json) · [Evidence lượt trước](evidence/sl00-approved-cloud-run.json).",
       "", "GATE 0 OPEN · SL01 NOT_STARTED.", "",
-    ].join("\n"));
-  }
+    ].join("\n");
+  const reportStart = text.indexOf(title + "\n");
+  const reportEnd = reportStart < 0 ? -1 : text.indexOf("\n## ", reportStart + title.length);
+  const base = reportStart < 0 ? text : text.slice(0, reportStart);
+  await atomically(report, base.trimEnd() + "\n\n" + section + (reportEnd < 0 ? "" : text.slice(reportEnd)));
   console.log("CONTINUATION_RECORDED " + JSON.stringify({ cumulativeRequests: results.cumulativeRequests, cases }));
 }
 if (process.argv.length !== 3 || process.argv[2] !== "--watch") {
