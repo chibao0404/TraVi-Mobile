@@ -16,19 +16,19 @@ APK Cloud 0.0.1 (1), package `com.travi.ie307`, x86_64, API mục tiêu 36, sour
 | AN-06 | PASS | Android system photo picker mở mà không yêu cầu quyền thư viện toàn phần. Back báo đã hủy. Chọn duy nhất fixture REF-01 và preview tải 1536×864. |
 | AN-07 | PASS | Từ chối camera, UI mở đường App info → Permissions → Camera. Cấp lại, kiểm hủy và chụp bằng camera giả lập, preview tải 1440×1920. |
 | AN-08 | NOT_RUN | Đã kiểm denial của mic. Phiên ghi, dừng, phát lại và xác nhận nghe đang chờ thao tác cùng chủ dự án. |
-| AN-09 | PASS | Sau khi sửa cleanup, chạy lại picker và camera. Mỗi lượt xóa 1 file cache và đọc lại vắng mặt. SHA-256 file nguồn trên AVD giữ nguyên. Một bản cache do phiên lỗi tạo được đối chiếu SHA-256 và dọn riêng. Phần cleanup audio chưa chạy. |
+| AN-09 | NOT_RUN | Sau khi sửa cleanup, chạy lại picker và camera. Mỗi lượt xóa 1 file cache và đọc lại vắng mặt. SHA-256 file nguồn trên AVD giữ nguyên. Một bản cache do phiên lỗi tạo được đối chiếu SHA-256 và dọn riêng. Phần cleanup audio chưa chạy. |
 | AN-10 | PASS | Ghi và đọc sentinel riêng qua SecureStore, force-stop và mở lại app qua dev client, PID đổi 2617 → 6452. Đọc lại đúng sau relaunch, sau đó xóa và đọc lại vắng mặt. |
 | AN-11 | NOT_RUN | SDK liệt kê 11 giọng vi-VN. Phát và Stop với xác nhận nghe đang chờ chủ dự án. |
 | AN-12 | NOT_RUN | Đã từ chối rồi cấp lại thông báo. Lập lịch khi app foreground, UI hierarchy của khay hệ thống có đúng tiêu đề và nội dung. Xác nhận hiển thị từ chủ dự án còn chờ. Background và remote push NOT_RUN. |
-| AN-13 | PASS | Camera, mic và notification báo thiếu quyền và hướng Settings hoặc Retry. Đã kiểm recovery camera/notification. Bỏ reverse 8090 làm UI báo đúng lỗi kết nối. Gắn lại reverse, probe về HTTP 401 như dự kiến khi thiếu token. Recovery mic còn chờ. |
+| AN-13 | NOT_RUN | Camera, mic và notification báo thiếu quyền và hướng Settings hoặc Retry. Đã kiểm recovery camera/notification. Bỏ reverse 8090 làm UI báo đúng lỗi kết nối. Gắn lại reverse, probe về HTTP 401 như dự kiến khi thiếu token. Recovery mic còn chờ. |
 | AN-14 | PASS | Typecheck mobile, build API/worker, test binding 2/2, Firebase Auth Emulator fixture 1/1, kiểm diff và lockfile. Ghi các mức build, launcher, JS và native tách biệt. |
 
 ## Thay đổi và lệnh đã chạy
 
 - `807638a` bổ sung probe Android, so khớp định danh phiên ở verifier và thêm test project/UID/provider. `27c2c40` sửa lỗi dọn ảnh khi audio player chưa có nguồn. Nguyên nhân đã đối chiếu với `replace(null)` yêu cầu nguồn không-null ở Expo Audio Android.
-- `pnpm build`, `pnpm check:mobile`, `node --test apps/api/sl00.firebase-native-binding.test.mjs` và Firebase CLI cache `emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json "node --test apps/api/sl00.firebase.test.mjs"` đã qua. Android Hermes export ở source `807638a` qua độc lập và không dùng làm bằng chứng runtime.
+- `pnpm build`, `pnpm check:mobile`, `node --test apps/api/sl00.firebase-native-binding.test.mjs` và Firebase CLI cache `emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json "node --test apps/api/sl00.firebase.test.mjs"` đã qua. Android Hermes export qua ở cả `807638a` và `27c2c40` như kiểm tra bundle độc lập.
 - `adb -s emulator-5554 install -r <APK Cloud>`, `adb reverse`, deep link dev client, `dumpsys activity`, `uiautomator dump` và SHA-256 đối chiếu trực tiếp trên target. Không tái build APK vì native config, dependencies và ABI khớp. Không gỡ hoặc clear dữ liệu app.
-- Hai tài khoản test đã được SDK xóa. Sentinel đã xóa. Không lưu khóa, mật khẩu, token, ảnh chụp hoặc audio vào evidence. Không gửi media ra ngoài.
+- Hai tài khoản test đã được SDK xóa. Sentinel và bản fixture staging của lượt chạy đã xóa. Không lưu khóa, mật khẩu, token, ảnh chụp hoặc audio vào evidence. Không gửi media ra ngoài.
 
 ## Thao tác để chốt phần nghe và nhìn
 
