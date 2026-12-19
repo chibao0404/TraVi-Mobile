@@ -108,7 +108,19 @@
         "before": "VERY_QUIET_PLAYBACK_AT_LOW_INPUT_LEVEL",
         "adjustment": "OWNER_RAISED_WINDOWS_INPUT_LEVEL",
         "after": "OWNER_REPORTS_NORMAL_WINDOWS_TEST_PLAYBACK",
-        "newAndroidRecordingAfterAdjustment": "NOT_RUN"
+        "newAndroidRecordingAfterAdjustment": "DECODED_AND_PLAYBACK_TRACK_OBSERVED"
+      },
+      "retest": {
+        "durationSeconds": 3.23,
+        "bytes": 42124,
+        "codec": "AAC LC",
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "rmsDbfs": -44.11,
+        "peakDbfs": -5.61,
+        "rmsIncreaseDb": 20.49,
+        "ownerHearing": "NOT_RUN_CONFIRMATION_PENDING",
+        "cleanup": "WAITING_FOR_OWNER_REVIEW"
       }
     },
     "secureStore": {
@@ -129,7 +141,9 @@
         "windowsOutputIdlePeak": 0,
         "windowsOutputTtsPeak": 0.010315,
         "ownerAudibilityAndStop": "FAIL_NO_AUDIBLE_SPEECH_AFTER_VOICE_CHANGE",
-        "ownerAudibleStop": "NOT_RUN_NO_AUDIBLE_START"
+        "ownerAudibleStop": "NOT_RUN_NO_AUDIBLE_START",
+        "androidMediaVolumeAfterOwnerAdjustment": "15/15",
+        "ownerHearingAtAdjustedMediaVolume": "NOT_RUN_CONFIRMATION_PENDING"
       },
       "followUp": "WAITING_FOR_OWNER_TEST_WITH_ANDROID_MEDIA_VOLUME_ADJUSTMENT"
     },

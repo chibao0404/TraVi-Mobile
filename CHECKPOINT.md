@@ -148,3 +148,5 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - Anh xác nhận bản TTS đã chỉnh vẫn chưa nghe được. AN-11 giữ FAIL. Hiện chỉ xác minh có tín hiệu đầu ra và trạng thái dừng SDK. Cần thử với Media volume của AVD cao hơn mức đo 5/15.
 - Anh xác nhận đoạn kiểm thử input của Windows trước chỉnh rất nhỏ, sau khi anh tăng input thì nghe bình thường. Cache audio trên AVD hiện trống. AN-08 giữ FAIL của lượt Android trước và chờ clip Android mới để kiểm sau đổi mức input.
 - AVD và Metro vẫn hoạt động. Giữ evidence lượt trước, không gọi Groq. GATE 0 OPEN · SL01 NOT_STARTED.
+
+- Retest thiết bị sau chỉnh input: clip Android mới 3,23 s, AAC mono 44,1 kHz, 42.124 byte, RMS −44,11 dBFS (+20,49 dB so với clip trước). Android có AudioTrack phát. Media volume AVD đã lên 15/15. Chờ anh xác nhận nghe clip mới và TTS; sau đó dọn clip mới qua app.

@@ -15,10 +15,10 @@ APK Cloud 0.0.1 (1), package `com.travi.ie307`, x86_64, API mục tiêu 36, sour
 | AN-05 | PASS | Hai ca tạo 2 và xóa 2 tài khoản qua SDK. Client hết phiên test. Bằng chứng sign-out ở phạm vi client session. |
 | AN-06 | PASS | Android system photo picker mở mà không yêu cầu quyền thư viện toàn phần. Back báo đã hủy. Chọn duy nhất fixture REF-01 và preview tải 1536×864. |
 | AN-07 | PASS | Từ chối camera, UI mở đường App info → Permissions → Camera. Cấp lại, kiểm hủy và chụp bằng camera giả lập, preview tải 1440×1920. |
-| AN-08 | FAIL | Chạy ghi, dừng và phát lại trong app. Chủ dự án không nghe được. Clip AAC mono dài 7,02 s, 91.678 byte, RMS khoảng −64,59 dBFS. Android ghi nhận AudioTrack phát. Anh đã tăng input Windows và nghe đoạn kiểm thử của Windows bình thường. Chưa ghi lại clip trong Android sau thay đổi. |
+| AN-08 | FAIL | Chạy ghi, dừng và phát lại trong app. Chủ dự án không nghe được. Clip AAC mono dài 7,02 s, 91.678 byte, RMS khoảng −64,59 dBFS. Android ghi nhận AudioTrack phát. Anh đã tăng input Windows và nghe đoạn kiểm thử của Windows bình thường. Clip Android mới dài 3,23 s, RMS −44,11 dBFS, cao hơn 20,49 dB. Android ghi nhận luồng phát. Chờ anh xác nhận nghe rõ. |
 | AN-09 | PASS | Sau khi sửa cleanup, chạy lại picker và camera. Mỗi lượt xóa 1 file cache và đọc lại vắng mặt. SHA-256 file nguồn trên AVD giữ nguyên. Một bản cache do phiên lỗi tạo được đối chiếu SHA-256 và dọn riêng. Đã dọn thêm 1 clip bằng nút trong app và xác nhận thư mục cache audio không còn file. Không đưa audio vào Git hay evidence. |
 | AN-10 | PASS | Ghi và đọc sentinel riêng qua SecureStore, force-stop và mở lại app qua dev client, PID đổi 2617 → 6452. Đọc lại đúng sau relaunch, sau đó xóa và đọc lại vắng mặt. |
-| AN-11 | FAIL | Chủ dự án không nghe được lần đầu. Bản chỉnh chọn đích danh giọng Việt, Android tạo Speech AudioTrack, Windows đo được tín hiệu và SDK báo đã ngừng sau Stop. Anh thử bản chỉnh vẫn chưa nghe. Chưa kiểm Stop bằng tai. Chờ thử sau khi tăng riêng Media volume của AVD từ mức đã đo 5/15. |
+| AN-11 | FAIL | Chủ dự án không nghe được lần đầu. Bản chỉnh chọn đích danh giọng Việt, Android tạo Speech AudioTrack, Windows đo được tín hiệu và SDK báo đã ngừng sau Stop. Anh thử bản chỉnh vẫn chưa nghe. Chưa kiểm Stop bằng tai. Đã thấy Media volume AVD tăng từ 5/15 lên 15/15. Chờ anh xác nhận kết quả nghe ở mức mới. |
 | AN-12 | NOT_RUN | Đã từ chối rồi cấp lại thông báo. Lập lịch khi app foreground, UI hierarchy của khay hệ thống có đúng tiêu đề và nội dung. Xác nhận hiển thị từ chủ dự án còn chờ. Background và remote push NOT_RUN. |
 | AN-13 | PASS | Camera, mic và notification báo thiếu quyền và hướng Settings hoặc Retry. Đã kiểm recovery camera/notification. Bỏ reverse 8090 làm UI báo đúng lỗi kết nối. Gắn lại reverse, probe về HTTP 401 như dự kiến khi thiếu token. Mic cấp lại thành công và SDK tạo clip có thể giải mã. |
 | AN-14 | PASS | Typecheck mobile, build API/worker, test binding 2/2, Firebase Auth Emulator fixture 1/1, kiểm diff và lockfile. Ghi các mức build, launcher, JS và native tách biệt. |
@@ -38,7 +38,7 @@ APK Cloud 0.0.1 (1), package `com.travi.ie307`, x86_64, API mục tiêu 36, sour
 
 ## Thao tác để chốt phần nghe và nhìn
 
-Đang chờ ghi âm lại trong Android sau khi anh chỉnh input Windows. TTS giữ FAIL sau khi thử giọng đã chỉnh, chờ kiểm lại ở mức media volume Android cao hơn. Giữ Metro ở cổng 8081 và verifier ở 8090.
+Đã đối chiếu clip Android mới sau khi anh chỉnh input Windows. Đang chờ xác nhận nghe rõ clip mới và nghe được TTS ở media volume Android 15/15. Giữ Metro ở cổng 8081 và verifier ở 8090.
 
 1. Bấm **Ghi audio**, cấp quyền, nói một câu thử không có dữ liệu cá nhân. Sau khoảng ba giây, bấm **Dừng ghi**, rồi **Phát lại audio**. Xác nhận có nghe được câu vừa nói. Giữ clip trong app để đối chiếu metadata và dọn bằng **Kết thúc và dọn media tạm**.
 2. Bấm **Đọc câu mẫu**, nghe tiếng Việt rồi bấm **Dừng TTS** trong lúc đang đọc. Xác nhận nghe được và âm thanh dừng.
