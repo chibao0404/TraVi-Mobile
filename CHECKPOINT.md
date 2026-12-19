@@ -210,3 +210,9 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - Recovery tại `68960c1`; owner diff xác nhận project mới. Root app.json đã vắng, không cần dọn. Canonical `@johndanny/travi-mobile`, UUID `e2fce4f4-5631-4f26-b287-7805075cbe9b`. Expo config resolved trước/sau có cùng permissions, router object, package và bundle ID. Raw diff chỉ slug và UUID. Metro đã phục vụ manifest canonical.
 - Expo metadata đọc riêng xác nhận FCM V1 đã gán đúng package, Firebase project và service account riêng theo v1.1. Project/account Enhanced Push Security đều OFF lúc đọc. Actual Expo subscription và IAM mapping chưa xác minh đọc trực tiếp; FCM API V1 Enabled theo owner. Không dùng FCM JSON cho backend.
 - APK Cloud `026115f` hash và chữ ký v2 khớp; Android 16 API 36, x86_64, GMS có tiến trình, Android network VALIDATED. Native config giữ nguyên. Cumulatively 0/3 SDK registration, 0/3 send, 0/6 receipt, 0 retry, 0 Groq; không có journal trước resume. Chờ target consent trước send. GATE 0 OPEN · SL01 NOT_STARTED.
+
+### B04.8 resume · WP1–WP2 và chờ consent
+
+- APK Cloud cũ giữ nguyên chữ ký. Expo dev menu Reload giữ cache config cũ; mở lại server từ Dev Launcher đã làm manifest canonical xuất hiện ngay trong màn SL00. Revocation thử đúng quyền thông báo của package trên AVD, sau đó bấm Đăng ký và quan sát “Chưa cấp quyền. Bấm Bật quyền để thử lại.” Không gọi SDK registration trong ca denied.
+- Verifier loopback 8091 PID 17608 và ADB reverse sẵn sàng, run sl00-expo-push-android-avd-v1 đã mở lại từ budget 0. Anh cần cấp lại quyền, tự đăng ký và bấm xác nhận installation. Không ghi pairing code hoặc credential vào Git. WIP tại 2026-12-20T00:12:45.2104743+07:00.
+- WP2 build và 13/13 fixture PASS ở `a8c2a68`; test mới xác minh sender không tự lấy Expo session, standard/unknown bỏ bearer và UNAUTHORIZED chặn tiếp. Biến server-only chuẩn EXPO_ACCESS_TOKEN. FCM V1 dùng bởi Expo; backend vẫn xác minh Firebase bằng ADC Auth.

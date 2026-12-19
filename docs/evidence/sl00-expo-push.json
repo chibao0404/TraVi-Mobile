@@ -1,12 +1,12 @@
 {
   "runId": "sl00-expo-push-android-avd-v1",
   "recoveredFrom": "6dc772b",
-  "sourceCommit": "543fd0d",
-  "jsCommit": "0d636a0",
+  "sourceCommit": "a8c2a68",
+  "jsCommit": "a8c2a68",
   "nativeBuildCommit": "026115f576c2ea7cef50f9288d8c20b315d82640",
   "timestampUtc": "2026-12-19T14:18:20Z",
   "timestampVietnam": "2026-12-19T21:18:20+07:00",
-  "mode": "INSPECTION_AND_FIXTURE_LIVE_BLOCKED",
+  "mode": "WAITING_FOR_TARGET_CONSENT",
   "build": {
     "version": "0.0.1",
     "code": 1,
@@ -39,31 +39,33 @@
   },
   "project": {
     "owner": "johndanny",
-    "slug": "ie307-compatibility",
-    "uuid": "d1fba001-62f1-40a4-ba62-ec4c5d65fa96",
+    "slug": "travi-mobile",
+    "uuid": "e2fce4f4-5631-4f26-b287-7805075cbe9b",
     "androidPackage": "com.travi.ie307",
     "iosBundle": "com.travi.ie307",
     "firebaseProject": "travi-mobile-24db8",
     "firebaseSender": "405589337206",
-    "expoProjectInfo": "VERIFIED",
+    "expoProjectInfo": "VERIFIED_BY_EXPO_METADATA_AND_LINKED_METRO",
     "expoMetadata": {
       "operation": "READ_ONLY_NO_SECRET_FIELDS",
-      "androidCredentialRecords": 0,
-      "fcmV1Configured": false,
+      "androidCredentialRecords": 1,
+      "fcmV1Configured": true,
+      "fcmV1MatchesFirebase": true,
+      "fcmV1DedicatedAccountMatches": true,
       "projectPushSecurity": false,
-      "accountPushSecurity": false,
-      "lastReadAtUtc": "2026-12-19T14:26:01Z",
-      "lastReadAtVietnam": "2026-12-19T21:26:01+07:00"
+      "accountPushSecurity": false
     },
-    "fcmApiEnabled": "UNVERIFIED",
-    "fcmIam": "UNVERIFIED"
+    "fcmApiEnabled": "OWNER_CONFIRMED",
+    "fcmIam": "UNVERIFIED_READ_ONLY",
+    "expoPlan": "OWNER_SELECTED_FREE_SUBSCRIPTION_UNVERIFIED",
+    "sendAuthorization": "NO_BEARER_STANDARD"
   },
   "runtime": {
     "devProbeMounted": "PASS",
-    "nativePermissionRead": "GRANTED",
+    "nativePermissionRead": "DENIED_TEST_REGISTRATION_BLOCKED",
     "missingExpoIdBeforeLinkage": "REJECTED_NO_REGISTER_CALL",
-    "linkedProjectResolvedByMetro": "PASS",
-    "targetConsent": "NOT_RUN"
+    "linkedProjectResolvedByMetro": "PASS_ON_DEVICE",
+    "targetConsent": "WAITING"
   },
   "budget": {
     "limits": {
@@ -81,7 +83,7 @@
       "groq": 0,
       "r2": 0
     },
-    "privateRunStateCreated": false
+    "privateRunStateCreated": true
   },
   "live": [
     {
@@ -109,7 +111,7 @@
   "regression": {
     "apiWorkerBuild": "PASS",
     "mobileTypecheck": "PASS",
-    "expoFixture": "12/12 PASS",
+    "expoFixture": "13/13 PASS",
     "existingAdapters": "3/3 PASS",
     "existingFirebaseNativeBindingFixture": "2/2 PASS",
     "firebaseAuthEmulator": "1/1 PASS",
@@ -149,10 +151,32 @@
   "gate": "OPEN",
   "sl01": "NOT_STARTED",
   "pause": {
-    "state": "WAITING_FOR_OWNER_SETUP",
+    "state": "RESUMED",
     "atUtc": "2026-12-19T14:27:29.820Z",
     "resumeFrom": "1aca3d7",
     "resumeRequires": "EXPLICIT_OWNER_CONFIRMATION_OF_COMPLETED_SETUP",
-    "lastKnownBlocker": "FCM_V1_NOT_CONFIGURED_API_AND_IAM_UNVERIFIED_TARGET_NOT_CONFIRMED"
+    "lastKnownBlocker": "FCM_V1_NOT_CONFIGURED_API_AND_IAM_UNVERIFIED_TARGET_NOT_CONFIRMED",
+    "resumedAtUtc": "2026-12-19T17:13:14.205Z"
+  },
+  "historicalProjectBeforeV11": {
+    "owner": "johndanny",
+    "slug": "ie307-compatibility",
+    "uuid": "d1fba001-62f1-40a4-ba62-ec4c5d65fa96",
+    "androidPackage": "com.travi.ie307",
+    "iosBundle": "com.travi.ie307",
+    "firebaseProject": "travi-mobile-24db8",
+    "firebaseSender": "405589337206",
+    "expoProjectInfo": "VERIFIED",
+    "expoMetadata": {
+      "operation": "READ_ONLY_NO_SECRET_FIELDS",
+      "androidCredentialRecords": 0,
+      "fcmV1Configured": false,
+      "projectPushSecurity": false,
+      "accountPushSecurity": false,
+      "lastReadAtUtc": "2026-12-19T14:26:01Z",
+      "lastReadAtVietnam": "2026-12-19T21:26:01+07:00"
+    },
+    "fcmApiEnabled": "UNVERIFIED",
+    "fcmIam": "UNVERIFIED"
   }
 }
