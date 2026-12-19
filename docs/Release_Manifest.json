@@ -202,7 +202,7 @@
     ]
   },
   "expoRemotePush": {
-    "status": "LIVE_AVD_VERIFICATION",
+    "status": "ANDROID_AVD_REMOTE_PUSH_ACCEPTANCE_PASS",
     "report": "docs/SL00_Expo_Remote_Push.md",
     "evidence": "docs/evidence/sl00-expo-push.json",
     "sourceCommit": "a8c2a68",
@@ -254,11 +254,13 @@
       "expoFixture": "13/13 PASS",
       "existingAdapters": "3/3 PASS",
       "existingFirebaseNativeBindingFixture": "2/2 PASS",
-      "firebaseAuthEmulator": "1/1 PASS",
+      "firebaseAuthEmulator": "1/1 PASS_HISTORICAL_UNCHANGED_SCOPE",
       "devJsExport": "PASS",
       "linkedAndroidDevBundleSha256": "5f20908226ab8f1f518bdc7b0cfec2cbebcf53f34b26fa386cef4889096bc0d2",
       "gitAndBundleCredentialMarkerScan": "PASS",
-      "nativeRebuild": "NOT_REQUIRED_NO_NATIVE_CONFIG_CHANGE"
+      "nativeRebuild": "NOT_REQUIRED_NO_NATIVE_CONFIG_CHANGE",
+      "combinedFixture": "18/18 PASS",
+      "installedApkSha256Matched": true
     },
     "usage": {
       "registration": 1,
@@ -277,6 +279,21 @@
       "resumeRequires": "EXPLICIT_OWNER_CONFIRMATION_OF_COMPLETED_SETUP",
       "lastKnownBlocker": "FCM_V1_NOT_CONFIGURED_API_AND_IAM_UNVERIFIED_TARGET_NOT_CONFIRMED",
       "resumedAtUtc": "2026-12-19T17:13:14.205Z"
-    }
+    },
+    "acceptancePassed": 17,
+    "acceptanceTotal": 17,
+    "cleanup": {
+      "fixture": "PASS",
+      "live": "PASS",
+      "pendingReceipt": false,
+      "pairingFileRemoved": true,
+      "fixtureShadeCount": 0,
+      "firebaseProbeAccountDeletedViaNativeSdk": true,
+      "listenerRemoved": true,
+      "credentialJournal": "PRIVATE_JOURNAL_REMOVED_SANITIZED_LOCAL_SUMMARY_RETAINED",
+      "receiptVerifierStopped": true,
+      "adbReverse8091Removed": true
+    },
+    "completedAtUtc": "2026-12-19T17:32:23.624Z"
   }
 }

@@ -6,7 +6,7 @@
   "nativeBuildCommit": "026115f576c2ea7cef50f9288d8c20b315d82640",
   "timestampUtc": "2026-12-19T14:18:20Z",
   "timestampVietnam": "2026-12-19T21:18:20+07:00",
-  "mode": "LIVE_AVD",
+  "mode": "ANDROID_AVD_REMOTE_PUSH_ACCEPTANCE_PASS",
   "build": {
     "version": "0.0.1",
     "code": 1,
@@ -178,11 +178,13 @@
     "expoFixture": "13/13 PASS",
     "existingAdapters": "3/3 PASS",
     "existingFirebaseNativeBindingFixture": "2/2 PASS",
-    "firebaseAuthEmulator": "1/1 PASS",
+    "firebaseAuthEmulator": "1/1 PASS_HISTORICAL_UNCHANGED_SCOPE",
     "devJsExport": "PASS",
     "linkedAndroidDevBundleSha256": "5f20908226ab8f1f518bdc7b0cfec2cbebcf53f34b26fa386cef4889096bc0d2",
     "gitAndBundleCredentialMarkerScan": "PASS",
-    "nativeRebuild": "NOT_REQUIRED_NO_NATIVE_CONFIG_CHANGE"
+    "nativeRebuild": "NOT_REQUIRED_NO_NATIVE_CONFIG_CHANGE",
+    "combinedFixture": "18/18 PASS",
+    "installedApkSha256Matched": true
   },
   "acceptance": {
     "PN-01": "PASS",
@@ -192,7 +194,7 @@
     "PN-05": "PASS",
     "PN-06": "PASS",
     "PN-07": "PASS",
-    "PN-08": "NOT_RUN",
+    "PN-08": "PASS",
     "PN-09": "PASS",
     "PN-10": "PASS",
     "PN-11": "PASS",
@@ -206,13 +208,15 @@
   "evidenceRef": "docs/SL00_Expo_Remote_Push.md",
   "cleanup": {
     "fixture": "PASS",
-    "live": "PASS_DEVICE_AND_TOKEN_STATE",
+    "live": "PASS",
     "pendingReceipt": false,
     "pairingFileRemoved": true,
     "fixtureShadeCount": 0,
     "firebaseProbeAccountDeletedViaNativeSdk": true,
     "listenerRemoved": true,
-    "credentialJournal": "RECEIPTS_PENDING"
+    "credentialJournal": "PRIVATE_JOURNAL_REMOVED_SANITIZED_LOCAL_SUMMARY_RETAINED",
+    "receiptVerifierStopped": true,
+    "adbReverse8091Removed": true
   },
   "physicalAndroid": "NOT_RUN",
   "iosNative": "NOT_RUN",
@@ -247,5 +251,6 @@
     },
     "fcmApiEnabled": "UNVERIFIED",
     "fcmIam": "UNVERIFIED"
-  }
+  },
+  "completedAtUtc": "2026-12-19T17:32:23.624Z"
 }

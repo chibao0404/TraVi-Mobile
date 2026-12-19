@@ -247,3 +247,11 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - L2 receipt #1 (UTC 2026-12-19T17:30:21.791Z / VN 2026-12-20T00:30:21.791+07:00): PROVIDER_ACCEPTED, HTTP 200, 334 ms, ticket fingerprint b77566e53d24ad6c. Budget đã dùng 2/6 receipt; 3/3 send, 0 retry, 0 Groq.
 
 - L3 receipt #1 (UTC 2026-12-19T17:31:27.750Z / VN 2026-12-20T00:31:27.750+07:00): PROVIDER_ACCEPTED, HTTP 200, 352 ms, ticket fingerprint b3e21d8fd172973d. Budget đã dùng 3/6 receipt; 3/3 send, 0 retry, 0 Groq.
+
+### B04.8 · WP5 bàn giao v1.1
+
+- 17/17 PN PASS trong phạm vi Android AVD, fixture và inspection. L1 foreground đúng event không duplicate, L2 background tap, L3 cold start từ không task/PID và không force-stop. Cả ba ticket được Expo accepted và ba receipt provider accepted ngay lần đầu. Không suy từ receipt rằng người dùng đã đọc inbox.
+- Đã dọn Firebase anonymous test account qua SDK, token/listener và thông báo, xóa pairing file và raw journal; giữ summary đã lọc. Verifier 8091 đã đóng và tháo ADB reverse 8091. Metro/ADB các phần trước giữ nguyên.
+- Cumulatively 1/3 SDK registration, 3/3 send, 3/6 receipt, 0 retry, 0 Groq. Free Plan xác minh qua metadata; không có EAS cloud build, đổi IAM/security hoặc phát sinh thao tác billing.
+- Regression v1.1: build API/worker, typecheck và 18/18 test (13 Expo fixture, 3 adapter, 2 Firebase binding) chạy đạt. Kế thừa Firebase Auth Emulator 1/1 và bundle phần không đổi từ trước pause. Manifest canonical và JS kiểm lại trên APK đã cài, SHA-256 khớp. Source runtime `a8c2a68`, APK `026115f`; lock/contract và evidence lịch sử giữ nguyên.
+- [Báo cáo WP0–WP5](docs/SL00_Expo_Remote_Push.md) · [Evidence](docs/evidence/sl00-expo-push.json) · [Manifest](docs/Release_Manifest.json). Android vật lý, iOS native/APNs và CI không có kết quả mới. GATE 0 OPEN · SL01 NOT_STARTED.
