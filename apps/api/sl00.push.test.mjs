@@ -261,3 +261,19 @@ test("PN-13: three sequential visible cases and two pending receipts each exhaus
   assert.deepEqual(run.status().usage, { registration: 1, sends: 3, receipts: 6, retries: 0, groq: 0 });
   assert.equal(requests.length, 9);
 });
+
+test("PN-06: standard/unknown mode omits Authorization and an unauthorized L1 blocks all further sends", async () => {
+  let requests = 0;
+  const transport = createExpoPushTransport(undefined, async (_url, options) => {
+    requests++;
+    assert.equal(Object.hasOwn(options.headers, "Authorization"), false);
+    return Response.json({ errors: [{ code: "UNAUTHORIZED" }] }, { status: 200 });
+  });
+  const state = newPushState("test", project);
+  const run = createPushRun({ state, pairCode: code, transport, persist: () => {} });
+  const digest = register(run);
+  assert.equal(await run.send("L1", digest), "CONFIG_BLOCKED");
+  assert.equal(await run.send("L1", digest), "SEND_BLOCKED");
+  assert.equal(await run.send("L2", digest), "SEND_BLOCKED");
+  assert.equal(requests, 1);
+});

@@ -204,3 +204,9 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - Đã link `@johndanny/ie307-compatibility`. Theo lần kiểm cuối, còn thiếu FCM V1 cho `com.travi.ie307`, chưa xác minh API v1 và IAM của service account FCM trong `travi-mobile-24db8`. Enhanced push security tắt tại thời điểm kiểm. Installation AVD sẽ xác nhận trên màn probe sau khi setup hoàn tất.
 - Anh xác minh API v1 và IAM scope, gán key service account FCM đúng project/package và báo xác nhận setup hoàn tất. Giữ key JSON và credential cục bộ. Các bước tham chiếu trong [báo cáo Expo remote push](docs/SL00_Expo_Remote_Push.md#điểm-tạm-dừng--waiting_for_owner_setup).
 - 0 registration, 0 send, 0 receipt, 0 retry, 0 Groq; không có state live hay receipt cần resume. Giữ nguyên project, credentials, IAM và chi phí trong thời gian chờ. Chỉ tiếp tục sau khi anh xác nhận, bắt đầu bằng kiểm metadata rồi xác nhận target và chạy L1–L3 theo cap. GATE 0 OPEN · SL01 NOT_STARTED.
+
+### B04.8 resume v1.1 · WP0
+
+- Recovery tại `68960c1`; owner diff xác nhận project mới. Root app.json đã vắng, không cần dọn. Canonical `@johndanny/travi-mobile`, UUID `e2fce4f4-5631-4f26-b287-7805075cbe9b`. Expo config resolved trước/sau có cùng permissions, router object, package và bundle ID. Raw diff chỉ slug và UUID. Metro đã phục vụ manifest canonical.
+- Expo metadata đọc riêng xác nhận FCM V1 đã gán đúng package, Firebase project và service account riêng theo v1.1. Project/account Enhanced Push Security đều OFF lúc đọc. Actual Expo subscription và IAM mapping chưa xác minh đọc trực tiếp; FCM API V1 Enabled theo owner. Không dùng FCM JSON cho backend.
+- APK Cloud `026115f` hash và chữ ký v2 khớp; Android 16 API 36, x86_64, GMS có tiến trình, Android network VALIDATED. Native config giữ nguyên. Cumulatively 0/3 SDK registration, 0/3 send, 0/6 receipt, 0 retry, 0 Groq; không có journal trước resume. Chờ target consent trước send. GATE 0 OPEN · SL01 NOT_STARTED.

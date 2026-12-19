@@ -13,7 +13,7 @@ const [, , action, runId] = process.argv;
 const projectId = process.env.SL00_PUSH_PROJECT_ID?.toLowerCase();
 const security = process.env.SL00_PUSH_SECURITY;
 const pairCode = process.env.SL00_PUSH_PAIR_CODE ?? "";
-const accessToken = security === "enhanced" ? process.env.SL00_PUSH_ACCESS_TOKEN : undefined;
+const accessToken = process.env.EXPO_ACCESS_TOKEN?.trim() || undefined;
 
 function syncWrite(path: string, data: string) {
   const handle = openSync(path, "wx", 0o600);
@@ -28,7 +28,7 @@ function syncWrite(path: string, data: string) {
 try {
   if ((action !== "start" && action !== "resume-receipts") || runId !== "sl00-expo-push-android-avd-v1"
     || !isPushUuid(projectId) || process.env.FIREBASE_PROJECT_ID !== PUSH_FIREBASE_PROJECT
-    || process.env.SL00_PUSH_FCM_VERIFIED !== "yes" || (security !== "standard" && security !== "enhanced")
+    || process.env.SL00_PUSH_FCM_VERIFIED !== "yes" || (security !== "standard" && security !== "enhanced" && security !== "unknown")
     || (security === "enhanced" && !accessToken) || !/^[A-Za-z0-9_-]{16,100}$/.test(pairCode)
     || !process.env.LOCALAPPDATA) throw new Error("PREFLIGHT_REQUIRED");
 

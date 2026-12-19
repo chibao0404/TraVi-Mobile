@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "IE307 Compatibility",
-    "slug": "ie307-compatibility",
+    "slug": "travi-mobile",
     "scheme": "ie307",
     "version": "0.0.1",
     "android": {
@@ -33,7 +33,7 @@
     "owner": "johndanny",
     "extra": {
       "eas": {
-        "projectId": "d1fba001-62f1-40a4-ba62-ec4c5d65fa96"
+        "projectId": "e2fce4f4-5631-4f26-b287-7805075cbe9b"
       }
     }
   }
