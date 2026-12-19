@@ -38,6 +38,13 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 - **R2 PASS 9/9.** Fixture private ở bucket travi-media-dev đọc ký đúng SHA-256, presigned GET 60 s, S3 anonymous bị từ chối, ownership xác minh trước khi xóa, GET sau đó 404. [Evidence R2](docs/evidence/sl00-r2-integration-spike.json)
 - Harness source `e314a32`. Local tests 10/10, adapters 3/3, Firebase Auth Emulator 1/1, build và mobile typecheck PASS. Còn chờ review lỗi REF-BLUR lọt gate, evidenceRef sai ở extract B, giới hạn bộ chấm ngày/số khách, độ lặp và admission quota. Model, billing, IAM, contract, profile và lockfile giữ nguyên.
 
+## Groq Offline Hardening · Recovery
+
+- Checkout local main sạch tại `205076d`, HEAD trùng baseline. Không có thay đổi mới để hợp nhất. Không tìm thấy AGENTS.md trong repo hoặc hai thư mục cha đã kiểm. Đã đối chiếu backlog SL01 NOT_STARTED, runtime profile, schema vision, đặc tả AI, provenance, source harness và tài liệu SL00.
+- Đã đọc evidence lịch sử: Groq v2 7 PASS / 5 FAIL; retest 17 request, transport/schema 17/17, nghiệp vụ 7 PASS / 10 FAIL; R2 9/9, CONFIRMED_ABSENT. Regression ghi ở checkpoint trước là lịch sử, chưa chạy lại ở bước recovery.
+- Log JSONL của retest còn ở temp là evidence đã lọc. Không có raw transcript trong evidence Git; WP3 sẽ rà đúng vị trí được duyệt và đối chiếu hash audio. Chưa chạy WP1–WP4.
+- File thay đổi ở bước này là CHECKPOINT.md. Tiếp theo xây WP1 và chốt fixture/config trước holdout. Approval chỉ offline, 0 request Cloud, GATE 0 OPEN, SL01 NOT_STARTED.
+
 ## Tiếp tục GATE 0
 
 1. Giải phóng dung lượng ổ C, khởi động AVD và cài APK Cloud. Chạy hai probe bằng Metro trên máy anh rồi ghi kết quả backend verify và dọn tài khoản. Công cụ trong phiên này bị policy chặn mở Metro.
