@@ -68,7 +68,7 @@ function inspectWithFfprobe(file) {
 function acceptedInput(bytes) {
   try { wavDuration(bytes); return true; } catch { return false; }
 }
-async function prepareAudio(spec, directories, temporary) {
+export async function prepareAudio(spec, directories, temporary) {
   const file = join(directories[spec.type], spec.file);
   const info = await stat(file);
   check(info.isFile() && info.size <= media.audioMaxBytes, "DIAG_AUDIO_PATH_OR_SIZE");
