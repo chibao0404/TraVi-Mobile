@@ -96,3 +96,10 @@ Trang loopback đã được chuẩn bị và thử với transcript synthetic. 
 Evidence v2 7 PASS/5 FAIL và diagnostic retest 7 PASS/10 FAIL giữ nguyên. Catalog candidate và human-06 vẫn chưa kiểm Cloud trong lượt này. Backend projection nếu PASS chỉ là binding mock/fixture đã khoá theo scope và phiên bản ảnh, không phải tích hợp nghiệp vụ hoặc xác nhận tiện nghi. GATE 0 OPEN · SL01 NOT_STARTED.
 
 Kiểm hồi quy trong lượt này qua 48/48 ca offline. Trang review được thử bằng transcript synthetic, trả Cache-Control no-store và từ chối gửi audio khi phiên chưa sẵn sàng.
+
+
+### Trạng thái mở phiên tiếp nối
+
+Giai đoạn offline dùng **0 request Cloud**. Lượt Cloud trước dùng 3 request Qwen, **3/3 PASS**. Whisper khi đó NOT_RUN. Catalog candidate và human-06 vẫn chưa kiểm Cloud. Evidence của lượt đó giữ nguyên.
+
+Đã kiểm HTTP 200 và Cache-Control no-store cho trang loopback thật. Kiểm nút gửi, khóa phiên và ghi lựa chọn bằng dữ liệu giả. Ở thời điểm mở, tiến trình ở **WAITING_FOR_USER**, chưa gửi bản thu. Runner chỉ mở human-02 và human-03 theo hash/reference đã khóa. Tiến trình chốt riêng theo dõi journal đã lọc và ghi evidence, báo cáo cùng checkpoint khi phiên đóng.
