@@ -81,7 +81,7 @@
     },
     "usage": {
       "registration": 1,
-      "send": 1,
+      "send": 2,
       "receipt": 0,
       "sendRetry": 0,
       "groq": 0,
@@ -108,6 +108,25 @@
       },
       "ticketDigest": "52284f589d6f492c",
       "nextReceiptAt": 1797701380180
+    },
+    {
+      "eventId": "8e9d3f5c-0ff2-453d-b743-ee58a4086032",
+      "scenario": "L2",
+      "tokenDigest": "0bcce1f1a5f2dc71",
+      "send": {
+        "at": 1797700514632,
+        "status": "TICKET_ACCEPTED",
+        "http": 200,
+        "completedAt": 1797700515023,
+        "latencyMs": 391
+      },
+      "receipt": [],
+      "observation": {
+        "phase": "tap",
+        "at": 1797700526284
+      },
+      "ticketDigest": "b77566e53d24ad6c",
+      "nextReceiptAt": 1797701414632
     }
   ],
   "regression": {

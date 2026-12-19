@@ -223,3 +223,8 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 
 - Anh xác nhận installation fingerprint `0bcce1f1a5f2dc71` ngay trên AVD, backend ghi confirmed=true. L1 foreground event `2bd2a93e-2f68-4cc3-88b7-b647a1e77874`: Expo HTTP 200 TICKET_ACCEPTED trong 541 ms, ticket digest `52284f589d6f492c`. Sender dùng standard không bearer. Listener và journal xác nhận cùng event; khay không có bản copy của fixture. Receipt chưa đến hạn, epoch UTC ms 1797701380180.
 - Used 1/3 reg, 1/3 send, 0/6 receipt, 0 retry, 0 Groq.
+
+### B04.8 live · L2 send
+
+- Launcher foreground, task app #19 không visible và app PID 13811 còn. L2 event `8e9d3f5c-0ff2-453d-b743-ee58a4086032`: Expo HTTP 200 TICKET_ACCEPTED trong 391 ms, ticket digest `b77566e53d24ad6c`. Khay có đúng tiêu đề và nội dung generic. Tap về MainActivity, app báo event khớp pha tap. Receipt đầu đến hạn epoch UTC ms 1797701414632.
+- Used 1/3 reg, 2/3 send, 0/6 receipt, 0 retry, 0 Groq.
