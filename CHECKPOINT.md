@@ -69,6 +69,13 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 - File `candidate.mjs`, `candidate.test.mjs`, `harness.mjs`, evidence prompt-b. REF-BLUR 0 mock dispatch, REF-OOS 1 gate, REF-01 2 mocks. Harness 0 outbound attempt và 0 Cloud request. Chưa chạy candidate Cloud.
 - Không có blocker offline ở WP4; chờ duyệt Cloud, điều chỉnh admission và review audio. Tiếp theo regression và báo cáo chốt tại GATE 0 OPEN / SL01 NOT_STARTED.
 
+## Groq Offline Hardening · Bàn giao
+
+- Source hợp nhất đã xác minh `4020090`. Regression 70/70, Firebase Auth Emulator loopback 1/1, build và mobile typecheck exit 0. Tổng AC 17 PASS, ST-04 NOT_RUN. 0 request Cloud.
+- [Báo cáo và AC](docs/SL00_Groq_Offline_Hardening.md) · [Evidence regression](docs/evidence/sl00-offline-hardening-regression.json) · [Plan 3 Qwen + 2 Whisper tùy chọn](docs/SL00_Groq_Test_Plan.md#cloud-sau-offline-hardening--chờ-duyệt). Source được test trước commit tài liệu chốt.
+- AUDIO_REVIEW_PENDING, RAW_TRANSCRIPT_UNAVAILABLE, INSUFFICIENT_COVERAGE. Cần rà local lời thực nói ở human-02/03/06, review chất lượng ảnh trên corpus có nhãn và duyệt lại đúng fixture nếu muốn gọi Cloud. Không phát sinh retention mới.
+- Bảo toàn evidence v2/retest/R2, canonical contract, numeric profile, lockfile và backlog. Dừng tại GATE 0 OPEN · SL01 NOT_STARTED.
+
 ## Tiếp tục GATE 0
 
 1. Giải phóng dung lượng ổ C, khởi động AVD và cài APK Cloud. Chạy hai probe bằng Metro trên máy anh rồi ghi kết quả backend verify và dọn tài khoản. Công cụ trong phiên này bị policy chặn mở Metro.

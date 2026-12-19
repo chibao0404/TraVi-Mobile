@@ -130,3 +130,7 @@ Kiểm waveform local ghi peak −2,97 đến 0 dBFS, RMS −21,49 đến −18,
 **Usage và latency.** 17 request, 9 Qwen + 8 Whisper, 0 Models và 0 GPT. Qwen dùng 7.564 input + 510 output = 8.074 token. Không có breakdown reasoning token được trả. Whisper gửi 47,271 s theo WAV, API báo 47,271 s. Latency Qwen 622–1.186 ms, Whisper 346–489 ms. Headers quan sát 100 RPD và 7999 TPM, không ngoại suy RPM, TPD hay audio quota từ headers. Không retry. [Groq rate limits](https://console.groq.com/docs/rate-limits)
 
 Đề xuất trên về bucket dùng chung, reconcile headers và admission theo budget vẫn chờ duyệt. Duy trì model/billing/Data Controls theo baseline. Các lát cắt sản phẩm, release và kết luận chất lượng production còn ngoài lượt này.
+
+## Sau retest · Offline hardening
+
+Bản triển khai và đánh giá offline hiện hành ở [SL00 Groq Offline Hardening](SL00_Groq_Offline_Hardening.md). Bằng chứng Cloud v2 và retest ở trên giữ nguyên. Quality, projection và scorer mới chỉ chạy fixture. [Kế hoạch Cloud mới cần duyệt](SL00_Groq_Test_Plan.md#cloud-sau-offline-hardening--chờ-duyệt).
