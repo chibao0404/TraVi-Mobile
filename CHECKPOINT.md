@@ -186,3 +186,10 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 
 - Kiểm chỉ đọc bằng phiên EAS CLI đã đăng nhập. Expo trả đúng UUID đã duyệt, project và account push security đều tắt, Android credential records = 0 và chưa có FCM V1 key lúc đọc. Bằng chứng chỉ lưu các trường metadata, không lấy key JSON.
 - Anh đã mở đúng Project credentials. Đã gửi hướng dẫn thêm application identifier `com.travi.ie307`, xác minh API V1 trong Firebase và dùng service account riêng trước khi upload FCM V1. Không tự tạo key hoặc đổi IAM. Credential read ghi riêng với budget push. Registration 0, send 0, receipt 0, Groq 0.
+
+### Expo remote push · WP3 / WP4 / WP5
+
+- WP3 BLOCKED trước live. Đã xác minh Expo UUID/owner và security standard bằng metadata chỉ đọc. FCM V1 trống, API/IAM và consent installation còn chờ. Run ID chưa tạo state private; 0/3 SDK registration, 0/3 send, 0/6 receipt, 0 retry, 0 Groq. Không có receipt pending.
+- WP4 đã lập ma trận PN-01–17 có 8 PASS từ inspection/fixture/regression và 8 BLOCKED ở credential/live; PN-15 NOT_RUN cho cleanup native. Mở màn SL00 remote push trong AVD, đọc quyền và kiểm báo thiếu UUID trước linkage. Metro manifest sau linkage có đúng UUID. Chưa ghi nhận token, ticket, receipt, device notification hoặc tap live.
+- WP5 build/typecheck PASS, test 17/17 và Firebase Auth Emulator 1/1, Metro dev Android export qua sau linkage, SHA-256 bundle `5f20908226ab8f1f518bdc7b0cfec2cbebcf53f34b26fa386cef4889096bc0d2`. Scan marker secret và bảo toàn lock/contract/evidence lịch sử PASS. [Báo cáo](docs/SL00_Expo_Remote_Push.md) · [Evidence](docs/evidence/sl00-expo-push.json) · [Manifest](docs/Release_Manifest.json).
+- Tiếp tục khi anh lưu credential FCM V1 cho `com.travi.ie307` thuộc `travi-mobile-24db8`, xác minh API/IAM, rồi xác nhận fingerprint của đúng AVD trên màn probe. Giữ iOS/physical/CI tách riêng. GATE 0 OPEN · SL01 NOT_STARTED.

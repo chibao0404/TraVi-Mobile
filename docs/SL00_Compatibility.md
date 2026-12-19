@@ -277,3 +277,7 @@ Regression tại source `e314a32`: diagnostic + Groq fixture 10/10, adapters 3/3
 APK Cloud `026115f` x86_64 chạy được màn SL00 trên `Travi_Android` API 36 với JS source `807638a` và bản sửa media `27c2c40`. Đã kiểm riêng lớp APK/cài/Dev Launcher/màn SL00 và probe. Firebase Anonymous và Email/Password native qua verifier, force refresh được xác minh, tạo và xóa 2/2 tài khoản test. Picker, camera giả lập, SecureStore và lỗi kết nối có bằng chứng runtime. Các bảng Cloud trước đây ghi lịch sử của từng lượt build. Theo dõi kết quả từng ca, xác nhận âm thanh và thông báo ở [báo cáo AN-01–AN-14](SL00_Android_Runtime.md) và [evidence runtime](evidence/sl00-android-runtime.json).
 
 **Chốt AVD:** AN-01–AN-14 PASS sau khi chủ dự án xác nhận ghi/phát audio rõ, nghe và dừng TTS, cùng thông báo local hiển thị. Giữ các lỗi âm thanh ban đầu trong báo cáo. GATE 0 vẫn OPEN. [Kết quả Android runtime](SL00_Android_Runtime.md).
+
+## Expo Remote Push · SL00 hiện hành
+
+APK Cloud cùng bản Android đã ký có Expo Firebase Messaging và sender đúng. Expo project `@johndanny/ie307-compatibility` đã link owner. Metadata đọc Expo xác nhận FCM V1 còn trống và Enhanced push security đang tắt. Probe Android, verifier, sender/receipt và 12/12 fixture đã kiểm offline. Không có Expo token live, ticket, receipt hoặc quan sát giao nhận remote. [Ma trận PN-01–17](SL00_Expo_Remote_Push.md) · [Evidence](evidence/sl00-expo-push.json).

@@ -200,5 +200,68 @@
       "Expo remote push",
       "CI native preview"
     ]
+  },
+  "expoRemotePush": {
+    "status": "BLOCKED_FCM_V1_AND_TARGET_APPROVAL",
+    "report": "docs/SL00_Expo_Remote_Push.md",
+    "evidence": "docs/evidence/sl00-expo-push.json",
+    "sourceCommit": "543fd0d",
+    "jsCommit": "0d636a0",
+    "nativeBuildCommit": "026115f576c2ea7cef50f9288d8c20b315d82640",
+    "apkSha256": "ac7cee701cace2ce5fbbca9133c24973f53f974888c931100b603bf849d21c4b",
+    "device": {
+      "name": "Travi_Android",
+      "serial": "emulator-5554",
+      "model": "sdk_gphone64_x86_64",
+      "android": "16",
+      "api": 36,
+      "abi": "x86_64",
+      "gms": "26.45.31 (260800-1020418964)",
+      "gmsProcessPresent": true,
+      "networkAndroidValidated": true,
+      "metroPort": 8081,
+      "deviceClass": "EMULATOR"
+    },
+    "project": {
+      "owner": "johndanny",
+      "slug": "ie307-compatibility",
+      "uuid": "d1fba001-62f1-40a4-ba62-ec4c5d65fa96",
+      "androidPackage": "com.travi.ie307",
+      "iosBundle": "com.travi.ie307",
+      "firebaseProject": "travi-mobile-24db8",
+      "firebaseSender": "405589337206",
+      "expoProjectInfo": "VERIFIED",
+      "expoMetadata": {
+        "operation": "READ_ONLY_NO_SECRET_FIELDS",
+        "androidCredentialRecords": 0,
+        "fcmV1Configured": false,
+        "projectPushSecurity": false,
+        "accountPushSecurity": false
+      },
+      "fcmApiEnabled": "UNVERIFIED",
+      "fcmIam": "UNVERIFIED"
+    },
+    "regression": {
+      "apiWorkerBuild": "PASS",
+      "mobileTypecheck": "PASS",
+      "expoFixture": "12/12 PASS",
+      "existingAdapters": "3/3 PASS",
+      "existingFirebaseNativeBindingFixture": "2/2 PASS",
+      "firebaseAuthEmulator": "1/1 PASS",
+      "devJsExport": "PASS",
+      "linkedAndroidDevBundleSha256": "5f20908226ab8f1f518bdc7b0cfec2cbebcf53f34b26fa386cef4889096bc0d2",
+      "gitAndBundleCredentialMarkerScan": "PASS",
+      "nativeRebuild": "NOT_REQUIRED_NO_NATIVE_CONFIG_CHANGE"
+    },
+    "usage": {
+      "registration": 0,
+      "send": 0,
+      "receipt": 0,
+      "sendRetry": 0,
+      "groq": 0,
+      "r2": 0
+    },
+    "physicalAndroid": "NOT_RUN",
+    "iosNative": "NOT_RUN"
   }
 }
