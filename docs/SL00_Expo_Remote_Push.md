@@ -1,6 +1,6 @@
 # SL00 · Expo Remote Push Notification
 
-**GATE 0 OPEN · SL01 NOT_STARTED.** Đã chạy probe offline, kiểm Development Build trên AVD và xác minh Expo project. Live Android đang chờ xác nhận installation trên AVD. IAM mapping chưa xác minh đọc trực tiếp. Android vật lý, iOS native và CI không có kết quả mới.
+**GATE 0 OPEN · SL01 NOT_STARTED.** Đã chạy probe offline, kiểm Development Build trên AVD và xác minh Expo project. Cả ba lần gửi đã có ticket HTTP 200 và quan sát đúng event trên AVD. Đang chờ tra receipt theo lịch. IAM mapping chưa xác minh đọc trực tiếp. Android vật lý, iOS native và CI không có kết quả mới.
 
 ## B04.8 resume v1.1
 
@@ -8,7 +8,7 @@ Chủ dự án đã xác nhận hoàn tất setup. Recovery `68960c1`; worktree 
 
 Expo metadata của project canonical xác nhận FCM V1 đã gán đúng package/Firebase project/tài khoản dịch vụ. Enhanced Push Security đang DISABLED ở project và owner account khi đọc. Expo bearer thử ở chế độ standard không sử dụng phiên EAS CLI. FCM V1 API Enabled theo xác nhận chủ dự án. IAM mapping và actual plan chưa có xác minh đọc trực tiếp.
 
-Probe Android đã thấy UUID canonical sau khi mở lại Metro project từ Dev Launcher. Verifier loopback 8091 và journal riêng đang chạy. Đã thử quyền OS denied, màn báo chưa cấp quyền và chưa gọi SDK đăng ký. Chờ anh khôi phục quyền, đăng ký chủ động và xác nhận fingerprint trên chính AVD trước L1.
+Probe Android đã thấy UUID canonical sau khi mở lại Metro project từ Dev Launcher. Verifier loopback 8091 và journal riêng đang chạy. Đã thử quyền OS denied, màn báo chưa cấp quyền và chưa gọi SDK đăng ký. Anh đã cấp lại quyền, đăng ký SDK và xác nhận fingerprint trên AVD trước L1.
 
 ## WP0 · Cấu hình và target
 
@@ -29,8 +29,8 @@ Thành phần backend là tiến trình loopback riêng trên 8091. Verifier ki�
 
 | Cap ngoài fixture | Đã dùng | Giới hạn |
 | --- | --- | --- |
-| SDK registration chủ động | 0 | 3 |
-| Expo send | 0 | 3 |
+| SDK registration chủ động | 1 | 3 |
+| Expo send | 3 | 3 |
 | Expo getReceipts | 0 | 6, tối đa 2 cho mỗi ticket |
 | Send retry | 0 | 0 |
 | Groq | 0 | 0 |
@@ -70,25 +70,35 @@ Bấm **Kiểm quyền remote push**, thử từ chối và xác nhận không �
 
 Nếu L1 thiếu observation, ticket có lỗi, outcome UNKNOWN hoặc target sai, dừng send. Ghi checkpoint sau từng dispatch/observation/receipt. Dùng `receipt CASE` đến hạn 15 phút, lần hai từ phút 30 nếu outcome còn cho phép, trước 24 giờ. Ticket accepted, provider accepted và device observed là ba mốc riêng. Nếu gián đoạn, chạy `resume-receipts` với cùng run ID, tránh send lặp. File private nằm trong `%LOCALAPPDATA%/IE307/SL00Push/`. Terminal `status` chỉ hiện fingerprint, enum và timestamps. Sau cleanup trong app và xong receipt, terminal `close` xóa state private, giữ bản đã lọc. Trường hợp chưa dọn được, ghi blocker và giữ state phục hồi đúng scope. [Expo về ticket và receipt](https://docs.expo.dev/push-notifications/sending-notifications/)
 
+### WP3 · Kết quả live trên emulator-5554
+
+| Ca | UTC gửi | Ticket fingerprint | Expo HTTP / latency | Quan sát Android | Receipt |
+| --- | --- | --- | --- | --- | --- |
+| L1 | 2026-12-19T17:14:40.180Z | `52284f589d6f492c` | 200 / 541 ms | Listener foreground nhận đúng event. Khay không có banner fixture trùng. | Chờ lần tra từ 2026-12-19T17:29:40.180Z |
+| L2 | 2026-12-19T17:15:14.632Z | `b77566e53d24ad6c` | 200 / 391 ms | Task và PID còn ở nền. Khay có nội dung generic, tap về app và event khớp. | Chờ lần tra từ 2026-12-19T17:30:14.632Z |
+| L3 | 2026-12-19T17:16:17.306Z | `b3e21d8fd172973d` | 200 / 379 ms | Trước send không có PID hay task, stopped=false. Tap khởi động PID 14487, event khớp qua initial response sau auth hydration. | Chờ lần tra từ 2026-12-19T17:31:17.306Z |
+
+Cả ba ca dùng cùng fingerprint `0bcce1f1a5f2dc71`, đăng ký qua Firebase anonymous đã xác minh đúng project và có consent trên màn probe. Timestamp VN là UTC+07. Trạng thái thiết bị lấy từ ADB activity/process, Android notification shade và event journal. Đã dọn phiên test trên thiết bị. Journal private chỉ còn để tra receipt.
+
 ## WP4 · Acceptance hiện hành
 
 | ID | Mode | Trạng thái | Actual |
 | --- | --- | --- | --- |
 | PN-01 | INSPECTION | PASS | Source, lock, signed APK, sender, JS diagnostic trên dev client, GMS, ABI và kết nối kiểm trực tiếp. |
 | PN-02 | INSPECTION | BLOCKED | Owner/UUID và Firebase sender đã đối chiếu. FCM V1 và security mode đã đối chiếu; API Enabled do owner xác nhận. IAM mapping còn thiếu bằng chứng đọc riêng. |
-| PN-03 | LIVE/native | BLOCKED | OS denied đã chạy và app chặn đăng ký. Chờ owner cấp lại quyền và chứng minh channel. |
-| PN-04 | LIVE | BLOCKED | Chưa gọi đăng ký qua Expo, chưa có fingerprint hoặc consent target. |
+| PN-03 | LIVE/native | PASS | Đã kiểm revoked khiến app từ chối đăng ký. Anh cấp lại quyền, channel sl00-push tồn tại trước đăng ký và chỉ một registration được phép vào SDK. |
+| PN-04 | LIVE | PASS | Một Expo registration trên canonical UUID, backend kiểm Firebase UID/project/provider, ứng dụng hiển thị fingerprint và anh xác nhận installation. |
 | PN-05 | FIXTURE | PASS | Thiếu/sai project ID, sai token, lỗi mạng và hạn permit có kiểm. AVD đã hiện lỗi thiếu Expo ID trước linkage. |
 | PN-06 | FIXTURE | PASS | Sender backend-only, một recipient, generic payload, cap bytes. Loopback từ chối UID/mã ghép cặp sai, không có route send. |
-| PN-07 | LIVE | BLOCKED | L1/L2/L3 chưa gửi. |
-| PN-08 | LIVE | BLOCKED | Không có ticket để tra receipt. |
-| PN-09 | LIVE | BLOCKED | L1 chưa chạy. |
-| PN-10 | LIVE | BLOCKED | L2 chưa chạy. |
-| PN-11 | LIVE | BLOCKED | L3 chưa chạy. |
+| PN-07 | LIVE | PASS | L1–L3 HTTP 200, ticket accepted và ticket fingerprint khớp journal. Quan sát Android được ghi riêng. |
+| PN-08 | LIVE | NOT_RUN | Đã có đủ ticket, chờ đến hạn tra receipt. |
+| PN-09 | LIVE | PASS | L1 listener nhận đúng event khi MainActivity foreground, không có bản fixture trùng trong khay. |
+| PN-10 | LIVE | PASS | L2 khay có nội dung generic và warm tap về đúng event. |
+| PN-11 | LIVE | PASS | L3 không còn task/PID, stopped=false trước send. Tap mở tiến trình mới và đối chiếu initial response. |
 | PN-12 | FIXTURE | PASS | Item error HTTP 200, invalid token, credential và payload rejection có đối chứng, không retry. |
 | PN-13 | FIXTURE | PASS | 429/Retry-After, 5xx, timeout, malformed, pending receipt, cap và resume; không blind resend. |
 | PN-14 | FIXTURE | PASS | Concurrent/duplicate chỉ một attempt, zombie fingerprint và sai owner không tác động target mới, sai marker/UUID không xử lý. |
-| PN-15 | INSPECTION/native | NOT_RUN | Đã rà redaction/bundle/flag và cleanup guard bằng fixture. Chưa có live token, listener hay notification để dọn trên AVD. |
+| PN-15 | INSPECTION/native | PASS | App đã dọn tài khoản test, phiên token/listener và thông báo. Mã ghép local đã xóa; journal receipt giới hạn ở private directory. Flag production vẫn false. |
 | PN-16 | REGRESSION | PASS | Build API/worker, mobile typecheck, suite 17/17, Auth Emulator 1/1, dev bundle và scan secret marker; APK hiện hành không đổi. |
 | PN-17 | INSPECTION | PASS | Evidence, case/target matrix, cap, owner boundary và checkpoint hiện hành. |
 
