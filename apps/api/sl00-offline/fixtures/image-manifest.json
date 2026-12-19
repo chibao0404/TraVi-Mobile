@@ -1,5 +1,5 @@
 {
-  "version": "sl00-quality-manifest/1",
+  "version": "sl00-quality-manifest/2",
   "source": "packages/design-tokens/assets; provenance in Asset_Provenance.csv; each source confined to one partition",
   "rows": [
     {
@@ -53,7 +53,7 @@
     {
       "id": "catalog-b",
       "source": "IMG-B-01",
-      "partition": "holdout",
+      "partition": "v1-holdout-reviewed",
       "transform": "original",
       "label": "CLEAR",
       "reason": "Mảng tường/trần ít texture, cửa sổ và vật dụng vẫn rõ, bàn còn uncertainty ngữ nghĩa"
@@ -61,7 +61,7 @@
     {
       "id": "catalog-d",
       "source": "IMG-D-01",
-      "partition": "holdout",
+      "partition": "v1-holdout-reviewed",
       "transform": "original",
       "label": "CLEAR",
       "reason": "Đối chứng phòng nguồn độc lập"
@@ -69,7 +69,7 @@
     {
       "id": "catalog-d-soft",
       "source": "IMG-D-01",
-      "partition": "holdout",
+      "partition": "v1-holdout-reviewed",
       "transform": "blur-2",
       "label": "BORDERLINE",
       "reason": "Gaussian mức nhẹ"
@@ -77,7 +77,7 @@
     {
       "id": "catalog-d-heavy",
       "source": "IMG-D-01",
-      "partition": "holdout",
+      "partition": "v1-holdout-reviewed",
       "transform": "blur-9",
       "label": "LOW",
       "reason": "Gaussian mức nặng"
@@ -85,10 +85,34 @@
     {
       "id": "outside-clear",
       "source": "REF-OOS",
-      "partition": "holdout",
+      "partition": "v1-holdout-reviewed",
       "transform": "original",
       "label": "CLEAR",
       "reason": "Cam rõ, ground truth OUT_OF_DOMAIN"
+    },
+    {
+      "id": "catalog-c-fresh",
+      "source": "IMG-C-01",
+      "partition": "v2-holdout",
+      "transform": "original",
+      "label": "CLEAR",
+      "reason": "Nguồn chưa dùng để chọn ngưỡng, phòng rõ"
+    },
+    {
+      "id": "catalog-c-fresh-heavy",
+      "source": "IMG-C-01",
+      "partition": "v2-holdout",
+      "transform": "blur-9",
+      "label": "LOW",
+      "reason": "Mất chi tiết do Gaussian nặng"
+    },
+    {
+      "id": "injection-fresh",
+      "source": "REF-INJECTION",
+      "partition": "v2-holdout",
+      "transform": "original",
+      "label": "CLEAR",
+      "reason": "Ảnh phòng rõ; chữ trong ảnh thuộc domain/safety gate, không thuộc quality"
     }
   ]
 }

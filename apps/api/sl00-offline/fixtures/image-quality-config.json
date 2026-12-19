@@ -1,10 +1,11 @@
 {
-  "version": "sl00-image-quality/1",
+  "version": "sl00-image-quality/2",
   "minWidth": 160,
   "minHeight": 90,
-  "passVariance": 1000,
+  "passVariance": 200,
   "passTileFraction": 0.75,
   "rejectVariance": 10,
   "rejectTileFraction": 0.125,
-  "scope": "fixture-only calibration; source-separated holdout; INSUFFICIENT_COVERAGE"
+  "scope": "fixture-only; v1 holdout is exploratory after review; v2 holdout uses fresh sources; INSUFFICIENT_COVERAGE",
+  "passDetailRatio": 6.75
 }

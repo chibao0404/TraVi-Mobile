@@ -27,14 +27,18 @@ export async function imageSignals(normalized) {
     .resize({ width: samples.edge, height: samples.edge, fit: "inside", withoutEnlargement: true })
     .greyscale().raw().toBuffer({ resolveWithObject: true });
   const { width, height } = info;
+  const blurred = await sharp(data, { raw: { width, height, channels: 1 } })
+    .blur(1).greyscale().raw().toBuffer();
   const tileCount = samples.tiles ** 2;
   const tileEnergy = new Float64Array(tileCount);
   const tilePixels = new Uint32Array(tileCount);
-  let sum = 0, squared = 0, count = 0;
+  let sum = 0, squared = 0, blurredSquared = 0, count = 0;
   for (let y = 1; y < height - 1; y++) {
     for (let x = 1; x < width - 1; x++) {
       const i = y * width + x;
       const lap = data[i - 1] + data[i + 1] + data[i - width] + data[i + width] - 4 * data[i];
+      const smoothLap = blurred[i - 1] + blurred[i + 1] + blurred[i - width] + blurred[i + width] - 4 * blurred[i];
+      blurredSquared += smoothLap * smoothLap;
       const tile = Math.floor(y * samples.tiles / height) * samples.tiles + Math.floor(x * samples.tiles / width);
       sum += lap;
       squared += lap * lap;
@@ -46,7 +50,7 @@ export async function imageSignals(normalized) {
   const supported = tileEnergy.filter((value, index) => tilePixels[index] &&
     Math.sqrt(value / tilePixels[index]) >= samples.tileEdgeRms).length;
   return { width: meta.width, height: meta.height, sampleWidth: width, sampleHeight: height,
-    laplacianVariance: count ? squared / count - (sum / count) ** 2 : 0, supportedTiles: supported, tileCount };
+    laplacianVariance: count ? squared / count - (sum / count) ** 2 : 0, fineDetailRatio: count ? squared / (blurredSquared + count) : 0, supportedTiles: supported, tileCount };
 }
 
 const policy = JSON.parse(await readFile(new URL("fixtures/image-quality-config.json", import.meta.url)));
@@ -61,7 +65,7 @@ export async function assessImage(input) {
     return { ...result, quality: "UNCERTAIN", reason: "LOW_RESOLUTION" };
   if (signals.laplacianVariance <= policy.rejectVariance && fraction <= policy.rejectTileFraction)
     return { ...result, quality: "REJECT", reason: "INSUFFICIENT_DETAIL" };
-  if (signals.laplacianVariance < policy.passVariance || fraction < policy.passTileFraction)
+  if (signals.laplacianVariance < policy.passVariance || signals.fineDetailRatio < policy.passDetailRatio || fraction < policy.passTileFraction)
     return { ...result, quality: "UNCERTAIN", reason: "QUALITY_EVIDENCE_WEAK" };
   return { ...result, quality: "PASS", reason: "DETAIL_AND_SPATIAL_SUPPORT", normalized: normalized.bytes };
 }
