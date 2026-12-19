@@ -1,0 +1,132 @@
+{
+  "scope": "SL00 Android runtime",
+  "recoveredFrom": "491ce59",
+  "device": {
+    "target": "emulator-5554",
+    "avd": "Travi_Android",
+    "model": "sdk_gphone64_x86_64",
+    "android": "16",
+    "api": 36,
+    "abi": "x86_64",
+    "cameraBack": "virtualscene",
+    "cameraFront": "emulated",
+    "hostMicrophonePassthroughEnabled": true
+  },
+  "build": {
+    "nativeSource": "026115f576c2ea7cef50f9288d8c20b315d82640",
+    "jsAuthSource": "807638a",
+    "jsMediaSource": "27c2c40581a926b230341f7307427d4c64ee593d",
+    "packageName": "com.travi.ie307",
+    "firebaseProject": "travi-mobile-24db8",
+    "versionName": "0.0.1",
+    "versionCode": 1,
+    "targetSdk": 36,
+    "bytes": 96798619,
+    "sha256": "ac7cee701cace2ce5fbbca9133c24973f53f974888c931100b603bf849d21c4b",
+    "signature": "V2_VERIFIED",
+    "lockfileSha256": "f3af309ccb18f43e32796b7d4ee520cfbf44aafae84add7f18bf60c3b8ba971"
+  },
+  "runtime": {
+    "apkInstall": "PASS",
+    "launcher": "PASS",
+    "diagnosticsScreen": "PASS",
+    "metroStatusEndpoint": "packager-status:running",
+    "metroLaunch": "OWNER_LOCAL_POWERSHELL_AFTER_TOOL_POLICY_BLOCK",
+    "verifierMode": "cloud without Auth Emulator",
+    "deviceTransport": "ADB reverse 8081 and 8090",
+    "runtimeObservations": "ADB activity inspection and Android UI hierarchy"
+  },
+  "auth": {
+    "anonymous": {
+      "status": "PASS",
+      "firstTokenMatched": true,
+      "forceRefreshVerified": true,
+      "created": 1,
+      "deleted": 1,
+      "clientSessionClosed": true
+    },
+    "password": {
+      "status": "PASS",
+      "firstTokenMatched": true,
+      "forceRefreshVerified": true,
+      "signOutAndReLoginSameUid": true,
+      "created": 1,
+      "deleted": 1,
+      "clientSessionClosed": true
+    },
+    "negative": {
+      "missingTokenHttp": 401,
+      "removedVerifierReverse": "UI_CONNECTION_ERROR",
+      "restoredVerifierReverse": "HTTP_401_WITHOUT_TOKEN"
+    },
+    "adminAbsenceLookup": "NOT_RUN"
+  },
+  "native": {
+    "picker": {
+      "status": "PASS",
+      "size": [
+        1536,
+        864
+      ],
+      "cancel": "PASS",
+      "mechanism": "ANDROID_SYSTEM_PHOTO_PICKER",
+      "broadPermissionPrompt": false
+    },
+    "camera": {
+      "status": "PASS",
+      "size": [
+        1440,
+        1920
+      ],
+      "cancel": "PASS",
+      "permissionDeniedAndSettingsRecovery": "PASS"
+    },
+    "mediaCleanup": {
+      "picker": "PASS",
+      "camera": "PASS",
+      "photoFixtureSha256Preserved": true,
+      "initialCacheCopyFallback": "HASH_MATCHED_AND_EXACT_FILE_REMOVED",
+      "audio": "NOT_RUN"
+    },
+    "microphone": {
+      "permissionDenial": "PASS",
+      "recordAndPlayback": "NOT_RUN",
+      "ownerHearing": "NOT_RUN"
+    },
+    "secureStore": {
+      "status": "PASS",
+      "writeRead": true,
+      "processRecreated": true,
+      "readAfterRelaunch": true,
+      "deleteAndReadAbsent": true
+    },
+    "tts": {
+      "vietnameseVoicesReported": 11,
+      "ownerHearingAndStop": "NOT_RUN"
+    },
+    "notification": {
+      "permissionDeniedAndRetry": "PASS",
+      "foregroundScheduling": "PASS",
+      "shadeTitleAndBody": "PASS",
+      "ownerVisualConfirmation": "NOT_RUN",
+      "background": "NOT_RUN",
+      "remotePush": "NOT_RUN"
+    }
+  },
+  "regression": {
+    "mobileTypecheck": "PASS",
+    "apiWorkerBuild": "PASS",
+    "nativeIdentityBinding": "2/2 PASS",
+    "firebaseAuthEmulator": "1/1 PASS",
+    "hermesExportAt807638a": "PASS_STATIC_ONLY"
+  },
+  "prohibitedProviderRequests": {
+    "groq": 0,
+    "r2": 0,
+    "weather": 0,
+    "expoPush": 0
+  },
+  "userReview": "WAITING_FOR_USER",
+  "gate": "OPEN",
+  "sl01": "NOT_STARTED"
+}

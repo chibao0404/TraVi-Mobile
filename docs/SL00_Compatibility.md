@@ -271,3 +271,7 @@ Regression tại source `e314a32`: diagnostic + Groq fixture 10/10, adapters 3/3
 ## Groq Offline Hardening
 
 Đã thêm quality gate nội bộ, evidence binding cuối workflow, scorer tiếng Việt và Prompt B freeze trong harness SL00. Giữ nguyên Groq Cloud v2, retest và R2 lịch sử. Không gọi Cloud trong vòng offline. [Ma trận acceptance và regression](SL00_Groq_Offline_Hardening.md) · [Kế hoạch Cloud mới cần duyệt](SL00_Groq_Test_Plan.md#cloud-sau-offline-hardening--chờ-duyệt).
+
+## Android Development Build · Runtime hiện hành
+
+APK Cloud `026115f` x86_64 chạy được màn SL00 trên `Travi_Android` API 36 với JS source `807638a` và bản sửa media `27c2c40`. Đã kiểm riêng lớp APK/cài/Dev Launcher/màn SL00 và probe. Firebase Anonymous và Email/Password native qua verifier, force refresh được xác minh, tạo và xóa 2/2 tài khoản test. Picker, camera giả lập, SecureStore và lỗi kết nối có bằng chứng runtime. Các bảng Cloud trước đây ghi lịch sử của từng lượt build. Theo dõi kết quả từng ca, xác nhận âm thanh và thông báo ở [báo cáo AN-01–AN-14](SL00_Android_Runtime.md) và [evidence runtime](evidence/sl00-android-runtime.json).

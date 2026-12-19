@@ -155,5 +155,40 @@
       ]
     },
     "evidence": "docs/evidence/sl00-groq-cloud-v2.json"
+  },
+  "androidRuntime": {
+    "status": "WAITING_FOR_USER",
+    "androidCloudBuild": {
+      "nativeSource": "026115f576c2ea7cef50f9288d8c20b315d82640",
+      "jsAuthSource": "807638a",
+      "jsMediaSource": "27c2c40581a926b230341f7307427d4c64ee593d",
+      "packageName": "com.travi.ie307",
+      "firebaseProject": "travi-mobile-24db8",
+      "versionName": "0.0.1",
+      "versionCode": 1,
+      "targetSdk": 36,
+      "bytes": 96798619,
+      "sha256": "ac7cee701cace2ce5fbbca9133c24973f53f974888c931100b603bf849d21c4b",
+      "signature": "V2_VERIFIED",
+      "lockfileSha256": "f3af309ccb18f43e32796b7d4ee520cfbf44aafae84add7f18bf60c3b8ba971"
+    },
+    "target": {
+      "target": "emulator-5554",
+      "avd": "Travi_Android",
+      "model": "sdk_gphone64_x86_64",
+      "android": "16",
+      "api": 36,
+      "abi": "x86_64",
+      "cameraBack": "virtualscene",
+      "cameraFront": "emulated",
+      "hostMicrophonePassthroughEnabled": true
+    },
+    "apkInstall": "PASS",
+    "devLauncher": "PASS",
+    "diagnosticsJs": "PASS",
+    "nativeFirebase": "PASS",
+    "physicalAndroid": "NOT_RUN",
+    "report": "docs/SL00_Android_Runtime.md",
+    "evidence": "docs/evidence/sl00-android-runtime.json"
   }
 }

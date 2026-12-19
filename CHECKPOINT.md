@@ -100,8 +100,39 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 
 ## Tiếp tục GATE 0
 
-1. Giải phóng dung lượng ổ C, khởi động AVD và cài APK Cloud. Chạy hai probe bằng Metro trên máy anh rồi ghi kết quả backend verify và dọn tài khoản. Công cụ trong phiên này bị policy chặn mở Metro.
+1. Theo dõi [báo cáo Android hiện hành](docs/SL00_Android_Runtime.md) cho phần xác nhận và cleanup còn lại. APK Cloud đã lên AVD, hai probe Firebase native đã chạy và dọn xong.
 2. Dùng môi trường macOS/Xcode đã có quyền để dựng iOS Development Client và chạy probe native.
 3. Hoàn tất các điều kiện SL00 khác còn chờ trong checklist. PostgreSQL, Prisma, pg-boss, Nest health và Firebase Auth Emulator đã có bằng chứng local. Groq đã xác thực và chạy cả ba model. Review các FAIL diagnostic và corpus có nhãn. R2 fixture private và cleanup đã có bằng chứng Cloud. Native picker, micro, TTS, thông báo, push thật và các mục provider ngoài phạm vi còn chờ theo checklist.
 
 Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementation/runtime. Chủ dự án duyệt GATE 0 trước SL01.
+
+## Android runtime · Recovery và preflight
+
+- Bắt đầu từ checkout sạch `491ce59`, sau checkpoint Whisper `197aab0`. Đã đối chiếu runbook, verification plan, release manifest và backlog. Giữ đính chính human-03 và lockfile.
+- APK Cloud hiện có khớp SHA-256 trong manifest, chữ ký v2 hợp lệ, Android package `com.travi.ie307`, x86_64, target API 36. Không có thay đổi dependency hay cấu hình native mobile từ source APK đến HEAD. Client Firebase và ADC khớp dev project `travi-mobile-24db8`.
+- Ổ C trống 11.27 GB trước boot. WHPX hoạt động. Đã khởi động AVD `Travi_Android` ở PID 24412 và thấy `emulator-5554` đang boot. Tiếp theo kiểm Metro, verifier, rồi mở APK và chạy probe.
+
+## Android runtime · Cài APK và mở launcher
+
+- `emulator-5554` boot hoàn tất. Android 16/API 36, model `sdk_gphone64_x86_64`, ABI ưu tiên x86_64. `adb install -r` trả Success với APK Cloud đã đối chiếu. DevLauncherActivity ở foreground theo dumpsys.
+- ADB reverse 8081/8090 đã thiết lập. Verifier Cloud PID 9316 lắng nghe 127.0.0.1:8090. POST không mang token trả HTTP 401 và verified=false.
+- Lệnh Expo start bị công cụ trả blocked by policy. Đã gửi lệnh mở Metro trực tiếp cho anh. Trạng thái WAITING_FOR_USER. Khi cổng 8081 sẵn sàng, tải màn SL00 qua Development Build. Trong lúc chờ, chuẩn bị probe và kiểm offline.
+
+## Android runtime · Auth và năng lực thiết bị
+
+- Đã bổ sung probe backend ràng buộc Firebase project/UID/provider, kiểm token trước và sau force refresh, counter tạo/xóa và chặn tạo nếu còn cleanup. Auth Emulator fixture regression 1/1, binding 2/2, build API/worker và mobile typecheck qua.
+- Đã bổ sung probe camera/picker/preview, record/playback và media cleanup, SecureStore relaunch, TTS stop và notification local có hướng phục hồi theo quyền. Giữ dependencies, lockfile và native app config. Module file system dùng bản đã đi kèm Expo 57.0.34.
+- Cloud native và hành vi của probe còn chờ màn SL00. Chưa tạo tài khoản test Cloud, chưa tạo media, sentinel hay notification từ lượt này. Chưa gọi Groq.
+
+### Runtime màn SL00
+
+- Metro do anh mở đã trả packager-status:running ở 127.0.0.1:8081, PID 5700 tại lúc kiểm. Verifier cập nhật theo source `807638a` ở 127.0.0.1:8090, PID 6368. AVD PID 24412, serial `emulator-5554`.
+- MainActivity đã tải JavaScript qua Android Development Build Cloud và hiển thị tiêu đề IE307 · Kiểm tương thích SL00, chế độ Cloud và các control mới. Probe verifier từ màn hình trả HTTP 401 đúng khi không mang token. APK native source vẫn `026115f`, JS `807638a`.
+
+### Auth native và probe thiết bị
+
+- Hai ca Firebase Cloud native PASS qua Development Build và verifier `807638a`. Backend đối chiếu project/UID/provider đã xác minh, kiểm token đầu và force refresh. Password đã qua sign-out/re-login; đã đóng phiên client. Tổng tạo 2, xóa 2 qua SDK, không còn yêu cầu cleanup trong hai kết quả. Không suy ra thu hồi token toàn server.
+- Ca lỗi thật: bỏ reverse 8090, UI báo không kết nối và hướng kiểm backend/reverse. Khôi phục reverse, probe trả lại HTTP 401 khi thiếu token. Auth Emulator fixture kiểm độc lập 1/1.
+- Picker Android chọn/hủy/preview 1536×864. Camera giả lập từ chối quyền đúng, mở Android Settings cấp lại, hủy và preview ảnh chụp 1440×1920. Lỗi cleanup ban đầu do gọi AudioPlayer.replace(null) trên Android đã sửa ở `27c2c40`. Chạy lại cả camera và picker, mỗi lượt dọn 1 file tạm. File ảnh nguồn trên AVD khớp SHA-256 sau thử.
+- SecureStore ghi và đọc đúng sentinel, relaunch process 2617 → 6452 đọc đúng, xóa và đọc lại vắng mặt. Notification local từ chối/cấp lại đúng, khay hệ thống hiển thị tiêu đề và nội dung test. Micro denial có hướng Retry. SDK liệt kê 11 giọng TTS tiếng Việt.
+- WAITING_FOR_USER cho ghi/phát lại nghe được, nghe TTS và Stop, xác nhận hiển thị thông báo. Giữ AVD và Metro/8081 cùng verifier/8090 đang chạy. Không gọi Groq. GATE 0 OPEN · SL01 NOT_STARTED.
