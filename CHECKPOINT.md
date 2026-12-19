@@ -57,6 +57,12 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 - `evidence.mjs`, `workflow.mjs`, test EB. Raw ref sai giữ FAIL riêng; canonical projection bind đúng nguồn, từ chối stale/owner/scope/multi-image/schema. Catalog mock giữ verifiedDesk=null. Không baseline schema bị sửa.
 - Không có blocker kỹ thuật trong WP2; không có review private ở WP2. Tiếp tục WP3, 0 Cloud request và không triển khai product.
 
+## Groq Offline Hardening · WP3
+
+- Source đã chạy `131369c`; scorer `sl00-whisper-scorer/2` 41/41 test synthetic, exit 0. ST-01/02 PASS và mã hóa ngày nghiệp vụ riêng khỏi transcript. ST-03 PASS về tracking 7 ca FAIL lịch sử; ST-04 NOT_RUN do RAW_TRANSCRIPT_UNAVAILABLE; ST-05 PASS.
+- File `whisper-scorer.mjs`, `whisper-scorer.test.mjs`, expected manifest và `docs/evidence/sl00-offline-whisper-review.json`. Đã rà 3 log được duyệt, không có trường transcript thô; 6/6 human WAV hash khớp. AUDIO_REVIEW_PENDING; cần anh nghe ghi lại câu/ngày/người thực sự nói ở local, không chia sẻ raw.
+- Điểm v2/retest giữ nguyên, không chấm lại bằng câu giả lập. Tiếp tục WP4, 0 Cloud request.
+
 ## Tiếp tục GATE 0
 
 1. Giải phóng dung lượng ổ C, khởi động AVD và cài APK Cloud. Chạy hai probe bằng Metro trên máy anh rồi ghi kết quả backend verify và dọn tài khoản. Công cụ trong phiên này bị policy chặn mở Metro.
