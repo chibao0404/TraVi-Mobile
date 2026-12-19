@@ -37,7 +37,7 @@ const expect = (condition, code) => { if (!condition) throw new Error(code); };
 const codeOf = e => /^HC_[A-Z0-9_]+$/u.test(e?.message ?? "") ? e.message :
   Number.isInteger(e?.status) ? "HTTP_" + e.status : "HC_TRANSPORT_OR_LOCAL_FAILURE";
 
-async function preflight() {
+async function preflight(whisperOnly = false) {
   const legacy = await read(repo("docs/evidence/sl00-groq-diagnostic-retest.json"));
   const pinned = (await read(repo("docs/evidence/sl00-offline-prompt-b.json"))).candidateVersions;
   for (const step of ["gate", "extract"]) {
@@ -47,7 +47,7 @@ async function preflight() {
     visionModel: "qwen/qwen3.8-27b", sttModel: "whisper-large-v3",
     speechRequest: { language: "vi", response_format: "verbose_json" } } };
   const images = new Map(), audio = new Map();
-  for (const fixture of Object.keys(plan.images)) {
+  for (const fixture of whisperOnly ? [] : Object.keys(plan.images)) {
     const bytes = await readFile(repo("packages/design-tokens/assets/" + fixture + ".png"));
     const assessment = await assessImage(bytes);
     expect(assessment.quality === "PASS", "HC_IMAGE_PREFLIGHT_FAILED");
@@ -92,7 +92,9 @@ function resultClassification(fields, decision) {
   if (decision !== "MATCHES_REFERENCE") return "INSUFFICIENT_EVIDENCE";
   return Object.values(fields).every(value => value === "MATCH") ? "REVIEW_AND_SCORER_MATCH" : "SCORER_MISMATCH_REVIEWER_CONFIRMED";
 }
-async function execute(prepared, journal, enableReview) {
+async function execute(prepared, journal, enableReview, previous) {
+  const allowedIds = previous ? Object.keys(plan.audio) : ids;
+  const previousRequests = previous?.cloudRequests ?? 0;
   const key = parseEnv((await readFile("D:/DevSecrets/TraVi/groq-dev.env", "utf8")).replace(/^\uFEFF/u, "")).GROQ_API_KEY;
   expect(typeof key === "string" && /^[A-Za-z0-9._~-]{20,512}$/u.test(key), "HC_LOCAL_CREDENTIAL_INVALID");
   const client = clientFor(key);
@@ -102,7 +104,8 @@ async function execute(prepared, journal, enableReview) {
   const emit = row => appendFileSync(journal, JSON.stringify({ at: stamp(), ...row }) + "\n");
   const set = (id, row) => { results.set(id, row); emit({ id, ...row }); };
   async function request(id, body, stage, deadline = Infinity) {
-    expect(ids.includes(id) && !dispatches.has(id) && dispatches.size < 5 && !stopped && !busy, "HC_DISPATCH_GUARD");
+    expect(allowedIds.includes(id) && (!previous || stage === "audio") && !dispatches.has(id) &&
+      dispatches.size + previousRequests < 5 && !stopped && !busy, "HC_DISPATCH_GUARD");
     busy = true;
     try {
       if (stage === "vision") await sleep(Math.max(0, Math.ceil(31000 - (performance.now() - lastVision))));
@@ -113,7 +116,7 @@ async function execute(prepared, journal, enableReview) {
       if (stage === "vision") lastVision = performance.now();
       const start = performance.now();
       dispatches.add(id);
-      emit({ id, event: "DISPATCH", requestOrdinal: dispatches.size });
+      emit({ id, event: "DISPATCH", requestOrdinal: dispatches.size + previousRequests });
       const pending = stage === "vision" ? client.chat.completions.create(body, { timeout }) :
         client.audio.transcriptions.create(body, { timeout });
       const { data, response } = await pending.withResponse();
@@ -161,7 +164,7 @@ async function execute(prepared, journal, enableReview) {
     console.log("LOCAL_REVIEW " + view.url);
   }
   try {
-    for (const [fixture, [gateId, extractId]] of Object.entries(plan.images)) {
+    for (const [fixture, [gateId, extractId]] of previous ? [] : Object.entries(plan.images)) {
       if (stopped) break;
       const input = prepared.images.get(fixture);
       const context = Object.freeze({ requestId: gateId, imageId: fixture, imageVersion: "1", generation: "hc-approved",
@@ -215,32 +218,52 @@ async function execute(prepared, journal, enableReview) {
     }
     if (view && !stopped) {
       view.enable();
-      console.log("LOCAL_REVIEW_READY");
+      console.log(previous ? "WAITING_FOR_USER" : "LOCAL_REVIEW_READY");
+      emit({ event: "WAITING_FOR_USER", previousRequests });
       const started = performance.now();
       while (!stopped && reviewed.size < 2) {
-        if (performance.now() - started > 180000 && !busy) break;
+        if (performance.now() - started > (previous ? 3600000 : 180000) && !busy) break;
         await sleep(250);
       }
     }
   } finally {
     view?.close();
-    for (const id of ids) {
+    for (const id of allowedIds) {
       if (results.get(id)?.status === "REVIEW_PENDING") {
         set(id, { ...results.get(id), status: "BLOCKED", classification: "INSUFFICIENT_EVIDENCE", reason: "HC_REVIEW_NOT_COMPLETED" });
       } else if (!results.has(id)) {
         set(id, { status: "NOT_RUN", reason: stopped ?? "HC_NO_LIVE_LOCAL_REVIEW" });
       }
     }
-    emit({ event: "DONE", cloudRequests: dispatches.size, ids: [...dispatches], stopped });
+    emit({ event: "DONE", cloudRequests: dispatches.size, ids: [...dispatches], stopped,
+      ...(previous ? { previousRequests, cumulativeRequests: previousRequests + dispatches.size } : {}) });
   }
 }
 
 async function main() {
   const [mode, lockFile, journal, review] = process.argv.slice(2);
-  expect(["--preflight", "--run"].includes(mode), "HC_EXPLICIT_MODE_REQUIRED");
-  const prepared = await preflight();
+  expect(["--preflight", "--run", "--resume-whisper"].includes(mode), "HC_EXPLICIT_MODE_REQUIRED");
+  const resume = mode === "--resume-whisper";
+  const prepared = await preflight(resume);
   if (mode === "--preflight") {
     console.log(JSON.stringify(prepared.lock, null, 2));
+    return;
+  }
+  if (resume) {
+    expect(process.argv.length === 3, "HC_ARGUMENTS");
+    const previous = await read(repo("docs/evidence/sl00-approved-cloud-run.json"));
+    const qwenIds = Object.values(plan.images).flat();
+    expect(previous.maxRequests === 5 && previous.cloudRequests === 3 && previous.dispatches.length === 3 &&
+      qwenIds.every(id => previous.dispatches.some(row => row.id === id) &&
+        previous.cases.some(row => row.id === id && row.status === "PASS")) &&
+      Object.keys(plan.audio).every(id => previous.cases.some(row => row.id === id && row.status === "NOT_RUN")),
+    "HC_PRIOR_BUDGET_MISMATCH");
+    const locked = await read(repo("docs/evidence/sl00-approved-cloud-lock.json"));
+    expect(JSON.stringify(locked.audio) === JSON.stringify(prepared.lock.audio) &&
+      JSON.stringify(locked.versions) === JSON.stringify(prepared.lock.versions), "HC_LOCK_MISMATCH");
+    const continuation = join(tmpdir(), "ie307-approved-whisper-continuation.jsonl");
+    await writeFile(continuation, "", { flag: "wx" });
+    await execute(prepared, continuation, true, previous);
     return;
   }
   expect(lockFile && journal && ["--private-review", "--qwen-only"].includes(review), "HC_ARGUMENTS");
