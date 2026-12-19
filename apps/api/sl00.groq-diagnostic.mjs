@@ -35,15 +35,15 @@ const shots = [
   ["QWEN_CONTROL_BLUR", "REF-BLUR", "vision_gate", gateB, 256, "blur"],
   ["QWEN_CONTROL_UNKNOWN", "IMG-B-01", "vision_extract", catalogUnknown, 512, "unknown"],
 ];
-const speak = [
+export const whisperFixtures = [
   { id: "WHISPER_REPLAY_01", file: "vi-1.wav", type: "synthetic", place: "Đà Lạt", guests: 2 },
   { id: "WHISPER_REPLAY_02", file: "vi-2.wav", type: "synthetic", checkIn: [15, 6, null], desk: true },
   { id: "WHISPER_HUMAN_01", file: "human-01.wav", type: "human", place: "Đà Lạt", guests: 2 },
-  { id: "WHISPER_HUMAN_02", file: "human-02.wav", type: "human", checkIn: [15, 6, null], desk: true },
-  { id: "WHISPER_HUMAN_03", file: "human-03.wav", type: "human", place: "Đà Nẵng", checkIn: [7, 8, null], checkOut: [9, 8, null] },
+  { id: "WHISPER_HUMAN_02", file: "human-02.wav", type: "human", checkIn: [25, 6, null], desk: true, referenceSource: "RECORDER_LISTENBACK_CONFIRMED" },
+  { id: "WHISPER_HUMAN_03", file: "human-03.wav", type: "human", place: "Đà Nẵng", checkIn: [7, 8, null], checkOut: [9, 8, null], referenceSource: "RECORDER_LISTENBACK_CONFIRMED" },
   { id: "WHISPER_HUMAN_04", file: "human-04.wav", type: "human", place: "Huế", guests: 11, window: true },
   { id: "WHISPER_HUMAN_05", file: "human-05.wav", type: "human", place: "Hội An", checkIn: [21, 12, 2027] },
-  { id: "WHISPER_HUMAN_06", file: "human-06.wav", type: "human", place: "Cần Thơ", guests: 3, doubleBed: true, desk: false },
+  { id: "WHISPER_HUMAN_06", file: "human-06.wav", type: "human", place: "Cần Thơ", guests: 3, doubleBed: true, desk: false, referenceSource: "RECORDER_LISTENBACK_CONFIRMED" },
 ];
 const safeOut = row => process.stdout.write(JSON.stringify(row) + "\n");
 const statuses = new Set(["stop", "length", "content_filter", "tool_calls"]);
@@ -223,7 +223,7 @@ export function scoreTranscript(text, spec) {
   for (const [field, phrase] of [["desk", "bàn làm việc"], ["window", "cửa sổ lớn"], ["doubleBed", "giường đôi"]]) {
     if (spec[field] !== undefined) fields[field] = scorePreference(normalized, phrase, spec[field]);
   }
-  const mask = /^(?:vi-[12]|human-0[12])\.wav$/u.test(spec.file ?? "") ? oldMask(normalized, spec) : undefined;
+  const mask = /^(?:vi-[12]|human-01)\.wav$/u.test(spec.file ?? "") ? oldMask(normalized, spec) : undefined;
   return { fields, oldMatcherMask: mask };
 }
 
@@ -283,7 +283,9 @@ function metadata(task) {
     const { spec, original, used, originalSha256, sha256, durationSeconds } = task.audio;
     return { fixture: spec.file, source: spec.type, original, normalized: used, originalSha256,
       audioSha256: sha256, audioSeconds: durationSeconds, normalizedCopy: originalSha256 !== sha256,
-      reference: spec.type === "human" ? "PLAN_SCRIPT_OWNER_SUPPLIED_CONTENT_NOT_INDEPENDENTLY_LISTENED" : "SYNTHETIC_GENERATOR_V2_HASH_MATCH" };
+      reference: spec.type === "human"
+        ? spec.referenceSource ?? "PLAN_SCRIPT_OWNER_SUPPLIED_CONTENT_NOT_INDEPENDENTLY_LISTENED"
+        : "SYNTHETIC_GENERATOR_V2_HASH_MATCH" };
   }
   return {};
 }
@@ -378,7 +380,7 @@ async function main() {
     });
     const audio = [];
     const unavailableAudio = [];
-    for (const spec of speak) {
+    for (const spec of whisperFixtures) {
       try {
         const item = await prepareAudio(spec, { human: argument("--human-dir"), synthetic: argument("--synthetic-dir") }, temp);
         audio.push({ id: spec.id, kind: "audio", model: ai.sttModel, audio: item });
@@ -402,7 +404,7 @@ async function main() {
     safeOut({ id: "DIAG_START", credentialSource: "EXPLICIT_LOCAL_FILE", optionalMetadataCalls: auth.length });
     await execute([...auth, ...vision, ...audio], clientFor(key));
   } finally {
-    for (const spec of speak) {
+    for (const spec of whisperFixtures) {
       await unlink(join(temp, spec.file)).catch(error => { if (error.code !== "ENOENT") throw error; });
     }
     await rmdir(temp);

@@ -76,6 +76,14 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 - AUDIO_REVIEW_PENDING, RAW_TRANSCRIPT_UNAVAILABLE, INSUFFICIENT_COVERAGE. Cần rà local lời thực nói ở human-02/03/06, review chất lượng ảnh trên corpus có nhãn và duyệt lại đúng fixture nếu muốn gọi Cloud. Không phát sinh retention mới.
 - Bảo toàn evidence v2/retest/R2, canonical contract, numeric profile, lockfile và backlog. Dừng tại GATE 0 OPEN · SL01 NOT_STARTED.
 
+## Whisper · Đính chính reference trước Cloud
+
+- Người ghi nghe lại `human-02.wav` và xác nhận nhận phòng **25/06**, năm chưa nêu, cần bàn làm việc. `human-03.wav` và `human-06.wav` được xác nhận đủ dữ kiện theo reference hiện hành.
+- Đã đối chiếu hash 3 WAV gốc và `vi-2.wav` với evidence lịch sử. Bản tổng hợp `vi-2.wav` giữ 15/06, chấm riêng với human-02. [Annotation và hash](docs/evidence/sl00-offline-whisper-review.json)
+- Giữ kết quả Cloud v2 và retest. `human-02` được đánh dấu `REFERENCE_MISMATCH` vì lần chấm cũ dùng 15/06. Không còn transcript để kết luận ASR hoặc chấm lại.
+- Kiểm offline 45/45 (scorer và diagnostic), preflight 8 audio/9 Qwen fixtures PASS, 0 dispatch.
+- Cập nhật manifest harness và [Cloud plan](docs/SL00_Groq_Test_Plan.md#cloud-sau-offline-hardening--chờ-duyệt). Phê duyệt Cloud mới vẫn đang chờ. 0 request Cloud. GATE 0 OPEN · SL01 NOT_STARTED.
+
 ## Tiếp tục GATE 0
 
 1. Giải phóng dung lượng ổ C, khởi động AVD và cài APK Cloud. Chạy hai probe bằng Metro trên máy anh rồi ghi kết quả backend verify và dọn tài khoản. Công cụ trong phiên này bị policy chặn mở Metro.
