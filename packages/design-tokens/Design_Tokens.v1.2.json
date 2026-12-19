@@ -1,0 +1,143 @@
+{
+  "version": "1.2",
+  "figmaBaselineVersion": "2433895050758853809",
+  "theme": {
+    "canvas": "#FFFFFF",
+    "surface": "#FFFFFF",
+    "textPrimary": "#222222",
+    "textSecondary": "#645C59",
+    "brand": "#C81847",
+    "brandPressed": "#A31337",
+    "brandTint": "#FFF0F2",
+    "contextAndDisabledSurface": "#F5EEEA",
+    "surfaceSubtle": "#FAF7F5",
+    "divider": "#E8E0DE",
+    "controlBorder": "#857873",
+    "focus": "#1D4ED8",
+    "success": "#166534",
+    "warning": "#92400E",
+    "danger": "#B91C1C",
+    "warningTint": "#FFFBEB",
+    "successTint": "#F0FDF4",
+    "dangerTint": "#FEF2F2"
+  },
+  "figmaVariableModes": {
+    "collectionRefresh": "VariableCollectionId:14:197",
+    "refreshMode": "64:0",
+    "collectionSemantics": "VariableCollectionId:1:6",
+    "semanticsMode": "64:1",
+    "modeLabel": "IE307 v1.2 · Approved",
+    "retiredLegacyModes": [
+      "1:0",
+      "14:0"
+    ]
+  },
+  "typography": {
+    "platform": {
+      "ios": "DM Sans",
+      "android": "Roboto"
+    },
+    "screenTitle": {
+      "size": 26,
+      "lineHeight": 32,
+      "weight": 700
+    },
+    "primaryControl": {
+      "size": 16,
+      "lineHeight": 20,
+      "weight": 600
+    },
+    "roomTitle": {
+      "size": 19,
+      "lineHeight": 24,
+      "weight": 700
+    },
+    "roomCaption": {
+      "size": 12,
+      "lineHeight": 15
+    },
+    "composer": {
+      "size": 14,
+      "lineHeight": 18
+    },
+    "assistantContext": {
+      "size": 13,
+      "lineHeight": 17
+    },
+    "evidenceSource": {
+      "size": 12,
+      "lineHeight": 16
+    }
+  },
+  "geometry": {
+    "viewport": {
+      "ios": [
+        390,
+        844
+      ],
+      "android": [
+        360,
+        800
+      ]
+    },
+    "contentInset": {
+      "ios": 20,
+      "android": 16
+    },
+    "largeTextSpecimenWidths": [
+      320,
+      360,
+      390,
+      430
+    ],
+    "minimumTouchHeight": 48,
+    "composer": {
+      "height": 84,
+      "controlsHeight": 48,
+      "controlsWidths": [
+        71,
+        81,
+        74
+      ],
+      "controlsTop": 31,
+      "bottomGap": 5,
+      "glyph": 24
+    },
+    "roomTitleToPrice": 5,
+    "keyboardComposerGap": 12
+  },
+  "motionMs": {
+    "roomDetail": 300,
+    "filterOpen": 260,
+    "comparisonOrDraft": 210,
+    "assistantSubmit": 160,
+    "voiceSheet": 290,
+    "photoOverlay": 0,
+    "reducedSample": 0
+  },
+  "scope": "Approved palette and typography. Device fixtures retain state-specific geometry; all normal composer instances use the shared v1.2 family.",
+  "figmaHandoffVersion": "2434218251336150015",
+  "releaseFixtureOverrides": {
+    "androidVoiceAnswer": {
+      "minimumControlSize": 48,
+      "frame": "96:2226",
+      "cardTextWidth": 226,
+      "composerHeight": 84,
+      "composerWidth": 320,
+      "composerInstance": "154:1871"
+    },
+    "largeTextNavigation": {
+      "fixtureWidth": 360,
+      "destinationsChecked": 22
+    }
+  },
+  "library": {
+    "buttonVariants": 10,
+    "composerMaster": "149:1078",
+    "section": "2:41",
+    "composerVariants": 6,
+    "composerPrototypeInstances": 27,
+    "buttonMaster": "15:294",
+    "textStyles": 16
+  }
+}

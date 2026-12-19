@@ -1,0 +1,45 @@
+import "reflect-metadata";
+import { Controller, Get, Module, ServiceUnavailableException } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+
+export function openDatabase(connectionString: string) {
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+}
+
+@Controller("health")
+class HealthController {
+  constructor(private readonly database: PrismaClient) {}
+
+  @Get("live")
+  live() {
+    return { status: "ok" };
+  }
+
+  @Get("ready")
+  async ready() {
+    let migrated: boolean;
+    try {
+      const [row] = await this.database.$queryRaw<{ migrated: boolean }[]>`
+        SELECT to_regclass('public.inventory_day') IS NOT NULL AS migrated
+      `;
+      migrated = row?.migrated ?? false;
+    } catch {
+      throw new ServiceUnavailableException();
+    }
+    if (!migrated) throw new ServiceUnavailableException();
+    return { status: "ok" };
+  }
+}
+
+@Module({})
+class AppModule {}
+
+export async function createApp(database: PrismaClient) {
+  return NestFactory.create({
+    module: AppModule,
+    controllers: [HealthController],
+    providers: [{ provide: PrismaClient, useValue: database }],
+  }, { logger: false });
+}

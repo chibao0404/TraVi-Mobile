@@ -1,0 +1,29 @@
+{
+  "name": "@ie307/server-compatibility",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@nestjs/common": "11.2.14",
+    "@nestjs/core": "11.2.14",
+    "@nestjs/platform-express": "11.2.14",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "prisma": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "pg": "8.23.1",
+    "pg-boss": "12.43.0",
+    "firebase-admin": "13.10.0",
+    "groq-sdk": "1.6.0",
+    "@aws-sdk/client-s3": "3.1194.0",
+    "@aws-sdk/s3-request-presigner": "3.1194.0",
+    "expo-server-sdk": "4.0.0",
+    "sharp": "0.34.5",
+    "socket.io": "4.8.4"
+  },
+  "devDependencies": {
+    "jest": "29.7.0",
+    "supertest": "7.3.2",
+    "@types/node": "24.19.5"
+  }
+}

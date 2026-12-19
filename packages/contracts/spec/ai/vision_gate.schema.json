@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "category",
+    "intent",
+    "unclear",
+    "safetyFlags"
+  ],
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "ROOM_INTERIOR",
+        "OUT_OF_DOMAIN",
+        "SENSITIVE",
+        "UNCLEAR"
+      ]
+    },
+    "intent": {
+      "type": "string",
+      "enum": [
+        "FIND_SIMILAR_ROOM",
+        "ROOM_IMAGE_QA",
+        "NEEDS_INTENT",
+        "UNSUPPORTED"
+      ]
+    },
+    "unclear": {
+      "type": "boolean"
+    },
+    "safetyFlags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "PERSONAL_DATA",
+          "SEXUAL",
+          "GRAPHIC",
+          "IDENTITY_REQUEST",
+          "INSTRUCTION_IN_IMAGE"
+        ]
+      },
+      "maxItems": 5
+    }
+  }
+}

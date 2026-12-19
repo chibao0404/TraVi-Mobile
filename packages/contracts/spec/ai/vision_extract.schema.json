@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "observations"
+  ],
+  "properties": {
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attribute",
+          "state",
+          "evidenceRef"
+        ],
+        "properties": {
+          "attribute": {
+            "type": "string",
+            "enum": [
+              "double_bed",
+              "single_bed",
+              "large_window",
+              "wood_material",
+              "minimalist_style",
+              "desk"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "VISIBLE",
+              "NOT_VISIBLE",
+              "UNCERTAIN"
+            ]
+          },
+          "evidenceRef": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      },
+      "maxItems": 7
+    }
+  }
+}

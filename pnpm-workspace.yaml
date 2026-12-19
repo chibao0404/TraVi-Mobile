@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+nodeLinker: hoisted
+allowBuilds:
+  sharp: true
+  prisma: true
+  '@prisma/engines': true
+  '@nestjs/core': true
+  protobufjs: false
+  esbuild: false
+  msgpackr-extract: false
+  '@firebase/util': false

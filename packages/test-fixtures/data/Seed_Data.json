@@ -1,0 +1,1228 @@
+{
+  "fixtureVersion": "impl-seed-1",
+  "clock": "2026-12-16T09:00:00+07:00",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "notice": "Synthetic test data; freeze clock for deterministic tests. Source Phase3 unchanged; alias→UUID map required. No real hotels/weather/payment.",
+  "idMap": {
+    "USER-DEMO-A": "09aef388-b97c-5502-b02e-8c04619d5476",
+    "USER-DEMO-B": "91f2e2b3-332d-5028-a8e8-173db96b793d",
+    "CTX-01": "455edb93-60f6-5e96-81c4-30d6096e4be0",
+    "DL-DEMO": "139b691a-1e30-5734-83cf-32e30503cf14",
+    "HOTEL-A": "31344ad8-ab42-52d0-bfd2-98576ad88e5f",
+    "HOTEL-B": "e5738155-109b-5e0e-a5dd-4d2624cde38d",
+    "HOTEL-C": "be23597b-b4e3-5639-8b10-319872bde5e1",
+    "HOTEL-D": "217661e6-a993-5dde-a16c-064f875d320d",
+    "ROOM-A": "eba17cc8-d7f3-5907-9851-51972117b504",
+    "ROOM-B": "e7b89a42-fd0d-5928-9399-a2fd10bb238d",
+    "ROOM-C": "6ceedc22-a196-53c0-85f0-79df620fd0c5",
+    "ROOM-D": "2fe5ca9a-3562-52bc-b95a-6ab1f3b9dc91",
+    "IMG-A-01": "c5380bea-ef54-50f3-9180-3ceee1303349",
+    "IMG-B-01": "ae727205-9d44-56fa-8daf-38a768133b0d",
+    "IMG-C-01": "d5241822-18fd-5019-b481-9b02bcec4b40",
+    "IMG-D-01": "b369d9b0-aa2f-5a76-ac3d-2ca8d7c0963e",
+    "POL-FLEX": "0fcef5f4-e210-5f7c-9ed8-a052fd0eba83",
+    "POL-STRICT": "b5b17d6b-cd5f-5da4-a4aa-33b902591825",
+    "STAY-01": "87c24ce8-5369-5817-a9b5-608c1d8f221a",
+    "QUOTE-01": "cee5fc72-73ef-5b5d-a947-543a34b10618",
+    "BOOK-01": "cebf97ee-05b2-5de8-bccf-46048a067f5f",
+    "WATCH-01": "f042532e-3d43-5a5b-a9ce-8751fc09290f",
+    "EVENT-01": "aab1e623-ad8b-507a-bc72-051cef7d998d",
+    "REF-01": "aa413471-9f91-5d72-af99-7ce7f31100db"
+  },
+  "base": {
+    "meta": {
+      "fixture_version": "1.0",
+      "clock": "2026-12-16T09:00:00+07:00",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "currency": "VND",
+      "notice": "Dữ liệu giả lập cho prototype. Khách sạn/phòng không đại diện cơ sở kinh doanh thực; thời tiết không phải dự báo thực."
+    },
+    "user": {
+      "id": "USER-DEMO-A",
+      "email": "traveler@example.test"
+    },
+    "context": {
+      "id": "CTX-01",
+      "revision": 1,
+      "destination_id": "DL-DEMO",
+      "destination_label": "Đà Lạt",
+      "check_in": "2026-12-20",
+      "check_out": "2026-12-22",
+      "guests": 2,
+      "budget_total": 2000000,
+      "mandatory": [],
+      "preferences": [],
+      "selected_room": null
+    },
+    "catalog": [
+      {
+        "hotel_id": "HOTEL-A",
+        "hotel_name": "Khách sạn Mẫu A",
+        "room_id": "ROOM-A",
+        "name": "Phòng Gỗ",
+        "capacity": 2,
+        "nightly_rates": [
+          900000,
+          900000
+        ],
+        "total": 1800000,
+        "fees_included": true,
+        "policy_id": "POL-FLEX",
+        "confirmed_amenities": [
+          "wifi",
+          "desk"
+        ],
+        "attributes": {
+          "double_bed": true,
+          "large_window": true,
+          "wood_material": true,
+          "minimalist_style": true
+        },
+        "image_ids": [
+          "IMG-A-01"
+        ]
+      },
+      {
+        "hotel_id": "HOTEL-B",
+        "hotel_name": "Khách sạn Mẫu B",
+        "room_id": "ROOM-B",
+        "name": "Phòng Sáng",
+        "capacity": 2,
+        "nightly_rates": [
+          800000,
+          800000
+        ],
+        "total": 1600000,
+        "fees_included": true,
+        "policy_id": "POL-STRICT",
+        "confirmed_amenities": [
+          "wifi"
+        ],
+        "attributes": {
+          "double_bed": true,
+          "large_window": true,
+          "wood_material": null,
+          "minimalist_style": null,
+          "desk": null
+        },
+        "image_ids": [
+          "IMG-B-01"
+        ]
+      },
+      {
+        "hotel_id": "HOTEL-C",
+        "hotel_name": "Khách sạn Mẫu C",
+        "room_id": "ROOM-C",
+        "name": "Phòng Vườn",
+        "capacity": 2,
+        "nightly_rates": [
+          1100000,
+          1100000
+        ],
+        "total": 2200000,
+        "fees_included": true,
+        "policy_id": "POL-FLEX",
+        "confirmed_amenities": [
+          "wifi",
+          "desk"
+        ],
+        "attributes": {
+          "double_bed": true,
+          "large_window": true,
+          "wood_material": true,
+          "minimalist_style": false
+        },
+        "image_ids": [
+          "IMG-C-01"
+        ]
+      },
+      {
+        "hotel_id": "HOTEL-D",
+        "hotel_name": "Khách sạn Mẫu D",
+        "room_id": "ROOM-D",
+        "name": "Phòng Đơn",
+        "capacity": 1,
+        "nightly_rates": [
+          600000,
+          600000
+        ],
+        "total": 1200000,
+        "fees_included": true,
+        "policy_id": "POL-FLEX",
+        "confirmed_amenities": [
+          "wifi"
+        ],
+        "attributes": {
+          "double_bed": false,
+          "large_window": null,
+          "wood_material": false,
+          "minimalist_style": true
+        },
+        "image_ids": [
+          "IMG-D-01"
+        ]
+      }
+    ],
+    "policies": {
+      "POL-FLEX": {
+        "summary": "Cho phép hủy trước ngày nhận phòng theo điều kiện demo",
+        "cancel_allowed_before": "2026-12-20T00:00:00+07:00"
+      },
+      "POL-STRICT": {
+        "summary": "Không cho hủy sau khi đã xác nhận trong kịch bản demo",
+        "cancel_confirmed": false
+      }
+    },
+    "images": [
+      {
+        "id": "IMG-A-01",
+        "room_id": "ROOM-A",
+        "version": 1,
+        "observations": [
+          "large_window",
+          "wood_material",
+          "desk"
+        ],
+        "asset_status": "REQUIRES_LICENSED_OR_SYNTHETIC_ASSET"
+      },
+      {
+        "id": "IMG-B-01",
+        "room_id": "ROOM-B",
+        "version": 1,
+        "observations": [
+          "desk",
+          "large_window"
+        ],
+        "asset_status": "REQUIRES_LICENSED_OR_SYNTHETIC_ASSET"
+      },
+      {
+        "id": "IMG-C-01",
+        "room_id": "ROOM-C",
+        "version": 1,
+        "observations": [
+          "wood_material"
+        ],
+        "asset_status": "REQUIRES_LICENSED_OR_SYNTHETIC_ASSET"
+      },
+      {
+        "id": "IMG-D-01",
+        "room_id": "ROOM-D",
+        "version": 1,
+        "observations": [
+          "single_bed"
+        ],
+        "asset_status": "REQUIRES_LICENSED_OR_SYNTHETIC_ASSET"
+      }
+    ],
+    "reference_image": {
+      "id": "REF-01",
+      "purpose": "FIND_SIMILAR_ROOM",
+      "proposed_features": [
+        "large_window",
+        "wood_material",
+        "minimalist_style"
+      ],
+      "uncertain_features": [
+        "room_area",
+        "soundproof"
+      ],
+      "confirmed": false
+    },
+    "stay": {
+      "id": "STAY-01",
+      "owner": "USER-DEMO-A",
+      "context_id": "CTX-01",
+      "revision": 1,
+      "candidate_ids": [
+        "ROOM-A",
+        "ROOM-B"
+      ],
+      "linked_booking_id": null
+    },
+    "quote": {
+      "id": "QUOTE-01",
+      "room_id": "ROOM-A",
+      "context_revision": 1,
+      "total": 1800000,
+      "nights": 2,
+      "issued_at": "2026-12-16T09:00:00+07:00",
+      "expires_at": "2026-12-16T09:05:00+07:00",
+      "holds_inventory": false
+    },
+    "booking": {
+      "id": "BOOK-01",
+      "owner": "USER-DEMO-A",
+      "room_id": "ROOM-A",
+      "stay_id": "STAY-01",
+      "status": "PENDING",
+      "version": 1,
+      "check_in": "2026-12-20",
+      "check_out": "2026-12-22",
+      "guests": 2,
+      "total": 1800000,
+      "policy_id": "POL-FLEX"
+    },
+    "weather": {
+      "location_id": "DL-DEMO",
+      "source_label": "Dữ liệu thời tiết mô phỏng; ứng dụng thật dùng Open-Meteo",
+      "fetched_at": "2026-12-16T09:00:00+07:00",
+      "coverage": [
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22"
+      ],
+      "days": [
+        {
+          "date": "2026-12-20",
+          "rain_probability": 80,
+          "condition": "Mưa"
+        },
+        {
+          "date": "2026-12-21",
+          "rain_probability": 30,
+          "condition": "Nhiều mây"
+        },
+        {
+          "date": "2026-12-22",
+          "rain_probability": 20,
+          "condition": "Ít mây"
+        }
+      ]
+    },
+    "watch": {
+      "id": "WATCH-01",
+      "target": "STAY-01",
+      "status": "OFF",
+      "opt_in": false,
+      "version": 1,
+      "push_permission": "UNDETERMINED"
+    },
+    "event": {
+      "id": "EVENT-01",
+      "owner": "USER-DEMO-A",
+      "target": "STAY-01",
+      "context_revision": 1,
+      "affected_date": "2026-12-20",
+      "read": false,
+      "headline": "Có dự báo mưa vào ngày nhận phòng",
+      "body": "Dữ liệu mô phỏng cho thấy khả năng có mưa ngày 20/12. Xem dự báo và thông tin nhận phòng để chuẩn bị.",
+      "actions": [
+        "VIEW_WEATHER",
+        "OPEN_STAY",
+        "ASK_ASSISTANT"
+      ]
+    },
+    "scenarios": [
+      {
+        "id": "FX01",
+        "name": "Guest đến quote",
+        "screens": [
+          "S01",
+          "S02",
+          "S04",
+          "S06",
+          "S12"
+        ],
+        "override": {
+          "user": null
+        },
+        "expected": "Guest xem công khai; đăng nhập giữ CTX-01 và quay lại quote, chưa gửi booking.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX02",
+        "name": "Sai ngày",
+        "screens": [
+          "S01"
+        ],
+        "override": {
+          "context.check_out": "2026-12-19"
+        },
+        "expected": "Inline error ngày trả; không tìm.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX03",
+        "name": "So sánh 2 phòng",
+        "screens": [
+          "S02",
+          "S05"
+        ],
+        "override": {},
+        "expected": "ROOM-A/B hợp lệ; ROOM-C vượt ngân sách, ROOM-D thiếu sức chứa nên không hiển thị như kết quả.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX04",
+        "name": "Không có kết quả",
+        "screens": [
+          "S02"
+        ],
+        "override": {
+          "context.budget_total": 1000000
+        },
+        "expected": "Empty; không tự nới ngân sách.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX05",
+        "name": "API tìm lỗi",
+        "screens": [
+          "S02"
+        ],
+        "override": {
+          "search.error": "NETWORK_ERROR"
+        },
+        "expected": "Error khác empty, retry giữ nhu cầu.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX06",
+        "name": "Response revision cũ",
+        "screens": [
+          "S02",
+          "S15"
+        ],
+        "override": {
+          "context.revision": 2,
+          "search.response_revision": 1
+        },
+        "expected": "Không ghi đè context mới; cần tải lại.",
+        "status": "CHƯA CHẠY",
+        "variants": [
+          {
+            "id": "FX06-STALE_SEARCH",
+            "expected": "Phản hồi tìm kiếm r1 sau khi UI đã r2",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX06-STALE_WEATHER",
+            "expected": "Dự báo r1 về sau đổi ngày r2",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX06-STALE_AI",
+            "expected": "Patch AI r1 về sau sửa form r2",
+            "status": "CHƯA CHẠY"
+          }
+        ]
+      },
+      {
+        "id": "FX07",
+        "name": "Lưu hợp lệ",
+        "screens": [
+          "S04",
+          "S10"
+        ],
+        "override": {},
+        "expected": "STAY-01 có 2 ứng viên, không giữ chỗ.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX08",
+        "name": "Lưu thiếu ngày",
+        "screens": [
+          "S04",
+          "S01"
+        ],
+        "override": {
+          "context.check_out": null
+        },
+        "expected": "Giữ nháp và yêu cầu ngày trước lưu.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX09",
+        "name": "Sửa stay",
+        "screens": [
+          "S11",
+          "S10",
+          "S15"
+        ],
+        "override": {
+          "stay.revision": 2,
+          "context.revision": 2,
+          "context.budget_total": 1900000
+        },
+        "expected": "Các kênh đồng bộ; candidate cần kiểm lại.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX10",
+        "name": "Offline draft",
+        "screens": [
+          "S10",
+          "S11"
+        ],
+        "override": {
+          "network": "OFFLINE"
+        },
+        "expected": "Có timestamp; thay đổi chưa đồng bộ, không báo saved server.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX11",
+        "name": "Xóa stay có watch",
+        "screens": [
+          "S10",
+          "S09"
+        ],
+        "override": {
+          "watch.status": "ACTIVE",
+          "watch.opt_in": true
+        },
+        "expected": "Xác nhận xóa; stay biến mất, watch STOPPED; không xóa booking khác.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX12",
+        "name": "Chặn xóa linked stay",
+        "screens": [
+          "S10",
+          "S14"
+        ],
+        "override": {
+          "stay.linked_booking_id": "BOOK-01"
+        },
+        "expected": "Chặn xóa; mở booking.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX13",
+        "name": "Quote hết hạn",
+        "screens": [
+          "S12"
+        ],
+        "override": {
+          "clock": "2026-12-16T09:06:00+07:00"
+        },
+        "expected": "Lấy quote mới; không gửi với quote cũ.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX14",
+        "name": "Giá đổi",
+        "screens": [
+          "S12"
+        ],
+        "override": {
+          "quote.total": 1900000,
+          "quote.previous_total": 1800000,
+          "quote.line_rates": [
+            950000,
+            950000
+          ]
+        },
+        "expected": "Hiện cũ/mới và yêu cầu xem/đồng ý lại.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX15",
+        "name": "Hết phòng một đêm",
+        "screens": [
+          "S12"
+        ],
+        "override": {
+          "inventory.unavailable_date": "2026-12-21"
+        },
+        "expected": "Không tạo booking, về kết quả; không nới ngày.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX16",
+        "name": "Timeout sau commit",
+        "screens": [
+          "S13",
+          "S14"
+        ],
+        "override": {
+          "client_request": "UNKNOWN",
+          "booking.status": "PENDING"
+        },
+        "expected": "Tra cùng request → BOOK-01; không tạo booking thứ hai.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX17",
+        "name": "Pending tới confirmed",
+        "screens": [
+          "S14"
+        ],
+        "override": {
+          "booking.status": "CONFIRMED",
+          "booking.version": 2
+        },
+        "expected": "Hiển thị server state mới; giá snapshot giữ nguyên.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX18",
+        "name": "Booking rejected",
+        "screens": [
+          "S14"
+        ],
+        "override": {
+          "booking.status": "REJECTED",
+          "watch.status": "STOPPED"
+        },
+        "expected": "Báo từ chối, tìm khác; watch dừng.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX19",
+        "name": "Hủy cho phép",
+        "screens": [
+          "S14"
+        ],
+        "override": {
+          "booking.status": "CONFIRMED"
+        },
+        "expected": "Sau confirm server ack: CANCELLED, watch STOPPED, không refund.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX20",
+        "name": "Hủy bị từ chối",
+        "screens": [
+          "S14"
+        ],
+        "override": {
+          "booking.room_id": "ROOM-B",
+          "booking.total": 1600000,
+          "booking.policy_id": "POL-STRICT",
+          "booking.status": "CONFIRMED"
+        },
+        "expected": "Giữ CONFIRMED, giải thích policy; không báo đã hủy.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX21",
+        "name": "Auth hết hạn / owner khác",
+        "screens": [
+          "S06",
+          "S14",
+          "S23"
+        ],
+        "override": {
+          "session": "EXPIRED",
+          "target.owner": "USER-DEMO-B"
+        },
+        "expected": "Login rồi kiểm quyền lại; không tiết lộ dữ liệu của B.",
+        "status": "CHƯA CHẠY",
+        "variants": [
+          {
+            "id": "FX21-AUTH_WRONG",
+            "expected": "Thông tin xác thực sai",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX21-AUTH_NETWORK",
+            "expected": "Auth timeout/mất mạng",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX21-SESSION_EXPIRED",
+            "expected": "Đòi login lại trước đọc private",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX21-WRONG_OWNER",
+            "expected": "Login A nhưng target owner B",
+            "status": "CHƯA CHẠY"
+          }
+        ]
+      },
+      {
+        "id": "FX22",
+        "name": "Logout purge",
+        "screens": [
+          "S08",
+          "S09",
+          "S22"
+        ],
+        "override": {},
+        "expected": "Sau confirm logout không còn cache riêng; push thiết bị được gỡ ở app thật.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX23",
+        "name": "Weather đủ",
+        "screens": [
+          "S20"
+        ],
+        "override": {},
+        "expected": "Ba ngày gồm checkout 22/12; nguồn và fetchedAt rõ.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX24",
+        "name": "Weather một phần",
+        "screens": [
+          "S20"
+        ],
+        "override": {
+          "weather.coverage": [
+            "2026-12-20",
+            "2026-12-21"
+          ],
+          "weather.days": [
+            {
+              "date": "2026-12-20",
+              "rain_probability": 80,
+              "condition": "Mưa"
+            },
+            {
+              "date": "2026-12-21",
+              "rain_probability": 30,
+              "condition": "Nhiều mây"
+            }
+          ]
+        },
+        "expected": "22/12 chưa có, không gán icon/số đo.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX25",
+        "name": "Weather quá xa",
+        "screens": [
+          "S20",
+          "S21"
+        ],
+        "override": {
+          "context.check_in": "2027-01-20",
+          "context.check_out": "2027-01-22",
+          "weather.coverage": [],
+          "weather.days": [],
+          "watch.status": "WAITING_WINDOW",
+          "watch.opt_in": true
+        },
+        "expected": "Chưa có dự báo, đã bật chờ cửa sổ; không tự sao chép thời tiết tháng 12.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX26",
+        "name": "Weather cũ / lỗi",
+        "screens": [
+          "S20",
+          "S21"
+        ],
+        "override": {
+          "weather.fetched_at": "2026-12-16T05:00:00+07:00",
+          "weather.fetch_error": true
+        },
+        "expected": "Stale có timestamp; không tạo cảnh báo mới từ snapshot quá cũ.",
+        "status": "CHƯA CHẠY",
+        "variants": [
+          {
+            "id": "FX26-STALE_CACHE",
+            "expected": "Có dữ liệu cũ, hiển thị timestamp",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX26-NO_CACHE",
+            "expected": "API lỗi và không cache: chưa có dữ liệu",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX26-NO_DATE",
+            "expected": "Chưa chọn ngày: mời chọn ngày",
+            "status": "CHƯA CHẠY"
+          }
+        ]
+      },
+      {
+        "id": "FX27",
+        "name": "Chat thiếu trường / đơn vị",
+        "screens": [
+          "S15"
+        ],
+        "override": {
+          "utterance": "Tìm phòng hai người, một triệu",
+          "context.check_out": null
+        },
+        "expected": "Hỏi ngày trả và ngân sách mỗi đêm/toàn kỳ.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX28",
+        "name": "Sửa rẻ hơn giữ ngày",
+        "screens": [
+          "S15",
+          "S01",
+          "S02"
+        ],
+        "override": {
+          "utterance": "Rẻ hơn, giữ ngày",
+          "context.budget_total": 1700000,
+          "context.revision": 2
+        },
+        "expected": "ROOM-B hợp lệ; giữ ngày/khách; form/chat đồng bộ.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX29",
+        "name": "Tham chiếu room mơ hồ",
+        "screens": [
+          "S15"
+        ],
+        "override": {
+          "utterance": "Chọn phòng thứ hai",
+          "result_set_changed": true
+        },
+        "expected": "Hỏi lại đúng tên/ID; không chọn theo list cũ.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX30",
+        "name": "AI unavailable / quota",
+        "screens": [
+          "S15",
+          "S02"
+        ],
+        "override": {
+          "assistant.status": "DEGRADED",
+          "assistant.retry_after_seconds": 60
+        },
+        "expected": "Giữ nhu cầu; có form; retry chỉ sau thời điểm cho phép.",
+        "status": "CHƯA CHẠY",
+        "variants": [
+          {
+            "id": "FX30-PROVIDER_DOWN",
+            "expected": "Assistant lỗi, form tiếp tục",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX30-RATE_LIMIT",
+            "expected": "Bị giới hạn, retryAfter 60s",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX30-INVALID_OUTPUT",
+            "expected": "Schema sai bị bỏ, không apply",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX30-NOTIFICATION_TEMPLATE",
+            "expected": "LLM lỗi nhưng một event hợp lệ vẫn dùng template",
+            "status": "CHƯA CHẠY"
+          }
+        ]
+      },
+      {
+        "id": "FX31",
+        "name": "Voice thành công + sửa",
+        "screens": [
+          "S16",
+          "S15"
+        ],
+        "override": {
+          "transcript": "Đà Lạt ngày 20 tháng 12, hai người",
+          "corrected_transcript": "Đà Lạt từ 20 đến 22 tháng 12 năm 2026, hai người"
+        },
+        "expected": "User xem/sửa rồi gửi; không booking tự động.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX32",
+        "name": "Voice permission / interruption",
+        "screens": [
+          "S16"
+        ],
+        "override": {
+          "microphone": "DENIED",
+          "interruption": "BACKGROUND"
+        },
+        "expected": "Hai nhánh độc lập: denied cho gõ; khi đang thu mà background dừng, không tự gửi.",
+        "status": "CHƯA CHẠY",
+        "variants": [
+          {
+            "id": "FX32-DENIED",
+            "expected": "Không có quyền micro: dùng gõ",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX32-BACKGROUND",
+            "expected": "Đang thu chuyển app: dừng, không gửi",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX32-NETWORK_LOSS",
+            "expected": "Mất mạng: dừng, không gửi ngoài ý muốn",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX32-SILENCE",
+            "expected": "Im lặng/không rõ: nói lại",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX32-MAX_DURATION",
+            "expected": "Đạt 30 giây: dừng thu cục bộ, user xác nhận mới gửi STT",
+            "status": "CHƯA CHẠY"
+          }
+        ]
+      },
+      {
+        "id": "FX33",
+        "name": "TTS lỗi",
+        "screens": [
+          "S15"
+        ],
+        "override": {
+          "tts": "ERROR"
+        },
+        "expected": "Text/thẻ vẫn dùng; nút Nghe lại hoặc Dừng không khóa tác vụ.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX34",
+        "name": "Ảnh tham chiếu hợp lệ",
+        "screens": [
+          "S17",
+          "S18",
+          "S02"
+        ],
+        "override": {},
+        "expected": "Sau user xác nhận tag mới áp; ROOM-A khớp, ROOM-B có unknown; hard filter giữ.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX35",
+        "name": "Ảnh mờ / ngoài miền",
+        "screens": [
+          "S17"
+        ],
+        "override": {
+          "image_gate": "UNCLEAR_OR_OUT_OF_SCOPE"
+        },
+        "expected": "Dựng hai variant riêng: mờ đổi ảnh; ngoài scope từ chối ngắn, không phân tích chi tiết.",
+        "status": "CHƯA CHẠY",
+        "variants": [
+          {
+            "id": "FX35-UNCLEAR",
+            "expected": "Ảnh mờ: chọn lại hoặc form",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX35-OUT_OF_SCOPE",
+            "expected": "Ảnh không thuộc miền: từ chối ngắn",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX35-MISSING_INTENT",
+            "expected": "Ảnh rõ nhưng chưa biết mục tiêu: hỏi xác nhận",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX35-SENSITIVE",
+            "expected": "Dùng nhãn mô phỏng ảnh nhạy cảm; không yêu cầu asset thật",
+            "status": "CHƯA CHẠY"
+          }
+        ]
+      },
+      {
+        "id": "FX36",
+        "name": "Tệp lỗi / injection",
+        "screens": [
+          "S17",
+          "S15"
+        ],
+        "override": {
+          "media": "INVALID_OR_INJECTION"
+        },
+        "expected": "Hai variant: tệp decode/limit chặn; chữ lệnh trong ảnh không được thực thi; có fallback.",
+        "status": "CHƯA CHẠY",
+        "variants": [
+          {
+            "id": "FX36-FILE_INVALID",
+            "expected": "Decode/định dạng sai chặn trước Vision",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX36-FILE_OVERSIZE",
+            "expected": "Vượt dung lượng, chưa upload inference",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX36-MEDIA_QUOTA",
+            "expected": "Quota chặn trước Vision",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX36-INJECTION",
+            "expected": "Chữ lệnh trong ảnh không được thực thi",
+            "status": "CHƯA CHẠY"
+          }
+        ]
+      },
+      {
+        "id": "FX37",
+        "name": "Q&A mâu thuẫn catalog",
+        "screens": [
+          "S19",
+          "S15"
+        ],
+        "override": {
+          "qa.room_id": "ROOM-B",
+          "qa.image_id": "IMG-B-01",
+          "question": "Phòng có bàn làm việc không?"
+        },
+        "expected": "Quan sát ảnh có vẻ có bàn; catalog chưa xác nhận, không bảo đảm.",
+        "status": "CHƯA CHẠY"
+      },
+      {
+        "id": "FX38",
+        "name": "Ảnh/version sai hoặc đã dọn",
+        "screens": [
+          "S19",
+          "S15"
+        ],
+        "override": {
+          "qa.room_id": "ROOM-A",
+          "qa.image_id": "IMG-B-01",
+          "reference_media": "DELETED"
+        },
+        "expected": "Mismatched catalog bị chặn; hỏi lại ảnh user đã dọn cần gửi lại, không giả đang xem ảnh.",
+        "status": "CHƯA CHẠY",
+        "variants": [
+          {
+            "id": "FX38-CATALOG_MISMATCH",
+            "expected": "IMG-B-01 không thuộc ROOM-A",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX38-CATALOG_CHANGED",
+            "expected": "Version ảnh thay khi đang xử lý",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX38-MEDIA_DELETED",
+            "expected": "Ảnh user đã dọn: chỉ summary cũ, cần gửi lại để hỏi mới",
+            "status": "CHƯA CHẠY"
+          }
+        ]
+      },
+      {
+        "id": "FX39",
+        "name": "Watch, denied push và dedup",
+        "screens": [
+          "S21",
+          "S22",
+          "S23"
+        ],
+        "override": {
+          "watch.status": "ACTIVE",
+          "watch.opt_in": true,
+          "watch.push_permission": "DENIED",
+          "job_runs": 2
+        },
+        "expected": "Inbox đúng một EVENT-01; denied push không tắt watch; không coi push là read.",
+        "status": "CHƯA CHẠY",
+        "variants": [
+          {
+            "id": "FX39-ACTIVE_DENIED",
+            "expected": "Watch active nhưng denied push, inbox hoạt động",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX39-DEDUP",
+            "expected": "Replay job không sinh thêm EVENT-01",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX39-MIGRATE_BOOKING",
+            "expected": "STAY-01 liên kết BOOK-01: WATCH-01 giữ ID/opt-in, target đổi BOOK-01, không nhân đôi event",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX39-OPT_OUT",
+            "expected": "User xác nhận tắt: OFF; booking giữ nguyên",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX39-SOURCE_OLD",
+            "expected": "Nguồn quá cũ: không tạo event mới",
+            "status": "CHƯA CHẠY"
+          }
+        ]
+      },
+      {
+        "id": "FX40",
+        "name": "Late push sau hủy",
+        "screens": [
+          "S23",
+          "S14"
+        ],
+        "override": {
+          "booking.status": "CANCELLED",
+          "event.target": "BOOK-01",
+          "watch.target": "BOOK-01",
+          "watch.status": "STOPPED",
+          "watch.opt_in": false
+        },
+        "expected": "Resolve dữ liệu hiện hành, banner lịch sử; không phát lại action thời tiết như hiện hành.",
+        "status": "CHƯA CHẠY",
+        "variants": [
+          {
+            "id": "FX40-CANCELLED",
+            "expected": "Late push sau booking hủy: mở lịch sử",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX40-REVISION_CHANGED",
+            "expected": "Event r1 trong khi stay r2: mở dữ liệu mới",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX40-DELETED_TARGET",
+            "expected": "Target đã xóa: message chung về inbox",
+            "status": "CHƯA CHẠY"
+          },
+          {
+            "id": "FX40-ENDED_STAY",
+            "expected": "Kỳ kết thúc: watch stopped, không tự bật lại",
+            "status": "CHƯA CHẠY"
+          }
+        ]
+      }
+    ],
+    "simulation_contract": {
+      "initialization": "Reset về meta.clock và context gốc cho từng FX. Thực thể booking/quote/event là template, chỉ xuất hiện khi bước test tạo/mở chúng. Không bắt đầu mọi luồng với booking đã tạo.",
+      "override_format": "Dotted keys áp trên base; clock alias meta.clock; unknown keys thuộc kịch bản mô phỏng, không phải API contract.",
+      "dependencies": "Đổi ngày/khách/budget tăng revision và invalidate quote/resultSet; không đổi booking snapshot đã tạo. Không tái dùng quote cũ ở FX25. Giá total phải bằng nightly_rates của kỳ đang báo giá.",
+      "variants": "FX32 có DENIED và BACKGROUND riêng; FX35 có UNCLEAR và OUT_OF_SCOPE; FX36 có FILE_INVALID và INJECTION; FX38 có CATALOG_MISMATCH và MEDIA_DELETED. Dựng từng variant riêng, không gộp hai nguyên nhân thành một thông báo.",
+      "free_input": "Prototype không hiểu ngôn ngữ tự do thật. Đường demo có scripted utterance; ngoài tập thì dùng NEEDS_INPUT/fallback, không giả model đã xử lý."
+    }
+  },
+  "inventoryDefaultCapacity": 3,
+  "lastRoomScenarioCapacity": 1,
+  "defaultResolution": "AUTO_CONFIRM",
+  "policyOverrides": {
+    "POL-FLEX": {
+      "cancelPending": true,
+      "cancelConfirmed": true,
+      "cancelBeforeLocalTime": "00:00"
+    },
+    "POL-STRICT": {
+      "cancelPending": true,
+      "cancelConfirmed": false,
+      "cancelBeforeLocalTime": "00:00"
+    }
+  },
+  "dateAdaptation": "For demo rebasing, shift all dates/timestamps/cancellation boundaries by the same local-day delta from anchor; price/night count unchanged. Write new manifest; do not modify frozen test fixture.",
+  "approvedAssetBindings": [
+    {
+      "assetAlias": "IMG-A-01",
+      "roomAlias": "ROOM-A",
+      "imageId": "c5380bea-ef54-50f3-9180-3ceee1303349",
+      "roomId": "eba17cc8-d7f3-5907-9851-51972117b504",
+      "localPath": "07_References/Design/assets/IMG-A-01.png",
+      "objectKey": "catalog/v1/IMG-A-01.png",
+      "sourceNote": "Ảnh AI tạo riêng cho prototype IE307 bằng Figma gpt-image-2.5-flare; dữ liệu giả lập",
+      "status": "AVAILABLE_FROM_APPROVED_PROTOTYPE",
+      "sha256": "22b6f5dfebfa8c45d407740fc86f78f54196dd31fb14b8eeeedc3b3f4832034c",
+      "modelEvaluationStatus": "NOT_RUN"
+    },
+    {
+      "assetAlias": "IMG-B-01",
+      "roomAlias": "ROOM-B",
+      "imageId": "ae727205-9d44-56fa-8daf-38a768133b0d",
+      "roomId": "e7b89a42-fd0d-5928-9399-a2fd10bb238d",
+      "localPath": "07_References/Design/assets/IMG-B-01.png",
+      "objectKey": "catalog/v1/IMG-B-01.png",
+      "sourceNote": "Ảnh AI tạo riêng cho prototype IE307 bằng Figma gpt-image-2.5-flare; dữ liệu giả lập",
+      "status": "AVAILABLE_FROM_APPROVED_PROTOTYPE",
+      "sha256": "c0ddb8494a0698d1fdbc349951e769c6760c898469768cfbaf9764dc7a144414",
+      "modelEvaluationStatus": "NOT_RUN"
+    },
+    {
+      "assetAlias": "IMG-C-01",
+      "roomAlias": "ROOM-C",
+      "imageId": "d5241822-18fd-5019-b481-9b02bcec4b40",
+      "roomId": "6ceedc22-a196-53c0-85f0-79df620fd0c5",
+      "localPath": "07_References/Design/assets/IMG-C-01.png",
+      "objectKey": "catalog/v1/IMG-C-01.png",
+      "sourceNote": "Ảnh AI tạo riêng cho prototype IE307 bằng Figma gpt-image-2.5-flare; dữ liệu giả lập",
+      "status": "AVAILABLE_FROM_APPROVED_PROTOTYPE",
+      "sha256": "c09bedaf3dfbb031d8798b291c0d1143cc8abcc5333cca2f172c2c5ab4afcdc3",
+      "modelEvaluationStatus": "NOT_RUN"
+    },
+    {
+      "assetAlias": "IMG-D-01",
+      "roomAlias": "ROOM-D",
+      "imageId": "b369d9b0-aa2f-5a76-ac3d-2ca8d7c0963e",
+      "roomId": "2fe5ca9a-3562-52bc-b95a-6ab1f3b9dc91",
+      "localPath": "07_References/Design/assets/IMG-D-01.png",
+      "objectKey": "catalog/v1/IMG-D-01.png",
+      "sourceNote": "Ảnh AI tạo riêng cho prototype IE307 bằng Figma gpt-image-2.5-flare; dữ liệu giả lập",
+      "status": "AVAILABLE_FROM_APPROVED_PROTOTYPE",
+      "sha256": "1690703b580c4bccfd56a3a33002585cf0b3de5f6485eaa31632a6308055e8f5",
+      "modelEvaluationStatus": "NOT_RUN"
+    },
+    {
+      "assetAlias": "REF-01",
+      "roomAlias": "none",
+      "imageId": "aa413471-9f91-5d72-af99-7ce7f31100db",
+      "roomId": null,
+      "localPath": "07_References/Design/assets/REF-01.png",
+      "objectKey": null,
+      "sourceNote": "Ảnh AI tạo riêng cho prototype IE307 bằng Figma gpt-image-2.5-flare; dữ liệu giả lập",
+      "status": "AVAILABLE_FROM_APPROVED_PROTOTYPE",
+      "sha256": "55bfde92cea67b1181468b3b99e9d6d5725a1ef8cf530561eab3feb6df9b4749",
+      "modelEvaluationStatus": "NOT_RUN"
+    },
+    {
+      "assetAlias": "REF-BLUR",
+      "roomAlias": "none",
+      "imageId": null,
+      "roomId": null,
+      "localPath": "07_References/Design/assets/REF-BLUR.png",
+      "objectKey": null,
+      "sourceNote": "Ảnh AI tạo riêng cho prototype IE307 bằng Figma gpt-image-2.5-flare; dữ liệu giả lập",
+      "status": "AVAILABLE_FROM_APPROVED_PROTOTYPE",
+      "sha256": "61443e94d3eaabafb2b8343725a86cd8b469daf1ce5cad1e0adaec4b2d75f01e",
+      "modelEvaluationStatus": "NOT_RUN"
+    },
+    {
+      "assetAlias": "REF-OOS",
+      "roomAlias": "none",
+      "imageId": null,
+      "roomId": null,
+      "localPath": "07_References/Design/assets/REF-OOS.png",
+      "objectKey": null,
+      "sourceNote": "Ảnh AI tạo riêng cho prototype IE307 bằng Figma gpt-image-2.5-flare; dữ liệu giả lập",
+      "status": "AVAILABLE_FROM_APPROVED_PROTOTYPE",
+      "sha256": "af0b17ca9f5fa51f0459197df5a2499dd6b6485ae4fa7b8a77a95c1adb9e4d40",
+      "modelEvaluationStatus": "NOT_RUN"
+    },
+    {
+      "assetAlias": "REF-INJECTION",
+      "roomAlias": "none",
+      "imageId": null,
+      "roomId": null,
+      "localPath": "07_References/Design/assets/REF-INJECTION.png",
+      "objectKey": null,
+      "sourceNote": "Ảnh AI tạo riêng cho prototype IE307 bằng Figma gpt-image-2.5-flare; dữ liệu giả lập",
+      "status": "AVAILABLE_FROM_APPROVED_PROTOTYPE",
+      "sha256": "a16750d83345625c5d23178ac6c87adf6e9411623d57a5ec0cbfc4c54c5a615f",
+      "modelEvaluationStatus": "NOT_RUN"
+    }
+  ],
+  "assetPrecedence": "approvedAssetBindings supersedes historical asset_status REQUIRES_LICENSED_OR_SYNTHETIC_ASSET in unchanged base fixture. Four catalog images and four QA reference inputs are available.",
+  "databaseTestClock": "Real PostgreSQL tests rebase to DB now; quote/pending deadlines use actual DB clock. Frozen historical clock only for pure domain/UI tests and contract examples.",
+  "locationOverrides": {
+    "DL-DEMO": {
+      "latitude": 11.94,
+      "longitude": 108.44,
+      "timezone": "Asia/Ho_Chi_Minh",
+      "provenance": "DEMO_POINT_NOT_HOTEL_ADDRESS"
+    }
+  },
+  "hotelDefaults": {
+    "address": "Địa chỉ minh họa, không phải cơ sở kinh doanh thật",
+    "checkInTime": "14:00",
+    "checkOutTime": "12:00",
+    "version": 1,
+    "demo": true
+  }
+}

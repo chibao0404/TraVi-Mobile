@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "summary",
+    "evidenceRefs",
+    "roomIds",
+    "proposedPatch",
+    "actions",
+    "warnings"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "ANSWER",
+        "NEEDS_INPUT",
+        "REFUSED",
+        "DEGRADED"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "maxItems": 12
+    },
+    "roomIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "maxItems": 3
+    },
+    "proposedPatch": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "changedFields",
+            "sort",
+            "locationId",
+            "checkIn",
+            "checkOut",
+            "guests",
+            "budgetTotalVnd"
+          ],
+          "properties": {
+            "changedFields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "locationId",
+                  "checkIn",
+                  "checkOut",
+                  "guests",
+                  "budgetTotalVnd",
+                  "sort"
+                ]
+              },
+              "maxItems": 6
+            },
+            "sort": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "RELEVANCE",
+                    "PRICE_ASC"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "locationId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "checkIn": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "checkOut": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "guests": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "budgetTotalVnd": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "resourceId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "OPEN_ROOM",
+              "REVIEW_QUOTE",
+              "VIEW_WEATHER",
+              "OPEN_STAY",
+              "OPEN_BOOKING",
+              "ASK_ASSISTANT",
+              "EDIT_SEARCH"
+            ]
+          },
+          "resourceId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "maxItems": 4
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 160
+      },
+      "maxItems": 5
+    }
+  }
+}
