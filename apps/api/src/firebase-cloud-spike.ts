@@ -26,3 +26,15 @@ export function createCloudSpikeApp(env: FirebaseEnvironment = process.env, name
 
   return initializeApp({ projectId, credential: applicationDefault() }, name);
 }
+
+export function matchesNativeSpikeIdentity(
+  claims: { uid: string; aud: string; firebase: { sign_in_provider?: string } },
+  projectId: string | undefined,
+  expectedUid: string | string[] | undefined,
+  expectedProvider: string | string[] | undefined,
+) {
+  return !!projectId && claims.aud === projectId
+    && typeof expectedUid === "string" && expectedUid.length > 0 && claims.uid === expectedUid
+    && (expectedProvider === "anonymous" || expectedProvider === "password")
+    && claims.firebase.sign_in_provider === expectedProvider;
+}
