@@ -195,3 +195,5 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - Tiếp tục khi anh lưu credential FCM V1 cho `com.travi.ie307` thuộc `travi-mobile-24db8`, xác minh API/IAM, rồi xác nhận fingerprint của đúng AVD trên màn probe. Giữ iOS/physical/CI tách riêng. GATE 0 OPEN · SL01 NOT_STARTED.
 
 - Dashboard Expo hiện wizard yêu cầu keystore khi thêm identifier mới (ảnh owner cung cấp). Đã hướng dẫn menu FCM V1 riêng của EAS CLI 28.5.0 để tạo bản ghi Android/gán service account và giữ nguyên chữ ký APK local. Không tạo/upload keystore hay EAS Build.
+
+- 21:26:01 giờ VN / 14:26:01 UTC, kiểm lại metadata chỉ đọc sau khi hướng dẫn wizard. Expo vẫn trả 0 bản ghi Android và chưa có key FCM V1, security vẫn standard. Không có push/receipt/registration request. Chờ thao tác owner.

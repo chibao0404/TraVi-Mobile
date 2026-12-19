@@ -236,7 +236,9 @@
         "androidCredentialRecords": 0,
         "fcmV1Configured": false,
         "projectPushSecurity": false,
-        "accountPushSecurity": false
+        "accountPushSecurity": false,
+        "lastReadAtUtc": "2026-12-19T14:26:01Z",
+        "lastReadAtVietnam": "2026-12-19T21:26:01+07:00"
       },
       "fcmApiEnabled": "UNVERIFIED",
       "fcmIam": "UNVERIFIED"
