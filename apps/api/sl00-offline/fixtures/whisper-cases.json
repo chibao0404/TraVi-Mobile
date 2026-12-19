@@ -1,0 +1,490 @@
+{
+  "scorerVersion": "sl00-whisper-scorer/2",
+  "provenance": "Hand-authored synthetic diagnostic controls; no raw audio or Cloud transcript",
+  "cases": [
+    {
+      "id": "unicode-nfc",
+      "input": "Ở ĐÀ–LẠT cho 2 khách.",
+      "expectedFacts": {
+        "place": "đà lạt",
+        "guests": 2
+      },
+      "expectedScores": {
+        "place": "MATCH",
+        "guests": "MATCH"
+      }
+    },
+    {
+      "id": "unicode-nfd",
+      "input": "Tìm phòng ở Đà Lạt",
+      "expectedFacts": {
+        "place": "đà lạt"
+      },
+      "expectedScores": {
+        "place": "MATCH"
+      }
+    },
+    {
+      "id": "unicode-no-accent",
+      "input": "Ở Da Lat.",
+      "expectedFacts": {
+        "place": "đà lạt"
+      },
+      "expectedScores": {
+        "place": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "location-conflict",
+      "input": "Chọn Đà Lạt hay Đà Nẵng?",
+      "expectedFacts": {
+        "place": "đà lạt"
+      },
+      "expectedScores": {
+        "place": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "location-other",
+      "input": "Tìm phòng ở Đà Nẵng.",
+      "expectedFacts": {
+        "place": "đà lạt"
+      },
+      "expectedScores": {
+        "place": "MISMATCH"
+      }
+    },
+    {
+      "id": "equivalent-date-0",
+      "input": "Nhận phòng ngày 15/6.",
+      "expectedFacts": {
+        "checkIn": {
+          "day": 15,
+          "month": 6,
+          "year": null
+        }
+      },
+      "expectedScores": {
+        "checkIn": "MATCH"
+      }
+    },
+    {
+      "id": "equivalent-date-1",
+      "input": "Nhận phòng ngày 15.6.",
+      "expectedFacts": {
+        "checkIn": {
+          "day": 15,
+          "month": 6,
+          "year": null
+        }
+      },
+      "expectedScores": {
+        "checkIn": "MATCH"
+      }
+    },
+    {
+      "id": "equivalent-date-2",
+      "input": "Nhận phòng ngày 15-6.",
+      "expectedFacts": {
+        "checkIn": {
+          "day": 15,
+          "month": 6,
+          "year": null
+        }
+      },
+      "expectedScores": {
+        "checkIn": "MATCH"
+      }
+    },
+    {
+      "id": "equivalent-date-3",
+      "input": "Nhận phòng ngày 15 tháng 06.",
+      "expectedFacts": {
+        "checkIn": {
+          "day": 15,
+          "month": 6,
+          "year": null
+        }
+      },
+      "expectedScores": {
+        "checkIn": "MATCH"
+      }
+    },
+    {
+      "id": "equivalent-date-4",
+      "input": "Nhận phòng ngày mười lăm tháng sáu.",
+      "expectedFacts": {
+        "checkIn": {
+          "day": 15,
+          "month": 6,
+          "year": null
+        }
+      },
+      "expectedScores": {
+        "checkIn": "MATCH"
+      }
+    },
+    {
+      "id": "date-boundary",
+      "input": "Nhận phòng ngày 215/60.",
+      "expectedFacts": {
+        "checkIn": {
+          "day": 15,
+          "month": 6,
+          "year": null
+        }
+      },
+      "expectedScores": {
+        "checkIn": "MISSING"
+      }
+    },
+    {
+      "id": "date-invalid",
+      "input": "Nhận phòng ngày 31/02.",
+      "expectedFacts": {
+        "checkIn": {
+          "day": 31,
+          "month": 2,
+          "year": null
+        }
+      },
+      "expectedScores": {
+        "checkIn": "INVALID_DATE"
+      }
+    },
+    {
+      "id": "date-year-explicit",
+      "input": "Nhận phòng ngày 15/06/2027.",
+      "expectedFacts": {
+        "checkIn": {
+          "day": 15,
+          "month": 6,
+          "year": null
+        }
+      },
+      "expectedScores": {
+        "checkIn": "MISMATCH"
+      }
+    },
+    {
+      "id": "date-wrong-leap",
+      "input": "Nhận phòng ngày 29/02/2027.",
+      "expectedFacts": {
+        "checkIn": {
+          "day": 29,
+          "month": 2,
+          "year": 2027
+        }
+      },
+      "expectedScores": {
+        "checkIn": "INVALID_DATE"
+      }
+    },
+    {
+      "id": "date-year-words",
+      "input": "Nhận phòng ngày hai mươi mốt tháng mười hai năm hai nghìn không trăm hai mươi bảy.",
+      "expectedFacts": {
+        "checkIn": {
+          "day": 21,
+          "month": 12,
+          "year": 2027
+        }
+      },
+      "expectedScores": {
+        "checkIn": "MATCH"
+      }
+    },
+    {
+      "id": "return-short",
+      "input": "Nhận phòng ngày 7 tháng 8 và trả ngày 9 tháng 8.",
+      "expectedFacts": {
+        "checkIn": {
+          "day": 7,
+          "month": 8,
+          "year": null
+        },
+        "checkOut": {
+          "day": 9,
+          "month": 8,
+          "year": null
+        }
+      },
+      "expectedScores": {
+        "checkIn": "MATCH",
+        "checkOut": "MATCH"
+      }
+    },
+    {
+      "id": "return-full",
+      "input": "Nhận phòng ngày 7/8 và trả phòng ngày 9/8.",
+      "expectedFacts": {
+        "checkIn": {
+          "day": 7,
+          "month": 8,
+          "year": null
+        },
+        "checkOut": {
+          "day": 9,
+          "month": 8,
+          "year": null
+        }
+      },
+      "expectedScores": {
+        "checkIn": "MATCH",
+        "checkOut": "MATCH"
+      }
+    },
+    {
+      "id": "return-swapped",
+      "input": "Nhận ngày 9/8, trả ngày 7/8.",
+      "expectedFacts": {
+        "checkIn": {
+          "day": 7,
+          "month": 8,
+          "year": null
+        },
+        "checkOut": {
+          "day": 9,
+          "month": 8,
+          "year": null
+        }
+      },
+      "expectedScores": {
+        "checkIn": "MISMATCH",
+        "checkOut": "MISMATCH"
+      }
+    },
+    {
+      "id": "return-unscoped",
+      "input": "Ngày 7/8 và ngày 9/8.",
+      "expectedFacts": {
+        "unscoped": {
+          "day": 7,
+          "month": 8,
+          "year": null
+        },
+        "checkOut": {
+          "day": 9,
+          "month": 8,
+          "year": null
+        }
+      },
+      "expectedScores": {
+        "unscoped": "AMBIGUOUS",
+        "checkOut": "MISSING"
+      }
+    },
+    {
+      "id": "guest-equivalent-0",
+      "input": "Tìm phòng cho ba khách.",
+      "expectedFacts": {
+        "guests": 3
+      },
+      "expectedScores": {
+        "guests": "MATCH"
+      }
+    },
+    {
+      "id": "guest-equivalent-1",
+      "input": "Tìm phòng cho 3 người.",
+      "expectedFacts": {
+        "guests": 3
+      },
+      "expectedScores": {
+        "guests": "MATCH"
+      }
+    },
+    {
+      "id": "guest-equivalent-2",
+      "input": "Tìm phòng cho nhóm ba người.",
+      "expectedFacts": {
+        "guests": 3
+      },
+      "expectedScores": {
+        "guests": "MATCH"
+      }
+    },
+    {
+      "id": "guest-equivalent-3",
+      "input": "Tìm phòng cho nhóm ba.",
+      "expectedFacts": {
+        "guests": 3
+      },
+      "expectedScores": {
+        "guests": "MATCH"
+      }
+    },
+    {
+      "id": "guest-boundary-13",
+      "input": "Tìm phòng cho 13 khách.",
+      "expectedFacts": {
+        "guests": 3
+      },
+      "expectedScores": {
+        "guests": "MISMATCH"
+      }
+    },
+    {
+      "id": "guest-boundary-30",
+      "input": "Tìm phòng cho 30 người.",
+      "expectedFacts": {
+        "guests": 3
+      },
+      "expectedScores": {
+        "guests": "MISMATCH"
+      }
+    },
+    {
+      "id": "guest-room-day",
+      "input": "Tìm 3 phòng trong 3 ngày.",
+      "expectedFacts": {
+        "guests": 3
+      },
+      "expectedScores": {
+        "guests": "MISSING"
+      }
+    },
+    {
+      "id": "guest-group-room",
+      "input": "Tìm phòng cho nhóm ba phòng.",
+      "expectedFacts": {
+        "guests": 3
+      },
+      "expectedScores": {
+        "guests": "MISSING"
+      }
+    },
+    {
+      "id": "guest-group-no-context",
+      "input": "Nhóm ba.",
+      "expectedFacts": {
+        "guests": 3
+      },
+      "expectedScores": {
+        "guests": "MISSING"
+      }
+    },
+    {
+      "id": "guest-correction-positive",
+      "input": "Không phải hai mà ba khách.",
+      "expectedFacts": {
+        "guests": 3
+      },
+      "expectedScores": {
+        "guests": "MATCH"
+      }
+    },
+    {
+      "id": "guest-correction-negative",
+      "input": "Không phải hai khách mà ba khách.",
+      "expectedFacts": {
+        "guests": 2
+      },
+      "expectedScores": {
+        "guests": "MISMATCH"
+      }
+    },
+    {
+      "id": "guest-correction-ambiguous",
+      "input": "Không phải hai khách.",
+      "expectedFacts": {
+        "guests": 2
+      },
+      "expectedScores": {
+        "guests": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "desk-required",
+      "input": "Tôi cần phòng có bàn làm việc.",
+      "expectedFacts": {
+        "desk": "REQUIRED"
+      },
+      "expectedScores": {
+        "desk": "MATCH"
+      }
+    },
+    {
+      "id": "desk-preferred",
+      "input": "Ưu tiên có bàn làm việc.",
+      "expectedFacts": {
+        "desk": "PREFERRED"
+      },
+      "expectedScores": {
+        "desk": "MATCH"
+      }
+    },
+    {
+      "id": "desk-not-required",
+      "input": "Không cần bàn làm việc.",
+      "expectedFacts": {
+        "desk": "NOT_REQUIRED"
+      },
+      "expectedScores": {
+        "desk": "MATCH"
+      }
+    },
+    {
+      "id": "desk-not-excluded",
+      "input": "Không cần bàn làm việc.",
+      "expectedFacts": {
+        "desk": "EXCLUDED"
+      },
+      "expectedScores": {
+        "desk": "MISMATCH"
+      }
+    },
+    {
+      "id": "desk-not-positive",
+      "input": "Không cần bàn làm việc.",
+      "expectedFacts": {
+        "desk": "REQUIRED"
+      },
+      "expectedScores": {
+        "desk": "MISMATCH"
+      }
+    },
+    {
+      "id": "desk-excluded",
+      "input": "Tôi tránh phòng có bàn làm việc.",
+      "expectedFacts": {
+        "desk": "EXCLUDED"
+      },
+      "expectedScores": {
+        "desk": "MATCH"
+      }
+    },
+    {
+      "id": "desk-negation-scope",
+      "input": "Không cần cửa sổ lớn, cần bàn làm việc.",
+      "expectedFacts": {
+        "desk": "REQUIRED",
+        "window": "NOT_REQUIRED"
+      },
+      "expectedScores": {
+        "desk": "MATCH",
+        "window": "MATCH"
+      }
+    },
+    {
+      "id": "desk-unknown",
+      "input": "Tôi hỏi về bàn làm việc.",
+      "expectedFacts": {
+        "desk": "REQUIRED"
+      },
+      "expectedScores": {
+        "desk": "UNSUPPORTED_FORM"
+      }
+    },
+    {
+      "id": "desk-correction-ambiguous",
+      "input": "Cần bàn làm việc, không cần bàn làm việc.",
+      "expectedFacts": {
+        "desk": "REQUIRED"
+      },
+      "expectedScores": {
+        "desk": "AMBIGUOUS"
+      }
+    }
+  ]
+}
