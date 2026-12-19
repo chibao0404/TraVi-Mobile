@@ -62,8 +62,13 @@ export function AndroidDeviceProbe() {
       })} />
       <Button title="Đọc câu mẫu" disabled={busy} onPress={() => void run("TTS", async () => {
         await Speech.stop();
+        const voices = (await Speech.getAvailableVoicesAsync()).filter(voice => /^vi(?:[-_]|$)/i.test(voice.language));
+        const voice = voices.find(candidate => /\blocal\b/i.test(candidate.identifier)) ?? voices[0];
+        if (!voice) return "Thiết bị chưa có giọng tiếng Việt. Kiểm tra cài đặt Text-to-speech.";
         Speech.speak("Kiểm tra giọng nói của IE307. Đây là câu tiếng Việt để kiểm tra âm thanh. Bấm dừng để kiểm tra giọng nói có ngừng hay không.", {
-          language: "vi-VN",
+          language: "vi",
+          voice: voice.identifier,
+          onStart: () => report("TTS · SDK báo bắt đầu. Kiểm tra nghe thực tế."),
           onDone: () => report("TTS · SDK báo đã đọc xong. Cần xác nhận nghe được."),
           onStopped: () => report("TTS · SDK báo đã dừng. Cần xác nhận âm thanh đã dừng."),
           onError: () => report("TTS · Thiết bị không đọc được câu mẫu"),
@@ -72,7 +77,8 @@ export function AndroidDeviceProbe() {
       })} />
       <Button title="Dừng TTS" disabled={busy} onPress={() => void run("TTS", async () => {
         await Speech.stop();
-        return "Đã yêu cầu dừng. Cần xác nhận âm thanh đã dừng.";
+        if (await Speech.isSpeakingAsync()) return "SDK vẫn báo đang phát sau lệnh dừng.";
+        return "SDK báo đã ngừng phát. Cần xác nhận âm thanh đã dừng.";
       })} />
       <Button title="Quyền thông báo" disabled={busy} onPress={() => void run("Thông báo", async () => (await Notifications.getPermissionsAsync()).status)} />
       <Button title="Thông báo cục bộ" disabled={busy} onPress={() => void run("Thông báo", async () => {
