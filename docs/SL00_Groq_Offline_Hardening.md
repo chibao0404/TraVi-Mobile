@@ -116,6 +116,6 @@ Giai đoạn offline: 0 request Cloud. Lượt Cloud trước: 3 Qwen, 3/3 PASS;
 Reference khóa: human-02 nhận 25/06, năm chưa nêu, cần bàn làm việc; human-03 Đà Nẵng, nhận 07/08, trả 09/08, năm chưa nêu.
 Scorer và xác nhận thủ công được ghi riêng. Transcript không vào Git, log hay evidence. [Evidence nối tiếp](evidence/sl00-approved-whisper-continuation.json) · [Evidence lượt trước](evidence/sl00-approved-cloud-run.json).
 
-human-03 giữ FAIL của scorer. Người rà xác nhận transcript khớp dữ kiện, còn scorer trả check-in AMBIGUOUS và check-out MISSING. Đây là chênh lệch ở scorer theo xác nhận thủ công. Transcript thô đã bỏ nên chưa xác định được biểu thức hoặc cách viết cụ thể gây lệch.
+Người rà nhớ cụm “trẻ ngày 9 tháng 8” và báo Whisper đã nhận “trả” thành “trẻ”. Đây là lời nhớ sau phiên. Transcript gốc đã được bỏ nên chưa thể kiểm chứng độc lập lỗi ASR được báo hoặc xác định scorer có lỗi hay đang phản ánh việc thiếu dấu hiệu ngày trả phòng. Giữ kết quả FAIL và các trường scorer như đã ghi. [Annotation human-03](evidence/sl00-approved-whisper-human-03-review-annotation.json).
 
 GATE 0 OPEN · SL01 NOT_STARTED.

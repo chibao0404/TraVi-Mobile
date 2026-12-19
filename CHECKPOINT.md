@@ -95,6 +95,7 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 
 - **Đã đóng phiên.** 2 request Whisper. Tổng lượt được duyệt 5/5.
 - Giai đoạn offline 0 request Cloud. Lượt Cloud trước 3/3 Qwen PASS, Whisper khi đó NOT_RUN. Catalog candidate và human-06 vẫn chưa kiểm Cloud.
+- Đính chính human-03. Người rà báo Whisper nhận “trả” thành “trẻ” theo lời nhớ sau phiên. Giữ FAIL và evidence gốc. Chưa xác định scorer có lỗi hay đang phản ánh việc thiếu dấu hiệu ngày trả phòng. Đính chính dùng 0 request Cloud. [Annotation human-03](docs/evidence/sl00-approved-whisper-human-03-review-annotation.json).
 - [Evidence nối tiếp](docs/evidence/sl00-approved-whisper-continuation.json) · [Báo cáo](docs/SL00_Groq_Offline_Hardening.md#kết-quả-phiên-tiếp-nối-whisper). GATE 0 OPEN · SL01 NOT_STARTED.
 
 ## Tiếp tục GATE 0
