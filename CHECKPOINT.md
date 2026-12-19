@@ -181,3 +181,8 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 
 - Anh đã chạy `project:init`. EAS CLI 28.5.0 `project:info` và manifest Metro xác nhận `@johndanny/ie307-compatibility`, UUID `d1fba001-62f1-40a4-ba62-ec4c5d65fa96`. Giữ đúng owner/UUID trong app config. Loại bản khai trùng 4 quyền Android mà CLI đã ghi ra từ plugins và đã có trong APK, cùng object router rỗng do plugin tạo. Package/bundle, plugins và cấu hình native giữ nguyên.
 - FCM V1, API enablement, Enhanced push security và target consent còn chờ. Đã gửi link chính xác tới Credentials và Firebase Cloud Messaging. Không tạo credential hay sửa IAM. Budget thực vẫn 0 registration, 0 send, 0 receipt, 0 Groq.
+
+### Expo remote push · Kiểm metadata credential
+
+- Kiểm chỉ đọc bằng phiên EAS CLI đã đăng nhập. Expo trả đúng UUID đã duyệt, project và account push security đều tắt, Android credential records = 0 và chưa có FCM V1 key lúc đọc. Bằng chứng chỉ lưu các trường metadata, không lấy key JSON.
+- Anh đã mở đúng Project credentials. Đã gửi hướng dẫn thêm application identifier `com.travi.ie307`, xác minh API V1 trong Firebase và dùng service account riêng trước khi upload FCM V1. Không tự tạo key hoặc đổi IAM. Credential read ghi riêng với budget push. Registration 0, send 0, receipt 0, Groq 0.
