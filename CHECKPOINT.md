@@ -233,3 +233,5 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 
 - Ngay trước gửi: Recents không còn task app, dumpsys không còn task/activity, pidof rỗng, package stopped=false, Metro running. Không force-stop. L3 event `96066f5c-d0a4-4516-abcd-7c924cf2a658`: Expo HTTP 200 TICKET_ACCEPTED trong 379 ms, ticket digest `b3e21d8fd172973d`. Tray hiện nội dung generic, tap khởi động PID 14487 và MainActivity task #20. Sau hydrate, UI và backend ghi pha initial đúng event.
 - Used 1/3 reg, 3/3 send, 0/6 receipt, 0 retry, 0 Groq. First poll UTC epoch ms L1 1797701380180, L2 1797701414632, L3 1797701477306. Hết cap send, chỉ tra receipt.
+
+- Cleanup on-device PASS. App báo xóa phiên/tài khoản Firebase thử và notification fixture, listener chưa xác thực, verifier cleared=true. Khay không còn notification fixture. Mã pairing local dùng một lần đã được xóa. Giữ journal private chỉ để tra các receipt hợp lệ; quyền thông báo đã trở về granted như trước probe.
