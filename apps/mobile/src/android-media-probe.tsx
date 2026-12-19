@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Image, Linking, Text, View } from "react-native";
 import {
-  AudioModule, RecordingPresets, setAudioModeAsync,
+  AudioModule, RecordingPresets, setAudioModeAsync, type RecordingSource,
   useAudioPlayer, useAudioPlayerStatus, useAudioRecorder,
 } from "expo-audio";
 import { Directory, File, Paths } from "expo-file-system";
@@ -97,13 +97,16 @@ export function AndroidMediaProbe() {
     report("Micro · Đã dừng, lưu " + file.size + " byte. Bấm Phát lại audio để kiểm âm.");
   }
 
-  async function startRecording() {
+  async function startRecording(source: Extract<RecordingSource, "mic" | "voice_recognition">) {
     const permission = await AudioModule.requestRecordingPermissionsAsync();
     if (!permission.granted) return denied("Micro", permission.canAskAgain);
     setNeedsSettings(false);
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     try {
-      await recorder.prepareToRecordAsync();
+      await recorder.prepareToRecordAsync({
+        ...RecordingPresets.HIGH_QUALITY,
+        android: { ...RecordingPresets.HIGH_QUALITY.android, audioSource: source },
+      });
       if (!recorder.uri) throw new Error("SL00_RECORDING_URI_MISSING");
       const file = new File(recorder.uri);
       if (file.parentDirectory.uri !== new Directory(Paths.cache, "Audio").uri) {
@@ -113,7 +116,7 @@ export function AndroidMediaProbe() {
       recorder.record();
       setRecording(true);
       timer.current = setTimeout(() => void run(stopRecording), 8000);
-      report("Micro · Đang ghi, tự dừng sau khoảng 8 giây.");
+      report("Micro · Đang ghi (" + source + "), tự dừng sau khoảng 8 giây.");
     } catch (error) {
       await setAudioModeAsync({ allowsRecording: false });
       throw error;
@@ -145,7 +148,8 @@ export function AndroidMediaProbe() {
           onError={() => report("Ảnh · Không tải được preview")}
         />
       )}
-      <Button title="Ghi audio" disabled={busy || recording || !!audio.current} onPress={() => void run(startRecording)} />
+      <Button title="Ghi audio" disabled={busy || recording || !!audio.current} onPress={() => void run(() => startRecording("mic"))} />
+      <Button title="Ghi thử nguồn nhận diện giọng" disabled={busy || recording || !!audio.current} onPress={() => void run(() => startRecording("voice_recognition"))} />
       <Button title="Dừng ghi" disabled={busy || !recording} onPress={() => void run(stopRecording)} />
       <Button title="Phát lại audio" disabled={busy || !audioUri || !playback.isLoaded} onPress={() => void run(async () => {
         await player.seekTo(0);
