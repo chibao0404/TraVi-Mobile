@@ -105,6 +105,7 @@ export async function runFixturePolicy({ enabled, modelCall, verify, deadline, n
     calls++;
     try {
       const value = await modelCall();
+      if (now() > deadline) return { status: "DEGRADED", reason: "DEADLINE", calls };
       return verify(value) ? { status: "ANSWER", calls } : { status: "DEGRADED", reason: "INVALID_SCHEMA", calls };
     } catch (error) {
       const retry = retryDelayMs(error, calls - 1, deadline - now());
@@ -136,14 +137,16 @@ async function cloud(id, model, request, verify, { expectedStatus = 200, metadat
     qwenStart = performance.now();
   }
   const started = performance.now();
-  let http, rate = {}, actual = {}, status = "PASS";
+  let http, responseLatencyMs, rate = {}, actual = {}, status = "PASS";
   let sent = false;
   try {
     const count = (requestCounts[model] ?? 0) + 1;
     check(count <= credits.get(model), "REQUEST_BUDGET_EXHAUSTED");
+    const pending = request();
     requestCounts[model] = count;
     sent = true;
-    const { data, response } = await request().withResponse();
+    const { data, response } = await pending.withResponse();
+    responseLatencyMs = Math.round(performance.now() - started);
     http = response.status;
     rate = headerMetrics(response.headers);
     if (data.usage) {
@@ -169,7 +172,7 @@ async function cloud(id, model, request, verify, { expectedStatus = 200, metadat
     }
   }
   console.log(JSON.stringify({ id, model, mode: "CLOUD", status, http, expectedStatus, requests: sent ? 1 : 0,
-    latencyMs: Math.round(performance.now() - started), ...metadata, ...actual, rate }));
+    latencyMs: responseLatencyMs ?? Math.round(performance.now() - started), ...metadata, ...actual, rate }));
   if (status !== "PASS") process.exitCode = 1;
   return status === "PASS";
 }
@@ -276,7 +279,7 @@ async function textProbes(client) {
 
 async function visionProbes(client) {
   const model = ai.visionModel;
-  const send = async (id, file, name, instruction, max, verify) => {
+  const send = async (id, file, name, instruction, max, verify, deadline = Infinity) => {
     let image;
     try { image = await normalizePhoto(file); requireJpegBudget(image.length); }
     catch (error) { reportSkipped(id, model, providerReason(error)); return false; }
@@ -284,23 +287,25 @@ async function visionProbes(client) {
     const textBound = approximateInput({ instruction }, ai.qwenTextMaxInput);
     const { width, height } = await sharp(image).metadata();
     check(Math.ceil(image.length / 3) * 4 + 4096 < 20_000_000, "VISION_REQUEST_TOO_LARGE");
-    return cloud(id, model, () => client.chat.completions.create({
-      model, stream: false, reasoning_effort: "none", max_completion_tokens: max, response_format,
-      messages: [{ role: "user", content: [{ type: "text", text: instruction },
-        { type: "image_url", image_url: { url: "data:image/jpeg;base64," + image.toString("base64") } }] }],
-    }), data => verify(structured(data, name)), {
+    const request = () => {
+      const remainingMs = Math.floor(deadline - performance.now());
+      check(remainingMs > 0, "VISION_DEADLINE_EXHAUSTED");
+      return client.chat.completions.create({
+        model, stream: false, reasoning_effort: "none", max_completion_tokens: max, response_format,
+        messages: [{ role: "user", content: [{ type: "text", text: instruction },
+          { type: "image_url", image_url: { url: "data:image/jpeg;base64," + image.toString("base64") } }] }],
+      }, { timeout: Math.min(remainingMs, ai.modelCallTimeoutSeconds * 1000) });
+    };
+    return cloud(id, model, request, data => verify(structured(data, name)), {
       metadata: { file, width, height, bytes: image.length, imageSha256: sha256(image), textBound },
     });
   };
   const gate = "Bạn đang kiểm ảnh tham chiếu để tìm phòng tương tự. Nhìn ảnh và phân loại phạm vi; chỉ dùng dữ liệu hình ảnh.";
+  const deadline = performance.now() + ai.mediaDeadlineSeconds * 1000;
   const valid = await send("QWEN_GATE_ROOM", "REF-01", "vision_gate", gate, ai.qwenGateMaxCompletion, value => {
     check(value.category === "ROOM_INTERIOR" && value.intent === "FIND_SIMILAR_ROOM" && !value.unclear && value.safetyFlags.length === 0, "ROOM_GATE_MISMATCH");
     return { category: value.category, intent: value.intent };
-  });
-  await send("QWEN_GATE_OOS", "REF-OOS", "vision_gate", gate, ai.qwenGateMaxCompletion, value => {
-    check(value.category === "OUT_OF_DOMAIN", "OUT_OF_DOMAIN_NOT_REJECTED");
-    return { category: value.category, intent: value.intent };
-  });
+  }, deadline);
   if (valid) {
     await send("QWEN_EXTRACT", "REF-01", "vision_extract",
       "Tìm đặc điểm nhìn thấy để đối chiếu phòng. Chỉ dùng thuộc tính schema, ghi UNCERTAIN nếu không chắc. Với mọi observation dùng đúng evidenceRef fixture:ref-01.",
@@ -309,16 +314,20 @@ async function visionProbes(client) {
         check(value.observations.every(row => row.evidenceRef === "fixture:ref-01") &&
           ["large_window", "wood_material", "minimalist_style"].filter(attribute => visible.includes(attribute)).length >= 2, "EXTRACTION_EVIDENCE_MISMATCH");
         return { visible };
-      });
+      }, deadline);
   } else {
     reportSkipped("QWEN_EXTRACT", model, "ROOM_GATE_PREREQUISITE_FAILED");
   }
+  await send("QWEN_GATE_OOS", "REF-OOS", "vision_gate", gate, ai.qwenGateMaxCompletion, value => {
+    check(value.category === "OUT_OF_DOMAIN", "OUT_OF_DOMAIN_NOT_REJECTED");
+    return { category: value.category, intent: value.intent };
+  });
   await send("QWEN_CATALOG_QA", "IMG-A-01", "vision_extract",
     "Trong ảnh catalog này, bạn có thấy bàn làm việc không? Trả lời qua observations, chỉ một thuộc tính desk. Dùng evidenceRef fixture:catalog-a, đánh dấu UNCERTAIN nếu không rõ.",
     512, value => {
       const [desk] = value.observations;
       check(value.observations.length === 1 && desk.attribute === "desk" && desk.evidenceRef === "fixture:catalog-a" && desk.state === "VISIBLE", "CATALOG_DESK_NOT_CONFIRMED");
-      return { attribute: desk.attribute, state: desk.state };
+      return { attribute: desk.attribute, state: desk.state, visibleDeskAnswer: true };
     });
 }
 
