@@ -29,6 +29,12 @@
           }
         }
       ]
-    ]
+    ],
+    "owner": "johndanny",
+    "extra": {
+      "eas": {
+        "projectId": "d1fba001-62f1-40a4-ba62-ec4c5d65fa96"
+      }
+    }
   }
 }

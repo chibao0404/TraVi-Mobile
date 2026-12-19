@@ -176,3 +176,8 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - Thêm sender/receipt transport riêng, verifier Firebase loopback 8091, ghép một UID bằng mã local, xác nhận fingerprint trên thiết bị trước khi mở quyền gửi từ terminal. Không có route gửi HTTP. Run ID cố định, journal private ghi reservation và kết quả; resume chỉ receipt. Cap 3 SDK registration, 3 send, 6 receipt, 0 retry send.
 - Build, typecheck và test Expo fixture 12/12 PASS, gồm HTTP/item validation, UNKNOWN, quota, delayed receipt, stale owner/target, duplicate race và resume. Test fixture không gọi Expo/FCM. Giữ lockfile/app ID và profile.
 - Anh đã xác nhận tài khoản Expo mới `johndanny`. Đã gửi thao tác owner `project:init` cho slug hiện có. Chưa có bằng chứng UUID, credential hoặc xác nhận installation. Budget thực 0 registration, 0 send, 0 receipt, 0 Groq. Tiếp theo ma trận WP4 và regression WP5; chờ cấu hình owner song song.
+
+### Expo remote push · Owner link xác minh
+
+- Anh đã chạy `project:init`. EAS CLI 28.5.0 `project:info` và manifest Metro xác nhận `@johndanny/ie307-compatibility`, UUID `d1fba001-62f1-40a4-ba62-ec4c5d65fa96`. Giữ đúng owner/UUID trong app config. Loại bản khai trùng 4 quyền Android mà CLI đã ghi ra từ plugins và đã có trong APK, cùng object router rỗng do plugin tạo. Package/bundle, plugins và cấu hình native giữ nguyên.
+- FCM V1, API enablement, Enhanced push security và target consent còn chờ. Đã gửi link chính xác tới Credentials và Firebase Cloud Messaging. Không tạo credential hay sửa IAM. Budget thực vẫn 0 registration, 0 send, 0 receipt, 0 Groq.
