@@ -259,7 +259,7 @@
     },
     "usage": {
       "registration": 1,
-      "send": 2,
+      "send": 3,
       "receipt": 0,
       "sendRetry": 0,
       "groq": 0,
