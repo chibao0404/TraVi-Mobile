@@ -1,5 +1,5 @@
 {
-  "status": "SL00_REVIEW_PENDING_WITH_BLOCKERS",
+  "status": "SL00_GATE_0_OPEN_FIREBASE_CLOUD_SMOKE_PASSED",
   "baseline": "IE307 Implementation v1.0",
   "phase3FigmaVersion": "2434218251336150015",
   "commit": "3658735019b82f2b84ea159b6f6cf1ffc4a4c363",
@@ -13,7 +13,8 @@
     "sha256": "b42b501f51e2e779fd9d4f675bbd3e3147045c257ad520eb692b98b7771eddcf",
     "runtimeStatus": "DEV_LAUNCHER_INSTALLED_AND_OPENED",
     "apkSignature": "v2 verified",
-    "evidence": "docs/evidence/sl00-android-dev-launcher.png"
+    "evidence": "docs/evidence/sl00-android-dev-launcher.png",
+    "artifactAvailability": "HISTORICAL_PATH_UNAVAILABLE"
   },
   "iosBuild": null,
   "versions": {
@@ -51,7 +52,7 @@
     "iOS build requires macOS/Xcode.",
     "Live provider entitlement, quota and Data Controls are pending.",
     "Product slices are held for SL00 owner review.",
-    "Metro local dev server start was rejected by automatic approval review. Native Firebase, picker, microphone, local notification and TTS probes were not run."
+    "The Cloud APK was built and signed. Android Emulator refused to start due to insufficient disk space. Metro local dev server start was blocked by policy, so Cloud native Firebase probes were not run."
   ],
   "iosPreparation": {
     "expoConfigIntrospection": "PASSED",
@@ -59,5 +60,49 @@
     "javascriptBundle": "PASSED",
     "nativeDevelopmentBuild": "NOT_RUN",
     "javascriptBundleSha256": "bbf7060d872220afe4ecc0a2213068cef6fcd4669801042f334cfc67c2a4f542"
+  },
+  "firebaseCloudSpike": {
+    "projectId": "travi-mobile-24db8",
+    "buildSourceCommit": "026115f576c2ea7cef50f9288d8c20b315d82640",
+    "cloudSmokeCommit": "9035bea3555d05c315ede3910f1bea3fe6b8cf31",
+    "configurationAudit": "PASS",
+    "functionalAdminPermissions": {
+      "lookupTestUser": "PASS",
+      "deleteTestUser": "PASS",
+      "roleInventory": "NOT_RUN"
+    },
+    "cloudRestAndBackend": {
+      "status": "PASS",
+      "passed": 15,
+      "failed": 0,
+      "createdTestAccounts": 2,
+      "adminDeletedTestAccounts": 2,
+      "emulatorModeGuard": "PASS",
+      "signOutScope": "REST client session cleared"
+    },
+    "authEmulatorRegression": "PASS",
+    "androidCloudBuild": {
+      "status": "PASS",
+      "profile": "cloud-development",
+      "packageName": "com.travi.ie307",
+      "versionName": "0.0.1",
+      "versionCode": 1,
+      "abi": "x86_64",
+      "targetSdk": 36,
+      "apk": "C:/Users/ACER/ie07cloud/apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 96798619,
+      "sha256": "ac7cee701cace2ce5fbbca9133c24973f53f974888c931100b603bf849d21c4b",
+      "apkSignature": "v2 verified",
+      "avdBoot": "BLOCKED_INSUFFICIENT_DISK_SPACE",
+      "apkInstallAndLaunch": "NOT_RUN",
+      "metro": "BLOCKED_BY_POLICY",
+      "nativeFirebase": "NOT_RUN"
+    },
+    "iosCloud": {
+      "bundleIdentifier": "com.travi.ie307",
+      "expoPlistEasAudit": "PASS",
+      "nativeDevelopmentBuild": "BLOCKED_NO_MACOS_XCODE",
+      "nativeFirebase": "NOT_RUN"
+    }
   }
 }
