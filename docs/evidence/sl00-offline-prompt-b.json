@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "d65d3c4c1e58106a27d3bbfab96aaf13f5bd0678",
+  "tests": {
+    "pass": 3,
+    "fail": 0,
+    "exitCode": 0
+  },
+  "kind": "OFFLINE_MOCK_FIXTURES",
+  "cloudRequests": 0,
+  "outboundAttempts": 0,
+  "candidateVersions": {
+    "gate": {
+      "version": "qwen-gate-b/1",
+      "schemaName": "vision_gate",
+      "promptSha256": "95a9e057f4cd74ae731ee04c32bfa1975c1c62efc341a1caaa32ba850aa563f8",
+      "schemaSha256": "61659878e2b2132903892d4c13daf93417128a8d160487761e5829a5d4106b00",
+      "maxCompletion": 256
+    },
+    "extract": {
+      "version": "qwen-extract-b-bound/1",
+      "schemaName": "sl00_vision_observations_v1",
+      "promptSha256": "4ed4d6ba8ac46abe2609a818aa6f8b8de34efe973f82f859acac68ee23017999",
+      "schemaSha256": "952e820f19d4b2658fd6d314311e0120aff8acb3918a71e84d11387e627a9b95",
+      "maxCompletion": 768
+    },
+    "catalog": {
+      "version": "qwen-catalog-b-bound/1",
+      "schemaName": "sl00_vision_observations_v1",
+      "promptSha256": "3b9e40f08ad17b4bdd611ca729c2b618ea0d4c73553d4388aa2bda47b5622c10",
+      "schemaSha256": "952e820f19d4b2658fd6d314311e0120aff8acb3918a71e84d11387e627a9b95",
+      "maxCompletion": 512
+    }
+  },
+  "fixtures": [
+    {
+      "id": "ref-blur",
+      "status": "PASS",
+      "mockDispatches": 0,
+      "quality": "REJECT",
+      "domain": "NOT_RUN",
+      "route": "ASK_CLEARER_IMAGE_OR_TEXT",
+      "projection": "NOT_PUBLISHED"
+    },
+    {
+      "id": "outside-clear",
+      "status": "PASS",
+      "mockDispatches": 1,
+      "quality": "PASS",
+      "domain": "OUT_OF_DOMAIN",
+      "route": "ASK_OR_TEXT",
+      "projection": "NOT_PUBLISHED"
+    },
+    {
+      "id": "ref-clear",
+      "status": "PASS",
+      "mockDispatches": 2,
+      "quality": "PASS",
+      "domain": "ROOM_INTERIOR",
+      "route": "EXTRACT",
+      "projection": "PUBLISHED"
+    }
+  ]
+}
