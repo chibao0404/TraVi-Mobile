@@ -45,6 +45,12 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 - Log JSONL của retest còn ở temp là evidence đã lọc. Không có raw transcript trong evidence Git; WP3 sẽ rà đúng vị trí được duyệt và đối chiếu hash audio. Chưa chạy WP1–WP4.
 - File thay đổi ở bước này là CHECKPOINT.md. Tiếp theo xây WP1 và chốt fixture/config trước holdout. Approval chỉ offline, 0 request Cloud, GATE 0 OPEN, SL01 NOT_STARTED.
 
+## Groq Offline Hardening · WP1
+
+- Source đã chạy `0d40386`. Quality gate nội bộ và mock domain routing, `quality.test.mjs` 7/7, exit 0. IQ-01 đến IQ-06 PASS trong fixture. Cản fetch/socket trước network; 0 Cloud request.
+- V1 tại `6a35151` 6/7 (IQ-04 FAIL; REF-OOS và catalog B bị chặn). Giữ evidence quality v1. V2 freeze trước 2 nguồn mới; holdout mới ảnh rõ 0/2 chặn nhầm, ảnh LOW 0/1 lọt. Coverage `INSUFFICIENT_COVERAGE`.
+- File `apps/api/sl00-offline/{image-quality,image-fixtures,vision,quality.test,no-network,schema}.mjs`, config/manifest và evidence v1/v2. Không có dữ liệu private mới. Tiếp theo WP2; approval offline.
+
 ## Tiếp tục GATE 0
 
 1. Giải phóng dung lượng ổ C, khởi động AVD và cài APK Cloud. Chạy hai probe bằng Metro trên máy anh rồi ghi kết quả backend verify và dọn tài khoản. Công cụ trong phiên này bị policy chặn mở Metro.
