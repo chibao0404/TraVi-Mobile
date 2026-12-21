@@ -6,6 +6,7 @@ import { AudioModule } from "expo-audio";
 import * as ImagePicker from "expo-image-picker";
 import * as Notifications from "expo-notifications";
 import * as Speech from "expo-speech";
+import { cloudMode, FirebaseCloudProbe } from "../src/firebase-cloud-probe";
 
 const emulatorHost = process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_URL;
 const fixtureProject = "demo-ie307-sl00";
@@ -24,9 +25,9 @@ export default function CompatibilityScreen() {
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 20, paddingTop: 64, gap: 12 }}>
       <Text accessibilityRole="header">IE307 · Kiểm tương thích SL00</Text>
-      <Text>Chỉ dùng fixture. Không gửi dữ liệu lên dịch vụ live.</Text>
+      <Text>{cloudMode ? "Cloud · Chỉ tạo và xóa tài khoản test SL00." : "Emulator · Chỉ dùng fixture."}</Text>
       <View>
-        <Button title="Firebase Emulator" onPress={() => void run("Firebase", async () => {
+        {cloudMode ? <FirebaseCloudProbe report={setResult} /> : <Button title="Firebase Emulator" onPress={() => void run("Firebase", async () => {
           const app = getApp();
           if (app.options.projectId !== fixtureProject || !emulatorHost || !/^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2):9099$/.test(emulatorHost)) {
             throw new Error("Emulator configuration required");
@@ -40,7 +41,7 @@ export default function CompatibilityScreen() {
           if (!session.user.isAnonymous) throw new Error("Expected anonymous session");
           await signOut(auth);
           return "Đã đăng nhập ẩn danh và đăng xuất";
-        })} />
+        })} />}
         <Button title="Quyền micro" onPress={() => void run("Micro", async () => (await AudioModule.requestRecordingPermissionsAsync()).status)} />
         <Button title="Thư viện ảnh" onPress={() => void run("Ảnh", async () => {
           const selection = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], selectionLimit: 1 });
