@@ -1,0 +1,256 @@
+{
+  "runId": "sl00-expo-push-android-avd-v1",
+  "recoveredFrom": "6dc772b",
+  "sourceCommit": "a8c2a68",
+  "jsCommit": "a8c2a68",
+  "nativeBuildCommit": "026115f576c2ea7cef50f9288d8c20b315d82640",
+  "timestampUtc": "2026-12-19T14:18:20Z",
+  "timestampVietnam": "2026-12-19T21:18:20+07:00",
+  "mode": "ANDROID_AVD_REMOTE_PUSH_ACCEPTANCE_PASS",
+  "build": {
+    "version": "0.0.1",
+    "code": 1,
+    "apkSha256": "ac7cee701cace2ce5fbbca9133c24973f53f974888c931100b603bf849d21c4b",
+    "signature": "V2_VERIFIED",
+    "lockSha256": "f3af309ccb18f43e32796b7d4ee520cfbf44aafae84add7f18bf60c3b8ba971",
+    "targetApi": 36
+  },
+  "target": {
+    "name": "Travi_Android",
+    "serial": "emulator-5554",
+    "model": "sdk_gphone64_x86_64",
+    "android": "16",
+    "api": 36,
+    "abi": "x86_64",
+    "gms": "26.45.31 (260800-1020418964)",
+    "gmsProcessPresent": true,
+    "networkAndroidValidated": true,
+    "metroPort": 8081,
+    "deviceClass": "EMULATOR"
+  },
+  "sdk": {
+    "node": "24.18.0",
+    "pnpm": "11.25.0",
+    "jdk": "21.0.10",
+    "expo": "57.0.34",
+    "expoNotifications": "57.0.26",
+    "expoConstants": "57.0.25",
+    "easCli": "28.5.0"
+  },
+  "project": {
+    "owner": "johndanny",
+    "slug": "travi-mobile",
+    "uuid": "e2fce4f4-5631-4f26-b287-7805075cbe9b",
+    "androidPackage": "com.travi.ie307",
+    "iosBundle": "com.travi.ie307",
+    "firebaseProject": "travi-mobile-24db8",
+    "firebaseSender": "405589337206",
+    "expoProjectInfo": "VERIFIED_BY_EXPO_METADATA_AND_LINKED_METRO",
+    "expoMetadata": {
+      "operation": "READ_ONLY_NO_SECRET_FIELDS",
+      "androidCredentialRecords": 1,
+      "fcmV1Configured": true,
+      "fcmV1MatchesFirebase": true,
+      "fcmV1DedicatedAccountMatches": true,
+      "projectPushSecurity": false,
+      "accountPushSecurity": false
+    },
+    "fcmApiEnabled": "OWNER_CONFIRMED",
+    "fcmIam": "VERIFIED_FROM_OWNER_IAM_SCREENSHOTS",
+    "expoPlan": "FREE_VERIFIED",
+    "sendAuthorization": "NO_BEARER_STANDARD",
+    "planReadAtUtc": "2026-12-19T17:18:15Z",
+    "fcmIamRole": "roles/firebasecloudmessaging.admin",
+    "fcmIamDisplayName": "Firebase Cloud Messaging API Admin"
+  },
+  "runtime": {
+    "devProbeMounted": "PASS",
+    "nativePermissionRead": "DENIED_THEN_GRANTED_CHANNEL_CREATED_BEFORE_REGISTER",
+    "missingExpoIdBeforeLinkage": "REJECTED_NO_REGISTER_CALL",
+    "linkedProjectResolvedByMetro": "PASS_ON_DEVICE",
+    "targetConsent": "CONFIRMED_IN_DEVICE_PROBE",
+    "tokenDigest": "0bcce1f1a5f2dc71",
+    "registrationsAt": [
+      1797700456655
+    ]
+  },
+  "budget": {
+    "limits": {
+      "registration": 3,
+      "send": 3,
+      "receipt": 6,
+      "receiptPerTicket": 2,
+      "sendRetry": 0
+    },
+    "usage": {
+      "registration": 1,
+      "send": 3,
+      "receipt": 3,
+      "sendRetry": 0,
+      "groq": 0,
+      "r2": 0
+    },
+    "privateRunStateCreated": true
+  },
+  "live": [
+    {
+      "eventId": "2bd2a93e-2f68-4cc3-88b7-b647a1e77874",
+      "scenario": "L1",
+      "tokenDigest": "0bcce1f1a5f2dc71",
+      "send": {
+        "at": 1797700480180,
+        "status": "TICKET_ACCEPTED",
+        "http": 200,
+        "completedAt": 1797700480721,
+        "latencyMs": 541
+      },
+      "receipt": [
+        {
+          "at": 1797701387947,
+          "status": "PROVIDER_ACCEPTED",
+          "http": 200,
+          "completedAt": 1797701388346,
+          "latencyMs": 399
+        }
+      ],
+      "observation": {
+        "phase": "received",
+        "at": 1797700481047
+      },
+      "ticketDigest": "52284f589d6f492c"
+    },
+    {
+      "eventId": "8e9d3f5c-0ff2-453d-b743-ee58a4086032",
+      "scenario": "L2",
+      "tokenDigest": "0bcce1f1a5f2dc71",
+      "send": {
+        "at": 1797700514632,
+        "status": "TICKET_ACCEPTED",
+        "http": 200,
+        "completedAt": 1797700515023,
+        "latencyMs": 391
+      },
+      "receipt": [
+        {
+          "at": 1797701421457,
+          "status": "PROVIDER_ACCEPTED",
+          "http": 200,
+          "completedAt": 1797701421791,
+          "latencyMs": 334
+        }
+      ],
+      "observation": {
+        "phase": "tap",
+        "at": 1797700526284
+      },
+      "ticketDigest": "b77566e53d24ad6c"
+    },
+    {
+      "eventId": "96066f5c-d0a4-4516-abcd-7c924cf2a658",
+      "scenario": "L3",
+      "tokenDigest": "0bcce1f1a5f2dc71",
+      "send": {
+        "at": 1797700577306,
+        "status": "TICKET_ACCEPTED",
+        "http": 200,
+        "completedAt": 1797700577685,
+        "latencyMs": 379
+      },
+      "receipt": [
+        {
+          "at": 1797701487398,
+          "status": "PROVIDER_ACCEPTED",
+          "http": 200,
+          "completedAt": 1797701487750,
+          "latencyMs": 352
+        }
+      ],
+      "observation": {
+        "phase": "initial",
+        "at": 1797700597862
+      },
+      "ticketDigest": "b3e21d8fd172973d"
+    }
+  ],
+  "regression": {
+    "apiWorkerBuild": "PASS",
+    "mobileTypecheck": "PASS",
+    "expoFixture": "13/13 PASS",
+    "existingAdapters": "3/3 PASS",
+    "existingFirebaseNativeBindingFixture": "2/2 PASS",
+    "firebaseAuthEmulator": "1/1 PASS_HISTORICAL_UNCHANGED_SCOPE",
+    "devJsExport": "PASS",
+    "linkedAndroidDevBundleSha256": "5f20908226ab8f1f518bdc7b0cfec2cbebcf53f34b26fa386cef4889096bc0d2",
+    "gitAndBundleCredentialMarkerScan": "PASS",
+    "nativeRebuild": "NOT_REQUIRED_NO_NATIVE_CONFIG_CHANGE",
+    "combinedFixture": "18/18 PASS",
+    "installedApkSha256Matched": true
+  },
+  "acceptance": {
+    "PN-01": "PASS",
+    "PN-02": "PASS",
+    "PN-03": "PASS",
+    "PN-04": "PASS",
+    "PN-05": "PASS",
+    "PN-06": "PASS",
+    "PN-07": "PASS",
+    "PN-08": "PASS",
+    "PN-09": "PASS",
+    "PN-10": "PASS",
+    "PN-11": "PASS",
+    "PN-12": "PASS",
+    "PN-13": "PASS",
+    "PN-14": "PASS",
+    "PN-15": "PASS",
+    "PN-16": "PASS",
+    "PN-17": "PASS"
+  },
+  "evidenceRef": "docs/SL00_Expo_Remote_Push.md",
+  "cleanup": {
+    "fixture": "PASS",
+    "live": "PASS",
+    "pendingReceipt": false,
+    "pairingFileRemoved": true,
+    "fixtureShadeCount": 0,
+    "firebaseProbeAccountDeletedViaNativeSdk": true,
+    "listenerRemoved": true,
+    "credentialJournal": "PRIVATE_JOURNAL_REMOVED_SANITIZED_LOCAL_SUMMARY_RETAINED",
+    "receiptVerifierStopped": true,
+    "adbReverse8091Removed": true
+  },
+  "physicalAndroid": "NOT_RUN",
+  "iosNative": "NOT_RUN",
+  "ciNative": "NOT_RUN",
+  "gate": "OPEN",
+  "sl01": "NOT_STARTED",
+  "pause": {
+    "state": "RESUMED",
+    "atUtc": "2026-12-19T14:27:29.820Z",
+    "resumeFrom": "1aca3d7",
+    "resumeRequires": "EXPLICIT_OWNER_CONFIRMATION_OF_COMPLETED_SETUP",
+    "lastKnownBlocker": "FCM_V1_NOT_CONFIGURED_API_AND_IAM_UNVERIFIED_TARGET_NOT_CONFIRMED",
+    "resumedAtUtc": "2026-12-19T17:13:14.205Z"
+  },
+  "historicalProjectBeforeV11": {
+    "owner": "johndanny",
+    "slug": "ie307-compatibility",
+    "uuid": "d1fba001-62f1-40a4-ba62-ec4c5d65fa96",
+    "androidPackage": "com.travi.ie307",
+    "iosBundle": "com.travi.ie307",
+    "firebaseProject": "travi-mobile-24db8",
+    "firebaseSender": "405589337206",
+    "expoProjectInfo": "VERIFIED",
+    "expoMetadata": {
+      "operation": "READ_ONLY_NO_SECRET_FIELDS",
+      "androidCredentialRecords": 0,
+      "fcmV1Configured": false,
+      "projectPushSecurity": false,
+      "accountPushSecurity": false,
+      "lastReadAtUtc": "2026-12-19T14:26:01Z",
+      "lastReadAtVietnam": "2026-12-19T21:26:01+07:00"
+    },
+    "fcmApiEnabled": "UNVERIFIED",
+    "fcmIam": "UNVERIFIED"
+  },
+  "completedAtUtc": "2026-12-19T17:32:23.624Z"
+}

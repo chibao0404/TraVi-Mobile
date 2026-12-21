@@ -5,6 +5,7 @@ import { connectAuthEmulator, getAuth, signInAnonymously, signOut } from "@react
 import { AudioModule } from "expo-audio";
 import * as ImagePicker from "expo-image-picker";
 import { AndroidDeviceProbe } from "../src/android-device-probe";
+import { RemotePushProbe } from "../src/remote-push-probe";
 import { AndroidMediaProbe } from "../src/android-media-probe";
 import { cloudMode, FirebaseCloudProbe } from "../src/firebase-cloud-probe";
 
@@ -54,6 +55,7 @@ export default function CompatibilityScreen() {
         </View>
       )}
       <AndroidDeviceProbe />
+      {__DEV__ && Platform.OS === "android" && <RemotePushProbe />}
     </ScrollView>
   );
 }

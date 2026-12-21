@@ -157,3 +157,101 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - TTS nghe và dừng được sau khi anh tăng media volume Android lên 15/15. Anh xác nhận thấy thông báo local trong khay. Đã dọn clip và thông báo test rồi xác minh vắng mặt.
 - Source checkpoint `50f382f`, typecheck PASS. Đã thu hồi nút thử nguồn nhận diện giọng; diff của app/API/lock so với `a8cb120` rỗng. [Báo cáo AN-01–AN-14](docs/SL00_Android_Runtime.md) · [Evidence](docs/evidence/sl00-android-runtime.json).
 - Android vật lý, iOS native, push từ xa, notification background và CI nằm ngoài bằng chứng lượt này. 0 request Groq. GATE 0 OPEN · SL01 NOT_STARTED.
+
+## Expo remote push · WP0
+
+- Checkout sạch `main` tại `6dc772b`. Đã đối chiếu bộ Implementation v1.0, Android runtime và các scope SL00/SL01/SL09. Local notification đã PASS ở đợt Android riêng.
+- AVD `emulator-5554`, Android 16/API 36, x86_64, Google Play Services 26.45.31 có PID, mạng Android VALIDATED. Metro 8081 đang chạy qua ADB reverse. Ổ C còn 9,63 GB. Node 24.18.0, pnpm 11.25.0, Java 21.0.10, ADB 37.0.1. EAS CLI chưa có trên PATH.
+- APK Cloud `026115f` khớp manifest và chữ ký v2. Manifest/package manager hiện có Expo Firebase Messaging service và POST_NOTIFICATIONS. Package `com.travi.ie307`, Firebase project `travi-mobile-24db8`, sender `405589337206`. Expo UUID thiếu trên app config, FCM V1/IAM/Enhanced security chưa có evidence. Đã yêu cầu anh xác minh metadata hợp lệ, không yêu cầu gửi secret.
+- Live BLOCKED ở credential/project/target. Tiếp tục fixture và chuẩn bị probe độc lập. Budget đã dùng registration 0/3, send 0/3, receipt 0/6, Groq 0. GATE 0 OPEN · SL01 NOT_STARTED.
+
+### Expo remote push · WP1
+
+- Đã triển khai màn probe Android trong SL00, dùng SDK đang khóa. Quyền được hỏi khi bấm nút, tạo channel riêng trước khi xin quyền và đăng ký. Kiểm UUID và mode Cloud trước khi gọi Expo. Listener chỉ xử lý fixture UUID, xác minh phiên và phản hồi qua backend local. UI chỉ dự kiến hiện fingerprint.
+- Typecheck mobile PASS. Expo SDK 57.0.26 gọi cùng URL đăng ký chính thức, truyền URL rõ để tránh SDK tự bật đăng ký lại token. Giữ flag pushDelivery mặc định false, không sửa lockfile/native config.
+- Chưa có Expo UUID hoặc metadata FCM V1/security. Không thử tạo phiên Firebase hay token thật lúc này. WP2 tiếp tục với guard backend, state và fixture. Budget registration 0, send 0, receipt 0, Groq 0.
+
+### Expo remote push · WP2 và admission WP3
+
+- Thêm sender/receipt transport riêng, verifier Firebase loopback 8091, ghép một UID bằng mã local, xác nhận fingerprint trên thiết bị trước khi mở quyền gửi từ terminal. Không có route gửi HTTP. Run ID cố định, journal private ghi reservation và kết quả; resume chỉ receipt. Cap 3 SDK registration, 3 send, 6 receipt, 0 retry send.
+- Build, typecheck và test Expo fixture 12/12 PASS, gồm HTTP/item validation, UNKNOWN, quota, delayed receipt, stale owner/target, duplicate race và resume. Test fixture không gọi Expo/FCM. Giữ lockfile/app ID và profile.
+- Anh đã xác nhận tài khoản Expo mới `johndanny`. Đã gửi thao tác owner `project:init` cho slug hiện có. Chưa có bằng chứng UUID, credential hoặc xác nhận installation. Budget thực 0 registration, 0 send, 0 receipt, 0 Groq. Tiếp theo ma trận WP4 và regression WP5; chờ cấu hình owner song song.
+
+### Expo remote push · Owner link xác minh
+
+- Anh đã chạy `project:init`. EAS CLI 28.5.0 `project:info` và manifest Metro xác nhận `@johndanny/ie307-compatibility`, UUID `d1fba001-62f1-40a4-ba62-ec4c5d65fa96`. Giữ đúng owner/UUID trong app config. Loại bản khai trùng 4 quyền Android mà CLI đã ghi ra từ plugins và đã có trong APK, cùng object router rỗng do plugin tạo. Package/bundle, plugins và cấu hình native giữ nguyên.
+- FCM V1, API enablement, Enhanced push security và target consent còn chờ. Đã gửi link chính xác tới Credentials và Firebase Cloud Messaging. Không tạo credential hay sửa IAM. Budget thực vẫn 0 registration, 0 send, 0 receipt, 0 Groq.
+
+### Expo remote push · Kiểm metadata credential
+
+- Kiểm chỉ đọc bằng phiên EAS CLI đã đăng nhập. Expo trả đúng UUID đã duyệt, project và account push security đều tắt, Android credential records = 0 và chưa có FCM V1 key lúc đọc. Bằng chứng chỉ lưu các trường metadata, không lấy key JSON.
+- Anh đã mở đúng Project credentials. Đã gửi hướng dẫn thêm application identifier `com.travi.ie307`, xác minh API V1 trong Firebase và dùng service account riêng trước khi upload FCM V1. Không tự tạo key hoặc đổi IAM. Credential read ghi riêng với budget push. Registration 0, send 0, receipt 0, Groq 0.
+
+### Expo remote push · WP3 / WP4 / WP5
+
+- WP3 BLOCKED trước live. Đã xác minh Expo UUID/owner và security standard bằng metadata chỉ đọc. FCM V1 trống, API/IAM và consent installation còn chờ. Run ID chưa tạo state private; 0/3 SDK registration, 0/3 send, 0/6 receipt, 0 retry, 0 Groq. Không có receipt pending.
+- WP4 đã lập ma trận PN-01–17 có 8 PASS từ inspection/fixture/regression và 8 BLOCKED ở credential/live; PN-15 NOT_RUN cho cleanup native. Mở màn SL00 remote push trong AVD, đọc quyền và kiểm báo thiếu UUID trước linkage. Metro manifest sau linkage có đúng UUID. Chưa ghi nhận token, ticket, receipt, device notification hoặc tap live.
+- WP5 build/typecheck PASS, test 17/17 và Firebase Auth Emulator 1/1, Metro dev Android export qua sau linkage, SHA-256 bundle `5f20908226ab8f1f518bdc7b0cfec2cbebcf53f34b26fa386cef4889096bc0d2`. Scan marker secret và bảo toàn lock/contract/evidence lịch sử PASS. [Báo cáo](docs/SL00_Expo_Remote_Push.md) · [Evidence](docs/evidence/sl00-expo-push.json) · [Manifest](docs/Release_Manifest.json).
+- Tiếp tục khi anh lưu credential FCM V1 cho `com.travi.ie307` thuộc `travi-mobile-24db8`, xác minh API/IAM, rồi xác nhận fingerprint của đúng AVD trên màn probe. Giữ iOS/physical/CI tách riêng. GATE 0 OPEN · SL01 NOT_STARTED.
+
+- Dashboard Expo hiện wizard yêu cầu keystore khi thêm identifier mới (ảnh owner cung cấp). Đã hướng dẫn menu FCM V1 riêng của EAS CLI 28.5.0 để tạo bản ghi Android/gán service account và giữ nguyên chữ ký APK local. Không tạo/upload keystore hay EAS Build.
+
+- 21:26:01 giờ VN / 14:26:01 UTC, kiểm lại metadata chỉ đọc sau khi hướng dẫn wizard. Expo vẫn trả 0 bản ghi Android và chưa có key FCM V1, security vẫn standard. Không có push/receipt/registration request. Chờ thao tác owner.
+
+### Expo remote push · WAITING_FOR_OWNER_SETUP
+
+- Chủ dự án yêu cầu tạm dừng để hoàn tất Expo/EAS/FCM với trợ lý tư vấn. Checkout local `main` sạch tại `1aca3d7` trước khi lưu lần bàn giao này. Màn probe, verifier, test fixture và tài liệu đã commit. Acceptance hiện hành 8 PASS, 8 BLOCKED, 1 NOT_RUN.
+- Đã link `@johndanny/ie307-compatibility`. Theo lần kiểm cuối, còn thiếu FCM V1 cho `com.travi.ie307`, chưa xác minh API v1 và IAM của service account FCM trong `travi-mobile-24db8`. Enhanced push security tắt tại thời điểm kiểm. Installation AVD sẽ xác nhận trên màn probe sau khi setup hoàn tất.
+- Anh xác minh API v1 và IAM scope, gán key service account FCM đúng project/package và báo xác nhận setup hoàn tất. Giữ key JSON và credential cục bộ. Các bước tham chiếu trong [báo cáo Expo remote push](docs/SL00_Expo_Remote_Push.md#điểm-tạm-dừng--waiting_for_owner_setup).
+- 0 registration, 0 send, 0 receipt, 0 retry, 0 Groq; không có state live hay receipt cần resume. Giữ nguyên project, credentials, IAM và chi phí trong thời gian chờ. Chỉ tiếp tục sau khi anh xác nhận, bắt đầu bằng kiểm metadata rồi xác nhận target và chạy L1–L3 theo cap. GATE 0 OPEN · SL01 NOT_STARTED.
+
+### B04.8 resume v1.1 · WP0
+
+- Recovery tại `68960c1`; owner diff xác nhận project mới. Root app.json đã vắng, không cần dọn. Canonical `@johndanny/travi-mobile`, UUID `e2fce4f4-5631-4f26-b287-7805075cbe9b`. Expo config resolved trước/sau có cùng permissions, router object, package và bundle ID. Raw diff chỉ slug và UUID. Metro đã phục vụ manifest canonical.
+- Expo metadata đọc riêng xác nhận FCM V1 đã gán đúng package, Firebase project và service account riêng theo v1.1. Project/account Enhanced Push Security đều OFF lúc đọc. Actual Expo subscription và IAM mapping chưa xác minh đọc trực tiếp; FCM API V1 Enabled theo owner. Không dùng FCM JSON cho backend.
+- APK Cloud `026115f` hash và chữ ký v2 khớp; Android 16 API 36, x86_64, GMS có tiến trình, Android network VALIDATED. Native config giữ nguyên. Cumulatively 0/3 SDK registration, 0/3 send, 0/6 receipt, 0 retry, 0 Groq; không có journal trước resume. Chờ target consent trước send. GATE 0 OPEN · SL01 NOT_STARTED.
+
+### B04.8 resume · WP1–WP2 và chờ consent
+
+- APK Cloud cũ giữ nguyên chữ ký. Expo dev menu Reload giữ cache config cũ; mở lại server từ Dev Launcher đã làm manifest canonical xuất hiện ngay trong màn SL00. Revocation thử đúng quyền thông báo của package trên AVD, sau đó bấm Đăng ký và quan sát “Chưa cấp quyền. Bấm Bật quyền để thử lại.” Không gọi SDK registration trong ca denied.
+- Verifier loopback 8091 PID 17608 và ADB reverse sẵn sàng, run sl00-expo-push-android-avd-v1 đã mở lại từ budget 0. Anh cần cấp lại quyền, tự đăng ký và bấm xác nhận installation. Không ghi pairing code hoặc credential vào Git. WIP tại 2026-12-20T00:12:45.2104743+07:00.
+- WP2 build và 13/13 fixture PASS ở `a8c2a68`; test mới xác minh sender không tự lấy Expo session, standard/unknown bỏ bearer và UNAUTHORIZED chặn tiếp. Biến server-only chuẩn EXPO_ACCESS_TOKEN. FCM V1 dùng bởi Expo; backend vẫn xác minh Firebase bằng ADC Auth.
+
+- Ca denied quan sát UI chặn. Khi anh cấp lại, Android trả POST_NOTIFICATIONS granted và channel sl00-push có trước lần SDK đăng ký. Đã ghép Firebase anonymous đúng project với backend. Lần SDK registration đầu thành công; app chỉ hiện fingerprint 0bcce1f1a5f2dc71. Budget 1/3 reg, 0/3 send, 0/6 receipt. Chờ xác nhận installation.
+
+### B04.8 live · L1 send
+
+- Anh xác nhận installation fingerprint `0bcce1f1a5f2dc71` ngay trên AVD, backend ghi confirmed=true. L1 foreground event `2bd2a93e-2f68-4cc3-88b7-b647a1e77874`: Expo HTTP 200 TICKET_ACCEPTED trong 541 ms, ticket digest `52284f589d6f492c`. Sender dùng standard không bearer. Listener và journal xác nhận cùng event; khay không có bản copy của fixture. Receipt chưa đến hạn, epoch UTC ms 1797701380180.
+- Used 1/3 reg, 1/3 send, 0/6 receipt, 0 retry, 0 Groq.
+
+### B04.8 live · L2 send
+
+- Launcher foreground, task app #19 không visible và app PID 13811 còn. L2 event `8e9d3f5c-0ff2-453d-b743-ee58a4086032`: Expo HTTP 200 TICKET_ACCEPTED trong 391 ms, ticket digest `b77566e53d24ad6c`. Khay có đúng tiêu đề và nội dung generic. Tap về MainActivity, app báo event khớp pha tap. Receipt đầu đến hạn epoch UTC ms 1797701414632.
+- Used 1/3 reg, 2/3 send, 0/6 receipt, 0 retry, 0 Groq.
+
+### B04.8 live · L3 send
+
+- Ngay trước gửi: Recents không còn task app, dumpsys không còn task/activity, pidof rỗng, package stopped=false, Metro running. Không force-stop. L3 event `96066f5c-d0a4-4516-abcd-7c924cf2a658`: Expo HTTP 200 TICKET_ACCEPTED trong 379 ms, ticket digest `b3e21d8fd172973d`. Tray hiện nội dung generic, tap khởi động PID 14487 và MainActivity task #20. Sau hydrate, UI và backend ghi pha initial đúng event.
+- Used 1/3 reg, 3/3 send, 0/6 receipt, 0 retry, 0 Groq. First poll UTC epoch ms L1 1797701380180, L2 1797701414632, L3 1797701477306. Hết cap send, chỉ tra receipt.
+
+- Cleanup on-device PASS. App báo xóa phiên/tài khoản Firebase thử và notification fixture, listener chưa xác thực, verifier cleared=true. Khay không còn notification fixture. Mã pairing local dùng một lần đã được xóa. Giữ journal private chỉ để tra các receipt hợp lệ; quyền thông báo đã trở về granted như trước probe.
+
+- 00:18:15 VN / 17:18:15 UTC: đọc metadata subscription của owner account Expo, xác minh Free. Đây là request cấu hình chỉ đọc, không dùng ngân sách gửi và không phát sinh thao tác billing.
+
+- Ảnh IAM owner gửi sau v1.1 xác nhận principal dedicated đúng project Firebase. Cột role hiển thị tiền tố Firebase Cloud Messaging nhưng bị cắt phần sau. Chờ tên role đầy đủ để chốt PN-02; không thao tác chỉnh IAM.
+
+- PN-02 PASS. Hai ảnh IAM từ anh đối chiếu đúng principal FCM dedicated và role đầy đủ Firebase Cloud Messaging API Admin (roles/firebasecloudmessaging.admin). Expo read-only metadata xác minh canonical owner/UUID, credential FCM cùng project, security OFF. Actual auth standard không bearer đã được Expo chấp nhận cả ba send. Không thao tác chỉnh IAM.
+
+- L1 receipt #1 (UTC 2026-12-19T17:29:48.346Z / VN 2026-12-20T00:29:48.346+07:00): PROVIDER_ACCEPTED, HTTP 200, 399 ms, ticket fingerprint 52284f589d6f492c. Budget đã dùng 1/6 receipt; 3/3 send, 0 retry, 0 Groq.
+
+- L2 receipt #1 (UTC 2026-12-19T17:30:21.791Z / VN 2026-12-20T00:30:21.791+07:00): PROVIDER_ACCEPTED, HTTP 200, 334 ms, ticket fingerprint b77566e53d24ad6c. Budget đã dùng 2/6 receipt; 3/3 send, 0 retry, 0 Groq.
+
+- L3 receipt #1 (UTC 2026-12-19T17:31:27.750Z / VN 2026-12-20T00:31:27.750+07:00): PROVIDER_ACCEPTED, HTTP 200, 352 ms, ticket fingerprint b3e21d8fd172973d. Budget đã dùng 3/6 receipt; 3/3 send, 0 retry, 0 Groq.
+
+### B04.8 · WP5 bàn giao v1.1
+
+- 17/17 PN PASS trong phạm vi Android AVD, fixture và inspection. L1 foreground đúng event không duplicate, L2 background tap, L3 cold start từ không task/PID và không force-stop. Cả ba ticket được Expo accepted và ba receipt provider accepted ngay lần đầu. Không suy từ receipt rằng người dùng đã đọc inbox.
+- Đã dọn Firebase anonymous test account qua SDK, token/listener và thông báo, xóa pairing file và raw journal; giữ summary đã lọc. Verifier 8091 đã đóng và tháo ADB reverse 8091. Metro/ADB các phần trước giữ nguyên.
+- Cumulatively 1/3 SDK registration, 3/3 send, 3/6 receipt, 0 retry, 0 Groq. Free Plan xác minh qua metadata; không có EAS cloud build, đổi IAM/security hoặc phát sinh thao tác billing.
+- Regression v1.1: build API/worker, typecheck và 18/18 test (13 Expo fixture, 3 adapter, 2 Firebase binding) chạy đạt. Kế thừa Firebase Auth Emulator 1/1 và bundle phần không đổi từ trước pause. Manifest canonical và JS kiểm lại trên APK đã cài, SHA-256 khớp. Source runtime `a8c2a68`, APK `026115f`; lock/contract và evidence lịch sử giữ nguyên.
+- [Báo cáo WP0–WP5](docs/SL00_Expo_Remote_Push.md) · [Evidence](docs/evidence/sl00-expo-push.json) · [Manifest](docs/Release_Manifest.json). Android vật lý, iOS native/APNs và CI không có kết quả mới. GATE 0 OPEN · SL01 NOT_STARTED.
