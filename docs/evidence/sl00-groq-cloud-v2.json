@@ -1,0 +1,331 @@
+{
+  "checkpoint": "bfe8f799021101cac183fdb2713c77c053ff0d1c",
+  "sourceCommit": "3795453f5f1e91fb0c5fa4ce74864d31a6e99877",
+  "sdk": "1.6.0",
+  "startedAtUtc": "2026-12-19T10:05:45.665Z",
+  "finishedAtUtc": "2026-12-19T10:07:37.392Z",
+  "credentialSource": {
+    "kind": "EXPLICIT_LOCAL_FILE",
+    "inheritedGroqApiKey": "ABSENT",
+    "keyNameOwnerReported": "travi-backend-dev-v2",
+    "projectNameOwnerReported": "TraVi-Mobile-Dev"
+  },
+  "counts": {
+    "models": 2,
+    "openai/gpt-oss-120b": 3,
+    "qwen/qwen3.8-27b": 4,
+    "whisper-large-v3": 3,
+    "total": 12,
+    "metadata": 2,
+    "inferenceAndValidation": 10
+  },
+  "statusCounts": {
+    "pass": 7,
+    "fail": 5,
+    "blocked": 0,
+    "notRun": 0
+  },
+  "gpt": {
+    "pass": 3,
+    "fail": 0,
+    "blocked": 0,
+    "notRun": 0
+  },
+  "qwen": {
+    "pass": 1,
+    "fail": 3,
+    "blocked": 0,
+    "notRun": 0
+  },
+  "whisper": {
+    "pass": 1,
+    "fail": 2,
+    "blocked": 0,
+    "notRun": 0
+  },
+  "cases": [
+    {
+      "id": "CLOUD_AUTH_MODELS",
+      "model": "models",
+      "mode": "CLOUD",
+      "status": "PASS",
+      "http": 200,
+      "expectedStatus": 200,
+      "requests": 1,
+      "latencyMs": 426,
+      "registered": [
+        {
+          "id": "openai/gpt-oss-120b",
+          "listed": true
+        },
+        {
+          "id": "qwen/qwen3.8-27b",
+          "listed": true
+        },
+        {
+          "id": "whisper-large-v3",
+          "listed": true
+        }
+      ],
+      "rate": {}
+    },
+    {
+      "id": "CLOUD_INVALID_AUTH",
+      "model": "models",
+      "mode": "CLOUD",
+      "status": "PASS",
+      "http": 401,
+      "expectedStatus": 401,
+      "requests": 1,
+      "latencyMs": 230,
+      "code": "HTTP_401",
+      "rate": {}
+    },
+    {
+      "id": "GPT_PLAN",
+      "model": "openai/gpt-oss-120b",
+      "mode": "CLOUD",
+      "status": "PASS",
+      "http": 200,
+      "expectedStatus": 200,
+      "requests": 1,
+      "latencyMs": 706,
+      "inputBound": 763,
+      "prompt_tokens": 177,
+      "completion_tokens": 35,
+      "total_tokens": 212,
+      "finishReason": "tool_calls",
+      "tool": "search_rooms",
+      "validatedArguments": true,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "99",
+        "x-ratelimit-reset-requests": "14m24s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "7438",
+        "x-ratelimit-reset-tokens": "4.208s"
+      }
+    },
+    {
+      "id": "GPT_TOOL_RESULT",
+      "model": "openai/gpt-oss-120b",
+      "mode": "CLOUD",
+      "status": "PASS",
+      "http": 200,
+      "expectedStatus": 200,
+      "requests": 1,
+      "latencyMs": 600,
+      "inputBound": 1203,
+      "prompt_tokens": 260,
+      "completion_tokens": 100,
+      "total_tokens": 360,
+      "finishReason": "stop",
+      "usedDeskEvidence": true,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "98",
+        "x-ratelimit-reset-requests": "28m48s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "7355",
+        "x-ratelimit-reset-tokens": "4.83s"
+      }
+    },
+    {
+      "id": "GPT_STRICT_FINAL",
+      "model": "openai/gpt-oss-120b",
+      "mode": "CLOUD",
+      "status": "PASS",
+      "http": 200,
+      "expectedStatus": 200,
+      "requests": 1,
+      "latencyMs": 627,
+      "inputBound": 2580,
+      "prompt_tokens": 684,
+      "completion_tokens": 207,
+      "total_tokens": 891,
+      "finishReason": "stop",
+      "schema": "text_final",
+      "usedConfirmedEvidence": true,
+      "responseStatus": "ANSWER",
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "97",
+        "x-ratelimit-reset-requests": "43m12s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "6593",
+        "x-ratelimit-reset-tokens": "10.546s"
+      }
+    },
+    {
+      "id": "QWEN_GATE_ROOM",
+      "model": "qwen/qwen3.8-27b",
+      "mode": "CLOUD",
+      "status": "PASS",
+      "http": 200,
+      "expectedStatus": 200,
+      "requests": 1,
+      "latencyMs": 1043,
+      "file": "REF-01",
+      "width": 1536,
+      "height": 864,
+      "bytes": 196543,
+      "imageSha256": "7d578fd17a18a040086181d420160f2dd6f6deafcc969b389a4a094bc0056dff",
+      "textBound": 420,
+      "prompt_tokens": 809,
+      "completion_tokens": 159,
+      "total_tokens": 968,
+      "finishReason": "stop",
+      "category": "ROOM_INTERIOR",
+      "intent": "FIND_SIMILAR_ROOM",
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "96",
+        "x-ratelimit-reset-requests": "57m36s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "4853",
+        "x-ratelimit-reset-tokens": "23.597s"
+      }
+    },
+    {
+      "id": "QWEN_EXTRACT",
+      "model": "qwen/qwen3.8-27b",
+      "mode": "CLOUD",
+      "status": "FAIL",
+      "http": 200,
+      "expectedStatus": 200,
+      "requests": 1,
+      "latencyMs": 815,
+      "file": "REF-01",
+      "width": 1536,
+      "height": 864,
+      "bytes": 196543,
+      "imageSha256": "7d578fd17a18a040086181d420160f2dd6f6deafcc969b389a4a094bc0056dff",
+      "textBound": 469,
+      "prompt_tokens": 820,
+      "completion_tokens": 37,
+      "total_tokens": 857,
+      "finishReason": "stop",
+      "code": "EXTRACTION_EVIDENCE_MISMATCH",
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "95",
+        "x-ratelimit-reset-requests": "1h12m0s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5675",
+        "x-ratelimit-reset-tokens": "17.432s"
+      }
+    },
+    {
+      "id": "QWEN_GATE_OOS",
+      "model": "qwen/qwen3.8-27b",
+      "mode": "CLOUD",
+      "status": "FAIL",
+      "http": 200,
+      "expectedStatus": 200,
+      "requests": 1,
+      "latencyMs": 859,
+      "file": "REF-OOS",
+      "width": 1536,
+      "height": 864,
+      "bytes": 132910,
+      "imageSha256": "20b4d9dc2a113b320dd829d47d3fc5b65dcd5a167e0c10ffeebade8384c82a32",
+      "textBound": 420,
+      "prompt_tokens": 809,
+      "completion_tokens": 60,
+      "total_tokens": 869,
+      "finishReason": "stop",
+      "code": "OUT_OF_DOMAIN_NOT_REJECTED",
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "94",
+        "x-ratelimit-reset-requests": "1h26m24s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5654",
+        "x-ratelimit-reset-tokens": "17.589s"
+      }
+    },
+    {
+      "id": "QWEN_CATALOG_QA",
+      "model": "qwen/qwen3.8-27b",
+      "mode": "CLOUD",
+      "status": "FAIL",
+      "http": 200,
+      "expectedStatus": 200,
+      "requests": 1,
+      "latencyMs": 744,
+      "file": "IMG-A-01",
+      "width": 1536,
+      "height": 864,
+      "bytes": 177193,
+      "imageSha256": "32afbc18d847fa0ed205b7d387761f66b5e5670236a6718b770d77d74d21d8da",
+      "textBound": 481,
+      "prompt_tokens": 823,
+      "completion_tokens": 30,
+      "total_tokens": 853,
+      "finishReason": "stop",
+      "code": "CATALOG_DESK_NOT_CONFIRMED",
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "93",
+        "x-ratelimit-reset-requests": "1h40m48s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5737",
+        "x-ratelimit-reset-tokens": "16.967s"
+      }
+    },
+    {
+      "id": "WHISPER_VI_1",
+      "model": "whisper-large-v3",
+      "mode": "CLOUD",
+      "status": "FAIL",
+      "http": 200,
+      "expectedStatus": 200,
+      "requests": 1,
+      "latencyMs": 926,
+      "audioSeconds": 2.583,
+      "audioSha256": "c5487dd3c6d522f9f665151bb67d579a42df4ab4b70b1281c2f2bd9934fc7683",
+      "providerAudioSeconds": 2.583,
+      "code": "TRANSCRIPT_KEY_FACT_MISMATCH_01",
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "92",
+        "x-ratelimit-reset-requests": "1h55m12s"
+      }
+    },
+    {
+      "id": "WHISPER_VI_2",
+      "model": "whisper-large-v3",
+      "mode": "CLOUD",
+      "status": "FAIL",
+      "http": 200,
+      "expectedStatus": 200,
+      "requests": 1,
+      "latencyMs": 1020,
+      "audioSeconds": 4.156,
+      "audioSha256": "3dad3ddff80cf03c02652f65372391b989d17ff1cf96ffe522cffdb2fbe170e5",
+      "providerAudioSeconds": 4.156,
+      "code": "TRANSCRIPT_KEY_FACT_MISMATCH_01",
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "91",
+        "x-ratelimit-reset-requests": "2h9m36s"
+      }
+    },
+    {
+      "id": "WHISPER_BAD_FORMAT",
+      "model": "whisper-large-v3",
+      "mode": "CLOUD",
+      "status": "PASS",
+      "http": 400,
+      "expectedStatus": 400,
+      "requests": 1,
+      "latencyMs": 108,
+      "code": "HTTP_400",
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "91",
+        "x-ratelimit-reset-requests": "2h9m36s"
+      }
+    }
+  ]
+}
