@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+
+test("B05 fixture verifier correlates Auth Emulator identity and rejects wrong or malformed identity", async t => {
+  assert.equal(process.env.FIREBASE_AUTH_EMULATOR_HOST, "127.0.0.1:9099");
+  const dir = await mkdtemp(join(tmpdir(), "ie307-b05-verifier-"));
+  const results = join(dir, "fixture.json");
+  const server = spawn(process.execPath, ["apps/api/dist/sl00-ios-fixture-server.js"], {
+    env: { ...process.env, SL00_IOS_RESULTS: results }, stdio: ["ignore", "pipe", "ignore"], windowsHide: true,
+  });
+  t.after(async () => {
+    if (server.exitCode === null && !server.signalCode) {
+      const done = once(server, "exit");
+      server.kill();
+      await done;
+    }
+    await rm(dir, { recursive: true, force: true });
+  });
+  const [ready] = await once(server.stdout, "data", { signal: AbortSignal.timeout(4000) });
+  assert.match(ready.toString(), /loopback ready/);
+  const tokenResponse = await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fixture-local", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: '{"returnSecureToken":true}', signal: AbortSignal.timeout(4000),
+  });
+  assert.equal(tokenResponse.status, 200);
+  const token = await tokenResponse.json();
+  const verify = (uid, idToken = token.idToken) => fetch("http://127.0.0.1:8092/verify", {
+    method: "POST", headers: { Authorization: "Bearer " + idToken, "X-SL00-UID": uid, "X-SL00-Provider": "anonymous" },
+    signal: AbortSignal.timeout(4000),
+  });
+  assert.equal((await verify(token.localId)).status, 200);
+  assert.equal((await verify(token.localId + "-wrong")).status, 401);
+  assert.equal((await verify(token.localId, "fixture-invalid-token-obviously")).status, 401);
+  const reject = await fetch("http://127.0.0.1:8092/results", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phase: "first", outcomes: { authAnonymous: token.idToken } }), signal: AbortSignal.timeout(4000),
+  });
+  assert.equal(reject.status, 400);
+  await assert.rejects(readFile(results), { code: "ENOENT" });
+});

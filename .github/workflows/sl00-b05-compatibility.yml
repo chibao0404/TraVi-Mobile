@@ -1,0 +1,124 @@
+name: SL00 B05 compatibility
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - sl00-b05-ci-v1
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sl00-b05-${{ github.repository }}
+  cancel-in-progress: false
+
+env:
+  EXPO_NO_DOTENV: '1'
+  EXPO_OFFLINE: '1'
+  EXPO_TELEMETRY_DISABLED: '1'
+  CI: 'true'
+
+jobs:
+  linux:
+    name: Linux fixture and PostgreSQL
+    if: github.event.repository.private && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      db:
+        image: postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
+        env:
+          POSTGRES_DB: ie307_sl00_ci
+          POSTGRES_USER: ie307
+          POSTGRES_PASSWORD: ci-disposable-fixture
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U ie307 -d ie307_sl00_ci"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: 24.18.0
+          package-manager-cache: false
+      - name: Inspect source and install exact tooling
+        run: |
+          node scripts/sl00-ci/no-live.mjs
+          node scripts/sl00-ci/audit.mjs
+          npm install --global pnpm@11.25.0
+          pnpm install --frozen-lockfile --strict-peer-dependencies
+          git diff --exit-code -- pnpm-lock.yaml
+      - name: Build and run existing offline tests
+        run: |
+          node scripts/sl00-ci/contracts.mjs
+          pnpm build
+          pnpm check:mobile
+          node --test apps/api/sl00.adapters.test.mjs apps/api/sl00.firebase-native-binding.test.mjs apps/api/sl00.push.test.mjs
+          npm exec --yes --package firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'node --test apps/api/sl00.firebase.test.mjs apps/api/sl00.ios-fixture.test.mjs'
+      - name: Verify isolated PostgreSQL version and integration
+        env:
+          DATABASE_URL: postgresql://ie307:ci-disposable-fixture@127.0.0.1:55432/ie307_sl00_ci
+          SL00_DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          version="$(docker exec "$SL00_DB_CONTAINER" psql -U ie307 -d ie307_sl00_ci -Atc 'show server_version_num')"
+          test "$version" = 180003
+          pnpm --dir apps/api exec prisma generate
+          pnpm --dir apps/api exec prisma migrate deploy
+          pnpm --dir apps/api exec prisma migrate deploy
+          pnpm --dir apps/api exec prisma migrate status
+          node --test apps/api/sl00.database.test.mjs apps/api/sl00.http.test.mjs
+      - name: Record job identity
+        if: always()
+        env:
+          SL00_JOB_STATUS: ${{ job.status }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/b05"
+          printf 'source=%s\nrun=%s\nattempt=%s\nimage=%s\narch=%s\nstatus=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "${ImageVersion:-unknown}" "$RUNNER_ARCH" "$SL00_JOB_STATUS" > "$RUNNER_TEMP/b05/linux.txt"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        if: always()
+        with:
+          name: b05-linux-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/b05/linux.txt
+          retention-days: 7
+
+  ios:
+    name: iOS Debug Development Client
+    needs: linux
+    if: github.event.repository.private && github.run_attempt == 1 && needs.linux.result == 'success'
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.4.1.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: 24.18.0
+          package-manager-cache: false
+      - name: Install frozen workspace and build fixture verifier
+        run: |
+          node scripts/sl00-ci/no-live.mjs
+          npm install --global pnpm@11.25.0
+          pnpm install --frozen-lockfile --strict-peer-dependencies
+          git diff --exit-code -- pnpm-lock.yaml
+          pnpm build
+      - name: Build and exercise the native simulator fixture
+        run: bash scripts/sl00-ci/ios-simulator.sh
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        if: always()
+        with:
+          name: b05-ios-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/b05/ios.txt
+            ${{ runner.temp }}/b05/results.json
+            ${{ runner.temp }}/b05/simulator.png
+          retention-days: 7
+          if-no-files-found: warn
