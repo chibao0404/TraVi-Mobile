@@ -295,5 +295,18 @@
       "adbReverse8091Removed": true
     },
     "completedAtUtc": "2026-12-19T17:32:23.624Z"
+  },
+  "iosCiB05": {
+    "status": "BLOCKED_DEFAULT_BRANCH_BOOTSTRAP",
+    "sourceCommit": "513dd2ddfe75cff5bef95a90011b6f0894250a09",
+    "tag": "sl00-b05-ci-v1",
+    "usage": {
+      "linux": 0,
+      "macos": 0,
+      "liveProviderRequests": 0
+    },
+    "report": "docs/SL00_iOS_CI.md",
+    "evidence": "docs/evidence/sl00-ios-ci.json",
+    "nativeRuntime": "NOT_RUN"
   }
 }

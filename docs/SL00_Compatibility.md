@@ -283,3 +283,7 @@ APK Cloud `026115f` x86_64 chạy được màn SL00 trên `Travi_Android` API 3
 APK Cloud cùng bản Android đã ký có Expo Firebase Messaging và sender đúng. Expo project `@johndanny/ie307-compatibility` đã link owner. Metadata đọc Expo xác nhận FCM V1 còn trống và Enhanced push security đang tắt. Probe Android, verifier, sender/receipt và 12/12 fixture đã kiểm offline. Không có Expo token live, ticket, receipt hoặc quan sát giao nhận remote. [Ma trận PN-01–17](SL00_Expo_Remote_Push.md) · [Evidence](evidence/sl00-expo-push.json).
 
 **B04.8 v1.1 đã kiểm Android AVD.** Expo canonical `@johndanny/travi-mobile` và FCM V1 cùng sender Firebase đã đối chiếu. Expo ticket và provider receipt đều đạt 3/3; AVD quan sát đúng ba event foreground, background tap và cold start. 17/17 PN PASS trong phạm vi đã nêu. Device vật lý/iOS native/CI giữ trạng thái riêng. [Báo cáo v1.1](SL00_Expo_Remote_Push.md).
+
+## B05 · iOS và GitHub Actions
+
+Local Windows đã kiểm frozen install, build/typecheck, fixture regressions và iOS JS export. Tag spike đã được xác nhận trên remote Private, nhưng GitHub không đăng ký workflow khi chưa có default branch ref. Linux/macOS chưa chạy. [Báo cáo B05](SL00_iOS_CI.md).

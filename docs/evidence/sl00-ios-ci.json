@@ -1,0 +1,67 @@
+{
+  "state": "BLOCKED_DEFAULT_BRANCH_BOOTSTRAP",
+  "branch": "sl00/b05-ios-ci",
+  "source": "513dd2ddfe75cff5bef95a90011b6f0894250a09",
+  "tag": "sl00-b05-ci-v1",
+  "repo": "chibao0404/TraVi-Mobile",
+  "private": true,
+  "defaultBranch": "main",
+  "defaultBranchRefExists": false,
+  "workflows": 0,
+  "runs": [],
+  "ownerBilling": {
+    "includedComputeUsd": 18,
+    "usedComputeUsd": 0,
+    "includedStorageGb": 2,
+    "usedStorageGb": 0,
+    "budgetUsd": 0,
+    "usageBlocked": true,
+    "source": "OWNER_CONFIRMATION"
+  },
+  "usage": {
+    "linux": 0,
+    "macos": 0,
+    "liveProviderRequests": 0
+  },
+  "local": {
+    "frozenLock": "PASS",
+    "build": "PASS",
+    "mobileTypecheck": "PASS",
+    "fixtures": "18/18",
+    "authEmulator": "1/1",
+    "iosFixtureVerifier": "1/1",
+    "contracts": {
+      "json": 10,
+      "openApiOperations": 40
+    },
+    "gitAudit": {
+      "tracked": 139,
+      "historyBlobs": 308,
+      "findings": 0
+    },
+    "iosJsExport": {
+      "mode": "STATIC_FIXTURE_DEV",
+      "sha256": "83354bf6d29e2ee50b574e4ca16ff16a82852fba32015e1eb1b989a374ab2752"
+    }
+  },
+  "acceptance": {
+    "CI-01": "PASS",
+    "CI-02": "BLOCKED",
+    "CI-03": "NOT_RUN",
+    "CI-04": "NOT_RUN",
+    "CI-05": "PASS",
+    "IO-01": "BLOCKED",
+    "IO-02": "NOT_RUN",
+    "IO-03": "NOT_RUN",
+    "IO-04": "NOT_RUN",
+    "IO-05": "NOT_RUN",
+    "IO-06": "NOT_RUN",
+    "IO-07": "NOT_RUN",
+    "IO-08": "NOT_RUN",
+    "IO-09": "NOT_RUN",
+    "IO-10": "NOT_RUN",
+    "IO-11": "PASS"
+  },
+  "gate": "OPEN",
+  "sl01": "NOT_STARTED"
+}

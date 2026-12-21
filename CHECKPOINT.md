@@ -271,3 +271,6 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - Repo remote chưa có default-branch ref. Đường bootstrap được duyệt chỉ chuẩn bị push tag spike, trước hết không ghi ref nhánh mặc định. Chi phí ước tính cực đại lượt đầu 20 × $0.006 + 60 × $0.062 = $3.84 included. Cap còn Linux 2, macOS 2. GATE 0 OPEN · SL01 NOT_STARTED.
 
 - Admission đã dùng xác nhận owner Private, compute $0/$18, storage 0/2 GB, budget $0 blocked. Tag duy nhất `sl00-b05-ci-v1` đã push vào remote Private và GitHub API xác nhận trỏ `513dd2ddfe75cff5bef95a90011b6f0894250a09`. Không push branch/default. Tại lần đọc ngay sau push chưa thấy run; chờ đối chiếu Actions trước mọi thao tác khác.
+
+- Sau bootstrap tag, GitHub vẫn trả 0 workflow, 0 run và 404 cho refs/heads/main. BLOCKED_DEFAULT_BRANCH_BOOTSTRAP. Đã hỏi anh phê duyệt riêng khởi tạo main với workflow manual-only. Chưa thao tác nhánh mặc định. 0 Linux, 0 macOS, 0 provider live. Local iOS JS fixture export PASS (SHA-256 ở evidence), native chưa chạy.
+- [Báo cáo WP0–WP4](docs/SL00_iOS_CI.md) · [Evidence](docs/evidence/sl00-ios-ci.json).
