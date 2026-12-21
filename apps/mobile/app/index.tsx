@@ -6,6 +6,7 @@ import { AudioModule } from "expo-audio";
 import * as ImagePicker from "expo-image-picker";
 import { AndroidDeviceProbe } from "../src/android-device-probe";
 import { RemotePushProbe } from "../src/remote-push-probe";
+import { IosCiProbe } from "../src/ios-ci-probe";
 import { AndroidMediaProbe } from "../src/android-media-probe";
 import { cloudMode, FirebaseCloudProbe } from "../src/firebase-cloud-probe";
 
@@ -13,7 +14,12 @@ const emulatorHost = process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_URL;
 const fixtureProject = "demo-ie307-sl00";
 let authConfigured = false;
 
-export default function CompatibilityScreen() {
+export default function Sl00Entry() {
+  return __DEV__ && Platform.OS === "ios" && process.env.EXPO_PUBLIC_SL00_IOS_CI === "1"
+    ? <IosCiProbe /> : <CompatibilityScreen />;
+}
+
+function CompatibilityScreen() {
   const [result, setResult] = useState("Chờ thao tác");
   async function run(label: string, task: () => Promise<string>) {
     try {

@@ -255,3 +255,40 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - Cumulatively 1/3 SDK registration, 3/3 send, 3/6 receipt, 0 retry, 0 Groq. Free Plan xác minh qua metadata; không có EAS cloud build, đổi IAM/security hoặc phát sinh thao tác billing.
 - Regression v1.1: build API/worker, typecheck và 18/18 test (13 Expo fixture, 3 adapter, 2 Firebase binding) chạy đạt. Kế thừa Firebase Auth Emulator 1/1 và bundle phần không đổi từ trước pause. Manifest canonical và JS kiểm lại trên APK đã cài, SHA-256 khớp. Source runtime `a8c2a68`, APK `026115f`; lock/contract và evidence lịch sử giữ nguyên.
 - [Báo cáo WP0–WP5](docs/SL00_Expo_Remote_Push.md) · [Evidence](docs/evidence/sl00-expo-push.json) · [Manifest](docs/Release_Manifest.json). Android vật lý, iOS native/APNs và CI không có kết quả mới. GATE 0 OPEN · SL01 NOT_STARTED.
+
+## B05 · WP0 recovery
+
+- Bắt đầu từ `ba6ae8d` sạch. Nhánh local `sl00/b05-ios-ci`. Đã đối chiếu tài liệu B05, source, lockfile, Android 14/14 và B04 PN-01–17. Remote origin là `chibao0404/TraVi-Mobile`, GitHub API trả **visibility public, private=false**, danh sách Git refs trống, default_branch metadata main, 0 workflow và 0 run; tài khoản CLI có quyền push/admin. B05 chỉ phê duyệt lên repo Private. Đã báo chủ dự án. Không push branch/tag, không tự đổi visibility.
+- Actions settings read-only: enabled, allow all actions, default token read và không cho Actions approve PR. Chưa cấp budget cho job nào: Linux 0/2, macOS 0/2, 0 provider-live. Khoản included hiện hành chưa đối chiếu được. macOS/Xcode không có tại máy Windows; Docker CLI có nhưng Linux engine daemon chưa chạy.
+- Tiếp tục source/workflow, scan toàn history outgoing và regression khả thi tại local. GATE 0 OPEN · SL01 NOT_STARTED.
+
+### B05 · WP0–WP3 · Source chuẩn bị
+
+- GitHub API sau khi anh chỉnh xác nhận remote Private; refs/workflow/run đều trống. Git CLI dùng credential helper đã đăng nhập. Anh xác nhận owner billing hiện tại $0/$18 included compute, 0/2 GB storage, Actions budget $0 và Usage blocked bật. API billing CLI không có scope đọc; số liệu được phân loại owner-confirmed.
+- Linux workflow chỉ chạy theo yêu cầu hoặc tag bootstrapping riêng, permissions contents:read và ba action pin full SHA. Ubuntu 24.04, PostgreSQL 18.3 digest baseline, frozen pnpm, contract inventory, emulator và fixture offline. macOS 26 ARM64, Xcode 26.4.1, chỉ sau Linux thành công. Timeout 20/60. Không có job đã submit.
+- Probe iOS dev riêng dùng fixture plist cùng bundle, Debug iphonesimulator, Metro + Firebase Auth Emulator loopback, secure sentinel qua process restart; verifier không lưu token, mã/email/UID. Hỗ trợ kiểm TTS callback và trạng thái permission. Media capture, UI chọn/hủy ảnh và notification delivery/tap chưa có automation thực thi. Không tính kiểm static là native.
+- Local frozen install offline, build/typecheck, regression 18/18, Auth Emulator và verifier fixture 1/1 mỗi suite. BASH parse, YAML guard và 10 JSON contract/40 operation identifiers kiểm được. Docker Desktop Linux engine đang tắt trên Windows, tác vụ PostgreSQL Linux chờ runner.
+- Repo remote chưa có default-branch ref. Đường bootstrap được duyệt chỉ chuẩn bị push tag spike, trước hết không ghi ref nhánh mặc định. Chi phí ước tính cực đại lượt đầu 20 × $0.006 + 60 × $0.062 = $3.84 included. Cap còn Linux 2, macOS 2. GATE 0 OPEN · SL01 NOT_STARTED.
+
+- Admission đã dùng xác nhận owner Private, compute $0/$18, storage 0/2 GB, budget $0 blocked. Tag duy nhất `sl00-b05-ci-v1` đã push vào remote Private và GitHub API xác nhận trỏ `513dd2ddfe75cff5bef95a90011b6f0894250a09`. Không push branch/default. Tại lần đọc ngay sau push chưa thấy run; chờ đối chiếu Actions trước mọi thao tác khác.
+
+- Sau bootstrap tag, GitHub vẫn trả 0 workflow, 0 run và 404 cho refs/heads/main. BLOCKED_DEFAULT_BRANCH_BOOTSTRAP. Đã hỏi anh phê duyệt riêng khởi tạo main với workflow manual-only. Chưa thao tác nhánh mặc định. 0 Linux, 0 macOS, 0 provider live. Local iOS JS fixture export PASS (SHA-256 ở evidence), native chưa chạy.
+- [Báo cáo WP0–WP4](docs/SL00_iOS_CI.md) · [Evidence](docs/evidence/sl00-ios-ci.json).
+
+### B05 · Owner duyệt tạo nhánh mặc định
+
+- Anh đã phê duyệt riêng khởi tạo main từ source B05 đã audit và một lượt dispatch thủ công. Repo Private, chưa có nhánh hoặc run trước thao tác. Bỏ trigger push tag khỏi workflow trên main; giữ tag bootstrap lịch sử. Linux bắt buộc đi trước và macOS chỉ chạy sau Linux PASS. Giữ timeout 20/60 và allowance đã xác nhận, không đổi billing hoặc quyền.
+- Đã khởi tạo remote main tại 89daebd, workflow ID 462146883 active, 0 run trước dispatch. Reserve lượt manual Linux 1/2, macOS có điều kiện tối đa 1/2, UTC 2026-12-21T06:53:12.1965710Z.
+
+- Dispatch thủ công được GitHub nhận thành run 50746556399 trên main tại 89daebd. [Run](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50746556399). Chưa dispatch thêm. Linux phải đạt trước macOS.
+
+### B05 · Linux 1/2 FAIL · macOS 0/2
+- Run 50746556399, job 156593609150, 89daebd. 06:53:17–06:54:34 UTC 2026-12-21, 77 s, estimated $0.012 included. Frozen install passed. TS2305 PrismaClient at apps/api/src/app.ts:4. Generation was scheduled after compilation. Integration skipped. Job 156594184733 skipped by Linux gate.
+- Artifact b05-linux-50746556399-1/linux.txt verified, 232-byte archive. No live providers. Fix order before both builds on isolated sl00/b05-ios-ci. GATE 0 OPEN · SL01 NOT_STARTED.
+- Clean detached checkout 89daebd reproduced TS2305. Frozen strict-peer install (one npm package absent from local cache), Prisma 7.10.1 generation before compilation, build, mobile typecheck and contracts PASS. Reserve manual Linux 2/2 plus macOS 1/2 only on success on sl00/b05-ios-ci. Estimated cumulative upper bound $3.852 from $18 owner snapshot. Only existing archive 232 bytes.
+- Dispatch 50748893317 accepted on sl00/b05-ios-ci a5c52cc, Linux job 156601011490 started 2026-12-21T07:10:12Z. Linux 2/2 allocated. Check this run before any further action. Remote main stays at 89daebd.
+- Linux 2/2 PASS 103 s (07:11:55Z), 18 fixtures, 2 Auth Emulator, 3 PostgreSQL/HTTP tests. Verified linux.txt. Total Linux estimate $0.024 included. macOS 1/2 job 156601801311 started 07:11:58Z. No Linux attempts left.
+
+### B05 · WP4 · GATE 0 OPEN · SL01 NOT_STARTED
+- [Run 50748893317](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50748893317) on sl00/b05-ios-ci a5c52cc. Linux PASS. macOS job 156601801311 ended 07:41:09Z 2026-12-21 after 1751 s. Debug build and install PASS. First report timed out, exit 1. No native Firebase verdict or relaunch. See docs/SL00_iOS_CI.md and docs/evidence/sl00-ios-ci.json for hashes, AC, artifact mapping and gaps.
+- Linux 2/2, macOS 1/2, estimated included $1.884, 1159 bytes archives. Actual billing UNKNOWN. No live providers. Further dispatch blocked by Linux cap and missing causal evidence. Add filtered progress diagnostics before considering a new run. Owner review needed for additional Linux capacity or changed execution path. Main 89daebd still has original Prisma order. No merge.

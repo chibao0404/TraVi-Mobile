@@ -1,0 +1,286 @@
+{
+  "state": "LINUX_PASS_IOS_RUNTIME_TIMEOUT",
+  "branch": "sl00/b05-ios-ci",
+  "source": "a5c52cc170869658770478cf7ee034aaf71b5cbf",
+  "tag": "sl00-b05-ci-v1",
+  "repo": "chibao0404/TraVi-Mobile",
+  "private": true,
+  "defaultBranch": "main",
+  "defaultBranchRefExists": true,
+  "workflows": 1,
+  "runs": [
+    {
+      "id": 50746556399,
+      "source": "89daebdc0744e25ad9efe7a67041cb3c31d92778",
+      "ref": "main",
+      "attempt": 1,
+      "linux": {
+        "id": 156593609150,
+        "status": "FAIL",
+        "image": "20261129.29.1",
+        "arch": "X64",
+        "seconds": 77,
+        "exit": 2,
+        "reason": "TS2305 PrismaClient before generation",
+        "artifact": "b05-linux-50746556399-1/linux.txt",
+        "bytesArchived": 232,
+        "sha256": "0c29ec00ea296e781a31945c495524ce0f9c6c3f22063a149f31464e99e6e7cb",
+        "start": "2026-12-21T06:53:17Z",
+        "end": "2026-12-21T06:54:34Z"
+      },
+      "macos": {
+        "id": 156594184733,
+        "status": "SKIPPED"
+      },
+      "url": "https://github.com/chibao0404/TraVi-Mobile/actions/runs/50746556399"
+    },
+    {
+      "id": 50748893317,
+      "source": "a5c52cc170869658770478cf7ee034aaf71b5cbf",
+      "ref": "sl00/b05-ios-ci",
+      "attempt": 1,
+      "linux": {
+        "id": 156601011490,
+        "status": "PASS",
+        "seconds": 103,
+        "image": "20261129.29.1",
+        "arch": "X64",
+        "exit": 0,
+        "tests": {
+          "fixtures": 18,
+          "emulator": 2,
+          "postgresAndHttp": 3,
+          "failed": 0
+        },
+        "artifact": "b05-linux-50748893317-1/linux.txt",
+        "bytesArchived": 231,
+        "sha256": "56a77174e758deeea32df157ca9080d9142de3f2a397127eb30fe841006ac0f8",
+        "start": "2026-12-21T07:10:12Z",
+        "end": "2026-12-21T07:11:55Z"
+      },
+      "macos": {
+        "id": 156601801311,
+        "status": "FAIL",
+        "start": "2026-12-21T07:11:58Z",
+        "end": "2026-12-21T07:41:09Z",
+        "seconds": 1751,
+        "exit": 1,
+        "image": "20261215.0569.1",
+        "arch": "arm64",
+        "xcode": "26.4.1 (17E202)",
+        "sdk": "26.4",
+        "cocoapods": "1.17.0",
+        "simulator": "iPhone 17 / iOS 26.4 family",
+        "udid": "6A1F4BAF-CA7C-40DC-94DF-F7EC156912F4",
+        "scheme": "IE307Compatibility",
+        "podLockSha256": "75767bcea1515d326b844a00db9ebb9d0d1339896c3076f6800c74ed927b3cd0",
+        "executableSha256": "f6234c8becafc7fc94604f47521e736b21fbfea95e21e95b3d005b70fae04e05",
+        "artifact": "b05-ios-50748893317-1/ios.txt",
+        "bytesArchived": 696,
+        "sha256": "cd8816b61be35c2902c018ffeddf56c92e17f3b15bcc7a8531f2cd8ceae06024",
+        "build": "PASS",
+        "install": "PASS",
+        "openurlExit": 0,
+        "first": "TIMEOUT",
+        "relaunch": "NOT_RUN",
+        "resultsJson": false,
+        "screenshot": false,
+        "mode": "demo-ie307-sl00 Auth Emulator",
+        "nativeCloud": "NOT_RUN",
+        "physical": "BLOCKED",
+        "apns": "NOT_RUN"
+      },
+      "url": "https://github.com/chibao0404/TraVi-Mobile/actions/runs/50748893317"
+    }
+  ],
+  "ownerBilling": {
+    "includedComputeUsd": 18,
+    "usedComputeUsd": 0,
+    "includedStorageGb": 2,
+    "usedStorageGb": 0,
+    "budgetUsd": 0,
+    "usageBlocked": true,
+    "source": "OWNER_CONFIRMATION"
+  },
+  "usage": {
+    "linux": 2,
+    "macos": 1,
+    "liveProviderRequests": 0,
+    "estimatedIncludedUsd": 1.884,
+    "actualBilling": "UNKNOWN",
+    "storageBytes": 1159,
+    "estimatedMinutes": {
+      "linux": 4,
+      "macos": 30
+    },
+    "outsideAllowanceAuthorizedUsd": 0
+  },
+  "local": {
+    "frozenLock": "PASS",
+    "build": "PASS",
+    "mobileTypecheck": "PASS",
+    "fixtures": "18/18",
+    "authEmulator": "1/1",
+    "iosFixtureVerifier": "1/1",
+    "contracts": {
+      "json": 10,
+      "openApiOperations": 40
+    },
+    "gitAudit": {
+      "tracked": 141,
+      "historyBlobs": 323,
+      "findings": 0
+    },
+    "iosJsExport": {
+      "mode": "STATIC_FIXTURE_DEV",
+      "sha256": "83354bf6d29e2ee50b574e4ca16ff16a82852fba32015e1eb1b989a374ab2752"
+    },
+    "cleanCheckout": {
+      "ref": "89daebdc0744e25ad9efe7a67041cb3c31d92778",
+      "beforeGeneration": "TS2305",
+      "afterGeneration": "PASS",
+      "mobileTypecheck": "PASS"
+    }
+  },
+  "acceptance": {
+    "CI-01": "PASS",
+    "CI-02": "PASS",
+    "CI-03": "PASS",
+    "CI-04": "PASS",
+    "CI-05": "PASS",
+    "IO-01": "PASS",
+    "IO-02": "PASS",
+    "IO-03": "FAIL",
+    "IO-04": "BLOCKED",
+    "IO-05": "NOT_RUN",
+    "IO-06": "NOT_RUN",
+    "IO-07": "BLOCKED",
+    "IO-08": "BLOCKED",
+    "IO-09": "NOT_RUN",
+    "IO-10": "BLOCKED",
+    "IO-11": "PASS"
+  },
+  "gate": "OPEN",
+  "sl01": "NOT_STARTED",
+  "tagSource": "513dd2ddfe75cff5bef95a90011b6f0894250a09",
+  "mainSource": "89daebdc0744e25ad9efe7a67041cb3c31d92778",
+  "gitSha256": {
+    "pnpm-lock.yaml": "f3af309ccb18f43e32796b7d4ee520cfbf44afaeae84add7f18bf60c3b8ba971",
+    "apps/mobile/app.json": "e9fd5ace64fe9d9bf8c4a9752be1e0cb49ec90837a010750ee85c98937dbb070",
+    ".github/workflows/sl00-b05-compatibility.yml": "19d6c97d35eda7075641d070e7f1d2479e8d6a205ce270077c29276ab8e70336"
+  },
+  "criteria": {
+    "CI-01": {
+      "scope": "CI",
+      "expected": "Private preflight and source scan",
+      "actual": "Local and private remote reconciled, owner budget confirmed, outgoing Git scanned.",
+      "status": "PASS",
+      "job": 156601011490
+    },
+    "CI-02": {
+      "scope": "CI",
+      "expected": "Manual pinned Linux-first workflow",
+      "actual": "Manual workflow 462146883, Linux-first dependency enforced.",
+      "status": "PASS",
+      "job": 156601011490
+    },
+    "CI-03": {
+      "scope": "CI",
+      "expected": "Clean build and regression",
+      "actual": "Clean frozen install, contracts, generation, build, mobile typecheck, 18 fixtures and 2 Auth Emulator checks on a5c52cc.",
+      "status": "PASS",
+      "job": 156601011490
+    },
+    "CI-04": {
+      "scope": "CI",
+      "expected": "Isolated PostgreSQL and outbox",
+      "actual": "PostgreSQL 18.3, deploy twice, status, database and HTTP probes 3/3.",
+      "status": "PASS",
+      "job": 156601011490
+    },
+    "CI-05": {
+      "scope": "CI",
+      "expected": "Budget and isolation",
+      "actual": "Seven-day filtered artifacts, owner hard stop, zero provider calls.",
+      "status": "PASS",
+      "job": 156601011490
+    },
+    "IO-01": {
+      "scope": "iOS Simulator",
+      "expected": "Pinned runner and native fixture identity",
+      "actual": "ARM64 image 20261215.0569.1, Xcode 26.4.1, iOS 26.4 family, iPhone 17, demo plist verified.",
+      "status": "PASS",
+      "job": 156601801311
+    },
+    "IO-02": {
+      "scope": "iOS Simulator",
+      "expected": "Debug Simulator Development Client",
+      "actual": "Built and hashed IE307Compatibility. Bundle ID, fixture and required usage keys validated.",
+      "status": "PASS",
+      "job": 156601801311
+    },
+    "IO-03": {
+      "scope": "iOS Simulator",
+      "expected": "Install, launch SL00, receive native probe report",
+      "actual": "Install PASS. URL submitted. First report timed out. Screen unverified.",
+      "status": "FAIL",
+      "job": 156601801311
+    },
+    "IO-04": {
+      "scope": "iOS Simulator",
+      "expected": "Native anonymous and password Auth Emulator lifecycle",
+      "actual": "No native report. Linux verifier only.",
+      "status": "BLOCKED",
+      "job": 156601801311
+    },
+    "IO-05": {
+      "scope": "iOS Simulator",
+      "expected": "Picker, preview, cancel and camera recovery",
+      "actual": "Full flow lacks automated assertions.",
+      "status": "NOT_RUN",
+      "job": 156601801311
+    },
+    "IO-06": {
+      "scope": "iOS Simulator",
+      "expected": "Audio recording, playback and cleanup",
+      "actual": "Full flow lacks automated assertions.",
+      "status": "NOT_RUN",
+      "job": 156601801311
+    },
+    "IO-07": {
+      "scope": "iOS Simulator",
+      "expected": "SecureStore write, relaunch, read and delete",
+      "actual": "Write unverified. Relaunch never reached.",
+      "status": "BLOCKED",
+      "job": 156601801311
+    },
+    "IO-08": {
+      "scope": "iOS Simulator",
+      "expected": "Vietnamese TTS lifecycle and stop",
+      "actual": "No callback evidence. Hearing unverified.",
+      "status": "BLOCKED",
+      "job": 156601801311
+    },
+    "IO-09": {
+      "scope": "iOS Simulator",
+      "expected": "Local receive, tap and simulated push",
+      "actual": "Delivery scenarios unexercised.",
+      "status": "NOT_RUN",
+      "job": 156601801311
+    },
+    "IO-10": {
+      "scope": "iOS Simulator",
+      "expected": "Negative tests and recovery",
+      "actual": "No Simulator report. Linux verifier negative tests passed separately.",
+      "status": "BLOCKED",
+      "job": 156601801311
+    },
+    "IO-11": {
+      "scope": "handover",
+      "expected": "Evidence and scope reconciliation",
+      "actual": "Validation scope, source and evidence recorded. Android and provider live history retained.",
+      "status": "PASS",
+      "job": null
+    }
+  }
+}
