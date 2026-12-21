@@ -1,0 +1,118 @@
+{
+  "run": 50765092623,
+  "url": "https://github.com/chibao0404/TraVi-Mobile/actions/runs/50765092623",
+  "source": "cff23f87b1ac77b0160c53f0cd2fe53a545324cc",
+  "branch": "sl00/b05-ios-ci",
+  "attempt": 1,
+  "previous": "docs/evidence/b05-50757465868/summary.json",
+  "linux": {
+    "job": 156653751931,
+    "seconds": 112,
+    "tests": {
+      "fixtures": 18,
+      "authEmulator": 2,
+      "postgresHttp": 3
+    },
+    "bytes": 230
+  },
+  "ios": {
+    "job": 156654766060,
+    "seconds": 1754,
+    "bytes": 12976,
+    "exit": 1,
+    "bundleSha256": "2cbfff3104638b73af9143f932c7c938b0a88d870592db45d835111f7e841b89",
+    "pid": 46193,
+    "aliveSamples": 5,
+    "lastSuccessfulStage": "js phase PASS",
+    "firstFailure": "js emulator FAIL",
+    "elapsedMs": 3068,
+    "logCategory": "NETWORK_REFUSED",
+    "secondaryFailure": "FIRST_REPORT_TIMEOUT",
+    "cause": "UNCONFIRMED"
+  },
+  "checks": {
+    "linux": "PASS",
+    "nativeBuild": "PASS",
+    "installation": "PASS",
+    "directLaunch": "PASS",
+    "pid": "PASS",
+    "processPersistence": "PASS",
+    "dialog": "INCONCLUSIVE",
+    "runnerBundle": "PASS",
+    "appBundle": "PASS",
+    "jsEntry": "PASS",
+    "router": "PASS",
+    "diagnosticScreen": "PASS",
+    "firebaseInit": "PASS",
+    "phaseGet": "PASS",
+    "emulatorProbe": "FAIL",
+    "firstReport": "FAIL",
+    "simulatorShutdown": "PASS",
+    "authEmulatorShutdown": "INCONCLUSIVE",
+    "physical": "BLOCKED",
+    "apns": "NOT_RUN",
+    "crashCause": "INCONCLUSIVE",
+    "anonymous": "NOT_RUN",
+    "emailPassword": "NOT_RUN",
+    "idTokenVerification": "NOT_RUN",
+    "refresh": "NOT_RUN",
+    "signOut": "NOT_RUN",
+    "invalidIdentity": "NOT_RUN",
+    "wrongIdentity": "NOT_RUN",
+    "unreachableVerifier": "NOT_RUN",
+    "secureStoreWrite": "NOT_RUN",
+    "secureStorePersistence": "NOT_RUN",
+    "tts": "NOT_RUN",
+    "microphonePermission": "NOT_RUN",
+    "photoPermission": "NOT_RUN",
+    "cameraPermission": "NOT_RUN",
+    "notificationPermission": "NOT_RUN",
+    "accountCleanup": "NOT_RUN",
+    "relaunch": "NOT_RUN"
+  },
+  "offline": {
+    "nativeMocks": 11,
+    "fixtures": 18,
+    "emulatorTests": 2,
+    "windowsEndpointControl": {
+      "http": 200,
+      "ms": 65
+    },
+    "audit": {
+      "files": 153,
+      "blobs": 360,
+      "findings": 0
+    }
+  },
+  "hashes": {
+    "linux.txt": "c6204ba8d6bd90f9a4bc811210eba9509c65e4bb63da4233e433118860d8bbc9",
+    "ios.txt": "36e41bf813c381668e233fd0bcc08b0da47dae036903cb122e07909ab4fa2479",
+    "results.json.events": "5b7cab63aa9d5c94dea937d5d9db78b9fa2398da5bdb8891f692f7f1c1aac0f0",
+    "boot.png": "e30114681590408282b06e21331ee4d3dc1ed495c161131c2162eadc467ce947",
+    "direct-first.png": "824033cf9480d750bc50d535906c45bb6b9b4ab949e5110c84dfa15c7b121a25",
+    "failure.png": "1590fafe2a6d35c20e9e2a86e9ed9698b2715b35760bcaf7e695841b1e68b461",
+    "js-entry.png": "094c950078dd6faa7453d9badea49c65da1498341928194a14283d3af8f63c25",
+    "launch.png": "094c950078dd6faa7453d9badea49c65da1498341928194a14283d3af8f63c25"
+  },
+  "usage": {
+    "linux": 4,
+    "macos": 3,
+    "liveProviderRequests": 0,
+    "estimatedIncludedUsd": 5.628,
+    "actualBilling": "UNKNOWN",
+    "storageBytes": 22362,
+    "estimatedMinutes": {
+      "linux": 8,
+      "macos": 90
+    },
+    "outsideAllowanceAuthorizedUsd": 0
+  },
+  "incrementalEstimatedUsd": 1.872,
+  "remainingCeilingUsd": 2.372,
+  "remainingAttempts": {
+    "linux": 0,
+    "macos": 0
+  },
+  "gate": "OPEN",
+  "sl01": "NOT_STARTED"
+}

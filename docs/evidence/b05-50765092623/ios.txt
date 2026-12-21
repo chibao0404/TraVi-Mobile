@@ -1,0 +1,48 @@
+source=cff23f87b1ac77b0160c53f0cd2fe53a545324cc
+run=50765092623
+image=20261215.0569.1
+arm64
+Xcode 26.4.1
+Build version 17E202
+26.4
+1.17.0
+v24.18.0
+11.25.0
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk2s5   320Gi   205Gi    94Gi    69%    2.1M  984M    0%   /System/Volumes/Data
+simulator=iPhone 17 / iOS 26.4 family
+udid=6A1F4BAF-CA7C-40DC-94DF-F7EC156912F4
+workspace_scheme=IE307Compatibility
+75767bcea1515d326b844a00db9ebb9d0d1339896c3076f6800c74ed927b3cd0  apps/mobile/ios/Podfile.lock
+f6234c8becafc7fc94604f47521e736b21fbfea95e21e95b3d005b70fae04e05  /Users/runner/work/_temp/b05-derived/Build/Products/Debug-iphonesimulator/IE307Compatibility.app/IE307Compatibility
+native_build=Debug Development Client / iphonesimulator / signing disabled for simulator
+2026-12-21T09:22:10Z runner SIMULATOR_READY
+2026-12-21T09:23:12Z runner SCREEN_boot UNCLASSIFIED
+2026-12-21T09:25:05Z runner SCHEME_PRESENT
+2026-12-21T09:25:05Z runner ATS_LOCAL_ALLOWED
+2026-12-21T09:25:05Z runner APP_INSTALLED
+simulator_install=PASS
+2026-12-21T09:25:53Z runner METRO_HTTP_READY
+2026-12-21T09:25:53.749Z metro RUNNER_BUNDLE_REQUEST_OBSERVED
+2026-12-21T09:26:12.836Z metro RUNNER_BUNDLE_HTTP_200
+2026-12-21T09:26:12Z runner METRO_BUNDLE_AVAILABLE
+2026-12-21T09:26:36.580Z native first PID_RETURNED 46193
+2026-12-21T09:26:39.073Z native first RUNNING 46193
+2026-12-21T09:26:41.118Z native first RUNNING 46193
+2026-12-21T09:26:46.791Z native first RUNNING 46193
+2026-12-21T09:26:48Z runner DIRECT_LAUNCH_ACCEPTED_first
+2026-12-21T09:26:48Z runner PID_OBSERVED_first
+2026-12-21T09:26:48Z runner PROCESS_ALIVE_first
+2026-12-21T09:26:48.814Z metro APP_BUNDLE_REQUEST_OBSERVED
+2026-12-21T09:26:52.186Z metro APP_BUNDLE_HTTP_200
+2026-12-21T09:27:17Z runner SCREEN_direct-first UNCLASSIFIED
+2026-12-21T09:27:22.001Z native route RUNNING 46193
+2026-12-21T09:27:26Z runner SCREEN_launch UNCLASSIFIED
+2026-12-21T09:27:29Z runner SCREEN_js-entry UNCLASSIFIED
+runtime phase timed out: first
+2026-12-21T09:29:13Z runner RUNTIME_FAILURE
+2026-12-21T09:29:25Z runner SCREEN_failure UNCLASSIFIED
+2026-12-21T09:29:26.366Z native finish RUNNING 46193
+native_categories NETWORK_REFUSED
+metro_bundles 2 errors 1
+2026-12-21T09:29:40Z runner SIMULATOR_SHUTDOWN

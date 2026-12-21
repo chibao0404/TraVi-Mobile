@@ -2,6 +2,18 @@
 
 **GATE 0 OPEN · SL01 NOT_STARTED.** Manual dispatch enabled on owner-approved main at 89daebd. Linux 5/5 CI criteria passed on the corrected branch. iOS 3 PASS, 1 FAIL, 4 BLOCKED, 3 NOT_RUN.
 
+## B05.3 · Owner review · runtime reached, Auth Emulator probe failed
+
+[Run 50765092623](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50765092623) · cff23f87b1ac77b0160c53f0cd2fe53a545324cc · [per-probe evidence](evidence/b05-50765092623/summary.json) · [native timeline](evidence/b05-50765092623/ios.txt) · [JS events](evidence/b05-50765092623/results.json.events)
+
+- WP1–2. Recovered c4fa436 plus 0419e41. Expo 57.0.34, dev-client 57.0.22. The installed EXDevLauncherController.m reads --initialUrl from process arguments and selects loadApp on Simulator. This is version-specific source behavior. simctl launch forwarded the loopback URL directly. No separate openurl operation. The new path does not establish what blocked the previous run. [Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/dev-client/)
+- WP3–4. Installed container, bundle identifier, executable, ie307 scheme and ATS local networking verified. Xcode 26.4.1 ARM64 Debug, iPhone 17 iOS 26.4 family. PID 46193 matched the executable in five samples through failure. Local Vision classified none of five screens. Dialog identity INCONCLUSIVE. No automated consent. Only layout thumbnails and category labels retained. No matched crash report. NETWORK_REFUSED lacks endpoint attribution.
+- WP5–6. Runner bundle HTTP 200 at 09:26:12 UTC. Separate app-classified request HTTP 200 at 09:26:52, followed by entry, Router import return, diagnostic mount, Firebase fixture initialization and verifier phase GET PASS. Last success 09:26:54.733Z. Emulator probe START 09:26:54.750Z, FAIL 09:26:57.818Z. Outer fixture rejected before submission. Runner timed out waiting for first at 09:29:13. No relaunch. All downstream native checks in summary NOT_RUN. Simulator shutdown confirmed. Physical iOS BLOCKED, APNs NOT_RUN.
+- Root cause UNCONFIRMED. The probe combines SDK configuration and GET to 127.0.0.1:9099. Its 3068 ms interval is consistent with the 3000 ms abort timer. Logs cannot separate abort, refused connection, configuration or unexpected HTTP response. Windows offline firebase-tools 16.0.1 same demo config GET returned 200 in 65 ms. This is a control only.
+- Implementation v1.1 proposed delta. Keep direct launch and separate bundle markers. Before another authorized test, check port 9099 from the runner, split SDK binding and simulator GET with sanitized status, abort and transport classes, and surface a terminal failure to wait_phase immediately. Keep authentication and persistence pending. Conditional acceptance can cover demonstrated startup only if the owner agrees. An environment-only exception is unsupported.
+- WP7. Frozen strict install, build, mobile typecheck, 18 fixtures, 2 emulator tests, 11 process mocks, timeout, partial report rejection, screenshot failure and shutdown trap, YAML, Bash and scan passed. Candidate audit 153 tracked files and 360 historical blobs, zero matches.
+- WP8–9. Linux 112 s 23/23 PASS. macOS 1754 s FAIL. Jobs on same SHA, 3 s gap. Incremental estimated included compute $1.872, cumulative $5.628 of $8. Account billing UNKNOWN. Archives 13206 bytes this run, 22362 total. Seven-day retention. Linux 4/4 and macOS 3/3 exhausted. Zero live providers. No further dispatch. GATE 0 OPEN · SL01 NOT_STARTED.
+
 ## B05.3 Phase A · offline review at c4fa436
 
 Historical run 50757465868 tested 735f53f. All five archived file hashes match. Git diff to c4fa436 contains evidence and documentation only. Root cause remains UNCONFIRMED.
