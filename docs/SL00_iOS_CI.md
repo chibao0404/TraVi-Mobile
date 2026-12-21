@@ -1,11 +1,11 @@
 # SL00 · B05 iOS Native Compatibility & CI
 
-**GATE 0 OPEN · SL01 NOT_STARTED.** Manual dispatch enabled on owner-approved main at 89daebd. Linux failed on the first run.
+**GATE 0 OPEN · SL01 NOT_STARTED.** Manual dispatch enabled on owner-approved main at 89daebd. Linux 5/5 CI criteria passed on the corrected branch. iOS 3 PASS, 1 FAIL, 4 BLOCKED, 3 NOT_RUN.
 
 ## WP0 · Recovery and admission
 
 - Recovered from `ba6ae8d`, branch `sl00/b05-ios-ci`. B04.8 Android AVD and Expo live evidence retained. The GitHub API initially reported Public. The owner changed visibility, and GitHub now reports Private with ADMIN access.
-- Owner current billing confirmed $0 used / $18 included compute, 0 / 2 GB included storage, $0 budget with Usage blocked enabled and included usage alerts on. CLI billing read returned HTTP 404 and requested an additional user scope. Admission uses the owner confirmation. Billing and permissions unchanged.
+- Owner pre-run billing confirmed $0 used / $18 included compute, 0 / 2 GB included storage, $0 budget with Usage blocked enabled and included usage alerts on. CLI billing read returned HTTP 404 and requested an additional user scope. Admission uses the owner confirmation. Billing and permissions unchanged.
 - The approved bootstrap tag `sl00-b05-ci-v1` was published to the Private repo and resolves to `513dd2ddfe75cff5bef95a90011b6f0894250a09`. The tag alone registered zero workflows. The owner then approved main initialization.
 - Scanned 139 tracked files and 308 historical blobs reachable from the uploaded source, including known credential patterns, signed URLs and sensitive file paths. No matches. The scan is a targeted check, with additional verification that cloud Firebase configs are ignored.
 - Authorized cap is 2 Linux job attempts at 20 minutes and 2 macOS job attempts at 60 minutes. One Linux and one macOS job would consume at most an estimated $3.84 of included compute under the approved reference rates. Billing after dispatch is UNKNOWN. Estimates use whole minutes at $0.006 Linux and $0.062 macOS.
@@ -14,7 +14,7 @@
 
 - Workflow gates macOS on Linux success. It uses `ubuntu-24.04`, `macos-26` ARM64 and Xcode 26.4.1 with a preinstalled iPhone 17 iOS 26.4 simulator target. Three GitHub-hosted actions are full-SHA pinned. Repository contents permission is read, checkout credentials are not persisted, artifacts retain seven days. Config validation used YAML parsing and Bash syntax checks. [GitHub hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) · [macOS image inventory](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md) · [Expo SDK 57 requirements](https://docs.expo.dev/versions/v57.0.0/)
 - Linux job provisions the pinned PostgreSQL 18.3 digest, checks server version, applies migration and repeats it, then runs existing database and health probes. The Windows Docker Linux engine is unavailable. Run 1 initialized the container and stopped before migrations.
-- iOS job creates the existing synthetic Firebase plist, prebuilds iOS, installs Pods, builds a Debug Simulator Development Client, installs it, then uses Metro and a loopback verifier. The development-only screen is gated to iOS and the fixture project. The harness records native Firebase Anonymous and Email/Password with refresh, sign-out and cleanup, invalid/wrong identity, unreachable verifier, SecureStore relaunch, TTS callbacks and read-only permissions. Data reaching evidence is enum-only. The actual iOS runner has not executed.
+- iOS job creates the existing synthetic Firebase plist, prebuilds iOS, installs Pods, builds a Debug Simulator Development Client, installs it, then uses Metro and a loopback verifier. The development-only screen is gated to iOS and the fixture project. The harness records native Firebase Anonymous and Email/Password with refresh, sign-out and cleanup, invalid/wrong identity, unreachable verifier, SecureStore relaunch, TTS callbacks and read-only permissions. Data reaching evidence is enum-only. See the execution ledger for observed coverage.
 - Local Windows checks passed frozen strict-peer install, build, mobile typecheck, 18/18 adapter/binding/push fixtures, 1/1 Firebase Auth Emulator, and 1/1 B05 fixture verifier integration. Contract check read 10 JSON files and 40 unique OpenAPI operations, resolved local refs and confirmed provider flags off. iOS development JavaScript export PASS, SHA-256 `83354bf6d29e2ee50b574e4ca16ff16a82852fba32015e1eb1b989a374ab2752`. This is static bundle evidence.
 - Picker select/preview/cancel, camera capture/unavailable recovery, audio record/playback and local notification receive/tap do not have unattended Simulator assertions in this revision. Permission reads and TTS callbacks are recorded separately. Actual hearing, physical iPhone/iPad, iOS Cloud Auth, APNs and simulated push remain outside observed coverage.
 
@@ -24,23 +24,37 @@
 | --- | --- | --- |
 | CI-01 | PASS | Local and private remote reconciled, owner budget confirmed, outgoing Git scanned. |
 | CI-02 | PASS | Manual workflow 462146883, Linux-first dependency enforced. |
-| CI-03 | FAIL | Clean install passed, TypeScript failed before Prisma generation. |
-| CI-04 | NOT_RUN | PostgreSQL initialized. Migration and integration skipped. |
+| CI-03 | PASS | Clean frozen install, contracts, generation, build, mobile typecheck, 18 fixtures and 2 Auth Emulator checks on a5c52cc. |
+| CI-04 | PASS | PostgreSQL 18.3, deploy twice, status, database and HTTP probes 3/3. |
 | CI-05 | PASS | Seven-day filtered artifacts, owner hard stop, zero provider calls. |
-| IO-01 | BLOCKED | Runner/Xcode selected from official inventory. No actual runner allocation. |
-| IO-02 | NOT_RUN | iOS JavaScript export PASS, native Xcode build not run. |
-| IO-03 | NOT_RUN | Simulator install/launch and native UI unobserved. |
-| IO-04 | NOT_RUN | Local verifier fixture PASS. Native Firebase SDK on Simulator unobserved. |
-| IO-05 | NOT_RUN | Permission reads prepared. Picker and camera workflows unobserved. |
-| IO-06 | NOT_RUN | Audio permission read prepared. Record/stop/playback unobserved. |
-| IO-07 | NOT_RUN | Sentinel write/read/relaunch/delete harness prepared. |
-| IO-08 | NOT_RUN | Vietnamese voice and lifecycle callbacks instrumented. Actual sound remains separate. |
-| IO-09 | NOT_RUN | Notification permission read prepared. Receive/tap and optional simulated push unobserved. |
-| IO-10 | NOT_RUN | Local verifier rejects invalid/wrong identity. Simulator error/recovery unobserved. |
+| IO-01 | PASS | ARM64 image 20261215.0569.1, Xcode 26.4.1, iOS 26.4 family, iPhone 17, demo plist verified. |
+| IO-02 | PASS | Built and hashed IE307Compatibility. Bundle ID, fixture and required usage keys validated. |
+| IO-03 | FAIL | Install PASS. URL submitted. First report timed out. Screen unverified. |
+| IO-04 | BLOCKED | No native report. Linux verifier only. |
+| IO-05 | NOT_RUN | Full flow lacks automated assertions. |
+| IO-06 | NOT_RUN | Full flow lacks automated assertions. |
+| IO-07 | BLOCKED | Write unverified. Relaunch never reached. |
+| IO-08 | BLOCKED | No callback evidence. Hearing unverified. |
+| IO-09 | NOT_RUN | Delivery scenarios unexercised. |
+| IO-10 | BLOCKED | No Simulator report. Linux verifier negative tests passed separately. |
 | IO-11 | PASS | Validation scope, source and evidence recorded. Android and provider live history retained. |
 
 ## Execution ledger
 
-[Run 50746556399](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50746556399) · main 89daebd · attempt 1. Linux 156593609150 on X64 image 20261129.29.1 ran 77 s ($0.012 estimated). Source guard and frozen install passed. pnpm build exited 2 with TS2305 in apps/api/src/app.ts:4. The previous local build had a generated Prisma Client. CI scheduled generation after compilation. GitHub skipped macOS 156594184733. Verified linux.txt in the 232-byte artifact.
+[Run 50746556399](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50746556399) · main 89daebd · attempt 1. Linux 156593609150 on X64 image 20261129.29.1 ran 77 s ($0.012 estimated). Source guard and frozen install passed. pnpm build exited 2 with TS2305 in apps/api/src/app.ts:4. The original local check missed this clean-install dependency. CI scheduled generation after compilation. GitHub skipped macOS 156594184733. Verified linux.txt in the 232-byte artifact.
 
 Proposed Implementation v1.1 delta covers CI pins, Auth Emulator isolation, seven-day retention and physical coverage gaps.
+
+[Run 50748893317](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50748893317) · sl00/b05-ios-ci a5c52cc · attempt 1. Clean Windows checkout reproduced TS2305 and passed after moving Prisma generation ahead of both builds. The branch workflow targets this isolated ref. Main still has the original order. Git audit found zero matches across 141 tracked files and 323 historical blobs.
+
+Linux 156601011490 on X64 image 20261129.29.1 passed in 103 s ($0.012 estimated). Verified linux.txt in the 231-byte artifact. The [workflow](https://github.com/chibao0404/TraVi-Mobile/blob/a5c52cc170869658770478cf7ee034aaf71b5cbf/.github/workflows/sl00-b05-compatibility.yml) records exact pinned commands and versions. All required commands exited 0. Coverage from the job log and test source includes
+
+- 18/18 fixtures covering disabled live flags, Groq transport wrappers, image normalization, offline presigning, native identity binding, notification ownership, payload, errors, polling, replay and concurrency guards.
+- 2/2 Auth Emulator tests covering guest and password verification and verifier rejection of wrong or malformed identity.
+- 3/3 database and HTTP tests covering partial indexes, lock contention, rollback, committed outbox and pg-boss delivery, liveness, readiness and unavailable database 503.
+
+macOS [job 156601801311](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50748893317/job/156601801311) ran 1,751 s. The uploaded ios.txt confirms native build and install. Loopback readiness checks and simctl openurl completed. The first report timed out at 07:40:43 UTC, exit 1. No results.json or screenshot was captured. The current script captures screenshots only after relaunch. The job alone cannot distinguish launcher routing, bundle loading, a blocked native probe or rejection of the report. No evidence establishes an app crash or Firebase failure.
+
+Linux attempts 2/2, macOS 1/2. Estimated included compute $1.884 (4 Linux minutes and 30 macOS minutes). Three archives total 1,159 bytes. Actual account billing UNKNOWN. Zero live provider calls. All artifact identities and SHA-256 digests are retained in [filtered evidence](evidence/sl00-ios-ci.json). No automatic retry. The existing workflow requires a new Linux job on every dispatch. Further diagnosis needs stage-specific sanitized markers before consuming the remaining macOS attempt, plus owner approval for another Linux job or a reviewed macOS-only path bound to the passing Linux source. No merge to main.
+
+Physical iOS, cloud authentication on iOS and APNs remain unverified. GATE 0 OPEN · SL01 NOT_STARTED.

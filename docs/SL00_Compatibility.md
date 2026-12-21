@@ -286,4 +286,4 @@ APK Cloud cùng bản Android đã ký có Expo Firebase Messaging và sender đ
 
 ## B05 · iOS và GitHub Actions
 
-Local Windows đã kiểm frozen install, build/typecheck, fixture regressions và iOS JS export. Đã khởi tạo main. Linux lượt 1 FAIL TS2305 trước prisma generate. macOS SKIPPED. [Báo cáo B05](SL00_iOS_CI.md).
+Local Windows đã kiểm frozen install, build/typecheck, fixture regressions và iOS JS export. Đã khởi tạo main. Linux lượt 1 FAIL TS2305 trước prisma generate. macOS lượt đầu SKIPPED. Trên a5c52cc, Linux 23/23 PASS. iOS Debug Simulator build và install PASS, runtime FAIL do timeout báo cáo first. Firebase native iOS chưa xác minh. [Báo cáo B05](SL00_iOS_CI.md).
