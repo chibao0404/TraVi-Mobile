@@ -84,3 +84,9 @@ Consolidate the [contribution policy](../CONTRIBUTING.md), workspace layout, doc
 - SL10 / GATE 5 release readiness covers device and release builds, permission and configuration checks, store assets and privacy preparation, PDF report, PPTX slides, source, LaTeX and demo. Publication and spending require separate authorization.
 
 RC-01 through RC-03 and RC-06 are ready for review. RC-04 awaits candidate and integration approval. RC-05 awaits GATE 0 and consolidated v1.1 acceptance.
+
+## RC6 and RC7 · Revision 3
+
+RC1–RC5 above describe the reviewed parent 0fa2828. New packages extend that lineage. See [standards and validation](Agent_Engineering_Standards.md) and the external RC7 handoff for final SHA, tree, changed paths, patch and verified bundle. Fresh-session behavior awaits review. RC4 integration safeguards remain in force.
+
+Carry into Implementation v1.1 the [task map](README.md), scoped instructions, explicit skill fallback, [PR process](../CONTRIBUTING.md) and limits on evidence reuse. Preserve [E1–E6 criteria](SL00_Compatibility.md) at SL01, SL06, SL07, SL08, SL09 and SL10 respectively, plus RC5 localization and release readiness. Consolidation and GATE 0 require later owner decisions.

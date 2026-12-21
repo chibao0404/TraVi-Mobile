@@ -10,3 +10,19 @@
 | [Android](SL00_Android_Runtime.md) · [Push](SL00_Expo_Remote_Push.md) · [iOS](SL00_iOS_CI.md) | Device coverage and known gaps |
 | [Groq diagnostic](SL00_Groq_Capability_Diagnostic.md) · [Offline hardening](SL00_Groq_Offline_Hardening.md) · [Test plan](SL00_Groq_Test_Plan.md) | Historical experiments and evaluation limits |
 | [R2](evidence/sl00-r2-integration-spike.json) · [Evidence directory](evidence) | Sanitized original runs. Historical plans grant no new execution authority. |
+
+## Context by task
+
+For approved product work use the owner's external 4_IE307_Implementation_Final.zip, IE307_Implementation_Spec_v1.0.md, 01_Specification/Domain_Transactions.md and 04_Mobile/Mobile_Implementation.md. Reviewed locally outside Git. Request access if unavailable. Report conflicts with contract or code before changes. v1.1 awaits consolidation.
+
+| When | Read alongside the index above |
+|---|---|
+| Architecture and decisions | [Overview](../README.md), [apps](../apps), [packages](../packages), [Compose](../infra/compose.yaml) and ADR 001 |
+| Product and slices | Filter backlog, UAC and UI matrices by approved slice. Follow [agent routing](../AGENTS.md) |
+| API operations | Match OpenAPI to [registry](../packages/contracts/spec/operation_registry.json), [examples](../packages/contracts/spec/Contract_Examples.json) and [profile](../packages/contracts/spec/runtime_profile.json) |
+| Data and concurrency | [Schema](../infra/prisma/schema.prisma), [migrations](../infra/prisma/migrations), [seed and IDs](../packages/test-fixtures/data) |
+| Design | [Tokens](../packages/design-tokens/Design_Tokens.v1.2.json), provenance, UI matrix and approved prototype linked from overview |
+| AI evaluation | [Schemas, tools and registries](../packages/contracts/spec/ai) plus diagnostic evidence. Fixtures only |
+| Quality and operations | [Scripts](../package.json), [mock harness](../scripts/sl00-ci), [API tests](../apps/api), runbook and compatibility matrix |
+| Historical claims | [SHA map](SL00_History_Map.csv), [inventory](Repository_Inventory.csv), release manifest and external SL00-original.bundle in RC1 |
+| Delivery and review | [Standards validation](Agent_Engineering_Standards.md), [Git policy](../CONTRIBUTING.md) |

@@ -2,6 +2,7 @@
 
 **GATE 0 OPEN · SL01 DESIGN_APPROVED / NOT_STARTED.** Owner accepted B05.4 PARTIAL PASS and carry-over E1–E6. All original tests remain required. 70 UAC and 179 UI states are NOT_RUN for product acceptance.
 
+- RC6–RC7 review on RC1–RC5 parent 0fa2828. [Validation and manual scenarios](docs/Agent_Engineering_Standards.md). Fixture guard, contracts and 14 mock tests passed. Fresh-session discovery NOT_RUN. Review exact SHA and tree from external RC7 handoff before any integration.
 - Local review branch chore/sl00-repo-closeout. [Closeout report](docs/Repository_Closeout.md) and [history map](docs/SL00_History_Map.csv). Original checkpoint 94b73ca, tested source a9ca956, [run 50774971932](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50774971932). B05 closed with no attempts available.
 - [Current acceptance and next gates](docs/SL00_Compatibility.md) · [iOS failures](docs/SL00_iOS_CI.md) · [Release manifest](docs/Release_Manifest.json) · [Historical operation log](#superseded-operation-log).
 - Pending owner review of exact candidate and integration method, current billing when available, consolidated Implementation v1.1 and GATE 0. Reconcile live refs and team work before any integration. No automatic push, CI or slice start.

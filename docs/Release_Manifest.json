@@ -368,7 +368,18 @@
     },
     "candidate": "PENDING_REVIEW",
     "main": "NO_UPDATE",
-    "implementationV11": "PENDING_CONSOLIDATION"
+    "implementationV11": "PENDING_CONSOLIDATION",
+    "agentStandards": {
+      "revision": 3,
+      "parent": "0fa2828bf38e405148ca60e302d439572031bb26",
+      "parentTree": "1aebc5f2a02c45173107c3488b360336d269ede3",
+      "report": "docs/Agent_Engineering_Standards.md",
+      "routes": "AGENTS.md",
+      "workflow": "CONTRIBUTING.md",
+      "template": ".github/PULL_REQUEST_TEMPLATE.md",
+      "freshSession": "NOT_RUN",
+      "finalIdentity": "External RC7 handoff"
+    }
   },
   "historicalSetup": {
     "commit": "3658735019b82f2b84ea159b6f6cf1ffc4a4c363",
