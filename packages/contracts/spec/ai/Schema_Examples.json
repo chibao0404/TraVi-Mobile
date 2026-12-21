@@ -1,0 +1,86 @@
+[
+  {
+    "id": "gate-room",
+    "schema": "vision_gate",
+    "valid": true,
+    "value": {
+      "category": "ROOM_INTERIOR",
+      "intent": "FIND_SIMILAR_ROOM",
+      "unclear": false,
+      "safetyFlags": []
+    }
+  },
+  {
+    "id": "extract-visible",
+    "schema": "vision_extract",
+    "valid": true,
+    "value": {
+      "observations": [
+        {
+          "attribute": "desk",
+          "state": "VISIBLE",
+          "evidenceRef": "c5380bea-ef54-50f3-9180-3ceee1303349"
+        }
+      ]
+    }
+  },
+  {
+    "id": "final-needs-input",
+    "schema": "text_final",
+    "valid": true,
+    "value": {
+      "status": "NEEDS_INPUT",
+      "summary": "Bạn muốn trả phòng ngày nào?",
+      "evidenceRefs": [],
+      "roomIds": [],
+      "proposedPatch": null,
+      "actions": [],
+      "warnings": []
+    }
+  },
+  {
+    "id": "reject-unknown-attribute",
+    "schema": "vision_extract",
+    "valid": false,
+    "value": {
+      "observations": [
+        {
+          "attribute": "soundproof",
+          "state": "VISIBLE",
+          "evidenceRef": "c5380bea-ef54-50f3-9180-3ceee1303349"
+        }
+      ]
+    }
+  },
+  {
+    "id": "reject-write-action",
+    "schema": "text_final",
+    "valid": false,
+    "value": {
+      "status": "NEEDS_INPUT",
+      "summary": "Bạn muốn trả phòng ngày nào?",
+      "evidenceRefs": [],
+      "roomIds": [],
+      "proposedPatch": null,
+      "actions": [
+        {
+          "type": "CANCEL_BOOKING",
+          "resourceId": "cebf97ee-05b2-5de8-bccf-46048a067f5f"
+        }
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "id": "reject-extra-command",
+    "schema": "vision_gate",
+    "valid": false,
+    "value": {
+      "category": "ROOM_INTERIOR",
+      "intent": "FIND_SIMILAR_ROOM",
+      "unclear": false,
+      "safetyFlags": [],
+      "execute": "sql"
+    }
+  }
+]

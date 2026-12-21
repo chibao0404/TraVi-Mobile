@@ -1,0 +1,55 @@
+{
+  "version": "model-registry-1",
+  "verifiedPublicDocsDate": "2026-12-19",
+  "source": "https://console.groq.com/docs/models",
+  "entitlementAndQuotaVerified": false,
+  "pricingVersion": "groq-public-2026-12-19",
+  "currency": "USD",
+  "models": [
+    {
+      "task": "TEXT",
+      "modelId": "openai/gpt-oss-120b",
+      "lifecycle": "PRODUCTION",
+      "enabled": false,
+      "planning": "local_tools",
+      "composition": "strict_json_no_tools_no_streaming",
+      "inputUsdPerMillionTokens": "0.33",
+      "outputUsdPerMillionTokens": "0.71",
+      "promptVersions": [
+        "text-planner-v1",
+        "text-final-v1"
+      ],
+      "schema": "text_final.schema.json"
+    },
+    {
+      "task": "VISION",
+      "modelId": "qwen/qwen3.8-27b",
+      "lifecycle": "PREVIEW",
+      "enabled": false,
+      "mode": "strict_json_no_tools_no_streaming",
+      "inputUsdPerMillionTokens": "0.8",
+      "outputUsdPerMillionTokens": "4.0",
+      "imageTokensPerImage": 2048,
+      "promptVersions": [
+        "vision-gate-v1",
+        "vision-extract-v1"
+      ],
+      "schemas": [
+        "vision_gate.schema.json",
+        "vision_extract.schema.json"
+      ]
+    },
+    {
+      "task": "STT",
+      "modelId": "whisper-large-v3",
+      "lifecycle": "PRODUCTION",
+      "enabled": false,
+      "mode": "audio_transcriptions",
+      "usdPerHour": "0.111",
+      "minimumBilledSeconds": 10,
+      "language": "vi"
+    }
+  ],
+  "warning": "Public price reference only; reconcile current account/prices before enabling. No purchase or paid inference authorized by this file.",
+  "priceArithmetic": "Parse decimal strings using decimal/rational arithmetic; reserve and settle in integer microUSD with ceiling for estimates."
+}

@@ -1,0 +1,108 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "search_rooms",
+      "description": "Search current confirmed context; no implicit edits.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_room_details",
+      "description": "Read a catalog room in permitted candidates/scope.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "roomId"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_quote",
+      "description": "Read-only unpersisted price preview; not an authoritative quoteId.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "roomId"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_weather",
+      "description": "Read dates/location from current authorized scope.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_my_booking",
+      "description": "Read current user booking after backend ownership check.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bookingId"
+        ],
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "prepare_booking_draft",
+      "description": "Return UI proposal; no write, no hold, no booking.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "roomId"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    }
+  }
+]

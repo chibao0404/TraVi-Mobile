@@ -1,0 +1,308 @@
+[
+  {
+    "id": "create-context",
+    "schema": "ContextCreate",
+    "valid": true,
+    "value": {
+      "criteria": {
+        "sort": "RELEVANCE",
+        "locationId": "139b691a-1e30-5734-83cf-32e30503cf14",
+        "checkIn": "2026-12-20",
+        "checkOut": "2026-12-22",
+        "guests": 2,
+        "budgetTotalVnd": 2000000,
+        "mandatory": [],
+        "preferences": []
+      },
+      "scope": {
+        "stayId": null,
+        "bookingId": null,
+        "roomId": null,
+        "imageId": null,
+        "imageVersion": null
+      }
+    }
+  },
+  {
+    "id": "quote-response",
+    "schema": "QuoteEnvelope",
+    "valid": true,
+    "value": {
+      "requestId": "00000000-0000-4000-8000-000000000001",
+      "data": {
+        "id": "cee5fc72-73ef-5b5d-a947-543a34b10618",
+        "contextId": "455edb93-60f6-5e96-81c4-30d6096e4be0",
+        "contextRevision": 1,
+        "roomId": "eba17cc8-d7f3-5907-9851-51972117b504",
+        "stayId": null,
+        "stayRevision": null,
+        "criteria": {
+          "sort": "RELEVANCE",
+          "locationId": "139b691a-1e30-5734-83cf-32e30503cf14",
+          "checkIn": "2026-12-20",
+          "checkOut": "2026-12-22",
+          "guests": 2,
+          "budgetTotalVnd": 2000000,
+          "mandatory": [],
+          "preferences": []
+        },
+        "price": {
+          "currency": "VND",
+          "nights": [
+            {
+              "date": "2026-12-20",
+              "baseVnd": 900000,
+              "taxVnd": 0,
+              "feeVnd": 0,
+              "totalVnd": 900000,
+              "rateVersion": 1
+            },
+            {
+              "date": "2026-12-21",
+              "baseVnd": 900000,
+              "taxVnd": 0,
+              "feeVnd": 0,
+              "totalVnd": 900000,
+              "rateVersion": 1
+            }
+          ],
+          "totalVnd": 1800000,
+          "includesTaxAndFees": "YES",
+          "pricedAt": "2026-12-16T02:00:00Z"
+        },
+        "policy": {
+          "id": "0fcef5f4-e210-5f7c-9ed8-a052fd0eba83",
+          "version": 1,
+          "summary": "Cho phép hủy trước ngày nhận phòng theo điều kiện demo",
+          "cancelPending": true,
+          "cancelConfirmed": true,
+          "cancelBeforeLocalTime": "00:00"
+        },
+        "issuedAt": "2026-12-16T02:00:00Z",
+        "expiresAt": "2026-12-16T02:05:00Z",
+        "holdsInventory": "NO",
+        "demo": true
+      },
+      "version": 1,
+      "sourceTime": "2026-12-16T02:00:00Z"
+    }
+  },
+  {
+    "id": "booking-request",
+    "schema": "BookingRequest",
+    "valid": true,
+    "value": {
+      "quoteId": "cee5fc72-73ef-5b5d-a947-543a34b10618",
+      "contextRevision": 1,
+      "acceptedPolicyVersion": 1
+    }
+  },
+  {
+    "id": "booking-response",
+    "schema": "BookingEnvelope",
+    "valid": true,
+    "value": {
+      "requestId": "00000000-0000-4000-8000-000000000001",
+      "data": {
+        "id": "cebf97ee-05b2-5de8-bccf-46048a067f5f",
+        "version": 1,
+        "status": "PENDING",
+        "roomId": "eba17cc8-d7f3-5907-9851-51972117b504",
+        "stayId": null,
+        "criteria": {
+          "sort": "RELEVANCE",
+          "locationId": "139b691a-1e30-5734-83cf-32e30503cf14",
+          "checkIn": "2026-12-20",
+          "checkOut": "2026-12-22",
+          "guests": 2,
+          "budgetTotalVnd": 2000000,
+          "mandatory": [],
+          "preferences": []
+        },
+        "price": {
+          "currency": "VND",
+          "nights": [
+            {
+              "date": "2026-12-20",
+              "baseVnd": 900000,
+              "taxVnd": 0,
+              "feeVnd": 0,
+              "totalVnd": 900000,
+              "rateVersion": 1
+            },
+            {
+              "date": "2026-12-21",
+              "baseVnd": 900000,
+              "taxVnd": 0,
+              "feeVnd": 0,
+              "totalVnd": 900000,
+              "rateVersion": 1
+            }
+          ],
+          "totalVnd": 1800000,
+          "includesTaxAndFees": "YES",
+          "pricedAt": "2026-12-16T02:00:00Z"
+        },
+        "policy": {
+          "id": "0fcef5f4-e210-5f7c-9ed8-a052fd0eba83",
+          "version": 1,
+          "summary": "Cho phép hủy trước ngày nhận phòng theo điều kiện demo",
+          "cancelPending": true,
+          "cancelConfirmed": true,
+          "cancelBeforeLocalTime": "00:00"
+        },
+        "createdAt": "2026-12-16T02:00:10Z",
+        "updatedAt": "2026-12-16T02:00:10Z",
+        "pendingExpiresAt": "2026-12-16T02:10:10Z",
+        "cancelAllowed": true,
+        "cancelDeniedReason": null,
+        "watchId": null,
+        "demo": true
+      },
+      "version": 1,
+      "sourceTime": "2026-12-16T02:00:00Z"
+    }
+  },
+  {
+    "id": "image-metadata",
+    "schema": "AnalysisRequestMetadata",
+    "valid": true,
+    "value": {
+      "requestId": "00000000-0000-4000-8000-000000000001",
+      "contextId": "455edb93-60f6-5e96-81c4-30d6096e4be0",
+      "contextRevision": 1,
+      "purpose": "FIND_SIMILAR_ROOM",
+      "question": "Tìm phòng có phong cách tương tự",
+      "roomId": null,
+      "imageId": null,
+      "imageVersion": null
+    }
+  },
+  {
+    "id": "invalid-guests",
+    "schema": "ContextCreate",
+    "valid": false,
+    "value": {
+      "criteria": {
+        "sort": "RELEVANCE",
+        "locationId": "139b691a-1e30-5734-83cf-32e30503cf14",
+        "checkIn": "2026-12-20",
+        "checkOut": "2026-12-22",
+        "guests": 0,
+        "budgetTotalVnd": 2000000,
+        "mandatory": [],
+        "preferences": []
+      },
+      "scope": {
+        "stayId": null,
+        "bookingId": null,
+        "roomId": null,
+        "imageId": null,
+        "imageVersion": null
+      }
+    }
+  },
+  {
+    "id": "unknown-not-booking-status",
+    "schema": "Booking",
+    "valid": false,
+    "value": {
+      "id": "cebf97ee-05b2-5de8-bccf-46048a067f5f",
+      "version": 1,
+      "status": "UNKNOWN",
+      "roomId": "eba17cc8-d7f3-5907-9851-51972117b504",
+      "stayId": null,
+      "criteria": {
+        "sort": "RELEVANCE",
+        "locationId": "139b691a-1e30-5734-83cf-32e30503cf14",
+        "checkIn": "2026-12-20",
+        "checkOut": "2026-12-22",
+        "guests": 2,
+        "budgetTotalVnd": 2000000,
+        "mandatory": [],
+        "preferences": []
+      },
+      "price": {
+        "currency": "VND",
+        "nights": [
+          {
+            "date": "2026-12-20",
+            "baseVnd": 900000,
+            "taxVnd": 0,
+            "feeVnd": 0,
+            "totalVnd": 900000,
+            "rateVersion": 1
+          },
+          {
+            "date": "2026-12-21",
+            "baseVnd": 900000,
+            "taxVnd": 0,
+            "feeVnd": 0,
+            "totalVnd": 900000,
+            "rateVersion": 1
+          }
+        ],
+        "totalVnd": 1800000,
+        "includesTaxAndFees": "YES",
+        "pricedAt": "2026-12-16T02:00:00Z"
+      },
+      "policy": {
+        "id": "0fcef5f4-e210-5f7c-9ed8-a052fd0eba83",
+        "version": 1,
+        "summary": "Cho phép hủy trước ngày nhận phòng theo điều kiện demo",
+        "cancelPending": true,
+        "cancelConfirmed": true,
+        "cancelBeforeLocalTime": "00:00"
+      },
+      "createdAt": "2026-12-16T02:00:10Z",
+      "updatedAt": "2026-12-16T02:00:10Z",
+      "pendingExpiresAt": "2026-12-16T02:10:10Z",
+      "cancelAllowed": true,
+      "cancelDeniedReason": null,
+      "watchId": null,
+      "demo": true
+    }
+  },
+  {
+    "id": "client-cannot-set-price",
+    "schema": "BookingRequest",
+    "valid": false,
+    "value": {
+      "quoteId": "cee5fc72-73ef-5b5d-a947-543a34b10618",
+      "contextRevision": 1,
+      "acceptedPolicyVersion": 1,
+      "totalVnd": 1
+    }
+  },
+  {
+    "id": "invalid-date-format",
+    "schema": "Criteria",
+    "valid": false,
+    "value": {
+      "sort": "RELEVANCE",
+      "locationId": "139b691a-1e30-5734-83cf-32e30503cf14",
+      "checkIn": "not-a-date",
+      "checkOut": "2026-12-22",
+      "guests": 2,
+      "budgetTotalVnd": 2000000,
+      "mandatory": [],
+      "preferences": []
+    }
+  },
+  {
+    "id": "no-image-url-input",
+    "schema": "AnalysisRequestMetadata",
+    "valid": false,
+    "value": {
+      "requestId": "00000000-0000-4000-8000-000000000001",
+      "contextId": "455edb93-60f6-5e96-81c4-30d6096e4be0",
+      "contextRevision": 1,
+      "purpose": "FIND_SIMILAR_ROOM",
+      "question": "Tìm phòng có phong cách tương tự",
+      "roomId": null,
+      "imageId": null,
+      "imageVersion": null,
+      "url": "http://untrusted.example"
+    }
+  }
+]

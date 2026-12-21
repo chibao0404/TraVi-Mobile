@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "IE307 Compatibility",
+    "slug": "ie307-compatibility",
+    "scheme": "ie307",
+    "version": "0.0.1",
+    "android": {
+      "package": "com.travi.ie307",
+      "googleServicesFile": "./google-services.json"
+    },
+    "ios": {
+      "bundleIdentifier": "com.travi.ie307",
+      "googleServicesFile": "./GoogleService-Info.plist"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-dev-client",
+      "@react-native-firebase/app",
+      "expo-audio",
+      "expo-image-picker",
+      "expo-notifications",
+      "expo-secure-store",
+      "@react-native-firebase/auth",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static"
+          }
+        }
+      ]
+    ]
+  }
+}

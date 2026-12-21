@@ -1,0 +1,362 @@
+[
+  {
+    "operationId": "getMe",
+    "method": "GET",
+    "path": "/api/v1/me",
+    "access": "session",
+    "request": "",
+    "response": "User",
+    "idempotency": false
+  },
+  {
+    "operationId": "listLocations",
+    "method": "GET",
+    "path": "/api/v1/locations",
+    "access": "public",
+    "request": "",
+    "response": "LocationPage",
+    "idempotency": false
+  },
+  {
+    "operationId": "getHotel",
+    "method": "GET",
+    "path": "/api/v1/hotels/{id}",
+    "access": "public",
+    "request": "",
+    "response": "Hotel",
+    "idempotency": false
+  },
+  {
+    "operationId": "getRoom",
+    "method": "GET",
+    "path": "/api/v1/rooms/{id}",
+    "access": "public",
+    "request": "",
+    "response": "Room",
+    "idempotency": false
+  },
+  {
+    "operationId": "searchRooms",
+    "method": "GET",
+    "path": "/api/v1/rooms",
+    "access": "public",
+    "request": "",
+    "response": "SearchResult",
+    "idempotency": false
+  },
+  {
+    "operationId": "createContext",
+    "method": "POST",
+    "path": "/api/v1/contexts",
+    "access": "session",
+    "request": "ContextCreate",
+    "response": "Context",
+    "idempotency": false
+  },
+  {
+    "operationId": "getContext",
+    "method": "GET",
+    "path": "/api/v1/contexts/{id}",
+    "access": "session",
+    "request": "",
+    "response": "Context",
+    "idempotency": false
+  },
+  {
+    "operationId": "updateContext",
+    "method": "PATCH",
+    "path": "/api/v1/contexts/{id}",
+    "access": "session",
+    "request": "ContextUpdate",
+    "response": "Context",
+    "idempotency": false
+  },
+  {
+    "operationId": "searchContext",
+    "method": "POST",
+    "path": "/api/v1/contexts/{id}/search",
+    "access": "session",
+    "request": "ContextSearchRequest",
+    "response": "SearchResult",
+    "idempotency": false
+  },
+  {
+    "operationId": "createStay",
+    "method": "POST",
+    "path": "/api/v1/stays",
+    "access": "registered",
+    "request": "StayWrite",
+    "response": "Stay",
+    "idempotency": true
+  },
+  {
+    "operationId": "listStays",
+    "method": "GET",
+    "path": "/api/v1/stays",
+    "access": "registered",
+    "request": "",
+    "response": "StayPage",
+    "idempotency": false
+  },
+  {
+    "operationId": "getStay",
+    "method": "GET",
+    "path": "/api/v1/stays/{id}",
+    "access": "registered",
+    "request": "",
+    "response": "Stay",
+    "idempotency": false
+  },
+  {
+    "operationId": "updateStay",
+    "method": "PATCH",
+    "path": "/api/v1/stays/{id}",
+    "access": "registered",
+    "request": "StayUpdate",
+    "response": "Stay",
+    "idempotency": false
+  },
+  {
+    "operationId": "deleteStay",
+    "method": "DELETE",
+    "path": "/api/v1/stays/{id}",
+    "access": "registered",
+    "request": "DeleteStayRequest",
+    "response": "Ack",
+    "idempotency": true
+  },
+  {
+    "operationId": "createQuote",
+    "method": "POST",
+    "path": "/api/v1/quotes",
+    "access": "registered",
+    "request": "QuoteRequest",
+    "response": "Quote",
+    "idempotency": true
+  },
+  {
+    "operationId": "getQuote",
+    "method": "GET",
+    "path": "/api/v1/quotes/{id}",
+    "access": "registered",
+    "request": "",
+    "response": "Quote",
+    "idempotency": false
+  },
+  {
+    "operationId": "createBooking",
+    "method": "POST",
+    "path": "/api/v1/bookings",
+    "access": "registered",
+    "request": "BookingRequest",
+    "response": "Booking",
+    "idempotency": true
+  },
+  {
+    "operationId": "getBookingRequest",
+    "method": "GET",
+    "path": "/api/v1/booking-requests/{key}",
+    "access": "registered",
+    "request": "",
+    "response": "RequestOutcome",
+    "idempotency": false
+  },
+  {
+    "operationId": "listBookings",
+    "method": "GET",
+    "path": "/api/v1/bookings",
+    "access": "registered",
+    "request": "",
+    "response": "BookingPage",
+    "idempotency": false
+  },
+  {
+    "operationId": "getBooking",
+    "method": "GET",
+    "path": "/api/v1/bookings/{id}",
+    "access": "registered",
+    "request": "",
+    "response": "Booking",
+    "idempotency": false
+  },
+  {
+    "operationId": "cancelBooking",
+    "method": "POST",
+    "path": "/api/v1/bookings/{id}/cancel",
+    "access": "registered",
+    "request": "CancelRequest",
+    "response": "Booking",
+    "idempotency": true
+  },
+  {
+    "operationId": "getWeather",
+    "method": "GET",
+    "path": "/api/v1/weather",
+    "access": "public",
+    "request": "",
+    "response": "Forecast",
+    "idempotency": false
+  },
+  {
+    "operationId": "getWatch",
+    "method": "GET",
+    "path": "/api/v1/watches/{id}",
+    "access": "registered",
+    "request": "",
+    "response": "Watch",
+    "idempotency": false
+  },
+  {
+    "operationId": "putWatch",
+    "method": "PUT",
+    "path": "/api/v1/watches/{id}",
+    "access": "registered",
+    "request": "WatchWrite",
+    "response": "Watch",
+    "idempotency": false
+  },
+  {
+    "operationId": "createTurn",
+    "method": "POST",
+    "path": "/api/v1/assistant/turns",
+    "access": "session",
+    "request": "TurnRequest",
+    "response": "Turn",
+    "idempotency": false
+  },
+  {
+    "operationId": "getTurn",
+    "method": "GET",
+    "path": "/api/v1/assistant/turns/{id}",
+    "access": "session",
+    "request": "",
+    "response": "Turn",
+    "idempotency": false
+  },
+  {
+    "operationId": "cancelTurn",
+    "method": "DELETE",
+    "path": "/api/v1/assistant/turns/{id}",
+    "access": "session",
+    "request": "",
+    "response": "Ack",
+    "idempotency": false
+  },
+  {
+    "operationId": "transcribeAudio",
+    "method": "POST",
+    "path": "/api/v1/media/transcriptions",
+    "access": "session",
+    "request": "TranscriptionRequest",
+    "response": "Transcription",
+    "idempotency": false
+  },
+  {
+    "operationId": "analyzeImage",
+    "method": "POST",
+    "path": "/api/v1/media/analyze",
+    "access": "session",
+    "request": "AnalysisRequest",
+    "response": "Analysis",
+    "idempotency": false
+  },
+  {
+    "operationId": "getAnalysis",
+    "method": "GET",
+    "path": "/api/v1/media/analyses/{id}",
+    "access": "session",
+    "request": "",
+    "response": "Analysis",
+    "idempotency": false
+  },
+  {
+    "operationId": "cancelAnalysis",
+    "method": "DELETE",
+    "path": "/api/v1/media/analyses/{id}",
+    "access": "session",
+    "request": "",
+    "response": "Ack",
+    "idempotency": false
+  },
+  {
+    "operationId": "getTranscription",
+    "method": "GET",
+    "path": "/api/v1/media/transcriptions/{id}",
+    "access": "session",
+    "request": "",
+    "response": "Transcription",
+    "idempotency": false
+  },
+  {
+    "operationId": "cancelTranscription",
+    "method": "DELETE",
+    "path": "/api/v1/media/transcriptions/{id}",
+    "access": "session",
+    "request": "",
+    "response": "Ack",
+    "idempotency": false
+  },
+  {
+    "operationId": "listContextTurns",
+    "method": "GET",
+    "path": "/api/v1/contexts/{id}/turns",
+    "access": "session",
+    "request": "",
+    "response": "TurnPage",
+    "idempotency": false
+  },
+  {
+    "operationId": "deleteHistory",
+    "method": "DELETE",
+    "path": "/api/v1/contexts/{id}/history",
+    "access": "session",
+    "request": "DeleteStayRequest",
+    "response": "Ack",
+    "idempotency": false
+  },
+  {
+    "operationId": "listNotifications",
+    "method": "GET",
+    "path": "/api/v1/notifications",
+    "access": "registered",
+    "request": "",
+    "response": "NotificationPage",
+    "idempotency": false
+  },
+  {
+    "operationId": "getNotification",
+    "method": "GET",
+    "path": "/api/v1/notifications/{id}",
+    "access": "registered",
+    "request": "",
+    "response": "Notification",
+    "idempotency": false
+  },
+  {
+    "operationId": "markNotificationRead",
+    "method": "POST",
+    "path": "/api/v1/notifications/{id}/read",
+    "access": "registered",
+    "request": "",
+    "response": "Notification",
+    "idempotency": false
+  },
+  {
+    "operationId": "bindDevice",
+    "method": "PUT",
+    "path": "/api/v1/devices/{id}",
+    "access": "registered",
+    "request": "DeviceWrite",
+    "response": "DeviceBinding",
+    "idempotency": false
+  },
+  {
+    "operationId": "detachDevice",
+    "method": "DELETE",
+    "path": "/api/v1/devices/{id}",
+    "access": "detach",
+    "request": "DetachRequest",
+    "response": "Ack",
+    "idempotency": false
+  }
+]

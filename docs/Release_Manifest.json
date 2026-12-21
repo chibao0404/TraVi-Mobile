@@ -1,0 +1,63 @@
+{
+  "status": "SL00_REVIEW_PENDING_WITH_BLOCKERS",
+  "baseline": "IE307 Implementation v1.0",
+  "phase3FigmaVersion": "2434218251336150015",
+  "commit": "3658735019b82f2b84ea159b6f6cf1ffc4a4c363",
+  "androidBuild": {
+    "status": "BUILD_SUCCESSFUL",
+    "profile": "fixture-development",
+    "abi": "x86_64",
+    "androidTargetSdk": 36,
+    "apk": "C:/Users/ACER/i07/apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk",
+    "bytes": 96798031,
+    "sha256": "b42b501f51e2e779fd9d4f675bbd3e3147045c257ad520eb692b98b7771eddcf",
+    "runtimeStatus": "DEV_LAUNCHER_INSTALLED_AND_OPENED",
+    "apkSignature": "v2 verified",
+    "evidence": "docs/evidence/sl00-android-dev-launcher.png"
+  },
+  "iosBuild": null,
+  "versions": {
+    "node": "24.18.0",
+    "pnpm": "11.25.0",
+    "expo": "57.0.34",
+    "reactNative": "0.86.3",
+    "reactNativeFirebase": "24.1.1",
+    "nestjs": "11.2.14",
+    "prisma": "7.10.1",
+    "postgres": "18.3",
+    "pgBoss": "12.43.0",
+    "groqSdk": "1.6.0",
+    "sharp": "0.34.5"
+  },
+  "imageDigests": {
+    "postgres": "sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db"
+  },
+  "promptVersions": {},
+  "schemaVersion": "1.0.0",
+  "ruleVersion": "rain-v1",
+  "profileVersion": "impl-profile-1",
+  "deviceMatrix": [
+    {
+      "platform": "Android",
+      "model": "sdk_gphone64_x86_64",
+      "apiLevel": 36,
+      "result": "Native launcher installed and focused. App JavaScript probes not run."
+    }
+  ],
+  "testReport": "docs/SL00_Compatibility.md",
+  "aiEvaluationReport": null,
+  "restoreEvidence": null,
+  "knownLimitations": [
+    "iOS build requires macOS/Xcode.",
+    "Live provider entitlement, quota and Data Controls are pending.",
+    "Product slices are held for SL00 owner review.",
+    "Metro local dev server start was rejected by automatic approval review. Native Firebase, picker, microphone, local notification and TTS probes were not run."
+  ],
+  "iosPreparation": {
+    "expoConfigIntrospection": "PASSED",
+    "fixturePlistValidation": "PASSED",
+    "javascriptBundle": "PASSED",
+    "nativeDevelopmentBuild": "NOT_RUN",
+    "javascriptBundleSha256": "bbf7060d872220afe4ecc0a2213068cef6fcd4669801042f334cfc67c2a4f542"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "maxStayNights": 366,
+  "version": "impl-profile-1",
+  "status": "INITIAL_NOT_BENCHMARKED",
+  "currency": "VND",
+  "quoteTtlSeconds": 300,
+  "resultSetTtlSeconds": 300,
+  "pendingBookingTtlSeconds": 600,
+  "pollBookingSeconds": 10,
+  "pollTurnSeconds": 2,
+  "mediaTtlSeconds": 3600,
+  "conversationRetentionDays": 7,
+  "usageRetentionDays": 30,
+  "weatherCacheSeconds": 3600,
+  "weatherAlertMaxAgeSeconds": 10800,
+  "watchIntervalSeconds": 3600,
+  "watchLookaheadDays": 7,
+  "watchCooldownSeconds": 43200,
+  "weatherRule": {
+    "version": "rain-v1",
+    "rainProbabilityGtePct": 70,
+    "thunderstormCodes": [
+      95,
+      96,
+      99
+    ],
+    "meaningfulEscalation": "RAIN_TO_THUNDERSTORM",
+    "renotifyRequiresCooldown": true
+  },
+  "ai": {
+    "textModel": "openai/gpt-oss-120b",
+    "visionModel": "qwen/qwen3.8-27b",
+    "sttModel": "whisper-large-v3",
+    "visionLifecycle": "PREVIEW",
+    "modelCallTimeoutSeconds": 15,
+    "textTurnDeadlineSeconds": 35,
+    "mediaDeadlineSeconds": 60,
+    "maxTextChars": 2000,
+    "maxTextCalls": 3,
+    "maxToolReads": 2,
+    "maxVisionCalls": 2,
+    "maxVisionComposeCalls": 1,
+    "gptMaxInputPerCall": 4096,
+    "gptMaxInputPerTurn": 10000,
+    "gptPlannerMaxCompletion": 768,
+    "gptFinalMaxCompletion": 1024,
+    "gptMaxCompletionPerTurn": 2560,
+    "qwenGateMaxCompletion": 256,
+    "qwenExtractMaxCompletion": 768,
+    "qwenTextMaxInput": 1000,
+    "projectInferenceConcurrency": 2,
+    "sessionConcurrency": 1,
+    "textPerMinute": 5,
+    "imagesPerMinute": 2,
+    "turnsPerDay": 30,
+    "retriesMax": 1,
+    "breakerConsecutiveFailures": 5,
+    "breakerOpenSeconds": 60,
+    "dailySoftCapUsd": 1,
+    "monthlyHardCapUsd": 5,
+    "paidInferenceAuthorized": false
+  },
+  "media": {
+    "imageMaxBytes": 5242880,
+    "imageMaxPixels": 20000000,
+    "imageNormalizedMaxBytes": 2097152,
+    "imageMaxLongEdge": 1536,
+    "audioMaxBytes": 10485760,
+    "audioMaxSeconds": 30,
+    "imageMime": [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ],
+    "audioContainers": [
+      "m4a",
+      "mp4",
+      "wav"
+    ]
+  },
+  "flags": {
+    "aiText": false,
+    "aiVision": false,
+    "aiStt": false,
+    "pushDelivery": false,
+    "weatherLive": false,
+    "demoFixtures": true
+  }
+}
