@@ -278,3 +278,6 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 ### B05 · Owner duyệt tạo nhánh mặc định
 
 - Anh đã phê duyệt riêng khởi tạo main từ source B05 đã audit và một lượt dispatch thủ công. Repo Private, chưa có nhánh hoặc run trước thao tác. Bỏ trigger push tag khỏi workflow trên main; giữ tag bootstrap lịch sử. Linux bắt buộc đi trước và macOS chỉ chạy sau Linux PASS. Giữ timeout 20/60 và allowance đã xác nhận, không đổi billing hoặc quyền.
+- Đã khởi tạo remote main tại 89daebd, workflow ID 462146883 active, 0 run trước dispatch. Reserve lượt manual Linux 1/2, macOS có điều kiện tối đa 1/2, UTC 2026-12-21T06:53:12.1965710Z.
+
+- Dispatch thủ công được GitHub nhận thành run 50746556399 trên main tại 89daebd. [Run](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50746556399). Chưa dispatch thêm. Linux phải đạt trước macOS.
