@@ -1,4 +1,5 @@
 import "reflect-metadata";
+import { IdentityController, identityProviders } from "./identity.js";
 import { Controller, Get, Module, ServiceUnavailableException } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { PrismaClient } from "@prisma/client";
@@ -39,7 +40,7 @@ class AppModule {}
 export async function createApp(database: PrismaClient) {
   return NestFactory.create({
     module: AppModule,
-    controllers: [HealthController],
-    providers: [{ provide: PrismaClient, useValue: database }],
+    controllers: [HealthController, IdentityController],
+    providers: [...identityProviders, { provide: PrismaClient, useValue: database }],
   }, { logger: false });
 }

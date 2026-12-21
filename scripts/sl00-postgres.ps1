@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$PostgresBin = 'C:/Program Files/PostgreSQL/18/bin')
+param([switch]$Identity,[string]$PostgresBin = 'C:/Program Files/PostgreSQL/18/bin')
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
@@ -50,6 +50,7 @@ try {
   Invoke-Native 'pnpm' @('build')
   Invoke-Native 'node' @('apps/worker/dist/main.js','--check')
   Invoke-Native 'node' @('--test','apps/api/sl00.database.test.mjs','apps/api/sl00.http.test.mjs')
+  if ($Identity) { Invoke-Native 'node' @('--test','apps/api/sl01.test.mjs') }
 } finally {
   if ($pgProcess -and -not $pgProcess.HasExited) { & "$PostgresBin/pg_ctl.exe" -D $dataDir -m fast -w stop }
   $env:DATABASE_URL = $existingUrl
