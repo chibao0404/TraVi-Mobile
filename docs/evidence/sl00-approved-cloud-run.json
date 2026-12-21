@@ -1,0 +1,172 @@
+{
+  "baseline": "eba0b12",
+  "runner": "5cc352f0d73bba735b3f9cf2926ddca827a63a1f",
+  "scope": "approved Cloud after offline hardening",
+  "lock": "sl00-approved-cloud-lock.json",
+  "plan": "../SL00_Groq_Test_Plan.md#cloud-sau-offline-hardening--chờ-duyệt",
+  "maxRequests": 5,
+  "cloudRequests": 3,
+  "retries": 0,
+  "gptRequests": 0,
+  "metadataAuthRequests": 0,
+  "dispatches": [
+    {
+      "at": "2026-12-19T12:56:56.257Z",
+      "id": "HC-GATE-ROOM",
+      "event": "DISPATCH",
+      "requestOrdinal": 1
+    },
+    {
+      "at": "2026-12-19T12:57:27.264Z",
+      "id": "HC-EXTRACT-BOUND",
+      "event": "DISPATCH",
+      "requestOrdinal": 2
+    },
+    {
+      "at": "2026-12-19T12:57:58.306Z",
+      "id": "HC-GATE-OOS",
+      "event": "DISPATCH",
+      "requestOrdinal": 3
+    }
+  ],
+  "cases": [
+    {
+      "at": "2026-12-19T12:57:33.273Z",
+      "id": "HC-GATE-ROOM",
+      "transport": "PASS",
+      "http": 200,
+      "latencyMs": 905,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "84",
+        "x-ratelimit-reset-requests": "3h50m24s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5603",
+        "x-ratelimit-reset-tokens": "17.972s"
+      },
+      "usage": {
+        "prompt_tokens": 860,
+        "completion_tokens": 33,
+        "total_tokens": 893
+      },
+      "status": "PASS",
+      "schema": "PASS",
+      "gate": {
+        "category": "ROOM_INTERIOR",
+        "intent": "FIND_SIMILAR_ROOM",
+        "safetyFlags": [],
+        "unclear": false
+      },
+      "quality": "PASS",
+      "route": "EXTRACT"
+    },
+    {
+      "at": "2026-12-19T12:57:33.272Z",
+      "id": "HC-EXTRACT-BOUND",
+      "transport": "PASS",
+      "http": 200,
+      "latencyMs": 981,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "83",
+        "x-ratelimit-reset-requests": "4h4m48s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5823",
+        "x-ratelimit-reset-tokens": "16.322s"
+      },
+      "usage": {
+        "prompt_tokens": 863,
+        "completion_tokens": 47,
+        "total_tokens": 910
+      },
+      "status": "PASS",
+      "schema": "PASS",
+      "backendProjection": "PUBLISHED",
+      "visibleLandmarks": [
+        "large_window",
+        "wood_material",
+        "minimalist_style"
+      ],
+      "candidateObservations": [
+        {
+          "attribute": "large_window",
+          "state": "VISIBLE"
+        },
+        {
+          "attribute": "wood_material",
+          "state": "VISIBLE"
+        },
+        {
+          "attribute": "minimalist_style",
+          "state": "VISIBLE"
+        }
+      ],
+      "canonicalProjection": {
+        "observations": [
+          {
+            "attribute": "large_window",
+            "state": "VISIBLE",
+            "evidenceRef": "backend:REF-01:1"
+          },
+          {
+            "attribute": "wood_material",
+            "state": "VISIBLE",
+            "evidenceRef": "backend:REF-01:1"
+          },
+          {
+            "attribute": "minimalist_style",
+            "state": "VISIBLE",
+            "evidenceRef": "backend:REF-01:1"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-19T12:58:02.313Z",
+      "id": "HC-GATE-OOS",
+      "transport": "PASS",
+      "http": 200,
+      "latencyMs": 1002,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "82",
+        "x-ratelimit-reset-requests": "4h19m12s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5603",
+        "x-ratelimit-reset-tokens": "17.972s"
+      },
+      "usage": {
+        "prompt_tokens": 860,
+        "completion_tokens": 29,
+        "total_tokens": 889
+      },
+      "status": "PASS",
+      "schema": "PASS",
+      "gate": {
+        "category": "OUT_OF_DOMAIN",
+        "intent": "UNSUPPORTED",
+        "safetyFlags": [],
+        "unclear": false
+      },
+      "quality": "PASS",
+      "route": "ASK_OR_TEXT"
+    },
+    {
+      "at": "2026-12-19T13:01:02.456Z",
+      "id": "HC-STT-DATE1",
+      "status": "NOT_RUN",
+      "reason": "HC_NO_LIVE_LOCAL_REVIEW"
+    },
+    {
+      "at": "2026-12-19T13:01:02.456Z",
+      "id": "HC-STT-DATE2",
+      "status": "NOT_RUN",
+      "reason": "HC_NO_LIVE_LOCAL_REVIEW"
+    }
+  ],
+  "notInScope": [
+    "catalog candidate",
+    "human-06.wav"
+  ],
+  "stopReason": null
+}

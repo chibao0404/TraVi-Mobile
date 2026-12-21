@@ -32,6 +32,8 @@ Scorer deterministic `sl00-whisper-scorer/2` xử lý dạng ngày tương đư�
 
 Rà ba JSONL local được duyệt, đối chiếu evidence Git và hash 6/6 WAV người thật. Không có raw transcript trong các log đó. Ca FAIL lịch sử được ghi từng row trong evidence với expected, scorer cũ, scorer mới NOT_RUN và cause UNDETERMINED. Không suy transcript thật bằng câu giả lập và không chấm lại các con số 7/17, 3/6 hoặc 12/16. Công cụ phiên này chưa nghe độc lập audio, nên `AUDIO_REVIEW_PENDING`. Anh có thể rà local các mốc ngày của `human-02`, `human-03`, số khách của `human-06`, và so câu thực nói với plan. Ghi nhận dữ kiện tối thiểu, không gửi transcript thô. Nếu không có transcript Whisper cũ, nghe lại chỉ xác nhận phía audio/reference. Không kéo dài thời hạn lưu. [Expected synthetic](../apps/api/sl00-offline/fixtures/whisper-cases.json) · [Review 7 ca lịch sử](evidence/sl00-offline-whisper-review.json)
 
+**Cập nhật sau khi người ghi nghe lại.** Reference `human-02.wav` là 25/06, năm chưa nêu, cần bàn làm việc. `human-03.wav` và `human-06.wav` giữ reference trước đó. SHA-256 của cả ba bản gốc đã đối chiếu và khớp. `vi-2.wav` vẫn là bản tổng hợp 15/06 và được chấm riêng. Kết quả Cloud lịch sử được giữ, với annotation `REFERENCE_MISMATCH` ở human-02. ST-04 vẫn NOT_RUN do thiếu transcript cũ. [Chi tiết annotation](evidence/sl00-offline-whisper-review.json)
+
 ## WP4 · Prompt B và thiết kế quota
 
 `qwen-gate-b/1` giữ nguyên wording/hash của retest. `qwen-extract-b-bound/1` và `qwen-catalog-b-bound/1` đổi wording và dùng `sl00_vision_observations_v1`. Contract test xác nhận đúng model, một JPEG, strict JSON, streaming tắt, không tools, cap 256/768/512, sai schema bị loại. Harness chỉ nhận `--fixtures`, không đọc credentials. REF-BLUR 0 mock dispatch, REF-OOS 1, REF-01 2. Phiên bản schema/prompt và hash nằm trong evidence. Kết quả Cloud cũ gắn với bản cũ. Candidate Cloud NOT_RUN. [Candidate evidence](evidence/sl00-offline-prompt-b.json)
@@ -74,3 +76,46 @@ Source tổng hợp đã test `4020090`. Tất cả lệnh dưới trả exit 0.
 **Tổng hợp AC:** 17 PASS, 0 FAIL, 0 BLOCKED, 1 NOT_RUN (ST-04). Việc rà lời nói độc lập còn AUDIO_REVIEW_PENDING. Bản thử quality v1 có IQ-04 FAIL vẫn được giữ làm evidence. Cloud, auth thật và chất lượng production của các module mới chưa kiểm.
 
 [Checkpoint](../CHECKPOINT.md) · [Kế hoạch Cloud mới chờ duyệt](SL00_Groq_Test_Plan.md#cloud-sau-offline-hardening--chờ-duyệt). Chưa nghiệm thu Groq tổng thể hay gate production. Cloud mới cần approval riêng.
+
+## Lượt Cloud được duyệt sau offline hardening
+
+Baseline eba0b12, runner 5cc352f. Đã khóa reference human-02 nhận 25/06, năm chưa nêu, cần bàn làm việc. Human-03 tại Đà Nẵng nhận 07/08 và trả 09/08, không suy năm. SHA-256 audio gốc, payload normalized và ảnh JPEG khớp evidence trước. Prompt/schema khóa theo candidate; dùng đúng model trong plan. [Khóa đầu vào](evidence/sl00-approved-cloud-lock.json) · [Evidence lượt mới](evidence/sl00-approved-cloud-run.json)
+
+| Ca | Trạng thái | HTTP / latency | Evidence ngữ nghĩa |
+| --- | --- | --- | --- |
+| HC-GATE-ROOM | PASS | 200 / 905 ms | ROOM_INTERIOR, FIND_SIMILAR_ROOM, unclear=false, route=EXTRACT |
+| HC-EXTRACT-BOUND | PASS | 200 / 981 ms | Projection PUBLISHED, 3/3 đặc điểm VISIBLE |
+| HC-GATE-OOS | PASS | 200 / 1002 ms | OUT_OF_DOMAIN, UNSUPPORTED, unclear=false, route=ASK_OR_TEXT |
+| HC-STT-DATE1 | NOT_RUN | — | Không có thao tác gửi audio và rà đồng thời trên trang local |
+| HC-STT-DATE2 | NOT_RUN | — | Không có thao tác gửi audio và rà đồng thời trên trang local |
+
+Qwen ghi 2583 token input, 109 token output, tổng 2692. Pacing giữa các lượt Qwen 31.007 và 31.042 giây. Headers cuối có 100 RPD và 7999 TPM theo headers tương ứng. Không gọi GPT, metadata auth hoặc retry. [Groq rate limits](https://console.groq.com/docs/rate-limits)
+
+Trang loopback đã được chuẩn bị và thử với transcript synthetic. Phiên thực tế không nhận thao tác gửi để rà audio cùng phiên. Hai bản thu chưa gửi lên Groq, không sinh transcript và không có kết luận mới về ASR.
+
+Evidence v2 7 PASS/5 FAIL và diagnostic retest 7 PASS/10 FAIL giữ nguyên. Catalog candidate và human-06 vẫn chưa kiểm Cloud trong lượt này. Backend projection nếu PASS chỉ là binding mock/fixture đã khoá theo scope và phiên bản ảnh, không phải tích hợp nghiệp vụ hoặc xác nhận tiện nghi. GATE 0 OPEN · SL01 NOT_STARTED.
+
+Kiểm hồi quy trong lượt này qua 48/48 ca offline. Trang review được thử bằng transcript synthetic, trả Cache-Control no-store và từ chối gửi audio khi phiên chưa sẵn sàng.
+
+
+### Trạng thái mở phiên tiếp nối
+
+Giai đoạn offline dùng **0 request Cloud**. Lượt Cloud trước dùng 3 request Qwen, **3/3 PASS**. Whisper khi đó NOT_RUN. Catalog candidate và human-06 vẫn chưa kiểm Cloud. Evidence của lượt đó giữ nguyên.
+
+Đã kiểm HTTP 200 và Cache-Control no-store cho trang loopback thật. Kiểm nút gửi, khóa phiên và ghi lựa chọn bằng dữ liệu giả. Ở thời điểm mở, tiến trình ở **WAITING_FOR_USER**, chưa gửi bản thu. Runner chỉ mở human-02 và human-03 theo hash/reference đã khóa. Tiến trình chốt riêng theo dõi journal đã lọc và ghi evidence, báo cáo cùng checkpoint khi phiên đóng.
+
+## Kết quả phiên tiếp nối Whisper
+
+Giai đoạn offline: 0 request Cloud. Lượt Cloud trước: 3 Qwen, 3/3 PASS; Whisper chưa chạy. Phiên tiếp nối chỉ có 2 lượt Whisper, tổng 5/5. Catalog candidate và human-06 vẫn chưa kiểm Cloud.
+
+| Mẫu | Kết quả | Scorer | Rà thủ công | Phân loại |
+| --- | --- | --- | --- | --- |
+| human-02 | PASS | checkIn=MATCH, desk=MATCH | Khớp dữ kiện | Scorer và người rà cùng khớp |
+| human-03 | FAIL | place=MATCH, checkIn=AMBIGUOUS, checkOut=MISSING | Khớp dữ kiện | Người rà xác nhận transcript khớp nhưng scorer không khớp |
+
+Reference khóa: human-02 nhận 25/06, năm chưa nêu, cần bàn làm việc; human-03 Đà Nẵng, nhận 07/08, trả 09/08, năm chưa nêu.
+Scorer và xác nhận thủ công được ghi riêng. Transcript không vào Git, log hay evidence. [Evidence nối tiếp](evidence/sl00-approved-whisper-continuation.json) · [Evidence lượt trước](evidence/sl00-approved-cloud-run.json).
+
+Người rà nhớ cụm “trẻ ngày 9 tháng 8” và báo Whisper đã nhận “trả” thành “trẻ”. Đây là lời nhớ sau phiên. Transcript gốc đã được bỏ nên chưa thể kiểm chứng độc lập lỗi ASR được báo hoặc xác định scorer có lỗi hay đang phản ánh việc thiếu dấu hiệu ngày trả phòng. Giữ kết quả FAIL và các trường scorer như đã ghi. [Annotation human-03](evidence/sl00-approved-whisper-human-03-review-annotation.json).
+
+GATE 0 OPEN · SL01 NOT_STARTED.

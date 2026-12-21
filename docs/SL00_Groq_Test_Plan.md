@@ -43,11 +43,13 @@ Bổ sung cho review sau commit `90e1428`. Lượt v2 giữ nguyên **7 PASS / 5
 | Tệp WAV | Anh đọc | Ground truth để chấm |
 | --- | --- | --- |
 | `human-01.wav` | Tôi muốn tìm phòng ở Đà Lạt cho hai khách. | Đà Lạt, 2 khách. Cặp với `vi-1.wav`. |
-| `human-02.wav` | Nhận phòng ngày mười lăm tháng sáu. Tôi cần phòng có bàn làm việc. | Nhận phòng 15/06, năm chưa nêu, cần bàn làm việc. Cặp với `vi-2.wav`. |
-| `human-03.wav` | Tôi muốn ở Đà Nẵng, nhận phòng ngày bảy tháng tám và trả phòng ngày chín tháng tám. | Đà Nẵng, nhận 07/08, trả 09/08, cả hai chưa nêu năm. |
+| `human-02.wav` | Nhận phòng ngày 25 tháng 6. Tôi cần phòng có bàn làm việc. | Nhận phòng 25/06, năm chưa nêu, cần bàn làm việc. Người ghi xác nhận sau khi nghe lại. |
+| `human-03.wav` | Tôi muốn ở Đà Nẵng, nhận phòng ngày bảy tháng tám và trả phòng ngày chín tháng tám. | Đà Nẵng, nhận 07/08, trả 09/08, cả hai chưa nêu năm. Người ghi xác nhận sau khi nghe lại. |
 | `human-04.wav` | Tìm phòng ở Huế cho mười một khách, ưu tiên có cửa sổ lớn. | Huế, 11 khách, ưu tiên cửa sổ lớn. |
 | `human-05.wav` | Tôi nhận phòng ngày hai mươi mốt tháng mười hai năm hai nghìn không trăm hai mươi bảy ở Hội An. | Hội An, nhận 21/12/2027. |
-| `human-06.wav` | Tôi cần phòng cho ba khách ở Cần Thơ. Có giường đôi thì tốt, tôi không cần bàn làm việc. | Cần Thơ, 3 khách, ưu tiên giường đôi, không cần bàn làm việc. |
+| `human-06.wav` | Tôi cần phòng cho ba khách ở Cần Thơ. Có giường đôi thì tốt, tôi không cần bàn làm việc. | Cần Thơ, 3 khách, ưu tiên giường đôi, không cần bàn làm việc. Người ghi xác nhận sau khi nghe lại. |
+
+**Đính chính reference.** Bản tổng hợp `vi-2.wav` vẫn nhận phòng 15/06, năm chưa nêu, cần bàn làm việc. `human-02.wav` có câu khác nên bỏ cặp so sánh trực tiếp. Audio gốc và SHA-256 khớp evidence lịch sử. Lượt diagnostic trước dùng reference 15/06 cho `human-02.wav`, nay được chú thích `REFERENCE_MISMATCH`. Kết quả cũ giữ nguyên. Không còn transcript cũ để chấm lại Whisper. [Annotation và hash](evidence/sl00-offline-whisper-review.json)
 
 **Cách lưu.** Một câu mỗi file, đọc giọng tự nhiên trong phòng tương đối yên tĩnh, không nhạc nền. Chừa khoảng 0,3–0,5 giây đầu/cuối để tránh mất âm đầu/cuối. Mỗi clip thường 3–12 giây và tuyệt đối trong trần 30 giây, 10 MiB. WAV đích PCM signed 16-bit mono, 16 kHz. Lưu trực tiếp vào `D:/IE307_TestAudio/SL00/groq-diagnostic/human/` ngoài repo và OneDrive. Dùng đúng tên trong bảng. Nếu điện thoại xuất M4A, giữ file nguồn riêng hoặc cùng thư mục với đuôi `.m4a`. Không cần đưa tên thật, số điện thoại, mã booking hay dữ liệu khách vào bản thu. Chấp thuận hiện tại chỉ áp dụng cho sáu file đã chuẩn bị và các fixture trong lượt diagnostic này. Các lệnh dưới chỉ chuyển định dạng local.
 
@@ -89,9 +91,22 @@ Groq Cloud diagnostic **7 PASS / 10 FAIL / 0 BLOCKED / 0 NOT_RUN**. Qwen 4/9, Wh
 | HC-GATE-ROOM | JPEG REF-01 từ manifest. `qwen/qwen3.8-27b`, `qwen-gate-b/1`, canonical `vision_gate` | Quality PASS. Model trả ROOM_INTERIOR/FIND_SIMILAR_ROOM, unclear false, không cờ chặn, mới được gọi extract | 1 |
 | HC-EXTRACT-BOUND | Nếu HC-GATE-ROOM cho phép, cùng một JPEG REF-01. Qwen, `qwen-extract-b-bound/1`, provider `sl00_vision_observations_v1` | Strict provider shape, ≥2 trong 3 thuộc tính mục tiêu VISIBLE, không chứa ref. Backend bind bằng snapshot còn hợp lệ rồi qua canonical | 1 |
 | HC-GATE-OOS | JPEG REF-OOS từ manifest. Qwen gate B cùng schema | Quality PASS → OUT_OF_DOMAIN, không route extract dù intent khác | 1 |
-| HC-STT-DATE1 | Tùy chọn sau approval và review lời thực nói: bản normalized từ `human-02.wav`. `whisper-large-v3`, vi, verbose_json | Khớp lời review local, giữ mốc nhận 15/06 và bàn làm việc nếu đúng câu đã ghi. Không điền năm. Scorer v2 và review thủ công ghi riêng | 1 |
+| HC-STT-DATE1 | Tùy chọn sau approval, dùng bản normalized từ `human-02.wav`. `whisper-large-v3`, vi, verbose_json | Nhận phòng 25/06, năm chưa nêu, cần bàn làm việc theo xác nhận nghe lại của người ghi. Scorer v2 và review thủ công ghi riêng | 1 |
 | HC-STT-DATE2 | Tùy chọn sau approval và review lời thực nói: bản normalized từ `human-03.wav`. Cùng Whisper config | Khớp lời review local, nhận 07/08 và trả 09/08 nếu đúng câu đã ghi. Không đảo mốc hay điền năm | 1 |
 
 **Trần 5 request** gồm 3 Qwen và tối đa 2 Whisper, 0 GPT và 0 metadata auth. Probe catalog version mới chưa xin chạy trong vòng tối thiểu này. Giữ đúng JPEG hashes REF-01/REF-OOS trong evidence, QC và schema hashes trong repo. Gate 256, extract 768 completion. Reserve 3 × (2.048 ảnh + 1.000 text) = 9.144 input, 1.280 output, tổng 10.424 token Qwen phân theo cửa sổ thời gian. 2 × 30 = 60 s STT dự phòng, không tự thay numeric profile. Chạy tuần tự, cách ≥31 s giữa các Qwen request và giãn/skip theo headers, reserve, deadline 15 s/call và 60 s/media. Gate và extract được đếm riêng. Gate chặn thì ghi extract NOT_RUN, 0 dispatch. Dừng nếu 401/403/429, thiếu quota/headroom, timeout/schema hoặc media/binding không xác minh. Không retry và không chuyển credential trong lượt. Scope provider fixture giữ nguyên. Không so tỷ lệ PASS giữa các tập khác mẫu số. [Groq rate limits](https://console.groq.com/docs/rate-limits) · [Vision](https://console.groq.com/docs/vision)
 
 **Dữ liệu giọng nói cần duyệt lại.** Hai file trên chỉ gửi sau khi anh nghe và xác nhận reference, đồng ý lại việc gửi đúng hai file trong vòng này, và có cách rà transcript trong phiên local riêng tư. Đề xuất giữ raw text chỉ trong bộ nhớ trong lúc rà với người được phép, tối đa một giờ rồi bỏ. Không ghi file raw, console, evidence hoặc Git. Nếu không đủ người review cùng phiên, bỏ hai ca STT. Các clip khác và việc lưu lâu hơn nằm ngoài đề xuất.
+
+
+### Kết quả lần chạy đã phê duyệt
+
+3/5 request. 3 Qwen, 0 Whisper. Qwen 3/3 PASS, Whisper 0/2 PASS và 2 NOT_RUN. [Evidence](evidence/sl00-approved-cloud-run.json) · [Chi tiết](SL00_Groq_Offline_Hardening.md#lượt-cloud-được-duyệt-sau-offline-hardening). Không dùng lại ngân sách đã đóng.
+
+### Phiên tiếp nối Whisper · human-02 và human-03
+
+Giai đoạn offline dùng **0 request Cloud**. Lượt Cloud trước dùng **3 Qwen, 3/3 PASS** và cả hai Whisper NOT_RUN. Catalog candidate và human-06 vẫn chưa kiểm Cloud. Hai lượt Whisper đã được duyệt còn lại thuộc phiên tiếp nối. Trần cộng dồn là 5, không có Qwen, GPT, metadata auth hay retry trong phiên này.
+
+Runner `node apps/api/sl00-offline/approved-cloud.mjs --resume-whisper` kiểm ba Qwen PASS trong evidence trước, hai Whisper NOT_RUN, đúng expected và hash trong khóa đã ghim, rồi mở trang chỉ trên 127.0.0.1. Dùng URL thực in ra sau `LOCAL_REVIEW`, giữ terminal chạy và chờ `WAITING_FOR_USER`. Journal nối tiếp ở `%TEMP%/ie307-approved-whisper-continuation.jsonl` được tạo độc quyền để chặn chạy lại ngoài ý muốn. Nếu journal đã tồn tại, kiểm phiên và số lượt đã dùng trước khi có thao tác khác. Capability không ghi vào journal hoặc Git.
+
+Phiên tiếp nối đã đóng với 2 request Whisper. human-02 PASS và human-03 giữ FAIL. Người rà báo lỗi ASR ở human-03 dựa trên lời nhớ sau phiên. Chưa xác định scorer có lỗi hay đang phản ánh việc thiếu dấu hiệu ngày trả phòng. Tổng lượt được duyệt 5/5. [Evidence Whisper nối tiếp](evidence/sl00-approved-whisper-continuation.json) · [Annotation human-03](evidence/sl00-approved-whisper-human-03-review-annotation.json).

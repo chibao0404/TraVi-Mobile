@@ -76,6 +76,28 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 - AUDIO_REVIEW_PENDING, RAW_TRANSCRIPT_UNAVAILABLE, INSUFFICIENT_COVERAGE. Cần rà local lời thực nói ở human-02/03/06, review chất lượng ảnh trên corpus có nhãn và duyệt lại đúng fixture nếu muốn gọi Cloud. Không phát sinh retention mới.
 - Bảo toàn evidence v2/retest/R2, canonical contract, numeric profile, lockfile và backlog. Dừng tại GATE 0 OPEN · SL01 NOT_STARTED.
 
+## Whisper · Đính chính reference trước Cloud
+
+- Người ghi nghe lại `human-02.wav` và xác nhận nhận phòng **25/06**, năm chưa nêu, cần bàn làm việc. `human-03.wav` và `human-06.wav` được xác nhận đủ dữ kiện theo reference hiện hành.
+- Đã đối chiếu hash 3 WAV gốc và `vi-2.wav` với evidence lịch sử. Bản tổng hợp `vi-2.wav` giữ 15/06, chấm riêng với human-02. [Annotation và hash](docs/evidence/sl00-offline-whisper-review.json)
+- Giữ kết quả Cloud v2 và retest. `human-02` được đánh dấu `REFERENCE_MISMATCH` vì lần chấm cũ dùng 15/06. Không còn transcript để kết luận ASR hoặc chấm lại.
+- Kiểm offline 45/45 (scorer và diagnostic), preflight 8 audio/9 Qwen fixtures PASS, 0 dispatch.
+- Cập nhật manifest harness và [Cloud plan](docs/SL00_Groq_Test_Plan.md#cloud-sau-offline-hardening--chờ-duyệt). Phê duyệt Cloud mới vẫn đang chờ. 0 request Cloud. GATE 0 OPEN · SL01 NOT_STARTED.
+
+## Lượt Cloud sau offline hardening
+
+- Khóa ở eba0b12, runner 5cc352f. 3/5 request. 3 Qwen, 0 Whisper. Qwen 3/3 PASS, Whisper 0/2 PASS và 2 NOT_RUN.
+- [Khóa input/prompt/schema](docs/evidence/sl00-approved-cloud-lock.json) · [Evidence Cloud mới](docs/evidence/sl00-approved-cloud-run.json) · [Bảng kết quả](docs/SL00_Groq_Offline_Hardening.md#lượt-cloud-được-duyệt-sau-offline-hardening)
+- Whisper human-02 và human-03 NOT_RUN vì chưa có thao tác gửi và rà cùng phiên local. Không dùng request dư để gọi ca khác.
+- Giữ evidence Cloud lịch sử. Catalog candidate/human-06 ngoài lượt này. GATE 0 OPEN · SL01 NOT_STARTED. Lượt đã kết thúc và không dùng lại ngân sách dư.
+
+## Whisper · Phiên tiếp nối của cùng lượt đã duyệt
+
+- **Đã đóng phiên.** 2 request Whisper. Tổng lượt được duyệt 5/5.
+- Giai đoạn offline 0 request Cloud. Lượt Cloud trước 3/3 Qwen PASS, Whisper khi đó NOT_RUN. Catalog candidate và human-06 vẫn chưa kiểm Cloud.
+- Đính chính human-03. Người rà báo Whisper nhận “trả” thành “trẻ” theo lời nhớ sau phiên. Giữ FAIL và evidence gốc. Chưa xác định scorer có lỗi hay đang phản ánh việc thiếu dấu hiệu ngày trả phòng. Đính chính dùng 0 request Cloud. [Annotation human-03](docs/evidence/sl00-approved-whisper-human-03-review-annotation.json).
+- [Evidence nối tiếp](docs/evidence/sl00-approved-whisper-continuation.json) · [Báo cáo](docs/SL00_Groq_Offline_Hardening.md#kết-quả-phiên-tiếp-nối-whisper). GATE 0 OPEN · SL01 NOT_STARTED.
+
 ## Tiếp tục GATE 0
 
 1. Giải phóng dung lượng ổ C, khởi động AVD và cài APK Cloud. Chạy hai probe bằng Metro trên máy anh rồi ghi kết quả backend verify và dọn tài khoản. Công cụ trong phiên này bị policy chặn mở Metro.

@@ -1,0 +1,63 @@
+{
+  "scope": "SL00 approved Whisper continuation",
+  "runner": "80f3c58eaf9840dbcf4c277fb0136209f02f23ca",
+  "lock": "sl00-approved-cloud-lock.json",
+  "priorEvidence": "sl00-approved-cloud-run.json",
+  "qwenPriorRequests": 3,
+  "whisperRequests": 2,
+  "cumulativeRequests": 5,
+  "gptRequests": 0,
+  "metadataAuthRequests": 0,
+  "retries": 0,
+  "dispatches": [
+    {
+      "id": "HC-STT-DATE1",
+      "at": "2026-12-19T13:09:02.875Z",
+      "requestOrdinal": 4
+    },
+    {
+      "id": "HC-STT-DATE2",
+      "at": "2026-12-19T13:09:30.353Z",
+      "requestOrdinal": 5
+    }
+  ],
+  "cases": [
+    {
+      "id": "HC-STT-DATE1",
+      "status": "PASS",
+      "http": 200,
+      "latencyMs": 746,
+      "providerDurationSeconds": 6.997312512,
+      "scorerFields": {
+        "checkIn": "MATCH",
+        "desk": "MATCH"
+      },
+      "reviewerDecision": "MATCHES_REFERENCE",
+      "classification": "REVIEW_AND_SCORER_MATCH",
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "81",
+        "x-ratelimit-reset-requests": "4h33m36s"
+      }
+    },
+    {
+      "id": "HC-STT-DATE2",
+      "status": "FAIL",
+      "http": 200,
+      "latencyMs": 782,
+      "providerDurationSeconds": 7.253312512,
+      "scorerFields": {
+        "place": "MATCH",
+        "checkIn": "AMBIGUOUS",
+        "checkOut": "MISSING"
+      },
+      "reviewerDecision": "MATCHES_REFERENCE",
+      "classification": "SCORER_MISMATCH_REVIEWER_CONFIRMED",
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "80",
+        "x-ratelimit-reset-requests": "4h48m0s"
+      }
+    }
+  ]
+}

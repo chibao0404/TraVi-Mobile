@@ -170,5 +170,74 @@
       "transcript": "RAW_TRANSCRIPT_UNAVAILABLE",
       "cause": "UNDETERMINED"
     }
-  ]
+  ],
+  "referenceCorrection": {
+    "source": "RECORDER_LISTENBACK_CONFIRMED",
+    "cloudRequests": 0,
+    "historicalResultsPreserved": true,
+    "historicalRawTranscript": "UNAVAILABLE",
+    "reviews": [
+      {
+        "id": "WHISPER_HUMAN_02",
+        "fixture": "human-02.wav",
+        "sha256": "a0b81d9bc780e1a52ac0c29919c797491352582abed3f0282f6cdd0a9c1c587f",
+        "sha256MatchesHistoricalOriginal": true,
+        "annotation": "REFERENCE_MISMATCH",
+        "historicalExpected": {
+          "checkIn": [
+            15,
+            6,
+            null
+          ],
+          "desk": true
+        },
+        "correctedExpected": {
+          "checkIn": [
+            25,
+            6,
+            null
+          ],
+          "desk": true
+        },
+        "historicalStatus": "FAIL",
+        "rescored": "NOT_RUN",
+        "asrAccuracy": "UNDETERMINED"
+      },
+      {
+        "id": "WHISPER_HUMAN_03",
+        "fixture": "human-03.wav",
+        "sha256": "bf25b9e3799dd1e44b3ff43587bfc76f71a04458f9c8586d0d1b59c87a200993",
+        "sha256MatchesHistoricalOriginal": true,
+        "annotation": "EXISTING_REFERENCE_CONFIRMED",
+        "historicalStatus": "FAIL",
+        "rescored": "NOT_RUN",
+        "asrAccuracy": "UNDETERMINED"
+      },
+      {
+        "id": "WHISPER_HUMAN_06",
+        "fixture": "human-06.wav",
+        "sha256": "7a42a36a11050a5eff5f3a471748cc375421cbb8a80999d2a990759caee0fbe4",
+        "sha256MatchesHistoricalOriginal": true,
+        "annotation": "EXISTING_REFERENCE_CONFIRMED",
+        "historicalStatus": "FAIL",
+        "rescored": "NOT_RUN",
+        "asrAccuracy": "UNDETERMINED"
+      }
+    ],
+    "separateSyntheticReference": {
+      "id": "WHISPER_REPLAY_02",
+      "fixture": "vi-2.wav",
+      "sha256": "3dad3ddff80cf03c02652f65372391b989d17ff1cf96ffe522cffdb2fbe170e5",
+      "sha256MatchesHistorical": true,
+      "expected": {
+        "checkIn": [
+          15,
+          6,
+          null
+        ],
+        "desk": true
+      },
+      "directSameUtterancePairWithHuman02": false
+    }
+  }
 }

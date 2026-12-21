@@ -1,0 +1,76 @@
+{
+  "images": {
+    "REF-01": {
+      "sourceSha256": "55bfde92cea67b1181468b3b99e9d6d5725a1ef8cf530561eab3feb6df9b4749",
+      "jpegSha256": "7d578fd17a18a040086181d420160f2dd6f6deafcc969b389a4a094bc0056dff",
+      "quality": "sl00-image-quality/2",
+      "qualityStatus": "PASS"
+    },
+    "REF-OOS": {
+      "sourceSha256": "af0b17ca9f5fa51f0459197df5a2499dd6b6485ae4fa7b8a77a95c1adb9e4d40",
+      "jpegSha256": "20b4d9dc2a113b320dd829d47d3fc5b65dcd5a167e0c10ffeebade8384c82a32",
+      "quality": "sl00-image-quality/2",
+      "qualityStatus": "PASS"
+    }
+  },
+  "audio": {
+    "HC-STT-DATE1": {
+      "fixture": "human-02.wav",
+      "originalSha256": "a0b81d9bc780e1a52ac0c29919c797491352582abed3f0282f6cdd0a9c1c587f",
+      "payloadSha256": "15fdb3dcee862b71dc45ad47b89d44cf6abd46ade2ca4d18866ad9f5122724b1",
+      "durationSeconds": 6.997,
+      "expected": {
+        "checkIn": {
+          "day": 25,
+          "month": 6,
+          "year": null
+        },
+        "desk": "REQUIRED"
+      },
+      "referenceSource": "RECORDER_LISTENBACK_CONFIRMED"
+    },
+    "HC-STT-DATE2": {
+      "fixture": "human-03.wav",
+      "originalSha256": "bf25b9e3799dd1e44b3ff43587bfc76f71a04458f9c8586d0d1b59c87a200993",
+      "payloadSha256": "583bb4487bb6500a03efb4ede2a03af06a4301edc2e7ef4cf5cb4d84d9defe7e",
+      "durationSeconds": 7.253,
+      "expected": {
+        "place": "đà nẵng",
+        "checkIn": {
+          "day": 7,
+          "month": 8,
+          "year": null
+        },
+        "checkOut": {
+          "day": 9,
+          "month": 8,
+          "year": null
+        }
+      },
+      "referenceSource": "RECORDER_LISTENBACK_CONFIRMED"
+    }
+  },
+  "versions": {
+    "gate": {
+      "version": "qwen-gate-b/1",
+      "schemaName": "vision_gate",
+      "promptSha256": "95a9e057f4cd74ae731ee04c32bfa1975c1c62efc341a1caaa32ba850aa563f8",
+      "schemaSha256": "61659878e2b2132903892d4c13daf93417128a8d160487761e5829a5d4106b00",
+      "maxCompletion": 256
+    },
+    "extract": {
+      "version": "qwen-extract-b-bound/1",
+      "schemaName": "sl00_vision_observations_v1",
+      "promptSha256": "4ed4d6ba8ac46abe2609a818aa6f8b8de34efe973f82f859acac68ee23017999",
+      "schemaSha256": "952e820f19d4b2658fd6d314311e0120aff8acb3918a71e84d11387e627a9b95",
+      "maxCompletion": 768
+    },
+    "scorer": "sl00-whisper-scorer/2",
+    "visionModel": "qwen/qwen3.8-27b",
+    "sttModel": "whisper-large-v3",
+    "speechRequest": {
+      "language": "vi",
+      "response_format": "verbose_json"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "caseId": "HC-STT-DATE2",
+  "fixtureId": "human-03",
+  "originalEvidence": "sl00-approved-whisper-continuation.json",
+  "originalEvidenceCommit": "197aab0",
+  "status": "FAIL",
+  "reviewerReport": {
+    "source": "REVIEWER_RECOLLECTION_AFTER_SESSION",
+    "rememberedFragment": "trẻ ngày 9 tháng 8",
+    "expectedCheckoutCue": "trả",
+    "rememberedCheckoutCue": "trẻ",
+    "classification": "ASR_ERROR_REPORTED_BY_REVIEWER",
+    "independentVerification": "NOT_VERIFIED",
+    "originalTranscriptAvailable": false
+  },
+  "interpretation": {
+    "scorerRootCause": "UNDETERMINED",
+    "openExplanations": [
+      "SCORER_BUG",
+      "MISSING_RECOGNIZABLE_CHECKOUT_CUE"
+    ],
+    "supersedesInterpretationOnly": "SCORER_MISMATCH_REVIEWER_CONFIRMED"
+  },
+  "cloudRequestsForAnnotation": 0
+}

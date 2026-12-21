@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { evaluateVision, scoreTranscript } from "./sl00.groq-diagnostic.mjs";
+import { evaluateVision, scoreTranscript, whisperFixtures } from "./sl00.groq-diagnostic.mjs";
 
 test("date scoring accepts an equivalent notation while rejecting substring and swapped dates", () => {
   const spec = { file: "vi-2.wav", checkIn: [15, 6, null], desk: true };
@@ -45,4 +45,20 @@ test("invalid image route, insufficient visual coverage and ref failure are isol
   ] });
   assert.equal(unknown.projection.catalogVerifiedDesk, null);
   assert.equal(unknown.projection.visionAppliedToCatalog, false);
+});
+
+test("recorder-confirmed human-02 uses 25 June and is not scored as the vi-2 replay", () => {
+  const human = whisperFixtures.find(({ file }) => file === "human-02.wav");
+  const replay = whisperFixtures.find(({ file }) => file === "vi-2.wav");
+  const humanText = "Nhận phòng ngày 25 tháng 6. Tôi cần phòng có bàn làm việc.";
+  const replayText = "Nhận phòng ngày 15 tháng 6. Tôi cần phòng có bàn làm việc.";
+  assert.deepEqual(human.checkIn, [25, 6, null]);
+  assert.equal(human.referenceSource, "RECORDER_LISTENBACK_CONFIRMED");
+  assert.deepEqual(scoreTranscript(humanText, human), {
+    fields: { checkIn: "MATCH", desk: "MATCH" }, oldMatcherMask: undefined,
+  });
+  assert.equal(scoreTranscript(replayText, human).fields.checkIn, "MISMATCH");
+  assert.deepEqual(replay.checkIn, [15, 6, null]);
+  assert.equal(scoreTranscript(replayText, replay).oldMatcherMask, "11");
+  assert.equal(scoreTranscript(humanText, replay).fields.checkIn, "MISMATCH");
 });
