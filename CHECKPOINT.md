@@ -255,3 +255,9 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - Cumulatively 1/3 SDK registration, 3/3 send, 3/6 receipt, 0 retry, 0 Groq. Free Plan xác minh qua metadata; không có EAS cloud build, đổi IAM/security hoặc phát sinh thao tác billing.
 - Regression v1.1: build API/worker, typecheck và 18/18 test (13 Expo fixture, 3 adapter, 2 Firebase binding) chạy đạt. Kế thừa Firebase Auth Emulator 1/1 và bundle phần không đổi từ trước pause. Manifest canonical và JS kiểm lại trên APK đã cài, SHA-256 khớp. Source runtime `a8c2a68`, APK `026115f`; lock/contract và evidence lịch sử giữ nguyên.
 - [Báo cáo WP0–WP5](docs/SL00_Expo_Remote_Push.md) · [Evidence](docs/evidence/sl00-expo-push.json) · [Manifest](docs/Release_Manifest.json). Android vật lý, iOS native/APNs và CI không có kết quả mới. GATE 0 OPEN · SL01 NOT_STARTED.
+
+## B05 · WP0 recovery
+
+- Bắt đầu từ `ba6ae8d` sạch. Nhánh local `sl00/b05-ios-ci`. Đã đối chiếu tài liệu B05, source, lockfile, Android 14/14 và B04 PN-01–17. Remote origin là `chibao0404/TraVi-Mobile`, GitHub API trả **visibility public, private=false**, danh sách Git refs trống, default_branch metadata main, 0 workflow và 0 run; tài khoản CLI có quyền push/admin. B05 chỉ phê duyệt lên repo Private. Đã báo chủ dự án. Không push branch/tag, không tự đổi visibility.
+- Actions settings read-only: enabled, allow all actions, default token read và không cho Actions approve PR. Chưa cấp budget cho job nào: Linux 0/2, macOS 0/2, 0 provider-live. Khoản included hiện hành chưa đối chiếu được. macOS/Xcode không có tại máy Windows; Docker CLI có nhưng Linux engine daemon chưa chạy.
+- Tiếp tục source/workflow, scan toàn history outgoing và regression khả thi tại local. GATE 0 OPEN · SL01 NOT_STARTED.
