@@ -9,8 +9,8 @@
 | API | NestJS 11.2.14, Supertest 7.3.2 | 2/2 ca liveness/readiness, gồm DB không sẵn sàng trả 503 | apps/api/sl00.http.test.mjs |
 | Dữ liệu | PostgreSQL 18.3, Prisma 7.10.1 | DDL mở đủ 32 bảng. Introspect 32 models. Migrate deploy lần đầu thành công, lần hai không còn migration chờ. Qua ca CHECK/index/row lock. | infra/prisma, apps/api/sl00.database.test.mjs |
 | Jobs | pg-boss 12.43.0 | Worker riêng đã khởi động và dừng. Đã kiểm rollback outbox cùng giao dịch, rồi gửi, fetch và complete job ID trên PostgreSQL thật. Crash/replay nghiệp vụ thuộc SL04+. | apps/api/sl00.database.test.mjs |
-| AI/STT | Groq SDK 1.6.0, model IDs từ runtime profile | Fixture và Cloud smoke đã chạy. Models 2/2 PASS, GPT-OSS 3/3 PASS, Qwen 1/4 PASS, Whisper 1/3 PASS. | apps/api/sl00.adapters.test.mjs |
-| Asset/R2/push | Sharp 0.34.5, S3 SDK 3.1193.0, Expo Server SDK 4.0.0 | Decode ảnh mẫu đúng provenance, chuẩn hóa và ký URL fixture offline; kiểm định dạng token push. Native push/TTS và R2 thật chưa chạy. | apps/api/sl00.adapters.test.mjs, packages/design-tokens |
+| AI/STT | Groq SDK 1.6.0, model IDs từ runtime profile | Cloud v2 giữ 7 PASS / 5 FAIL. Diagnostic độc lập 7 PASS / 10 FAIL sau khi tách schema và ngữ nghĩa. | apps/api/sl00.adapters.test.mjs |
+| Asset/R2/push | Sharp 0.34.5, S3 SDK 3.1193.0, Expo Server SDK 4.0.0 | R2 private fixture spike PASS 9/9, cleanup 404. Đã kiểm decode ảnh và định dạng token push. Native push/TTS còn chờ. | apps/api/sl00.adapters.test.mjs, packages/design-tokens |
 | Forecast | Open-Meteo | Profile fixture giữ weather live tắt. Viết và kiểm chuẩn hóa forecast ở SL05. | packages/contracts/spec/runtime_profile.json |
 
 ## Lệnh và kết quả
@@ -39,8 +39,8 @@ Nguồn đối chiếu là dòng SL00 trong Implementation_Backlog.csv, mục 3,
 | SL00.4 | Firebase dev project hoặc emulator | **Đã chạy Auth Emulator và Firebase Cloud REST độc lập.** Cloud ADC, token, refresh, cleanup và verifier loopback qua smoke. | Xác minh Firebase SDK native trên hai nền tảng. |
 | SL00.5 | PostgreSQL thật, Prisma và khóa giao dịch | **Đã chạy.** Migration/reference DDL cùng SHA-256, tạo 32 bảng. Hai lần migrate lần lượt áp dụng và báo hết migration chờ. Kiểm CHECK, partial index và row lock bằng hai connection. Health API trả 503 khi DB unavailable. [Migration](../infra/prisma/migrations/20261219000000_baseline/migration.sql) · [Test DB](../apps/api/sl00.database.test.mjs) | Kiểm race, recovery và idempotency của nghiệp vụ booking theo các slice tiếp theo. |
 | SL00.6 | pg-boss và transactional outbox | **Đã chạy trên PostgreSQL thật.** Worker fixture kết nối được. Test buộc transaction lỗi để kiểm rollback outbox, sau đó gửi, lấy và hoàn tất job. | Replay, crash recovery và nghiệp vụ worker sẽ được kiểm khi các chức năng tương ứng có implementation. |
-| SL00.7 | Groq model, strict JSON, vision và STT | **Đã chạy fixture, adapter và Cloud.** Models 2/2 PASS, GPT-OSS 3/3 PASS, Qwen 1/4 PASS, Whisper 1/3 PASS. [Ma trận Groq](#groq-cloud-integration-spike--kết-quả-hiện-hành) | Review usage và quota vận hành, đánh giá chất lượng trên corpus có nhãn. ZDR do chủ dự án xác nhận. |
-| SL00.8 | Expo push, TTS và adapter liên quan | **Mức fixture.** Đã kiểm định dạng Expo push token và ký URL R2 offline. Native TTS, notification, ảnh và micro có probe. Weather live tắt trong profile. | Chạy probe trên thiết bị với Metro. Gửi push thật và kiểm ticket/receipt khi có quyền dự án. R2 bucket thật chưa kiểm. |
+| SL00.7 | Groq model, strict JSON, vision và STT | **Đã chạy fixture, adapter và Cloud.** Models 2/2 PASS, GPT-OSS 3/3 PASS, Qwen 1/4 PASS, Whisper 1/3 PASS. [Ma trận Groq v2](#groq-cloud-integration-spike--kết-quả-hiện-hành) · [Retest](#groq-cloud-diagnostic-retest) | Review usage và quota vận hành, đánh giá chất lượng trên corpus có nhãn. ZDR do chủ dự án xác nhận. |
+| SL00.8 | Expo push, TTS và adapter liên quan | **R2 Cloud PASS 9/9.** Signed PUT/HEAD/GET, presigned GET, kiểm anonymous và cleanup đã có evidence. Expo push token ở mức fixture. | Chạy TTS, thông báo, ảnh và micro trên thiết bị. Gửi push thật và kiểm ticket/receipt khi có quyền dự án. |
 | SL00.9 | Licensed seed và provenance | **Đã kiểm nguồn fixture.** Giữ seed và UUID map từ gói đặc tả, 8 ảnh so khớp SHA-256 và có manifest provenance. Đã giải mã/chuẩn hóa ảnh thử. [Provenance](../packages/design-tokens/Asset_Provenance.csv) | Kiểm provenance/quyền sử dụng riêng nếu đưa dữ liệu mới vào project. Bộ mẫu audio/ảnh có nhãn cho evaluation và kiểm nghiệp vụ bằng bộ seed đầy đủ chưa có bằng chứng. |
 | SL00.10 | Log, build ID, lockfile, quota, Data Controls và chi phí | **Đã ghi phần local.** Manifest có commit, phiên bản, Android APK và SHA-256, trạng thái iOS và digest image PostgreSQL. Docker Compose qua kiểm cấu hình. [Manifest](Release_Manifest.json) | Chưa có Docker runtime tại máy này. Xác minh quyền build/project, quota, Data Controls, usage/cost và ngân sách trước khi bật live. |
 | SL00.11 | Chủ dự án xác nhận GATE 0 | **Đang chờ.** Repo hoạt động chỉ có SL00. Giữ 70 UAC và 179 trạng thái ở NOT_RUN cho nghiệm thu implementation. | Anh review bằng chứng và xác nhận GATE 0 sau khi xử lý các blocker. SL01 trở đi chờ quyết định này. |
@@ -49,7 +49,7 @@ Nguồn đối chiếu là dòng SL00 trong Implementation_Backlog.csv, mục 3,
 
 1. Chạy hai probe Cloud bằng APK hiện hành và Metro theo hướng dẫn bên dưới. Kiểm probe Emulator riêng với APK fixture, rồi ghi kết quả picker, micro, TTS, thông báo local, SecureStore và trạng thái quyền.
 2. Dựng iOS development build và lặp lại bộ probe trên simulator/iPhone. Lưu bundle Hermes fixture và kiểm plist Cloud làm bằng chứng chuẩn bị.
-3. Review quota Groq, rồi hoàn tất Expo push và R2 khi có cấu hình. Ghi quota theo model, Data Controls, pricing version và giới hạn chi phí. Chỉ gọi inference live khi đã có phê duyệt phù hợp.
+3. Review quota và kết quả Groq, rồi hoàn tất Expo push khi có cấu hình. R2 fixture spike đã hoàn tất. Ghi quota theo model, Data Controls, pricing version và giới hạn chi phí. Chỉ gọi inference live khi đã có phê duyệt phù hợp.
 4. Review nguồn dữ liệu/ảnh và phạm vi evaluation, ghi lại kết quả CI nếu được cấu hình, rồi cập nhật manifest và quyết định GATE 0.
 
 Groq public registry có đủ ba model ID trong Phase 2. Strict structured output có tài liệu cho GPT-OSS 120B và Qwen 3.8 27B. Năng lực thực tế theo từng fixture Cloud ở ma trận Groq bên dưới. [Model registry](https://console.groq.com/docs/models) · [Structured outputs](https://console.groq.com/docs/structured-outputs)
@@ -142,7 +142,7 @@ Tên project, tên khóa v2, Personal, Free Plan và ZDR bật theo xác nhận 
 - **Bằng chứng lịch sử** · Checkpoint bfe8f79 ghi lần dùng khóa cũ trả 401 và dừng trước inference. Lượt v2 có xác thực độc lập trước khi chạy các suite model.
 - **Kế hoạch đã lập trước khi gọi** · Tối đa 2 request Models, 3 GPT, 4 Qwen và 3 Whisper. Gọi tuần tự, dừng khi quota từ chối, tắt SDK retry cho Cloud. [Kế hoạch và ngân sách](SL00_Groq_Test_Plan.md)
 - **Baseline** · Groq SDK 1.6.0 được khóa. Ba model IDs, schema, profile và các flag fixture giữ theo đặc tả. CLI opt-in đọc `GROQ_API_KEY` backend-only từ file local hoặc environment và cố định endpoint HTTPS của Groq. Không có secret, Authorization header, prompt/model transcript, ảnh hay audio payload trong báo cáo. Dữ liệu gửi gồm fixture thiết kế và giọng Việt tổng hợp offline.
-- **Tài liệu provider** · GPT-OSS hỗ trợ Local Tool Calling trong lượt planner riêng. Groq công bố GPT-OSS và Qwen hỗ trợ strict JSON, tách khỏi streaming và tool use. Qwen hiện có trạng thái Preview, tối đa 3 ảnh và 2.048 input token/ảnh theo docs. Whisper Large V3 nhận multipart WAV và hỗ trợ tiếng Việt; giới hạn provider công bố 25 MB trên Free Plan và tối thiểu tính phí 10 giây/lượt. Lượt chạy hiện hành kiểm trực tiếp khả năng gọi ba model và các contract trong bảng. [GPT-OSS](https://console.groq.com/docs/model/openai/gpt-oss-120b) · [Structured Outputs](https://console.groq.com/docs/structured-outputs) · [Qwen](https://console.groq.com/docs/model/qwen/qwen3.8-27b) · [Vision](https://console.groq.com/docs/vision) · [Speech to Text](https://console.groq.com/docs/speech-to-text)
+- **Tài liệu provider** · GPT-OSS hỗ trợ Local Tool Calling trong lượt planner riêng. Groq công bố GPT-OSS và Qwen hỗ trợ strict JSON, tách khỏi streaming và tool use. Qwen hiện có trạng thái Preview, tối đa 3 ảnh và 2.048 input token/ảnh theo docs. Whisper Large V3 nhận multipart WAV và hỗ trợ tiếng Việt; giới hạn provider công bố 25 MB trên Free Plan và tối thiểu tính phí 10 giây/lượt. Lượt v2 kiểm trực tiếp khả năng gọi ba model và các contract trong bảng. [GPT-OSS](https://console.groq.com/docs/model/openai/gpt-oss-120b) · [Structured Outputs](https://console.groq.com/docs/structured-outputs) · [Qwen](https://console.groq.com/docs/model/qwen/qwen3.8-27b) · [Vision](https://console.groq.com/docs/vision) · [Speech to Text](https://console.groq.com/docs/speech-to-text)
 
 ### Ma trận kết quả
 
@@ -189,7 +189,7 @@ Giới hạn Console do anh cung cấp và khớp bảng Free công khai. GPT/Qw
 
 - **Qwen** · Cả bốn lượt HTTP 200 và qua backend schema validator. Ba ca rớt ở đối chiếu nghiệp vụ. Đã xem lại ảnh fixture nguồn. REF-OOS là ba quả cam, IMG-A-01 thấy bàn và ghế cạnh cửa sổ, REF-01 thể hiện cửa sổ lớn và đồ gỗ. Evidence chỉ giữ mã kiểm, nên chưa biết trường cụ thể nào gây mismatch ở extract/catalog. Ca ngoài miền là blocker cho việc bật image gate với người dùng. Delta để review là chấm theo từng trường trên tập ảnh có nhãn, báo riêng schema và semantic, và ghim evidenceRef phía backend nếu thay đổi đó được duyệt.
 - **Whisper** · Hai WAV hợp lệ thực sự được phiên âm qua multipart. Bộ chấm khớp 2/4 dữ kiện. Audio tổng hợp ngắn và bộ chấm chuỗi không đủ để quy lỗi riêng cho nhà cung cấp. Delta để review là thêm nhiều mẫu tiếng Việt có nhãn, giữ transcript riêng tư, và ghi điểm tách cho địa điểm, ngày, số khách và yêu cầu phòng.
-- Đã dùng hết số request trong plan. Giữ các kết quả FAIL của lượt này và chưa chạy lại với prompt, tiêu chí hoặc fixture đã chỉnh.
+- V2 dùng hết số request của plan và giữ nguyên các kết quả FAIL. Retest độc lập được ghi ở mục bên dưới.
 
 ### Chạy lại Cloud smoke
 
@@ -213,3 +213,57 @@ node --test apps/api/sl00.groq-cloud.test.mjs
 Bộ validator CLI dùng `jsonschema` đã có ở môi trường xác minh package. eSpeak loader cài tách trong thư mục tạm để tạo hai WAV tổng hợp, không tham gia app/dependency lock. Giữ dữ liệu test ở local. [eSpeak NG loader](https://pypi.org/project/espeakng-loader/)
 
 **GATE 0 OPEN. SL01 NOT_STARTED.**
+
+## Cloudflare R2 Integration Spike
+
+Bucket dev `travi-media-dev`. Probe chỉ dùng PNG giả lập `IMG-A-01.png` đã có provenance và access key từ file local bên ngoài repo. Một object dưới prefix ngẫu nhiên riêng của lượt chạy. Không gửi WAV hoặc dữ liệu người dùng. HTTP unsigned 400 qua S3 API trên cùng origin/path mà signed GET trả 200. Một lần kiểm trên S3 endpoint chưa xác minh cấu hình public domain riêng bên Dashboard. Spike không gọi API quản trị hoặc sửa cấu hình bucket. [R2 S3 SDK](https://developers.cloudflare.com/r2/examples/aws/aws-sdk-js-v3/) · [Presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/) · [Asset provenance](../packages/design-tokens/Asset_Provenance.csv)
+
+| Case | Kết quả quan sát | HTTP | Latency ms | Trạng thái |
+| --- | --- | ---: | ---: | --- |
+| R2_CONFIG | HTTPS đúng endpoint account, S3 SDK region auto, đọc file local | — | — | PASS |
+| R2_PUT | Tạo đúng một PNG fixture bằng ghi có điều kiện | 200 | 1984 | PASS |
+| R2_HEAD | Độ dài, MIME image/png và metadata run/hash khớp | 200 | 404 | PASS |
+| R2_GET | Đọc xác thực, SHA-256 khớp | 200 | 933 | PASS |
+| R2_PRESIGNED_GET | Đọc URL ký 60 giây, MIME và SHA-256 khớp | 200 | 717 | PASS |
+| R2_ANONYMOUS_DENIED | Bỏ toàn bộ chữ ký trên đúng S3 origin/path, endpoint từ chối | 400 | 210 | PASS |
+| R2_MISSING | GET xác thực key chưa từng tạo trả 404 | 404 | 81 | PASS |
+| R2_DELETE | Đối chiếu ownership metadata rồi xóa đúng key | 204 | 157 | PASS |
+| R2_CLEANUP | GET xác thực key đã xóa trả 404 | 404 | 81 | PASS |
+
+**9/9 PASS.** Tổng 7 S3 request ký và 2 direct GET. Signed URL chỉ tạo trong bộ nhớ. Xóa theo ownership metadata và xác nhận object không còn. Source `e314a32`. [Evidence đã lọc](evidence/sl00-r2-integration-spike.json) · [Probe R2](../apps/api/sl00.r2-spike.mjs)
+
+```powershell
+node apps/api/sl00.r2-spike.mjs --cloud --secret-file 'D:/DevSecrets/TraVi/r2-dev.env'
+```
+
+## Groq Cloud Diagnostic Retest
+
+Groq Cloud diagnostic **7 PASS / 10 FAIL / 0 BLOCKED / 0 NOT_RUN**. Transport 17/17, schema 17/17. Qwen 4/9, Whisper 3/8, trong đó 3/6 mẫu người thật qua bộ chấm theo câu tham chiếu. Qwen 4/9, Whisper 3/8, người thật 3/6.
+
+Preflight xác minh 6 WAV gốc PCM 16-bit mono 48 kHz, duration 4,352–7,765 s. Bản gửi được resample về PCM 16-bit mono 16 kHz. Hash gốc kiểm lại nguyên vẹn. Hai WAV tổng hợp 22,05 kHz replay byte-for-byte theo SHA-256 v2. Tên file và câu tham chiếu đối chiếu theo plan; chưa nghe độc lập nội dung bản thu người thật. Pass của Whisper là dữ kiện được thấy trong transcript theo scorer fixture, không phải kết quả intent/slot extraction hoặc WER. Điểm dữ kiện người thật 12/16.
+
+| Case | Kết quả | Transport / Schema / Semantic | HTTP | Latency ms | Input / Output / Total / Reasoning token hoặc audio | RPD / TPM còn lại | Lượt |
+| --- | --- | --- | ---: | ---: | --- | --- | ---: |
+| QWEN_GATE_OOS_A | FAIL | PASS / PASS / FAIL | 200 | 713 | 809/32/841/— | 93 / 5683 | 1 |
+| QWEN_GATE_OOS_B | PASS | PASS / PASS / PASS | 200 | 734 | 860/29/889/— | 92 / 5603 | 1 |
+| QWEN_EXTRACT_A | FAIL | PASS / PASS / FAIL | 200 | 1.073 | 820/114/934/— | 91 / 5867 | 1 |
+| QWEN_EXTRACT_B | FAIL | PASS / PASS / FAIL | 200 | 852 | 858/79/937/— | 90 / 5747 | 1 |
+| QWEN_CATALOG_QA_A | FAIL | PASS / PASS / FAIL | 200 | 622 | 823/31/854/— | 89 / 5656 | 1 |
+| QWEN_CATALOG_QA_B | PASS | PASS / PASS / PASS | 200 | 818 | 848/28/876/— | 88 / 5757 | 1 |
+| QWEN_CONTROL_ROOM | PASS | PASS / PASS / PASS | 200 | 1.186 | 860/133/993/— | 87 / 5828 | 1 |
+| QWEN_CONTROL_BLUR | FAIL | PASS / PASS / FAIL | 200 | 624 | 860/33/893/— | 86 / 5726 | 1 |
+| QWEN_CONTROL_UNKNOWN | PASS | PASS / PASS / PASS | 200 | 677 | 826/31/857/— | 85 / 5864 | 1 |
+| WHISPER_REPLAY_01 | FAIL | PASS / PASS / FAIL | 200 | 346 | 2,583 s | 84 / — | 1 |
+| WHISPER_REPLAY_02 | FAIL | PASS / PASS / FAIL | 200 | 476 | 4,156 s | 83 / — | 1 |
+| WHISPER_HUMAN_01 | PASS | PASS / PASS / PASS | 200 | 453 | 4,352 s | 82 / — | 1 |
+| WHISPER_HUMAN_02 | FAIL | PASS / PASS / FAIL | 200 | 472 | 6,997 s | 81 / — | 1 |
+| WHISPER_HUMAN_03 | FAIL | PASS / PASS / FAIL | 200 | 489 | 7,253 s | 80 / — | 1 |
+| WHISPER_HUMAN_04 | PASS | PASS / PASS / PASS | 200 | 356 | 6,741 s | 79 / — | 1 |
+| WHISPER_HUMAN_05 | PASS | PASS / PASS / PASS | 200 | 382 | 7,765 s | 78 / — | 1 |
+| WHISPER_HUMAN_06 | FAIL | PASS / PASS / FAIL | 200 | 481 | 7,424 s | 77 / — | 1 |
+
+**Usage và latency.** 17 request, 9 Qwen + 8 Whisper, 0 Models và 0 GPT. Qwen dùng 7.564 input + 510 output = 8.074 token. Không có breakdown reasoning token được trả. Whisper gửi 47,271 s theo WAV, API báo 47,271 s. Latency Qwen 622–1.186 ms, Whisper 346–489 ms. Headers quan sát 100 RPD và 7999 TPM, không ngoại suy RPM, TPD hay audio quota từ headers. Không retry. [Groq rate limits](https://console.groq.com/docs/rate-limits)
+
+`Transport` là HTTP/SDK, `Schema` với Qwen là JSON Schema canonical, với Whisper là shape của response `verbose_json`, `Semantic` là tiêu chí fixture riêng. Giữ kết quả v2. Auth metadata 0 (NOT_RUN, dùng context v2). Không giữ transcript thô, raw WAV, data URL hay reasoning text.
+
+Regression tại source `e314a32`: diagnostic + Groq fixture 10/10, adapters 3/3, Firebase Auth Emulator 1/1; `pnpm build` và `pnpm check:mobile` PASS. Kiểm R2 CLI thiếu opt-in dừng local với 0 request. [Phân tích và đề xuất](SL00_Groq_Capability_Diagnostic.md#retest-cloud-đã-thực-hiện-từ-2697ebd) · [Evidence retest](evidence/sl00-groq-diagnostic-retest.json)

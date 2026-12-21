@@ -1,0 +1,86 @@
+{
+  "sourceCommit": "e314a3276ea906b0472c92cd381999b55e759b05",
+  "baselineCommit": "2697ebd124e7438ac00c15c48bb8d336489661b6",
+  "runFinishedAtUtc": "2026-12-19T10:51:09.881Z",
+  "mode": "CLOUD_R2",
+  "bucket": "travi-media-dev",
+  "prefix": "sl00-spike/74248e9e-e041-4ce7-8017-4a524b8e82e5/",
+  "fixture": "IMG-A-01.png",
+  "fixtureSha256": "22b6f5dfebfa8c45d407740fc86f78f54196dd31fb14b8eeeedc3b3f4832034c",
+  "cleanUpStatus": "CONFIRMED_ABSENT",
+  "requestCounts": {
+    "signedS3": 7,
+    "directHttp": 2
+  },
+  "cases": [
+    {
+      "id": "R2_CONFIG",
+      "status": "PASS",
+      "credentialSource": "LOCAL_FILE",
+      "endpointScope": "CLOUDFLARE_R2",
+      "region": "auto"
+    },
+    {
+      "id": "R2_PUT",
+      "status": "PASS",
+      "latencyMs": 1984,
+      "http": 200,
+      "bytes": 2142513,
+      "contentType": "image/png"
+    },
+    {
+      "id": "R2_HEAD",
+      "status": "PASS",
+      "latencyMs": 404,
+      "http": 200,
+      "metadataMatch": true,
+      "contentType": "image/png",
+      "bytes": 2142513
+    },
+    {
+      "id": "R2_GET",
+      "status": "PASS",
+      "latencyMs": 933,
+      "http": 200,
+      "digestMatch": true
+    },
+    {
+      "id": "R2_PRESIGNED_GET",
+      "status": "PASS",
+      "latencyMs": 717,
+      "http": 200,
+      "ttlSeconds": 60,
+      "digestMatch": true
+    },
+    {
+      "id": "R2_ANONYMOUS_DENIED",
+      "status": "PASS",
+      "latencyMs": 210,
+      "http": 400,
+      "endpointScope": "R2_S3_API",
+      "anonymousDenied": true
+    },
+    {
+      "id": "R2_MISSING",
+      "status": "PASS",
+      "latencyMs": 81,
+      "http": 404,
+      "missing": true
+    },
+    {
+      "id": "R2_DELETE",
+      "status": "PASS",
+      "latencyMs": 157,
+      "http": 204,
+      "mutationSent": true,
+      "ownershipVerified": true
+    },
+    {
+      "id": "R2_CLEANUP",
+      "status": "PASS",
+      "latencyMs": 81,
+      "http": 404,
+      "missing": true
+    }
+  ]
+}

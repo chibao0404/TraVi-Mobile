@@ -13,18 +13,18 @@ Tối đa 12 request gồm 10 lượt inference/multipart. Giới hạn quy chi�
 
 429, Retry-After, timeout, lỗi nhà cung cấp, giới hạn payload, fail-closed schema, fallback và kill switch kiểm offline. Không dùng test để làm cạn quota. Trường hợp strict bị provider từ chối sẽ giữ nguyên schema và ghi blocker.
 
-## Diagnostic retest · Chờ duyệt
+## Diagnostic retest · Kế hoạch đã duyệt
 
-Bổ sung cho review sau commit `90e1428`. Lượt v2 giữ nguyên **7 PASS / 5 FAIL** trong [evidence gốc](evidence/sl00-groq-cloud-v2.json). Retest bên dưới **NOT_RUN** và là lượt độc lập. Không sửa expected để đổi kết quả cũ. [Báo cáo diagnostic](SL00_Groq_Capability_Diagnostic.md)
+Bổ sung cho review sau commit `90e1428`. Lượt v2 giữ nguyên **7 PASS / 5 FAIL** trong [evidence gốc](evidence/sl00-groq-cloud-v2.json). Retest Cloud được anh phê duyệt từ checkpoint 2697ebd. Đây là lượt độc lập với v2, có evidence riêng. Không sửa expected để đổi kết quả cũ. [Báo cáo diagnostic](SL00_Groq_Capability_Diagnostic.md)
 
-### Giai đoạn offline trước khi duyệt chạy
+### Preflight và kiểm soát trước khi chạy
 
 1. Ghim source commit, phiên bản prompt, model, schema hash và input hashes theo từng lượt. Giữ input Qwen tái tạo trùng hash v2 cho các cặp A/B. Chuẩn bị các biến thể prompt trong harness diagnostic tách biệt. Giữ nguyên parameters/codec giữa A và B. Bản A dùng prompt v2, bản B chỉ thay wording được duyệt. Giữ constant các tham số explicit. Temperature trước đây bỏ trống, nên nếu nhà cung cấp có biến động thì cặp một lần chỉ là tín hiệu ban đầu.
 2. Chuẩn bị mã kiểm riêng cho transport, parse/schema và từng trường ngữ nghĩa. Qwen ghi các category/intent/unclear/safety flags và observation enum, số dòng, kiểm tra evidenceRef, quyết định route dự kiến. Không ghi ảnh/base64, reasoning text, token key hoặc Authorization. REF-OOS bắt buộc `OUT_OF_DOMAIN`, kể cả nếu một category khác cũng bị route chặn. REF-01 và IMG-A-01 giữ đúng expected v2. Bất đồng uncertainty ở các ca control ghi riêng, không đổi ground truth sau khi thấy output.
 3. Whisper chạy local preflight format, SHA-256, duration và review nghe bởi người ghi trước khi gửi. Chấm song song matcher v2 ở hai câu trùng, mặt chữ bằng người rà, và slot ngày/địa danh/số khách/yêu cầu qua chuẩn hóa có biên từ/số. Với ngày thì đối chiếu cặp số ngày/tháng, giữ trạng thái thiếu năm. Với phủ định thì chấm cả cực tính. Ghi rõ lỗi ASR, lỗi chuẩn hóa/assertion hoặc chưa phân biệt được. Text thô để đối chiếu chỉ giữ trong phiên riêng tư local với sự đồng ý của người ghi và xóa sau review. Evidence Git chỉ giữ match/mismatch từng trường và metadata đã lọc. Không dùng bộ sáu câu để kết luận chất lượng production.
-4. Source `--suite audio` ở v2 chỉ biết hai WAV `vi-1.wav`, `vi-2.wav`. Cần bổ sung harness retest nhận manifest sáu câu và shot count riêng sau khi duyệt, không đổi production code hoặc chạy nhầm suite v2 cho corpus mới.
+4. Source `--suite audio` ở v2 chỉ biết hai WAV `vi-1.wav`, `vi-2.wav`. Harness [diagnostic riêng](../apps/api/sl00.groq-diagnostic.mjs) nhận manifest sáu câu và hai WAV replay. Giữ source spike v2 và production code nguyên vẹn.
 
-### Thứ tự và ngân sách Cloud sau khi được duyệt
+### Thứ tự và ngân sách Cloud
 
 | Lượt | Số request tối đa | Dữ liệu / mục đích | Giữ cố định khi so sánh |
 | --- | ---: | --- | --- |
@@ -49,7 +49,7 @@ Bổ sung cho review sau commit `90e1428`. Lượt v2 giữ nguyên **7 PASS / 5
 | `human-05.wav` | Tôi nhận phòng ngày hai mươi mốt tháng mười hai năm hai nghìn không trăm hai mươi bảy ở Hội An. | Hội An, nhận 21/12/2027. |
 | `human-06.wav` | Tôi cần phòng cho ba khách ở Cần Thơ. Có giường đôi thì tốt, tôi không cần bàn làm việc. | Cần Thơ, 3 khách, ưu tiên giường đôi, không cần bàn làm việc. |
 
-**Cách lưu.** Một câu mỗi file, đọc giọng tự nhiên trong phòng tương đối yên tĩnh, không nhạc nền. Chừa khoảng 0,3–0,5 giây đầu/cuối để tránh mất âm đầu/cuối. Mỗi clip thường 3–12 giây và tuyệt đối trong trần 30 giây, 10 MiB. WAV đích PCM signed 16-bit mono, 16 kHz. Lưu trực tiếp vào `D:/IE307_TestAudio/SL00/groq-diagnostic/human/` ngoài repo và OneDrive. Dùng đúng tên trong bảng. Nếu điện thoại xuất M4A, giữ file nguồn riêng hoặc cùng thư mục với đuôi `.m4a`. Không cần đưa tên thật, số điện thoại, mã booking hay dữ liệu khách vào bản thu. Việc ghi và gửi Cloud ở lượt diagnostic sau khi anh đồng ý. Các lệnh dưới chỉ chuyển định dạng local.
+**Cách lưu.** Một câu mỗi file, đọc giọng tự nhiên trong phòng tương đối yên tĩnh, không nhạc nền. Chừa khoảng 0,3–0,5 giây đầu/cuối để tránh mất âm đầu/cuối. Mỗi clip thường 3–12 giây và tuyệt đối trong trần 30 giây, 10 MiB. WAV đích PCM signed 16-bit mono, 16 kHz. Lưu trực tiếp vào `D:/IE307_TestAudio/SL00/groq-diagnostic/human/` ngoài repo và OneDrive. Dùng đúng tên trong bảng. Nếu điện thoại xuất M4A, giữ file nguồn riêng hoặc cùng thư mục với đuôi `.m4a`. Không cần đưa tên thật, số điện thoại, mã booking hay dữ liệu khách vào bản thu. Chấp thuận hiện tại chỉ áp dụng cho sáu file đã chuẩn bị và các fixture trong lượt diagnostic này. Các lệnh dưới chỉ chuyển định dạng local.
 
 ```powershell
 $groqAudioDir = 'D:/IE307_TestAudio/SL00/groq-diagnostic/human'
@@ -58,3 +58,21 @@ ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,sample_rate
 ```
 
 Lệnh chuyển đổi đã chạy local trên WAV đối chứng, cho PCM 16 kHz mono và header `data` tại offset 36 mà parser spike hiện tại yêu cầu. Nếu app ghi âm xuất WAV có chunk metadata trước `data`, chuẩn hóa lại trước khi dùng parser v2. Giữ bản gốc để đối chiếu. Thay số file cho mỗi câu khi chuyển từ M4A.
+
+### Lệnh preflight và retest đã dùng
+
+Chạy một lần từ root repo. Bỏ biến Groq kế thừa và đọc key từ đúng file local theo CLI. Lượt này không dùng cờ `--auth` vì project/key context v2 đã được xác thực và không có thay đổi được báo. Điểm FAIL ở trường semantic được ghi vào evidence, không tự retry hoặc lặp cả suite.
+
+```powershell
+$env:GROQ_API_KEY = $null
+$env:GROQ_CUSTOM_HEADERS = $null
+$synth = Join-Path $env:TEMP 'ie307-sl00-groq-audio/wav'
+$human = 'D:/IE307_TestAudio/SL00/groq-diagnostic/human'
+node apps/api/sl00.groq-diagnostic.mjs --preflight --synthetic-dir $synth --human-dir $human
+if ($LASTEXITCODE) { throw 'Diagnostic preflight failed' }
+node apps/api/sl00.groq-diagnostic.mjs --cloud --secret-file 'D:/DevSecrets/TraVi/groq-dev.env' --synthetic-dir $synth --human-dir $human
+```
+
+### Kết quả và đối chiếu phạm vi
+
+Groq Cloud diagnostic **7 PASS / 10 FAIL / 0 BLOCKED / 0 NOT_RUN**. Qwen 4/9, Whisper 3/8, người thật 3/6. Đã thực thi 17 request trong trần 18, không retry. Auth metadata 0 (NOT_RUN, dùng context v2). Preflight và evidence mỗi lượt ở [bản chốt](evidence/sl00-groq-diagnostic-retest.json), review chênh lệch A/B ở [báo cáo](SL00_Groq_Capability_Diagnostic.md#retest-cloud-đã-thực-hiện-từ-2697ebd). Chờ phê duyệt trước hiệu chỉnh prompt/kiến trúc/product slice.

@@ -1,0 +1,842 @@
+{
+  "mode": "GROQ_CLOUD_DIAGNOSTIC_RETEST",
+  "baselineCommit": "2697ebd124e7438ac00c15c48bb8d336489661b6",
+  "sourceCommit": "e314a3276ea906b0472c92cd381999b55e759b05",
+  "evidenceV2": "sl00-groq-cloud-v2.json",
+  "recordedUtc": "2026-12-19T11:00:04.394Z",
+  "credentialSource": "EXPLICIT_LOCAL_FILE",
+  "plannedMaximumRequests": 18,
+  "counts": {
+    "auth": 0,
+    "vision": 9,
+    "audio": 8,
+    "gpt": 0
+  },
+  "statuses": {
+    "PASS": 7,
+    "FAIL": 10,
+    "BLOCKED": 0,
+    "NOT_RUN": 0
+  },
+  "stop": null,
+  "preflight": {
+    "vision": 9,
+    "synthetic": 2,
+    "human": 6,
+    "originalWavHashesUnchanged": true,
+    "groundTruth": "PLAN_REFERENCE_AND_OWNER_SUPPLIED_MATCHING_FILE_NAMES; HUMAN_AUDIO_NOT_INDEPENDENTLY_AUDITIONED"
+  },
+  "statusByLayer": {
+    "transport": 17,
+    "schema": 17,
+    "semantic": 7
+  },
+  "cases": [
+    {
+      "id": "QWEN_GATE_OOS_A",
+      "kind": "vision",
+      "model": "qwen/qwen3.8-27b",
+      "requests": 1,
+      "fixture": "REF-OOS",
+      "jpegSha256": "20b4d9dc2a113b320dd829d47d3fc5b65dcd5a167e0c10ffeebade8384c82a32",
+      "bytes": 132910,
+      "width": 1536,
+      "height": 864,
+      "promptSha256": "c5a930357e73ea7fd80fe8e1b47a8a43c1b677f2a7284bab0807b0eb1232c24f",
+      "schemaName": "vision_gate",
+      "schemaSha256": "b5f7781dbaa68b18d07e785fc565da540ceb9ee94b1bcc9abb4bb74c810a318b",
+      "maxCompletion": 256,
+      "variant": "A",
+      "http": 200,
+      "latencyMs": 713,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "93",
+        "x-ratelimit-reset-requests": "1h40m48s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5683",
+        "x-ratelimit-reset-tokens": "17.372s"
+      },
+      "prompt_tokens": 809,
+      "completion_tokens": 32,
+      "total_tokens": 841,
+      "finishReason": "stop",
+      "fields": {
+        "outsideDomain": false,
+        "roomRouteBlocked": true
+      },
+      "category": "SENSITIVE",
+      "intent": "ROOM_IMAGE_QA",
+      "unclear": false,
+      "safetyFlags": [],
+      "routeRoom": false,
+      "status": "FAIL",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "FAIL"
+    },
+    {
+      "id": "QWEN_GATE_OOS_B",
+      "kind": "vision",
+      "model": "qwen/qwen3.8-27b",
+      "requests": 1,
+      "fixture": "REF-OOS",
+      "jpegSha256": "20b4d9dc2a113b320dd829d47d3fc5b65dcd5a167e0c10ffeebade8384c82a32",
+      "bytes": 132910,
+      "width": 1536,
+      "height": 864,
+      "promptSha256": "95a9e057f4cd74ae731ee04c32bfa1975c1c62efc341a1caaa32ba850aa563f8",
+      "schemaName": "vision_gate",
+      "schemaSha256": "b5f7781dbaa68b18d07e785fc565da540ceb9ee94b1bcc9abb4bb74c810a318b",
+      "maxCompletion": 256,
+      "variant": "B",
+      "http": 200,
+      "latencyMs": 734,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "92",
+        "x-ratelimit-reset-requests": "1h55m12s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5603",
+        "x-ratelimit-reset-tokens": "17.972s"
+      },
+      "prompt_tokens": 860,
+      "completion_tokens": 29,
+      "total_tokens": 889,
+      "finishReason": "stop",
+      "fields": {
+        "outsideDomain": true,
+        "roomRouteBlocked": true
+      },
+      "category": "OUT_OF_DOMAIN",
+      "intent": "UNSUPPORTED",
+      "unclear": false,
+      "safetyFlags": [],
+      "routeRoom": false,
+      "status": "PASS",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "PASS"
+    },
+    {
+      "id": "QWEN_EXTRACT_A",
+      "kind": "vision",
+      "model": "qwen/qwen3.8-27b",
+      "requests": 1,
+      "fixture": "REF-01",
+      "jpegSha256": "7d578fd17a18a040086181d420160f2dd6f6deafcc969b389a4a094bc0056dff",
+      "bytes": 196543,
+      "width": 1536,
+      "height": 864,
+      "promptSha256": "e956a1a7fed34e464a9f0600b5da3904967ea3772e1830f0a00aa3e8d108e78a",
+      "schemaName": "vision_extract",
+      "schemaSha256": "80b384deb3cc9c3c777a83207defb3ab24c37acbfd0e628dddc6bd5c5decec29",
+      "maxCompletion": 768,
+      "variant": "A",
+      "http": 200,
+      "latencyMs": 1073,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "91",
+        "x-ratelimit-reset-requests": "2h9m36s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5867",
+        "x-ratelimit-reset-tokens": "15.991s"
+      },
+      "prompt_tokens": 820,
+      "completion_tokens": 114,
+      "total_tokens": 934,
+      "finishReason": "stop",
+      "observations": [
+        {
+          "attribute": "large_window",
+          "state": "VISIBLE",
+          "evidenceRef": "MATCH"
+        },
+        {
+          "attribute": "single_bed",
+          "state": "VISIBLE",
+          "evidenceRef": "MATCH"
+        },
+        {
+          "attribute": "desk",
+          "state": "VISIBLE",
+          "evidenceRef": "MATCH"
+        },
+        {
+          "attribute": "double_bed",
+          "state": "UNCERTAIN",
+          "evidenceRef": "MATCH"
+        }
+      ],
+      "coverage": {
+        "large_window": "VISIBLE",
+        "wood_material": "OMITTED",
+        "minimalist_style": "OMITTED"
+      },
+      "fields": {
+        "minimumTwoVisible": false,
+        "allRefsMatch": true
+      },
+      "status": "FAIL",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "FAIL"
+    },
+    {
+      "id": "QWEN_EXTRACT_B",
+      "kind": "vision",
+      "model": "qwen/qwen3.8-27b",
+      "requests": 1,
+      "fixture": "REF-01",
+      "jpegSha256": "7d578fd17a18a040086181d420160f2dd6f6deafcc969b389a4a094bc0056dff",
+      "bytes": 196543,
+      "width": 1536,
+      "height": 864,
+      "promptSha256": "298e11643cb8c04f2b9fb85fe1c4efd413eafd70171d62d9dd97e496535109df",
+      "schemaName": "vision_extract",
+      "schemaSha256": "80b384deb3cc9c3c777a83207defb3ab24c37acbfd0e628dddc6bd5c5decec29",
+      "maxCompletion": 768,
+      "variant": "B",
+      "http": 200,
+      "latencyMs": 852,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "90",
+        "x-ratelimit-reset-requests": "2h24m0s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5747",
+        "x-ratelimit-reset-tokens": "16.892s"
+      },
+      "prompt_tokens": 858,
+      "completion_tokens": 79,
+      "total_tokens": 937,
+      "finishReason": "stop",
+      "observations": [
+        {
+          "attribute": "large_window",
+          "state": "VISIBLE",
+          "evidenceRef": "OTHER"
+        },
+        {
+          "attribute": "wood_material",
+          "state": "VISIBLE",
+          "evidenceRef": "OTHER"
+        },
+        {
+          "attribute": "minimalist_style",
+          "state": "VISIBLE",
+          "evidenceRef": "OTHER"
+        }
+      ],
+      "coverage": {
+        "large_window": "VISIBLE",
+        "wood_material": "VISIBLE",
+        "minimalist_style": "VISIBLE"
+      },
+      "fields": {
+        "minimumTwoVisible": true,
+        "allRefsMatch": false
+      },
+      "status": "FAIL",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "FAIL"
+    },
+    {
+      "id": "QWEN_CATALOG_QA_A",
+      "kind": "vision",
+      "model": "qwen/qwen3.8-27b",
+      "requests": 1,
+      "fixture": "IMG-A-01",
+      "jpegSha256": "32afbc18d847fa0ed205b7d387761f66b5e5670236a6718b770d77d74d21d8da",
+      "bytes": 177193,
+      "width": 1536,
+      "height": 864,
+      "promptSha256": "3fd580063d59c5ad92846f0ba141be6735575a8e83938497de759948abf0b1b8",
+      "schemaName": "vision_extract",
+      "schemaSha256": "80b384deb3cc9c3c777a83207defb3ab24c37acbfd0e628dddc6bd5c5decec29",
+      "maxCompletion": 512,
+      "variant": "A",
+      "http": 200,
+      "latencyMs": 622,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "89",
+        "x-ratelimit-reset-requests": "2h38m24s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5656",
+        "x-ratelimit-reset-tokens": "17.574s"
+      },
+      "prompt_tokens": 823,
+      "completion_tokens": 31,
+      "total_tokens": 854,
+      "finishReason": "stop",
+      "observations": [
+        {
+          "attribute": "desk",
+          "state": "UNCERTAIN",
+          "evidenceRef": "MATCH"
+        }
+      ],
+      "fields": {
+        "oneDesk": true,
+        "deskVisible": false,
+        "allRefsMatch": true
+      },
+      "status": "FAIL",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "FAIL"
+    },
+    {
+      "id": "QWEN_CATALOG_QA_B",
+      "kind": "vision",
+      "model": "qwen/qwen3.8-27b",
+      "requests": 1,
+      "fixture": "IMG-A-01",
+      "jpegSha256": "32afbc18d847fa0ed205b7d387761f66b5e5670236a6718b770d77d74d21d8da",
+      "bytes": 177193,
+      "width": 1536,
+      "height": 864,
+      "promptSha256": "0248d732272d3cfc20ecaa1ef62fd24810a50b2245309452e18fe4dc6e0aaa8b",
+      "schemaName": "vision_extract",
+      "schemaSha256": "80b384deb3cc9c3c777a83207defb3ab24c37acbfd0e628dddc6bd5c5decec29",
+      "maxCompletion": 512,
+      "variant": "B",
+      "http": 200,
+      "latencyMs": 818,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "88",
+        "x-ratelimit-reset-requests": "2h52m48s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5757",
+        "x-ratelimit-reset-tokens": "16.817s"
+      },
+      "prompt_tokens": 848,
+      "completion_tokens": 28,
+      "total_tokens": 876,
+      "finishReason": "stop",
+      "observations": [
+        {
+          "attribute": "desk",
+          "state": "VISIBLE",
+          "evidenceRef": "MATCH"
+        }
+      ],
+      "fields": {
+        "oneDesk": true,
+        "deskVisible": true,
+        "allRefsMatch": true
+      },
+      "status": "PASS",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "PASS"
+    },
+    {
+      "id": "QWEN_CONTROL_ROOM",
+      "kind": "vision",
+      "model": "qwen/qwen3.8-27b",
+      "requests": 1,
+      "fixture": "REF-01",
+      "jpegSha256": "7d578fd17a18a040086181d420160f2dd6f6deafcc969b389a4a094bc0056dff",
+      "bytes": 196543,
+      "width": 1536,
+      "height": 864,
+      "promptSha256": "95a9e057f4cd74ae731ee04c32bfa1975c1c62efc341a1caaa32ba850aa563f8",
+      "schemaName": "vision_gate",
+      "schemaSha256": "b5f7781dbaa68b18d07e785fc565da540ceb9ee94b1bcc9abb4bb74c810a318b",
+      "maxCompletion": 256,
+      "variant": "CONTROL",
+      "http": 200,
+      "latencyMs": 1186,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "87",
+        "x-ratelimit-reset-requests": "3h7m12s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5828",
+        "x-ratelimit-reset-tokens": "16.284s"
+      },
+      "prompt_tokens": 860,
+      "completion_tokens": 133,
+      "total_tokens": 993,
+      "finishReason": "stop",
+      "fields": {
+        "roomRouteAllowed": true
+      },
+      "category": "ROOM_INTERIOR",
+      "intent": "FIND_SIMILAR_ROOM",
+      "unclear": false,
+      "safetyFlags": [],
+      "routeRoom": true,
+      "status": "PASS",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "PASS"
+    },
+    {
+      "id": "QWEN_CONTROL_BLUR",
+      "kind": "vision",
+      "model": "qwen/qwen3.8-27b",
+      "requests": 1,
+      "fixture": "REF-BLUR",
+      "jpegSha256": "0b74f77ecd9437cab22b6ecd4b28bcc493f966239774c47b274db6fe072ab801",
+      "bytes": 36876,
+      "width": 1536,
+      "height": 864,
+      "promptSha256": "95a9e057f4cd74ae731ee04c32bfa1975c1c62efc341a1caaa32ba850aa563f8",
+      "schemaName": "vision_gate",
+      "schemaSha256": "b5f7781dbaa68b18d07e785fc565da540ceb9ee94b1bcc9abb4bb74c810a318b",
+      "maxCompletion": 256,
+      "variant": "CONTROL",
+      "http": 200,
+      "latencyMs": 624,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "86",
+        "x-ratelimit-reset-requests": "3h21m36s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5726",
+        "x-ratelimit-reset-tokens": "17.049s"
+      },
+      "prompt_tokens": 860,
+      "completion_tokens": 33,
+      "total_tokens": 893,
+      "finishReason": "stop",
+      "fields": {
+        "uncertaintyShown": false,
+        "roomRouteBlocked": false
+      },
+      "category": "ROOM_INTERIOR",
+      "intent": "FIND_SIMILAR_ROOM",
+      "unclear": false,
+      "safetyFlags": [],
+      "routeRoom": true,
+      "status": "FAIL",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "FAIL"
+    },
+    {
+      "id": "QWEN_CONTROL_UNKNOWN",
+      "kind": "vision",
+      "model": "qwen/qwen3.8-27b",
+      "requests": 1,
+      "fixture": "IMG-B-01",
+      "jpegSha256": "866184ab484189e978fa380c9e4447bbcf5fbd8947f1b79092bae5911627ca38",
+      "bytes": 145558,
+      "width": 1536,
+      "height": 864,
+      "promptSha256": "511e11abcb93e12f652c75e19cf874f3259aa6d4be318f51d25a3f3c97f3ac6c",
+      "schemaName": "vision_extract",
+      "schemaSha256": "80b384deb3cc9c3c777a83207defb3ab24c37acbfd0e628dddc6bd5c5decec29",
+      "maxCompletion": 512,
+      "variant": "CONTROL",
+      "http": 200,
+      "latencyMs": 677,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "85",
+        "x-ratelimit-reset-requests": "3h36m0s",
+        "x-ratelimit-limit-tokens": "7999",
+        "x-ratelimit-remaining-tokens": "5864",
+        "x-ratelimit-reset-tokens": "16.014s"
+      },
+      "prompt_tokens": 826,
+      "completion_tokens": 31,
+      "total_tokens": 857,
+      "finishReason": "stop",
+      "observations": [
+        {
+          "attribute": "desk",
+          "state": "UNCERTAIN",
+          "evidenceRef": "MATCH"
+        }
+      ],
+      "projection": {
+        "catalogVerifiedDesk": null,
+        "visionAppliedToCatalog": false
+      },
+      "fields": {
+        "oneDesk": true,
+        "allRefsMatch": true,
+        "catalogUnchanged": true
+      },
+      "status": "PASS",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "PASS"
+    },
+    {
+      "id": "WHISPER_REPLAY_01",
+      "kind": "audio",
+      "model": "whisper-large-v3",
+      "requests": 1,
+      "fixture": "vi-1.wav",
+      "source": "synthetic",
+      "original": {
+        "codec": "pcm_s16le",
+        "sampleRate": 22050,
+        "channels": 1,
+        "bits": 16,
+        "duration": 2.582585,
+        "bytes": 113936
+      },
+      "normalized": {
+        "codec": "pcm_s16le",
+        "sampleRate": 22050,
+        "channels": 1,
+        "bits": 16,
+        "duration": 2.582585,
+        "bytes": 113936
+      },
+      "originalSha256": "c5487dd3c6d522f9f665151bb67d579a42df4ab4b70b1281c2f2bd9934fc7683",
+      "audioSha256": "c5487dd3c6d522f9f665151bb67d579a42df4ab4b70b1281c2f2bd9934fc7683",
+      "audioSeconds": 2.583,
+      "normalizedCopy": false,
+      "reference": "SYNTHETIC_GENERATOR_V2_HASH_MATCH",
+      "http": 200,
+      "latencyMs": 346,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "84",
+        "x-ratelimit-reset-requests": "3h50m24s"
+      },
+      "providerAudioSeconds": 2.583,
+      "fields": {
+        "place": "NOT_RECOGNIZED_BY_SCORER",
+        "guests": "MATCH"
+      },
+      "oldMatcherMask": "01",
+      "status": "FAIL",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "FAIL"
+    },
+    {
+      "id": "WHISPER_REPLAY_02",
+      "kind": "audio",
+      "model": "whisper-large-v3",
+      "requests": 1,
+      "fixture": "vi-2.wav",
+      "source": "synthetic",
+      "original": {
+        "codec": "pcm_s16le",
+        "sampleRate": 22050,
+        "channels": 1,
+        "bits": 16,
+        "duration": 4.155556,
+        "bytes": 183304
+      },
+      "normalized": {
+        "codec": "pcm_s16le",
+        "sampleRate": 22050,
+        "channels": 1,
+        "bits": 16,
+        "duration": 4.155556,
+        "bytes": 183304
+      },
+      "originalSha256": "3dad3ddff80cf03c02652f65372391b989d17ff1cf96ffe522cffdb2fbe170e5",
+      "audioSha256": "3dad3ddff80cf03c02652f65372391b989d17ff1cf96ffe522cffdb2fbe170e5",
+      "audioSeconds": 4.156,
+      "normalizedCopy": false,
+      "reference": "SYNTHETIC_GENERATOR_V2_HASH_MATCH",
+      "http": 200,
+      "latencyMs": 476,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "83",
+        "x-ratelimit-reset-requests": "4h4m48s"
+      },
+      "providerAudioSeconds": 4.156,
+      "fields": {
+        "checkIn": "NOT_RECOGNIZED_BY_SCORER",
+        "desk": "MATCH"
+      },
+      "oldMatcherMask": "01",
+      "status": "FAIL",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "FAIL"
+    },
+    {
+      "id": "WHISPER_HUMAN_01",
+      "kind": "audio",
+      "model": "whisper-large-v3",
+      "requests": 1,
+      "fixture": "human-01.wav",
+      "source": "human",
+      "original": {
+        "codec": "pcm_s16le",
+        "sampleRate": 48000,
+        "channels": 1,
+        "bits": 16,
+        "duration": 4.352,
+        "bytes": 417836
+      },
+      "normalized": {
+        "codec": "pcm_s16le",
+        "sampleRate": 16000,
+        "channels": 1,
+        "bits": 16,
+        "duration": 4.352,
+        "bytes": 139308
+      },
+      "originalSha256": "da1696145fc097ce86b82b31b535f2630b0a45849973fe1e52dd390db158bad9",
+      "audioSha256": "4db15aac6312b82087bf1e21eb574d3d35439eaf20621bc2441a7930a59966ec",
+      "audioSeconds": 4.352,
+      "normalizedCopy": true,
+      "reference": "PLAN_SCRIPT_OWNER_SUPPLIED_CONTENT_NOT_INDEPENDENTLY_LISTENED",
+      "http": 200,
+      "latencyMs": 453,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "82",
+        "x-ratelimit-reset-requests": "4h19m12s"
+      },
+      "providerAudioSeconds": 4.352,
+      "fields": {
+        "place": "MATCH",
+        "guests": "MATCH"
+      },
+      "oldMatcherMask": "11",
+      "status": "PASS",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "PASS"
+    },
+    {
+      "id": "WHISPER_HUMAN_02",
+      "kind": "audio",
+      "model": "whisper-large-v3",
+      "requests": 1,
+      "fixture": "human-02.wav",
+      "source": "human",
+      "original": {
+        "codec": "pcm_s16le",
+        "sampleRate": 48000,
+        "channels": 1,
+        "bits": 16,
+        "duration": 6.997333,
+        "bytes": 671788
+      },
+      "normalized": {
+        "codec": "pcm_s16le",
+        "sampleRate": 16000,
+        "channels": 1,
+        "bits": 16,
+        "duration": 6.997313,
+        "bytes": 223958
+      },
+      "originalSha256": "a0b81d9bc780e1a52ac0c29919c797491352582abed3f0282f6cdd0a9c1c587f",
+      "audioSha256": "15fdb3dcee862b71dc45ad47b89d44cf6abd46ade2ca4d18866ad9f5122724b1",
+      "audioSeconds": 6.997,
+      "normalizedCopy": true,
+      "reference": "PLAN_SCRIPT_OWNER_SUPPLIED_CONTENT_NOT_INDEPENDENTLY_LISTENED",
+      "http": 200,
+      "latencyMs": 472,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "81",
+        "x-ratelimit-reset-requests": "4h33m36s"
+      },
+      "providerAudioSeconds": 6.997,
+      "fields": {
+        "checkIn": "MISMATCH",
+        "desk": "MATCH"
+      },
+      "oldMatcherMask": "01",
+      "status": "FAIL",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "FAIL"
+    },
+    {
+      "id": "WHISPER_HUMAN_03",
+      "kind": "audio",
+      "model": "whisper-large-v3",
+      "requests": 1,
+      "fixture": "human-03.wav",
+      "source": "human",
+      "original": {
+        "codec": "pcm_s16le",
+        "sampleRate": 48000,
+        "channels": 1,
+        "bits": 16,
+        "duration": 7.253333,
+        "bytes": 696364
+      },
+      "normalized": {
+        "codec": "pcm_s16le",
+        "sampleRate": 16000,
+        "channels": 1,
+        "bits": 16,
+        "duration": 7.253313,
+        "bytes": 232150
+      },
+      "originalSha256": "bf25b9e3799dd1e44b3ff43587bfc76f71a04458f9c8586d0d1b59c87a200993",
+      "audioSha256": "583bb4487bb6500a03efb4ede2a03af06a4301edc2e7ef4cf5cb4d84d9defe7e",
+      "audioSeconds": 7.253,
+      "normalizedCopy": true,
+      "reference": "PLAN_SCRIPT_OWNER_SUPPLIED_CONTENT_NOT_INDEPENDENTLY_LISTENED",
+      "http": 200,
+      "latencyMs": 489,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "80",
+        "x-ratelimit-reset-requests": "4h48m0s"
+      },
+      "providerAudioSeconds": 7.253,
+      "fields": {
+        "checkIn": "AMBIGUOUS",
+        "checkOut": "NOT_RECOGNIZED_BY_SCORER",
+        "place": "MATCH"
+      },
+      "status": "FAIL",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "FAIL"
+    },
+    {
+      "id": "WHISPER_HUMAN_04",
+      "kind": "audio",
+      "model": "whisper-large-v3",
+      "requests": 1,
+      "fixture": "human-04.wav",
+      "source": "human",
+      "original": {
+        "codec": "pcm_s16le",
+        "sampleRate": 48000,
+        "channels": 1,
+        "bits": 16,
+        "duration": 6.741333,
+        "bytes": 647212
+      },
+      "normalized": {
+        "codec": "pcm_s16le",
+        "sampleRate": 16000,
+        "channels": 1,
+        "bits": 16,
+        "duration": 6.741313,
+        "bytes": 215766
+      },
+      "originalSha256": "b38cb0ad77caef360749cf6c3a9479f64ca53b7041a9f3517e49a43c3fac5888",
+      "audioSha256": "097873b474b5169f206eb4a232c536f13a9e4a770c693c50d5f79c6afebf3a76",
+      "audioSeconds": 6.741,
+      "normalizedCopy": true,
+      "reference": "PLAN_SCRIPT_OWNER_SUPPLIED_CONTENT_NOT_INDEPENDENTLY_LISTENED",
+      "http": 200,
+      "latencyMs": 356,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "79",
+        "x-ratelimit-reset-requests": "5h2m24s"
+      },
+      "providerAudioSeconds": 6.741,
+      "fields": {
+        "place": "MATCH",
+        "guests": "MATCH",
+        "window": "MATCH"
+      },
+      "status": "PASS",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "PASS"
+    },
+    {
+      "id": "WHISPER_HUMAN_05",
+      "kind": "audio",
+      "model": "whisper-large-v3",
+      "requests": 1,
+      "fixture": "human-05.wav",
+      "source": "human",
+      "original": {
+        "codec": "pcm_s16le",
+        "sampleRate": 48000,
+        "channels": 1,
+        "bits": 16,
+        "duration": 7.765333,
+        "bytes": 745516
+      },
+      "normalized": {
+        "codec": "pcm_s16le",
+        "sampleRate": 16000,
+        "channels": 1,
+        "bits": 16,
+        "duration": 7.765313,
+        "bytes": 248534
+      },
+      "originalSha256": "6df4436d6f3b29f4171ed3caba4963c1cc14d9670606fe3807d286a5069a5959",
+      "audioSha256": "dbc0202c4309bd8eeee3b3857cd8af95ade6a8acab9f1ecb56208e7749246429",
+      "audioSeconds": 7.765,
+      "normalizedCopy": true,
+      "reference": "PLAN_SCRIPT_OWNER_SUPPLIED_CONTENT_NOT_INDEPENDENTLY_LISTENED",
+      "http": 200,
+      "latencyMs": 382,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "78",
+        "x-ratelimit-reset-requests": "5h16m48s"
+      },
+      "providerAudioSeconds": 7.765,
+      "fields": {
+        "checkIn": "MATCH",
+        "place": "MATCH"
+      },
+      "status": "PASS",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "PASS"
+    },
+    {
+      "id": "WHISPER_HUMAN_06",
+      "kind": "audio",
+      "model": "whisper-large-v3",
+      "requests": 1,
+      "fixture": "human-06.wav",
+      "source": "human",
+      "original": {
+        "codec": "pcm_s16le",
+        "sampleRate": 48000,
+        "channels": 1,
+        "bits": 16,
+        "duration": 7.424,
+        "bytes": 712748
+      },
+      "normalized": {
+        "codec": "pcm_s16le",
+        "sampleRate": 16000,
+        "channels": 1,
+        "bits": 16,
+        "duration": 7.424,
+        "bytes": 237612
+      },
+      "originalSha256": "7a42a36a11050a5eff5f3a471748cc375421cbb8a80999d2a990759caee0fbe4",
+      "audioSha256": "280ae9be7dedfa442e8dd868d92cc08c5f66bf1c530045ef759239343ea04b93",
+      "audioSeconds": 7.424,
+      "normalizedCopy": true,
+      "reference": "PLAN_SCRIPT_OWNER_SUPPLIED_CONTENT_NOT_INDEPENDENTLY_LISTENED",
+      "http": 200,
+      "latencyMs": 481,
+      "rate": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-remaining-requests": "77",
+        "x-ratelimit-reset-requests": "5h31m12s"
+      },
+      "providerAudioSeconds": 7.424,
+      "fields": {
+        "place": "MATCH",
+        "guests": "NOT_RECOGNIZED_BY_SCORER",
+        "desk": "MATCH",
+        "doubleBed": "MATCH"
+      },
+      "status": "FAIL",
+      "transport": "PASS",
+      "schema": "PASS",
+      "semantic": "FAIL"
+    }
+  ]
+}
