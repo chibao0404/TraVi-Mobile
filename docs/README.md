@@ -1,5 +1,7 @@
 # Engineering index
 
+[SL01 · setup, owner demo, acceptance and PR draft](SL01.md)
+
 | Start here | Scope |
 |---|---|
 | [Checkpoint](../CHECKPOINT.md) · [Repository closeout](Repository_Closeout.md) | Review boundary, history, backup and rollback |

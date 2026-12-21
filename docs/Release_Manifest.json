@@ -1,5 +1,5 @@
 {
-  "status": "SL01_IN_PROGRESS",
+  "status": "SL01_OWNER_REVIEW",
   "baseline": "Implementation Final v1.1",
   "phase3FigmaVersion": "2434218251336150015",
   "commit": "3658735019b82f2b84ea159b6f6cf1ffc4a4c363",
@@ -351,7 +351,11 @@
   "gate0": "CLOSED_WITH_CARRY_OVERS",
   "sl01": {
     "design": "DESIGN_APPROVED",
-    "implementation": "NOT_STARTED"
+    "implementation": "LOCAL_OWNER_REVIEW",
+    "source": "d423913f0c706b6881d070c36c609cec4155804c",
+    "report": "docs/SL01.md",
+    "evidence": "docs/evidence/sl01.json",
+    "E1": "BLOCKED"
   },
   "repositoryCloseout": {
     "sourceCheckpoint": "94b73ca175e30f95d661efab566b7df8a2da1793",

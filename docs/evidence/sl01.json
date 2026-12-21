@@ -1,0 +1,119 @@
+{
+  "slice": "SL01",
+  "base": "9d9de67bfbe56731cab35056ee7df719e35beaea",
+  "source": "d423913f0c706b6881d070c36c609cec4155804c",
+  "tree": "ea281395c99b455ff8cee9a8d58eb026908d8577",
+  "gate0": "CLOSED_WITH_CARRY_OVERS",
+  "ownerAcceptance": "PENDING",
+  "verification": [
+    [
+      "node scripts/sl00-ci/no-live.mjs; node scripts/sl00-ci/contracts.mjs",
+      "PASS",
+      "10 JSON, 40 operations. No live flags."
+    ],
+    [
+      "SL00 node regression per Local_Runbook.md",
+      "PASS",
+      "100 fixtures, distinct from product tests. Reused at unchanged API and SL00 harness."
+    ],
+    [
+      "Auth Emulator: sl00.firebase and sl00.ios-fixture",
+      "PASS",
+      "4 local tests"
+    ],
+    [
+      "scripts/sl00-postgres.ps1 -Identity inside firebase emulators:exec",
+      "PASS",
+      "Disposable PostgreSQL 18, migration deployed twice, generate, pnpm build, worker check, 3 DB/health tests. Auth Emulator 127.0.0.1:9099. 8 SL01 subtests plus 1 parent, no double counting. Cluster and emulator stopped."
+    ],
+    [
+      "node --test apps/mobile/sl01.test.mjs",
+      "PASS",
+      "9 state tests with fake ports"
+    ],
+    [
+      "apps/mobile Jest --config jest.sl01.cjs --runInBand --runTestsByPath sl01.component.test.tsx sl01.native.test.ts",
+      "PASS",
+      "6 component tests with mocked router/native and 2 native adapter mocks"
+    ],
+    [
+      "tsc --noEmit -p apps/mobile/tsconfig.json",
+      "PASS",
+      "After fresh password proof fix"
+    ],
+    [
+      "Android JS export --no-bytecode",
+      "PASS",
+      "Intermediate bundling only, before final session changes"
+    ],
+    [
+      "Android debug build original workspace",
+      "FAIL",
+      "react-native-reanimated x86_64: Ninja manifest still dirty after 100 tries. Path warnings observed, root cause unconfirmed."
+    ],
+    [
+      "iOS E1",
+      "BLOCKED",
+      "Windows, no local Xcode or iOS runtime. No B05 rerun."
+    ],
+    [
+      "Full UAC acceptance, production providers and later slice journeys",
+      "NOT_RUN",
+      "SL01 only. No real account or booking, no push provider."
+    ],
+    [
+      "Short-path Android packageDebug first attempt",
+      "FAIL",
+      "Insufficient disk space during packaging."
+    ],
+    [
+      "Gradle offline incremental assembleDebug with 1 GiB Java heap, 1 worker",
+      "PASS",
+      "apksigner verify and adb install on clean ephemeral emulator"
+    ],
+    [
+      "Android product smoke",
+      "PASS",
+      "Only steps in android.steps. Local PostgreSQL, Firebase Auth Emulator and Metro. No live providers."
+    ]
+  ],
+  "history": [
+    "Initial linked sign-up token failed /me (401). Admin SDK reported auth/id-token-revoked. Fresh password sign-in returns same UID and old guest token is rejected.",
+    "Short date formatted a two-digit year. Explicit full year and timezone test passed.",
+    "Initial component timeout, module transform and ambiguous label resolved. Async rendering flushed before assertions.",
+    "First AVD boot lacked RAM. Used ephemeral 1536 MB. First UI rendered an oversized image. Fixed viewport bounds, rechecked on AVD. Ctrl+C stopped Metro and emulator harness. No test listener or PostgreSQL fixture PID left."
+  ],
+  "liveRequests": 0,
+  "ciDispatches": 0,
+  "android": {
+    "nativeCheckout": "b6847d455be6313b3d62097609982ea6fcef78c4",
+    "apkSha256": "cc2e53a6cacef7bfe8f23217ab531728e2d89864671319db75344f863af5112b",
+    "metroSource": "d423913f0c706b6881d070c36c609cec4155804c",
+    "device": "Travi_Android x86_64 read-only, 1536 MB, 1344x2992",
+    "project": "demo-ie307-sl00",
+    "steps": [
+      "APK signature verified, install and launch",
+      "Public S01 and four tabs",
+      "Save guest context and update",
+      "Select Phòng Gỗ, Save → O05 → S07 registration",
+      "Return with Phòng Gỗ checked and revalidation notice. Subsequent swipe also selected Phòng Sáng. Exact scroll offset not asserted.",
+      "Account → logout → cancel → logout → confirm → guest → login form"
+    ],
+    "notRun": [
+      "Real push binding",
+      "Physical device",
+      "Existing user password flow on AVD",
+      "Precise scroll or visual parity",
+      "Complete offline and accessibility matrix"
+    ],
+    "screenshots": [
+      "docs/evidence/sl01/home.png",
+      "docs/evidence/sl01/synced.png",
+      "docs/evidence/sl01/gate.png",
+      "docs/evidence/sl01/register.png",
+      "docs/evidence/sl01/resume.png",
+      "docs/evidence/sl01/guest.png",
+      "docs/evidence/sl01/login.png"
+    ]
+  }
+}

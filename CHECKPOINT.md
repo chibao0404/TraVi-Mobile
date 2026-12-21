@@ -1,6 +1,6 @@
 # SL01 · Identity, shell and context
 
-Owner accepted RC8 and closed GATE 0 with carry-overs on 2026-12-21. Base main 9d9de67. Local implementation IN_PROGRESS. Source 4_TraVi_Implementation_Final_v1.1.zip, 05_Quality/GATE_0.md and 06_Delivery/Implementation_Start_Prompt.md. E1 iOS blocks E01 acceptance. E2–E6 remain assigned to SL06–10. No live calls, CI or publication.
+Owner accepted RC8 and closed GATE 0 with carry-overs on 2026-12-21. Base main 9d9de67. Local implementation OWNER_REVIEW on feat/sl01-identity-context. [Demo, PR draft and limits](docs/SL01.md) · [Evidence](docs/evidence/sl01.json). Runtime d423913f0c706b6881d070c36c609cec4155804c. Auth Emulator and PostgreSQL passed 8 SL01 scenarios. Mobile 9 state tests, 8 Jest tests and Android fixture smoke passed. Product acceptance remains partial. No push or PR. Stop before SL02. Source 4_TraVi_Implementation_Final_v1.1.zip, 05_Quality/GATE_0.md and 06_Delivery/Implementation_Start_Prompt.md. E1 iOS blocks E01 acceptance. E2–E6 remain assigned to SL06–10. No live calls, CI or publication.
 
 ## Historical RC7 snapshot
 
