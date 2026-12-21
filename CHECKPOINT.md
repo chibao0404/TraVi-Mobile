@@ -298,3 +298,6 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - WP2 JS and verifier markers, per-probe deadlines and enum-only diagnostics prepared.
 - WP3 runner milestones, filtered process and log counts, launch/failure/relaunch thumbnails and partial events before cleanup.
 - WP4 frozen install strict, TypeScript build and mobile, contracts 10 JSON/40 operations, 18 fixture and 2 emulator tests including partial timeout event, duplicate and malformed reports PASS. Local interactive Metro denied by policy. Static dev iOS export PASS (standard entry). Manual Linux 3/3 then conditional macOS 2/2 on same SHA. Max incremental $3.84 included, prior $1.884. No other trigger.
+- WP5 run 50757465868 candidate 735f53f Linux 156628445252 allocated 3/3. No further dispatch authorized. Follow existing run only.
+- Linux PASS 08:10:02–08:11:48 UTC. macOS job 156629339077 started 08:11:51Z on same source, 2/2 allocated.
+- WP6 50757465868 macOS 156629339077 failed after 1764 s. Native build/install and runner bundle PASS. LAUNCH_ACCEPTED then process absent twice, zero JS markers, first timeout. Shutdown PASS. See docs/evidence/b05-50757465868/summary.json and docs/SL00_iOS_CI.md. Linux 3/3 macOS 2/2 exhausted. $3.756 estimated cumulative included. No more dispatch. GATE 0 OPEN · SL01 NOT_STARTED. Owner review.

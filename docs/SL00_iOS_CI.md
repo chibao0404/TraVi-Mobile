@@ -2,7 +2,20 @@
 
 **GATE 0 OPEN · SL01 NOT_STARTED.** Manual dispatch enabled on owner-approved main at 89daebd. Linux 5/5 CI criteria passed on the corrected branch. iOS 3 PASS, 1 FAIL, 4 BLOCKED, 3 NOT_RUN.
 
-## WP0 · Recovery and admission
+## Current checkpoint · final controlled retest
+
+[Run 50757465868](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50757465868) · sl00/b05-ios-ci · 735f53f8fe3f9d92af53a39bd971ce5e71742927 · attempt 1. See [versioned evidence](evidence/b05-50757465868/summary.json). Earlier results below are historical.
+
+- WP1. Installed launcher recognizes the ie307 development-client URL format and disableOnboarding=1. Router index requires dev, iOS and the CI flag. Fixture requires demo-ie307-sl00 and loopback port 9099. Prior evidence did not identify the blocking stage.
+- WP2–3. Disposable CI entry delegates to Expo Router. Runner validates Metro manifest and bundle, samples process state and records thumbnails before cleanup. JS reports bounded stages to the loopback verifier. Verifier stores enum events independently of final reports. Native and Metro logs are reduced to counts. No raw screen or log retained.
+- WP4. Frozen strict install, build, typecheck, YAML, Bash syntax, 10 JSON and 40 operations, deadline mock with subsequent success, 18 fixtures and 2 emulator tests passed. Local interactive Metro blocked by machine policy. Static export passed on standard Router entry. Audit 142 files and 335 historical blobs, zero matches.
+- WP5. Linux 156628445252 passed 23/23 including 3 database and HTTP checks in 106 s. macOS 156629339077 followed 3 s later on the same commit. Xcode 26.4.1 ARM64 Debug build, demo plist and iPhone 17 simulator install passed. macOS failed after 1764 s.
+- WP6. Last startup success was launch command acceptance at 08:37:13 UTC after runner-side bundle download. No process matched at 08:38:02 or 08:40:42. The verifier recorded only the runner readiness GET. First report timed out at 08:40:36. The [launch](evidence/b05-50757465868/launch.png) and [failure](evidence/b05-50757465868/failure.png) thumbnails show a home screen with an apparent dialog. Text is unreadable at 48 px. No evidence identifies its purpose or excludes a short-lived process. Simulator shutdown confirmed.
+- CI-01–05 PASS. IO-01/02/11 PASS, IO-03 FAIL. IO-04/07/08/10 BLOCKED. IO-05/06/09 full scenarios NOT_RUN. JS and screen mount, native Firebase lifecycle, negative cases, permissions, TTS, persistence and account cleanup unverified. Physical iOS BLOCKED and APNs NOT_RUN.
+- Implementation v1.1 proposed delta. Keep same-SHA dependency and filtered stage evidence. First isolate startup with direct simctl launch of com.travi.ie307, sample PID immediately and classify any foreground system prompt using an allowlist before routing to Metro. Check simulator readiness after boot. No further run authorized.
+- Owner-approved caps exhausted at Linux 3/3 and macOS 2/2. Included estimate $1.872 this run, $3.756 cumulative, $4.244 below the $8 spike ceiling. Actual account billing UNKNOWN. Archives 7997 bytes this run and 9156 cumulative, retention 7 days. Zero provider-live calls. GATE 0 OPEN · SL01 NOT_STARTED.
+
+## Historical WP0 · Recovery and admission
 
 - Recovered from `ba6ae8d`, branch `sl00/b05-ios-ci`. B04.8 Android AVD and Expo live evidence retained. The GitHub API initially reported Public. The owner changed visibility, and GitHub now reports Private with ADMIN access.
 - Owner pre-run billing confirmed $0 used / $18 included compute, 0 / 2 GB included storage, $0 budget with Usage blocked enabled and included usage alerts on. CLI billing read returned HTTP 404 and requested an additional user scope. Admission uses the owner confirmation. Billing and permissions unchanged.

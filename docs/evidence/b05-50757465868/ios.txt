@@ -1,0 +1,31 @@
+source=735f53f8fe3f9d92af53a39bd971ce5e71742927
+run=50757465868
+image=20261215.0569.1
+arm64
+Xcode 26.4.1
+Build version 17E202
+26.4
+1.17.0
+v24.18.0
+11.25.0
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk2s5   320Gi   205Gi    94Gi    69%    2.1M  984M    0%   /System/Volumes/Data
+simulator=iPhone 17 / iOS 26.4 family
+udid=6A1F4BAF-CA7C-40DC-94DF-F7EC156912F4
+workspace_scheme=IE307Compatibility
+75767bcea1515d326b844a00db9ebb9d0d1339896c3076f6800c74ed927b3cd0  apps/mobile/ios/Podfile.lock
+f6234c8becafc7fc94604f47521e736b21fbfea95e21e95b3d005b70fae04e05  /Users/runner/work/_temp/b05-derived/Build/Products/Debug-iphonesimulator/IE307Compatibility.app/IE307Compatibility
+native_build=Debug Development Client / iphonesimulator / signing disabled for simulator
+2026-12-21T08:34:29Z runner SIMULATOR_READY
+2026-12-21T08:35:02Z runner APPLICATION_INSTALLED
+simulator_install=PASS
+2026-12-21T08:36:16Z runner METRO_HTTP_READY
+2026-12-21T08:36:40Z runner IOS_BUNDLE_READY
+2026-12-21T08:37:13Z runner LAUNCH_ACCEPTED
+2026-12-21T08:38:02Z runner PROCESS_ABSENT
+runtime phase timed out: first
+2026-12-21T08:40:36Z runner RUNTIME_FAILURE
+2026-12-21T08:40:42Z runner PROCESS_ABSENT
+native_log_lines 1 errors 0 react 0 firebase 0
+metro_bundles 1 errors 0
+2026-12-21T08:40:52Z runner SIMULATOR_SHUTDOWN

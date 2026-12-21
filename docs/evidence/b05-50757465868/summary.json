@@ -1,0 +1,85 @@
+{
+  "run": 50757465868,
+  "source": "735f53f8fe3f9d92af53a39bd971ce5e71742927",
+  "branch": "sl00/b05-ios-ci",
+  "attempt": 1,
+  "previous": "docs/evidence/sl00-ios-ci.json",
+  "linux": {
+    "job": 156628445252,
+    "seconds": 106,
+    "tests": [
+      18,
+      2,
+      3
+    ],
+    "bytes": 231
+  },
+  "ios": {
+    "job": 156629339077,
+    "seconds": 1764,
+    "bytes": 7766,
+    "exit": 1,
+    "bundleSha256": "7115ce0f25d3a1c0e7d44f5bfb7f5909e8f446a990cff9bd8514393d7b1f72d5",
+    "lastSuccessfulStartupStage": "LAUNCH_ACCEPTED",
+    "observations": [
+      "PROCESS_ABSENT",
+      "PROCESS_ABSENT"
+    ],
+    "jsMarkers": 0,
+    "verifier": "runner readiness GET only",
+    "failure": "FIRST_REPORT_TIMEOUT",
+    "cause": "UNCONFIRMED"
+  },
+  "checks": {
+    "linux": "PASS",
+    "nativeBuild": "PASS",
+    "installation": "PASS",
+    "metroBundle": "PASS",
+    "openUrl": "PASS",
+    "processObservation": "FAIL",
+    "firstReport": "FAIL",
+    "simulatorShutdown": "PASS",
+    "relaunch": "NOT_RUN",
+    "physical": "BLOCKED",
+    "apns": "NOT_RUN",
+    "jsEntry": "BLOCKED",
+    "diagnosticScreen": "BLOCKED",
+    "firebaseInit": "BLOCKED",
+    "emulatorConnectivity": "BLOCKED",
+    "anonymous": "BLOCKED",
+    "password": "BLOCKED",
+    "refresh": "BLOCKED",
+    "signOut": "BLOCKED",
+    "negativeAuth": "BLOCKED",
+    "secureStore": "BLOCKED",
+    "tts": "BLOCKED",
+    "permissions": "BLOCKED",
+    "accountCleanup": "BLOCKED"
+  },
+  "hashes": {
+    "linux.txt": "36a8aa8b0a713a4a532bef225264814fdc8155cdd38a39dd08c58d23109ce0c3",
+    "ios.txt": "874273a9e6d8eacf439f7ac18a9ace4931915f3432af66595630e6de438e2ef7",
+    "results.json.events": "eb440688e004d775a4278e72ef12c80e0a6e88416854f8fecf371e6ab2c1a15c",
+    "launch.png": "1157c03adca631e9b4c6137b4dc6760fe68c8d9202eddfeb251012e2838219c7",
+    "failure.png": "80897793e50d26fd3453dfb05fd59e2066bce35b6bcd5d069202ba2375aa98bf"
+  },
+  "usage": {
+    "linux": 3,
+    "macos": 2,
+    "liveProviderRequests": 0,
+    "estimatedIncludedUsd": 3.756,
+    "actualBilling": "UNKNOWN",
+    "storageBytes": 9156,
+    "estimatedMinutes": {
+      "linux": 6,
+      "macos": 60
+    },
+    "outsideAllowanceAuthorizedUsd": 0
+  },
+  "remainingAttempts": {
+    "linux": 0,
+    "macos": 0
+  },
+  "gate": "OPEN",
+  "sl01": "NOT_STARTED"
+}
