@@ -1,7 +1,7 @@
 import {useRouter} from 'expo-router'
 import {Provider,useSelector} from 'react-redux'
-import {useForm} from 'react-hook-form'
-import {z} from 'zod'
+import {AuthPanel,transferEmail} from './AuthPanel'
+
 import {store,initial,comparison,search,catalog,type State} from './state'
 import React,{useEffect,useRef,useState} from 'react'
 import {useWindowDimensions,AppState,BackHandler,Image,KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native'
@@ -21,7 +21,6 @@ const tabs=['home','chat','stays','notifications'] as const
 type Page=typeof tabs[number]|'account'
 const paths={home:'/(tabs)/search',stays:'/(tabs)/stays',notifications:'/(tabs)/notifications',chat:'/(tabs)/assistant',account:'/account'} as const
 type Dialog='gate'|'login'|'new'|'logout'|null
-const credentials=z.object({email:z.email(),password:z.string().min(6)})
 function parse(form:typeof initial):Criteria{
   const {checkIn:a,checkOut:b,guests,budgetTotalVnd:money}=form
   const date=(v:string)=>!v||/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().startsWith(v)
@@ -50,27 +49,32 @@ function Screen({page='home',auth}:Props){
   const [busy,wait]=useState(!auth),[message,notify]=useState('')
   const stale=useSelector((s:State)=>s.search.syncStatus==='stale')
   const conflict=(v:boolean)=>store.dispatch(search.actions.sync({context:session.context??null,status:v?'stale':'ready'}))
-  const {watch,setValue}=useForm({defaultValues:{email:'',password:''}})
-  const {email,password}=watch()
-  const mail=(v:string)=>setValue('email',v)
-  const secret=(v:string)=>setValue('password',v)
+  const [permission,setPermission]=useState('auth.permission')
+  useEffect(()=>{
+    if(page!=='account'||auth)return
+    let mounted=true
+    void import('expo-notifications').then(api=>api.getPermissionsAsync()).then(result=>{
+      if(mounted)setPermission(result.granted?'auth.allowed':result.status==='denied'?'auth.denied':'auth.unasked')
+    }).catch(()=>{})
+    return ()=>{mounted=false}
+  },[page,auth])
   const [online,available]=useState(false)
   const scroll=useRef(0),list=useRef<ScrollView>(null)
   const registered=session.user?.kind==='REGISTERED'
   function close(){
-    secret('');mail('');open(null);notify('')
+    open(null);notify('')
     if(auth)go(pendingAction?'home':'account')
     if(!auth)store.dispatch(comparison.actions.remember(null))
   }
   useEffect(()=>{
     const back=BackHandler.addEventListener('hardwareBackPress',()=>{
       if(busy)return true
-      if(auth){close();return true}
+      if(auth||dialog==='logout'){close();return true}
       if(page==='home')return false
       go('home');return true
     })
     return ()=>back.remove()
-  },[page,auth,pendingAction,busy])
+  },[page,auth,pendingAction,busy,dialog])
   async function run(work:()=>Promise<void>){
     wait(true);notify('')
     try{await work()}
@@ -87,7 +91,7 @@ function Screen({page='home',auth}:Props){
       else if(code==='INVALID_INPUT')notify('home.invalid')
       else if(code==='fixture')notify('common.fixture')
       else if(code==='auth/email-already-in-use')notify('auth.duplicate')
-      else if(code?.startsWith('auth/')&&code!=='auth/network-request-failed')notify('auth.invalid')
+      else if(code?.startsWith('auth/')&&code!=='auth/network-request-failed')notify(auth==='new'?'auth.failed':'auth.invalid')
       else if(code==='NOT_FOUND'){session.context=undefined;conflict(false);notify('home.missing')}
       else if(code==='FORBIDDEN')notify('common.error')
       else notify('common.offline')
@@ -95,6 +99,7 @@ function Screen({page='home',auth}:Props){
   }
   async function boot(){
     await hydrate()
+    if(await session.port.load?.('pendingDetach'))notify('auth.pending')
     if(!session.context)conflict(false)
     await store.dispatch(catalog.endpoints.locations.initiate(undefined,{subscribe:false,forceRefetch:true})).unwrap()
     available(true)
@@ -131,20 +136,28 @@ function Screen({page='home',auth}:Props){
       open('gate')
     })
   }
-  async function login(){
-    if(!credentials.safeParse({email:email.trim(),password}).success){notify('auth.invalid');return}
+  async function login(email:string,password:string){
     const pending=pendingAction
     const criteria=pending?parse(form):draft
     store.dispatch(search.actions.sync({context:null,status:'idle'}))
     try{await session.login(dialog==='new',email.trim(),password,criteria)}
-    finally{secret('');conflict(false)}
+    finally{conflict(false)}
     go(pending?'home':'account')
   }
   async function logout(){
     close();select([]);store.dispatch(search.actions.reset());store.dispatch(catalog.util.resetApiState())
-    if(!await session.logout())notify('auth.pending')
-    else go('home')
+    await session.logout().catch(()=>false)
+    go('home')
   }
+  const reason=pendingAction?.action==='save'?'auth.saveReason':pendingAction?.action==='quote'?'auth.quoteReason':'auth.accountReason'
+  const summary=[form.checkIn&&localDate(form.checkIn),form.checkOut&&localDate(form.checkOut),
+    form.guests+' '+t('home.people'),form.budgetTotalVnd&&vnd(+form.budgetTotalVnd)].filter(Boolean).join(' · ')
+  const selectedNames=rooms.filter(([id])=>ids.includes(id)).map(([,name])=>name).join(' · ')
+  if(auth)return <SafeAreaView style={styles.root}>
+    <AuthPanel register={auth==='new'} busy={busy} message={message} reason={reason}
+      onBack={close} switchMode={email=>{transferEmail(email);open(auth==='new'?'login':'new')}}
+      submit={(email,password)=>run(()=>login(email,password))}/>
+  </SafeAreaView>
   const button=(label:string,press:()=>void,primary=false,disabled=false)=>
     <Pressable accessibilityRole="button" accessibilityState={{disabled:busy||disabled}} disabled={busy||disabled}
       onPress={press} style={({pressed})=>[styles.button,primary&&{backgroundColor:pressed?c.brandPressed:c.brand},
@@ -152,20 +165,20 @@ function Screen({page='home',auth}:Props){
       <Text style={{textAlign:'center',color:primary?c.surface:c.brand,fontSize:16,fontWeight:'600'}}>{t(label)}</Text>
     </Pressable>
   const status=busy||message?<Text accessibilityLiveRegion="polite" style={styles.note}>{t(busy?'common.wait':message)}</Text>:null
-  const field=(k:keyof typeof initial,label:string,numeric=false)=><View style={{flex:1,minWidth:135}}>
-    <Text style={styles.note}>{t(label)}</Text>
+  const field=(k:keyof typeof initial,label:string,numeric=false)=><View style={{flexGrow:1,flexBasis:148,minWidth:135,gap:6}}>
+    <Text style={styles.label}>{t(label)}</Text>
     <TextInput accessibilityLabel={t(label)} editable={!busy} keyboardType={numeric?'number-pad':'default'}
       placeholder={numeric?'':t('home.date')} style={styles.input} value={form[k]} onChangeText={v=>{
         set({...form,[k]:v});select([]);notify('')
       }}/>
   </View>
   return <SafeAreaView style={styles.root}>
-    {!auth&&<KeyboardAvoidingView style={styles.root} behavior={Platform.OS==='ios'?'padding':undefined}>
+    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS==='ios'?'padding':undefined}>
       <ScrollView ref={list} keyboardShouldPersistTaps="handled" onScroll={e=>scroll.current=e.nativeEvent.contentOffset.y}
         scrollEventThrottle={32} contentContainerStyle={styles.content}>
-        {page!=='account'&&<View style={{alignItems:'flex-end',paddingRight:__DEV__?44:0}}>{button('nav.account',()=>go('account'))}</View>}
+        {page!=='account'&&<View style={styles.header}><Text style={styles.wordmark}>TraVi</Text>{button('nav.account',()=>go('account'))}</View>}
         <Text accessibilityRole="header" style={styles.title}>{t(page==='home'?'home.title':'nav.'+page)}</Text>
-        {!dialog&&status}
+        {dialog!=='gate'&&status}
         {!online&&!busy&&button('common.retry',()=>void run(boot))}
         {message==='auth.pending'&&button('common.retry',()=>void run(async()=>{if(!await session.detach())notify('auth.pending')}))}
         {page==='home'?<>
@@ -190,43 +203,60 @@ function Screen({page='home',auth}:Props){
             <Image source={photos[i]} style={[styles.image,{height:imageHeight}]}/>
             <Text style={styles.place}>{ids.includes(id)?'✓ ':''}{name}</Text>
           </Pressable>)}
+          {!!ids.length&&<View style={styles.summary}>
+            <Text style={styles.label}>{t('home.place')} · {ids.length}/3</Text>
+            <Text style={styles.note}>{summary}</Text>
+            <Text style={styles.label}>{selectedNames}</Text>
+          </View>}
           {button('home.save',()=>gate('save'),true,!ids.length||stale)}
           {button('home.quote',()=>gate('quote'),false,ids.length!==1||stale)}
           {!dialog&&status}
         </>:page==='account'?<>
-          <Text>{registered?session.user?.email:t('auth.guest')}</Text>
-          {registered?button('auth.logout',()=>open('logout')):button('auth.login',()=>open('login'),true)}
+          <Text style={styles.label}>{registered?session.user?.email:t('auth.guest')}</Text>
+          {registered?<View style={{gap:12}}>
+            {button('nav.stays',()=>go('stays'),true)}
+            <Text style={styles.place}>{t('nav.notifications')}</Text>
+            <Text style={styles.note}>{t(permission)}</Text>
+            {button('auth.settings',()=>notify('auth.simulated'))}
+            <Text style={styles.note}>{t('auth.help')}</Text>
+            {dialog==='logout'?<View style={styles.summary}>
+              <Text style={styles.place}>{t('auth.confirm')}</Text>
+              {button('auth.logout',()=>void run(logout),true)}
+              {button('auth.stay',close)}
+            </View>:button('auth.logout',()=>open('logout'))}
+          </View>:button('auth.login',()=>open('login'),true)}
         </>:<Text>{t('home.future')}</Text>}
       </ScrollView>
       <View style={styles.tabs}>{tabs.map(tab=><Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected:page===tab}}
         disabled={busy} onPress={()=>{go(tab);notify('');list.current?.scrollTo({y:0,animated:false})}} style={styles.tab}>
         <Text style={{color:page===tab?c.brand:c.textSecondary,textAlign:'center',fontWeight:'600'}}>{t('nav.'+tab)}</Text>
       </Pressable>)}</View>
-    </KeyboardAvoidingView>}
-    <Modal visible={!!dialog} presentationStyle="pageSheet" onRequestClose={()=>{if(!busy)close()}}>
-      <SafeAreaView style={styles.root}><KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={styles.root}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-          <Text style={styles.title}>{t(dialog==='logout'?'auth.confirm':'auth.'+dialog)}</Text>
-          {status}
-          {dialog==='logout'?button('auth.logout',()=>void run(logout),true):dialog==='gate'?<>
-            <Text>{t('auth.reason')}</Text>
-            {button('auth.login',()=>open('login'),true)}{button('auth.new',()=>open('new'))}
-          </>:<>
-            <Text style={styles.note}>{t('auth.local')}</Text>
-            <TextInput style={styles.input} accessibilityLabel={t('auth.email')} placeholder={t('auth.email')} autoCapitalize="none"
-              keyboardType="email-address" autoCorrect={false} value={email} editable={!busy} onChangeText={mail}/>
-            <TextInput style={styles.input} accessibilityLabel={t('auth.password')} placeholder={t('auth.password')}
-              secureTextEntry autoComplete="off" value={password} editable={!busy} onChangeText={secret}/>
-            {button(dialog==='new'?'auth.new':'auth.login',()=>void run(login),true)}
-            {button(dialog==='new'?'auth.login':'auth.new',()=>{secret('');notify('');open(dialog==='new'?'login':'new')})}
-          </>}
-          {button(dialog==='logout'?'common.cancel':'common.back',close)}
-        </ScrollView>
-      </KeyboardAvoidingView></SafeAreaView>
+    </KeyboardAvoidingView>
+    <Modal visible={dialog==='gate'} transparent animationType="none" onRequestClose={close}>
+      <View style={styles.scrim}>
+        <SafeAreaView edges={['bottom','left','right']} style={styles.sheet}>
+          <ScrollView contentContainerStyle={styles.content}>
+            <View style={styles.end}>{button('common.close',close)}</View>
+            <Text accessibilityRole="header" style={styles.title}>{t('auth.gate')}</Text>
+            {message==='auth.expired'&&status}
+            <Text style={styles.label}>{t(reason)}</Text>
+            <Text style={styles.note}>{t('auth.reason')}</Text>
+            {!!selectedNames&&<Text style={styles.label}>{selectedNames}</Text>}
+            {button('auth.login',()=>open('login'),true)}
+            {button('auth.continue',close)}
+          </ScrollView>
+        </SafeAreaView>
+      </View>
     </Modal>
   </SafeAreaView>
 }
 const styles=StyleSheet.create({
+  header:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',paddingRight:__DEV__?44:0},
+  wordmark:{fontSize:22,fontWeight:'700',letterSpacing:-0.6,color:c.brand},
+  summary:{padding:16,borderRadius:16,backgroundColor:c.surfaceSubtle,gap:10},
+  scrim:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,0.42)'},
+  sheet:{backgroundColor:c.canvas,borderTopLeftRadius:24,borderTopRightRadius:24,maxHeight:'90%'},
+  end:{alignItems:'flex-end'},label:{fontWeight:'600',fontSize:16,lineHeight:23,color:c.textPrimary},
   root:{flex:1,backgroundColor:c.canvas},
   content:{padding:Platform.OS==='ios'?g.contentInset.ios:g.contentInset.android,gap:14,paddingBottom:32},
   title:{fontWeight:'700',fontSize:font.screenTitle.size,lineHeight:font.screenTitle.lineHeight,color:c.textPrimary},
