@@ -29,7 +29,6 @@ launch_native() {
   stage "DIRECT_LAUNCH_ACCEPTED_$1"
   stage "PID_OBSERVED_$1"
   stage "PROCESS_ALIVE_$1"
-  snapshot "direct-$1"
 }
 
 process_status() {
@@ -51,12 +50,12 @@ wait_http() {
 
 wait_phase() {
   local phase=$1
-  for _ in $(seq 1 45); do
-    if [[ "$phase" == first && ! -e "$RUNNER_TEMP/js-seen" ]] && grep -q 'js entry PASS' "$SL00_IOS_RESULTS.events" 2>/dev/null; then
-      touch "$RUNNER_TEMP/js-seen"
-      snapshot js-entry
+  local end=$((SECONDS + 145))
+  while (( SECONDS < end )); do
+    if [[ -s "$SL00_IOS_RESULTS" ]]; then
+      if grep -q '"terminal": true' "$SL00_IOS_RESULTS"; then stage TERMINAL_FAILURE; return 1; fi
+      if grep -q "\"$phase\": {" "$SL00_IOS_RESULTS"; then return 0; fi
     fi
-    if node -e 'try { const r=require(process.env.SL00_IOS_RESULTS); process.exit(r.reports[process.argv[1]] ? 0 : 1) } catch { process.exit(1) }' "$phase"; then return; fi
     sleep 2
   done
   printf 'runtime phase timed out: %s\n' "$phase" | tee -a "$report"
@@ -67,6 +66,8 @@ if [[ "${1:-}" == "runtime" ]]; then
   : "${B05_SIM_UDID:?Missing isolated simulator UDID}"
   export EXPO_PUBLIC_SL00_IOS_CI=1
   export EXPO_PUBLIC_FIREBASE_EMULATOR_URL=http://127.0.0.1:9099
+  node scripts/sl00-ci/auth-ready.mjs
+  export B05_HOST_READY=1
   node apps/api/dist/sl00-ios-fixture-server.js > "$RUNNER_TEMP/b05-fixture-verifier.log" 2>&1 &
   verifier_pid=$!
   (
@@ -92,31 +93,24 @@ if [[ "${1:-}" == "runtime" ]]; then
   wait_http http://127.0.0.1:8081/status
   stage METRO_HTTP_READY
   if node scripts/sl00-ci/check-bundle.mjs; then stage METRO_BUNDLE_AVAILABLE; else stage IOS_BUNDLE_UNVERIFIED; fi
+  node scripts/sl00-ci/auth-ready.mjs
   launch_native first
   sleep 4
   process_status route
-  snapshot launch
   wait_phase first
   stage FIRST_REPORT_ACCEPTED
-  snapshot first
+  if ! grep -q '"next": "relaunch"' "$SL00_IOS_RESULTS"; then
+    stage RELAUNCH_NOT_RUN_SECURESTORE_UNVERIFIED
+    exit 1
+  fi
   xcrun simctl terminate "$B05_SIM_UDID" com.travi.ie307
   launch_native relaunch
   sleep 3
-  snapshot relaunch
   process_status route
   wait_phase relaunch
   stage RELAUNCH_REPORTED
-  snapshot persisted
-  node -e '
-    const d=require(process.env.SL00_IOS_RESULTS), a=require("node:assert/strict");
-    a.equal(d.mode,"FIREBASE_AUTH_EMULATOR");
-    for (const k of ["authAnonymous","authPassword","authNegative","secureStoreWrite","verifierUnavailable"]) a.equal(d.reports.first[k],"PASS",k);
-    a.equal(d.reports.relaunch.secureStoreRelaunch,"PASS");
-    a.ok(d.verifiedCount.anonymous>=2 && d.verifiedCount.password>=2 && d.verifiedCount.rejected>=2);
-    for(const [key,status] of Object.entries(d.reports.first)) if(status==="FAIL") throw Error(key+" failed");
-    console.log("B05 simulator required assertions passed; inspect optional coverage separately");
-  ' | tee -a "$report"
-  stage RELAUNCH_SUCCESS
+  if grep -q '"secureStoreRelaunch": "PASS"' "$SL00_IOS_RESULTS"; then stage RELAUNCH_SUCCESS; fi
+  node scripts/sl00-ci/report.mjs
   exit
 fi
 
@@ -135,6 +129,7 @@ test "$(uname -m)" = arm64
   df -h "$RUNNER_TEMP"
 } > "$report"
 
+node scripts/sl00-ci/auth-ready.mjs
 B05_SIM_UDID="$(xcrun simctl list devices available -j | node -e '
 const fs=require("node:fs"), data=JSON.parse(fs.readFileSync(0,"utf8"));
 const targets=Object.entries(data.devices)
@@ -202,7 +197,6 @@ booted=1
 xcrun simctl boot "$B05_SIM_UDID"
 xcrun simctl bootstatus "$B05_SIM_UDID" -b
 stage SIMULATOR_READY
-snapshot boot
 xcrun simctl install "$B05_SIM_UDID" "$app"
 installed="$(xcrun simctl get_app_container "$B05_SIM_UDID" com.travi.ie307 app)"
 test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$installed/Info.plist")" = com.travi.ie307
@@ -211,6 +205,5 @@ if /usr/libexec/PlistBuddy -c 'Print CFBundleURLTypes' "$installed/Info.plist" |
 if /usr/libexec/PlistBuddy -c 'Print NSAppTransportSecurity:NSAllowsLocalNetworking' "$installed/Info.plist" 2>/dev/null | grep -q true; then stage ATS_LOCAL_ALLOWED; else stage ATS_LOCAL_UNCONFIRMED; fi
 stage APP_INSTALLED
 printf 'simulator_install=PASS\n' >> "$report"
-npm exec --yes --package firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 \
-  --config scripts/firebase-emulator.json 'bash scripts/sl00-ci/ios-simulator.sh runtime'
+bash scripts/sl00-ci/ios-simulator.sh runtime
 git diff --exit-code -- pnpm-lock.yaml

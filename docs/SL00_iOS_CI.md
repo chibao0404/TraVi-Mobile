@@ -2,7 +2,59 @@
 
 **GATE 0 OPEN · SL01 NOT_STARTED.** Manual dispatch enabled on owner-approved main at 89daebd. Linux 5/5 CI criteria passed on the corrected branch. iOS 3 PASS, 1 FAIL, 4 BLOCKED, 3 NOT_RUN.
 
-## B05.3 · Owner review · runtime reached, Auth Emulator probe failed
+## B05.4 · Final closeout · PARTIAL PASS proposed
+
+[Run 50774971932](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50774971932) · attempt 1 · sl00/b05-ios-ci · a9ca956c0f794ef6c04344a0600c3b44f829f895. Linux 156686696276 passed in 101 s. macOS 156687667381 started 3 s later and failed in 1724 s. [Summary and hashes](evidence/b05-50774971932/summary.json) · [Runner](evidence/b05-50774971932/ios.txt) · [Events](evidence/b05-50774971932/results.json.events) · [Partial report](evidence/b05-50774971932/results.json) · [Prior run](evidence/b05-50765092623/summary.json)
+
+### WP0 preflight
+
+| Check | Result | Evidence |
+|---|---|---|
+| Recovery, private ref, prior runs | PASS | f38281c local, cff23f8 remote, four previous runs |
+| Billing and admission | PASS | Owner dashboard $5.63 of $18 used, $0 billable, 0 of 2 GB. Owner confirmed $0 usage block. Ceiling estimate $7.858. |
+| Frozen lock, strict peers, build and mobile | PASS | pnpm install --offline --frozen-lockfile --strict-peer-dependencies, pnpm build, pnpm check:mobile, clean lock diff |
+| Offline and failure paths | PASS | 100/100 including transport rejection, abort, SDK failure, deadline, no overlapping auth, incomplete success rejection and existing fixtures |
+| Auth Emulator and verifier | PASS | 4/4 including partial, terminal, replay rejection and conditional relaunch. Windows CLI 16.0.1 config HTTP 200 in 106 ms, signIn and emailPrivacyConfig objects |
+| PostgreSQL 18 and contracts | PASS | 3/3 isolated database and HTTP, repeat migration and worker. 10 JSON files and 40 operations |
+| Workflow, Bash, watchdog, guards | PASS | YAML parsed, SHA pins, 10/35 minutes, same SHA, bash -n, Python AST, no-live inside and outside CLI |
+| Candidate scan | PASS | 167 files, 382 historical blobs, 0 findings |
+| Native runtime before dispatch | NOT_RUN | Windows preflight only |
+
+### WP1 comparison
+
+| Scope | B05.3 cff23f8 | B05.4 a9ca956 |
+|---|---|---|
+| Linux | PASS 23/23 | PASS 25/25 |
+| Xcode Debug build / Simulator install | PASS / PASS | PASS / PASS |
+| Startup, PID, Metro, JS, router and screen | PASS | PASS PID 48809 through failure |
+| Default Firebase app / verifier phase | PASS / PASS | PASS / PASS |
+| Host Auth Emulator config | NOT_RUN | PASS 200 before build, runtime and launch, 71/1086/274 ms |
+| App HTTP / SDK binding call | FAIL combined, attribution inconclusive | PASS 200 valid shape / PASS configuration call only |
+| Anonymous | NOT_RUN | FAIL group |
+| Password registration and login | NOT_RUN | BLOCKED by guest failure |
+| Token verification / refresh / sign-out | NOT_RUN | BLOCKED (0 verified) / NOT_RUN / NOT_RUN |
+| Invalid token / wrong identity | NOT_RUN | PASS one rejection / NOT_RUN |
+| Unreachable verifier handling | NOT_RUN | PASS |
+| SecureStore write and readback | NOT_RUN | FAIL grouped assertion |
+| Relaunch, persistence and delete | NOT_RUN | NOT_RUN because write/readback unverified |
+| TTS completion and stop | NOT_RUN | FAIL group, substage unknown |
+| Mic, photo, camera, notifications | NOT_RUN | PASS read only, all four UNDETERMINED |
+| First report | FAIL timeout | PASS partial accepted |
+| Account cleanup | NOT_RUN | INCONCLUSIVE, no deletion marker |
+| Simulator / emulator cleanup | PASS / INCONCLUSIVE | PASS shutdown / CLI stop observed, final listener state INCONCLUSIVE |
+| Physical hardware / APNs | BLOCKED / NOT_RUN | BLOCKED / NOT_RUN |
+
+First observed failure was secureStoreWrite at 10:25:59.582 UTC. The verifier accepted the partial report at 10:26:06.389. The runner stopped at the SecureStore guard. This is the confirmed reason for exit 1. The prior combined timeout did not recur. Root causes of the three failing groups remain UNCONFIRMED. No evidence ties NETWORK_REFUSED to Auth Emulator. The deliberate unreachable-verifier test also exercises network failure.
+
+### Implementation v1.1 delta for owner review
+
+Retain direct launch, pinned single emulator lifecycle, strict config status/shape, independent negative and device probes, serialized auth, terminal reporting, conditional relaunch and watchdog. The SDK binding call returns without a native acknowledgment. Native identity requires verifier counts. A timed-out group can still finish in the background. Cleanup remains unverified without a deletion marker.
+
+In an independently approved SL01 test, capture filtered Keychain OSStatus for write and read separately and the SDK error category before verification. Inspect signing and entitlements on the test device. In SL07 collect distinct speech start, completion and stop callbacks. Keep all acceptance thresholds. [GATE 0 review and exceptions](SL00_Compatibility.md). No B05 repetition.
+
+Linux 5/5 and macOS 4/4. Rounded compute 2 × $0.006 + 29 × $0.062 = $1.810 incremental, $7.438 cumulative. $0.562 estimate headroom. Post-run billing unknown. Seven-day artifacts 230 + 4292 bytes, cumulative 26884 bytes. Zero live provider calls. GATE 0 OPEN · SL01 DESIGN_APPROVED / NOT_STARTED.
+
+## Historical B05.3 · Owner review · runtime reached, Auth Emulator probe failed
 
 [Run 50765092623](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50765092623) · cff23f87b1ac77b0160c53f0cd2fe53a545324cc · [per-probe evidence](evidence/b05-50765092623/summary.json) · [native timeline](evidence/b05-50765092623/ios.txt) · [JS events](evidence/b05-50765092623/results.json.events)
 

@@ -1,0 +1,120 @@
+{
+  "run": 50774971932,
+  "url": "https://github.com/chibao0404/TraVi-Mobile/actions/runs/50774971932",
+  "source": "a9ca956c0f794ef6c04344a0600c3b44f829f895",
+  "branch": "sl00/b05-ios-ci",
+  "attempt": 1,
+  "previous": "docs/evidence/b05-50765092623/summary.json",
+  "linux": {
+    "job": 156686696276,
+    "seconds": 101,
+    "tests": {
+      "fixtures": 18,
+      "authEmulator": 4,
+      "postgresHttp": 3
+    },
+    "bytes": 230
+  },
+  "ios": {
+    "job": 156687667381,
+    "seconds": 1724,
+    "bytes": 4292,
+    "exit": 1,
+    "bundleSha256": "48f4a9cb04eb03d43aab015683385a2008b87852368e6bd310d6d869971ffb54",
+    "pid": 48809,
+    "hostHttp200Ms": [
+      71,
+      1086,
+      274
+    ],
+    "firstObservedFailure": "secureStoreWrite",
+    "stop": "RELAUNCH_NOT_RUN_SECURESTORE_UNVERIFIED",
+    "cause": "UNCONFIRMED",
+    "cleanup": "Simulator shutdown confirmed. CLI stopping Auth Emulator observed. No proof of account deletion."
+  },
+  "checks": {
+    "linux": "PASS",
+    "nativeBuild": "PASS",
+    "installation": "PASS",
+    "directLaunch": "PASS",
+    "pid": "PASS",
+    "processPersistence": "PASS",
+    "dialog": "INCONCLUSIVE",
+    "runnerBundle": "PASS",
+    "appBundle": "PASS",
+    "jsEntry": "PASS",
+    "router": "PASS",
+    "diagnosticScreen": "PASS",
+    "firebaseInit": "PASS",
+    "phaseGet": "PASS",
+    "hostConfig": "PASS",
+    "emulatorHttp": "PASS",
+    "sdkBindingConfiguration": "PASS",
+    "nativeAuthFunctional": "FAIL",
+    "firstReport": "PASS",
+    "simulatorShutdown": "PASS",
+    "authEmulatorShutdown": "INCONCLUSIVE",
+    "physical": "BLOCKED",
+    "apns": "NOT_RUN",
+    "anonymous": "FAIL",
+    "emailPassword": "BLOCKED",
+    "idTokenVerification": "BLOCKED",
+    "refresh": "NOT_RUN",
+    "signOut": "NOT_RUN",
+    "invalidIdentity": "PASS",
+    "wrongIdentity": "NOT_RUN",
+    "unreachableVerifier": "PASS",
+    "secureStoreWriteRead": "FAIL",
+    "secureStorePersistence": "NOT_RUN",
+    "tts": "FAIL",
+    "permissionsRead": "PASS",
+    "accountCleanup": "INCONCLUSIVE",
+    "relaunch": "NOT_RUN"
+  },
+  "hashes": {
+    "linux.txt": "5c5ab66aa3ccd99403b76ec884f4f085797c482a7e6562e4338623598c9420ab",
+    "ios.txt": "5b37498163cff6dc2d5cf9a9a69a60f8326a4678745c4a94b680d6bb455db354",
+    "results.json.events": "0635b2b415a99b314364d84dd13febd4055b8f050b2be7ee8d6ed79c5cdedc68",
+    "results.json": "bc4860c08f5ee256f78d6c9bf5aa19cf5421fd77d944ea0bcd3219ce85af1968",
+    "failure.png": "372159b70641aab236e69180b73da07c2e195cae1e571e3da40733f1c036dcee"
+  },
+  "offline": {
+    "regressions": 100,
+    "emulator": 4,
+    "postgresHttp": 3,
+    "configHttp200Ms": 106,
+    "audit": {
+      "files": 167,
+      "blobs": 382,
+      "findings": 0
+    }
+  },
+  "usage": {
+    "linux": 5,
+    "macos": 4,
+    "liveProviderRequests": 0,
+    "estimatedIncludedUsd": 7.438,
+    "actualBilling": "UNKNOWN",
+    "storageBytes": 26884,
+    "estimatedMinutes": {
+      "linux": 10,
+      "macos": 119
+    },
+    "outsideAllowanceAuthorizedUsd": 0,
+    "ownerBefore": {
+      "used": 5.63,
+      "included": 18,
+      "billable": 0,
+      "storageGb": 0,
+      "usageBlocked": true
+    }
+  },
+  "incrementalEstimatedUsd": 1.81,
+  "remainingCeilingUsd": 0.562,
+  "remainingAttempts": {
+    "linux": 0,
+    "macos": 0
+  },
+  "gate": "OPEN",
+  "sl01": "DESIGN_APPROVED / NOT_STARTED"
+}

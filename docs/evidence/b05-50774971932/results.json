@@ -1,0 +1,26 @@
+{
+  "mode": "FIREBASE_AUTH_EMULATOR",
+  "reports": {
+    "first": {
+      "secureStoreWrite": "FAIL",
+      "verifierUnavailable": "PASS",
+      "microphonePermission": "PERMISSION_UNDETERMINED",
+      "photoPermission": "PERMISSION_UNDETERMINED",
+      "cameraPermission": "PERMISSION_UNDETERMINED",
+      "notificationPermission": "PERMISSION_UNDETERMINED",
+      "authNegative": "PASS",
+      "emulatorHttp": "PASS",
+      "ttsLifecycle": "FAIL",
+      "authPassword": "BLOCKED",
+      "authAnonymous": "FAIL",
+      "sdkBinding": "PASS"
+    }
+  },
+  "verifiedCount": {
+    "anonymous": 0,
+    "password": 0,
+    "rejected": 1
+  },
+  "next": "complete",
+  "terminal": false
+}

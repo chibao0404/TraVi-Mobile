@@ -309,3 +309,12 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - WP7 frozen strict install, build/mobile, 18 fixtures, 2 emulator, schema guard, 11 PID mocks, timeout, filtered crash mock, screenshot failure plus shutdown trap, YAML and shell validated. Prior URL command took 33 s, direct simctl command bounded at 90 s, PID checks 5 s. No wait_phase increase. Estimated maximum $7.596 cumulative.
 - WP8 50765092623 dispatched once for cff23f8. Linux 4/4 allocated, macOS 3/3 conditional. No further dispatch.
 - WP9 50765092623 cff23f8 Linux 23/23 PASS 112 s, macOS FAIL 1754 s. PID alive, app bundle and JS screen PASS. Last success phase GET. First failure emulator after 3068 ms, cause unconfirmed. Native auth and relaunch NOT_RUN. See docs/evidence/b05-50765092623/summary.json and docs/SL00_iOS_CI.md. Budget $5.628 estimated cumulative. Linux 4/4 macOS 3/3. No further dispatch. Owner review. GATE 0 OPEN · SL01 NOT_STARTED.
+
+### B05.4 · WP0 final admission
+- Recovered f38281c, remote cff23f8. Owner confirmed $0 blocked overage and approved one final dispatch. Dashboard before run $5.63/$18 compute, 0/2 GB storage, $0 billable. History 4 Linux and 3 macOS. Additional maximum $2.230, cumulative $7.858/$8. Only manual standard 10/35 with same-SHA Linux gate.
+- PASS frozen strict install, no lock delta, build/mobile, 100 offline tests, 4 emulator and 3 real isolated PostgreSQL tests, contracts 10/40, YAML and Bash, watchdog syntax, no-live inside and outside CLI. Local CLI 16.0.1 AUTH_CONFIG HTTP 200 with signIn and emailPrivacyConfig objects, 106 ms. NOT_RUN new iOS until dispatch. No live provider. GATE 0 OPEN · SL01 DESIGN_APPROVED / NOT_STARTED.
+- WP1 FINAL dispatch 50774971932 on a9ca956. No additional workflow permitted. Monitor existing ID only.
+
+### B05.4 · WP2 final closeout · owner review
+- Run 50774971932 attempt 1, source a9ca956 on sl00/b05-ios-ci. Linux 156686696276 PASS 25/25 in 101 s. macOS 156687667381 FAIL in 1724 s. Host HTTP 200 ×3, simulator HTTP 200, SDK configuration and first report PASS. SecureStore write/read, TTS, anonymous FAIL. Password BLOCKED. Relaunch NOT_RUN. Simulator shutdown PASS. Root causes UNCONFIRMED.
+- Filtered evidence docs/evidence/b05-50774971932/summary.json. Budget estimate $7.438/$8, artifacts 26884 bytes cumulative. Linux 5/5 macOS 4/4. Zero additional attempts, no B05.5. Proposed exceptions E1–E6 in docs/SL00_Compatibility.md pending owner decision and Implementation v1.1 baseline. GATE 0 OPEN · SL01 DESIGN_APPROVED / NOT_STARTED.
