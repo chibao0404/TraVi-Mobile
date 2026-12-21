@@ -297,34 +297,35 @@
     "completedAtUtc": "2026-12-19T17:32:23.624Z"
   },
   "iosCiB05": {
-    "status": "LINUX_PASS_IOS_RUNTIME_TIMEOUT",
-    "sourceCommit": "735f53f8fe3f9d92af53a39bd971ce5e71742927",
+    "status": "LINUX_PASS_IOS_EMULATOR_PROBE_FAIL",
+    "sourceCommit": "cff23f87b1ac77b0160c53f0cd2fe53a545324cc",
     "tag": "sl00-b05-ci-v1",
     "usage": {
-      "linux": 3,
-      "macos": 2,
+      "linux": 4,
+      "macos": 3,
       "liveProviderRequests": 0,
-      "estimatedIncludedUsd": 3.756,
+      "estimatedIncludedUsd": 5.628,
       "actualBilling": "UNKNOWN",
-      "storageBytes": 9156,
+      "storageBytes": 22362,
       "estimatedMinutes": {
-        "linux": 6,
-        "macos": 60
+        "linux": 8,
+        "macos": 90
       },
       "outsideAllowanceAuthorizedUsd": 0
     },
     "report": "docs/SL00_iOS_CI.md",
-    "evidence": "docs/evidence/b05-50757465868/summary.json",
-    "nativeRuntime": "FIRST_REPORT_TIMEOUT",
+    "evidence": "docs/evidence/b05-50765092623/summary.json",
+    "nativeRuntime": "SCREEN_MOUNTED_EMULATOR_FAIL_FIRST_REPORT_TIMEOUT",
     "tagSource": "513dd2ddfe75cff5bef95a90011b6f0894250a09",
     "mainCommit": "89daebdc0744e25ad9efe7a67041cb3c31d92778",
     "nativeBuild": "PASS_SIMULATOR",
     "runs": [
       50746556399,
       50748893317,
-      50757465868
+      50757465868,
+      50765092623
     ],
     "executableSha256": "f6234c8becafc7fc94604f47521e736b21fbfea95e21e95b3d005b70fae04e05",
-    "previousEvidence": "docs/evidence/sl00-ios-ci.json"
+    "previousEvidence": "docs/evidence/b05-50757465868/summary.json"
   }
 }

@@ -24,7 +24,7 @@ const resultEnums = new Set([
   "PASS", "FAIL", "BLOCKED_NO_VI_VOICE", "BLOCKED_TTS_CALLBACK_TIMEOUT",
   "PERMISSION_GRANTED", "PERMISSION_DENIED", "PERMISSION_UNDETERMINED",
 ]);
-const events = new Set<string>([...allowed.first, ...allowed.relaunch, "entry", "mounted", "firebase", "emulator", "submit", "fixture", "phase", "refresh", "signOut", "guestCleanup", "passwordCleanup"]);
+const events = new Set<string>([...allowed.first, ...allowed.relaunch, "entry", "router", "mounted", "wrongIdentity", "passwordRefresh", "firebase", "emulator", "submit", "fixture", "phase", "refresh", "signOut", "guestCleanup", "passwordCleanup"]);
 function mark(source: string, stage: string, result: string) {
   appendFileSync(evidencePath + ".events", [new Date().toISOString(), source, stage, result].join(" ") + "\n");
 }

@@ -105,8 +105,11 @@ async function runFixture() {
   ensure(__DEV__ && process.env.EXPO_PUBLIC_SL00_IOS_CI === "1");
   ensure(process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_URL === emulator);
   ensure(process.env.EXPO_PUBLIC_SL00_FIREBASE_MODE !== "cloud");
-  const app = await bounded("firebase", async () => getApp());
-  ensure(app.options.projectId === fixture);
+  const app = await bounded("firebase", async () => {
+    const nativeApp = getApp();
+    ensure(nativeApp.options.projectId === fixture);
+    return nativeApp;
+  });
   const { phase } = await bounded("phase", async () => (await localRequest(verifier + "/phase")).json());
   const outcomes: Record<string, string> = {};
 
@@ -134,8 +137,10 @@ async function runFixture() {
         ensure(user.isAnonymous);
         const headers = await verify(user, "anonymous", false);
         await bounded("refresh", async () => { await verify(user, "anonymous", true); });
-        const wrong = await localRequest(verifier + "/verify", { method: "POST", headers: { ...headers, "X-SL00-UID": user.uid + "-wrong" } });
-        ensure(wrong.status === 401);
+        await bounded("wrongIdentity", async () => {
+          const wrong = await localRequest(verifier + "/verify", { method: "POST", headers: { ...headers, "X-SL00-UID": user.uid + "-wrong" } });
+          ensure(wrong.status === 401);
+        });
       } finally {
         await bounded("guestCleanup", () => deleteUser(user));
         ensure(auth.currentUser === null);
@@ -152,7 +157,7 @@ async function runFixture() {
         ensure(auth.currentUser === null);
         const signedIn = (await signInWithEmailAndPassword(auth, address, password)).user;
         ensure(signedIn.uid === first.uid && !signedIn.isAnonymous);
-        await verify(signedIn, "password", true);
+        await bounded("passwordRefresh", async () => { await verify(signedIn, "password", true); });
       } finally {
         const current = auth.currentUser ?? (await signInWithEmailAndPassword(auth, address, password)).user;
         ensure(current.uid === first.uid);

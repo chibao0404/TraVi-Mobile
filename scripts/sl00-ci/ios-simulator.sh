@@ -13,16 +13,30 @@ stage() {
 
 snapshot() {
   local image="$RUNNER_TEMP/b05-$1.png"
-  xcrun simctl io "$B05_SIM_UDID" screenshot "$image" >/dev/null 2>&1 || return 0
+  xcrun simctl io "$B05_SIM_UDID" screenshot "$image" >/dev/null 2>&1 || { stage "SCREENSHOT_FAILED_$1"; return 0; }
+  local label
+  label="$("$RUNNER_TEMP/dialog" "$image" 2>/dev/null)" || label=OCR_UNAVAILABLE
+  stage "SCREEN_$1 $label"
   # Retain layout only. Downsample before publishing to suppress text.
-  sips -Z 48 "$image" --out "$RUNNER_TEMP/b05/$1.png" >/dev/null || true
+  sips -Z 48 "$image" --out "$RUNNER_TEMP/b05/$1.png" >/dev/null || stage THUMBNAIL_FAILED
+  rm -f "$image" || stage RAW_CLEANUP_FAILED
+}
+
+native_pid=""
+launch_native() {
+  native_pid="$(node scripts/sl00-ci/native-launch.mjs "$1")" || return 1
+  [[ "$native_pid" =~ ^[1-9][0-9]*$ ]] || return 1
+  stage "DIRECT_LAUNCH_ACCEPTED_$1"
+  stage "PID_OBSERVED_$1"
+  stage "PROCESS_ALIVE_$1"
+  snapshot "direct-$1"
 }
 
 process_status() {
-  if xcrun simctl spawn "$B05_SIM_UDID" launchctl list | awk '$1 ~ /^[0-9]+$/ && /com[.]travi[.]ie307/ {found=1} END {exit !found}'; then
-    stage PROCESS_OBSERVED
+  if [[ -n "$native_pid" ]]; then
+    node scripts/sl00-ci/native-launch.mjs "$1" "$native_pid" || stage PROCESS_CHECK_FAILED
   else
-    stage PROCESS_ABSENT
+    stage NO_VERIFIED_PID
   fi
 }
 
@@ -38,6 +52,10 @@ wait_http() {
 wait_phase() {
   local phase=$1
   for _ in $(seq 1 45); do
+    if [[ "$phase" == first && ! -e "$RUNNER_TEMP/js-seen" ]] && grep -q 'js entry PASS' "$SL00_IOS_RESULTS.events" 2>/dev/null; then
+      touch "$RUNNER_TEMP/js-seen"
+      snapshot js-entry
+    fi
     if node -e 'try { const r=require(process.env.SL00_IOS_RESULTS); process.exit(r.reports[process.argv[1]] ? 0 : 1) } catch { process.exit(1) }' "$phase"; then return; fi
     sleep 2
   done
@@ -63,9 +81,9 @@ if [[ "${1:-}" == "runtime" ]]; then
       stage RUNTIME_FAILURE
       snapshot failure
     fi
-    process_status
-    xcrun simctl spawn "$B05_SIM_UDID" log show --last 5m --style compact --predicate 'process == "IE307Compatibility"' 2>/dev/null |
-      awk '/Error|Fault/ {errors++} /ReactNative|React Native/ {rn++} /Firebase/ {fb++} END {print "native_log_lines",NR,"errors",errors+0,"react",rn+0,"firebase",fb+0}' >> "$report"
+    process_status finish
+    xcrun simctl spawn "$B05_SIM_UDID" log show --last 8m --style compact --predicate "process == \"$B05_EXECUTABLE\"" 2>/dev/null |
+      node scripts/sl00-ci/classify-native.mjs >> "$report" || stage LOG_UNAVAILABLE
     awk '/Bundled/ {ok++} /Bundling failed|Error:/ {bad++} END {print "metro_bundles",ok+0,"errors",bad+0}' "$RUNNER_TEMP/b05-metro.log" >> "$report"
     kill "$metro_pid" "$verifier_pid" 2>/dev/null || true
   }
@@ -73,22 +91,19 @@ if [[ "${1:-}" == "runtime" ]]; then
   wait_http http://127.0.0.1:8092/phase
   wait_http http://127.0.0.1:8081/status
   stage METRO_HTTP_READY
-  if node scripts/sl00-ci/check-bundle.mjs; then stage IOS_BUNDLE_READY; else stage IOS_BUNDLE_UNVERIFIED; fi
-  launch_url='ie307://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081&disableOnboarding=1'
-  xcrun simctl openurl "$B05_SIM_UDID" "$launch_url"
-  stage LAUNCH_ACCEPTED
+  if node scripts/sl00-ci/check-bundle.mjs; then stage METRO_BUNDLE_AVAILABLE; else stage IOS_BUNDLE_UNVERIFIED; fi
+  launch_native first
   sleep 4
-  process_status
+  process_status route
   snapshot launch
   wait_phase first
-  stage FIRST_ACCEPTED
+  stage FIRST_REPORT_ACCEPTED
   snapshot first
   xcrun simctl terminate "$B05_SIM_UDID" com.travi.ie307
-  xcrun simctl openurl "$B05_SIM_UDID" "$launch_url"
-  stage RELAUNCH_ACCEPTED
+  launch_native relaunch
   sleep 3
   snapshot relaunch
-  process_status
+  process_status route
   wait_phase relaunch
   stage RELAUNCH_REPORTED
   snapshot persisted
@@ -101,6 +116,7 @@ if [[ "${1:-}" == "runtime" ]]; then
     for(const [key,status] of Object.entries(d.reports.first)) if(status==="FAIL") throw Error(key+" failed");
     console.log("B05 simulator required assertions passed; inspect optional coverage separately");
   ' | tee -a "$report"
+  stage RELAUNCH_SUCCESS
   exit
 fi
 
@@ -139,10 +155,14 @@ cleanup() {
 trap cleanup EXIT
 
 node scripts/prepare-ios-fixture.mjs
+test ! -e apps/mobile/metro.config.js
+cp scripts/sl00-ci/metro-ci.cjs apps/mobile/metro.config.js
+swiftc scripts/sl00-ci/dialog.swift -o "$RUNNER_TEMP/dialog" || stage OCR_UNAVAILABLE
 # Only the disposable CI checkout uses this wrapper.
 cat > apps/mobile/b05-entry.js <<'ENTRY'
 fetch("http://127.0.0.1:8092/stage/entry/PASS", {method:"POST"}).catch(() => {});
 require("expo-router/entry");
+fetch("http://127.0.0.1:8092/stage/router/PASS", {method:"POST"}).catch(() => {});
 ENTRY
 node -e 'const p="./apps/mobile/package.json", m=require(p); m.main="./b05-entry.js"; require("fs").writeFileSync(p, JSON.stringify(m))'
 (
@@ -174,14 +194,22 @@ for key in NSCameraUsageDescription NSMicrophoneUsageDescription NSPhotoLibraryU
   /usr/libexec/PlistBuddy -c "Print $key" "$app/Info.plist" > /dev/null
 done
 executable="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Info.plist")"
+[[ "$executable" =~ ^[A-Za-z0-9._[:space:]-]+$ ]]
+export B05_EXECUTABLE="$executable"
 shasum -a 256 "$app/$executable" >> "$report"
 printf 'native_build=Debug Development Client / iphonesimulator / signing disabled for simulator\n' >> "$report"
 booted=1
 xcrun simctl boot "$B05_SIM_UDID"
 xcrun simctl bootstatus "$B05_SIM_UDID" -b
 stage SIMULATOR_READY
+snapshot boot
 xcrun simctl install "$B05_SIM_UDID" "$app"
-stage APPLICATION_INSTALLED
+installed="$(xcrun simctl get_app_container "$B05_SIM_UDID" com.travi.ie307 app)"
+test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$installed/Info.plist")" = com.travi.ie307
+test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$installed/Info.plist")" = "$executable"
+if /usr/libexec/PlistBuddy -c 'Print CFBundleURLTypes' "$installed/Info.plist" | grep -Eq '^[[:space:]]*ie307[[:space:]]*$'; then stage SCHEME_PRESENT; else stage SCHEME_UNCONFIRMED; fi
+if /usr/libexec/PlistBuddy -c 'Print NSAppTransportSecurity:NSAllowsLocalNetworking' "$installed/Info.plist" 2>/dev/null | grep -q true; then stage ATS_LOCAL_ALLOWED; else stage ATS_LOCAL_UNCONFIRMED; fi
+stage APP_INSTALLED
 printf 'simulator_install=PASS\n' >> "$report"
 npm exec --yes --package firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 \
   --config scripts/firebase-emulator.json 'bash scripts/sl00-ci/ios-simulator.sh runtime'
