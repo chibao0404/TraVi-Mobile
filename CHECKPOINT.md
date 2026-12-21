@@ -51,6 +51,12 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 - V1 tại `6a35151` 6/7 (IQ-04 FAIL; REF-OOS và catalog B bị chặn). Giữ evidence quality v1. V2 freeze trước 2 nguồn mới; holdout mới ảnh rõ 0/2 chặn nhầm, ảnh LOW 0/1 lọt. Coverage `INSUFFICIENT_COVERAGE`.
 - File `apps/api/sl00-offline/{image-quality,image-fixtures,vision,quality.test,no-network,schema}.mjs`, config/manifest và evidence v1/v2. Không có dữ liệu private mới. Tiếp theo WP2; approval offline.
 
+## Groq Offline Hardening · WP2
+
+- Source `8173391`; `evidence.test.mjs` 6/6 exit 0. EB-01–EB-07 PASS ở mock, với guard cuối đồng bộ trước công bố; không kiểm authorization thật.
+- `evidence.mjs`, `workflow.mjs`, test EB. Raw ref sai giữ FAIL riêng; canonical projection bind đúng nguồn, từ chối stale/owner/scope/multi-image/schema. Catalog mock giữ verifiedDesk=null. Không baseline schema bị sửa.
+- Không có blocker kỹ thuật trong WP2; không có review private ở WP2. Tiếp tục WP3, 0 Cloud request và không triển khai product.
+
 ## Tiếp tục GATE 0
 
 1. Giải phóng dung lượng ổ C, khởi động AVD và cài APK Cloud. Chạy hai probe bằng Metro trên máy anh rồi ghi kết quả backend verify và dọn tài khoản. Công cụ trong phiên này bị policy chặn mở Metro.
