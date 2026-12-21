@@ -28,8 +28,13 @@ export const port:Port={
   async auth(register,email,password){
     const sdk=local()
     if(!register)await signInWithEmailAndPassword(sdk,email,password)
-    else if(sdk.currentUser?.isAnonymous)
+    else if(sdk.currentUser?.isAnonymous){
+      const uid=sdk.currentUser.uid
       await linkWithCredential(sdk.currentUser,EmailAuthProvider.credential(email,password))
+      // The link response can still carry the anonymous provider. Require fresh password proof.
+      const verified=await signInWithEmailAndPassword(sdk,email,password)
+      if(verified.user.uid!==uid)throw Error('expired')
+    }
     else await createUserWithEmailAndPassword(sdk,email,password)
   },
   async anonymous(){await signInAnonymously(local())},

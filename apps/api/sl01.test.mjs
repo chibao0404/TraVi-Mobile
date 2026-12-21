@@ -36,6 +36,25 @@ test('SL01 isolated HTTP + Firebase + PostgreSQL', async t => {
     assert.equal((await call('stays',G,'POST',{})).status,403)
     assert.equal(await db.stay.count(),before)
   })
+  await t.test('E01.02 existing sign-in and guest upgrade preserve correct principal',async()=>{
+    const existing=await auth(credentials,'signInWithPassword')
+    assert.ok(existing.idToken)
+    assert.equal((await call('me',existing.idToken)).data.id,(await call('me',A)).data.id)
+    const prior=(await call('me',G)).data.id
+    const linkedCredentials={email:randomUUID()+'@example.test',password:randomUUID()}
+    const link=await auth({idToken:G,...linkedCredentials},'update')
+    assert.ok(link.idToken)
+    const admin=getAuth(getApp('sl01'))
+    const linkStatus=await admin.verifyIdToken(link.idToken).then(c=>c.firebase.sign_in_provider,e=>e.code)
+    console.log('link status',linkStatus)
+    const verified=await auth(linkedCredentials,'signInWithPassword')
+    assert.equal(verified.localId,guest.localId)
+    const upgraded=await call('me',verified.idToken)
+    assert.equal(upgraded.status,200)
+    assert.equal(upgraded.data.kind,'REGISTERED')
+    assert.equal(upgraded.data.id,prior)
+    assert.equal((await call('me',G)).status,401)
+  })
   await t.test('E01.03 invalid credentials and spoofed fields',async()=>{
     assert.ok(!(await auth({...credentials,password:randomUUID()},'signInWithPassword')).idToken)
     assert.equal((await call('me','invalid')).status,401)
