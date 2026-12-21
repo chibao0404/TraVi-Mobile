@@ -1,7 +1,7 @@
 const vi:Record<string,string>={
  'home.quoteResume':'Đã quay lại báo giá mẫu. Cần kiểm tra lại giá và tình trạng phòng.',
  'nav.notifications':'Thông báo','nav.home':'Tìm phòng','nav.stays':'Kỳ lưu trú','nav.chat':'Trợ lý','nav.account':'Tài khoản',
- 'home.title':'Anh muốn nghỉ ở đâu?','home.place':'Đà Lạt','home.in':'Nhận phòng','home.out':'Trả phòng',
+ 'home.title':'Bạn muốn nghỉ ở đâu?','home.place':'Đà Lạt','home.in':'Nhận phòng','home.out':'Trả phòng',
  'home.guests':'Số khách','home.money':'Ngân sách toàn kỳ (₫)','home.sync':'Lưu nhu cầu','home.done':'Đã đồng bộ nhu cầu.',
  'home.rooms':'Phòng tham khảo','home.fixture':'Dữ liệu mẫu · Chưa kiểm tra giá và phòng trống',
  'home.limit':'Chọn tối đa 3 phòng','home.save':'Lưu kỳ nghỉ','home.quote':'Xem báo giá',

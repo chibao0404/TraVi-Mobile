@@ -4,7 +4,7 @@ import {useForm} from 'react-hook-form'
 import {z} from 'zod'
 import {store,initial,comparison,search,catalog,type State} from './state'
 import React,{useEffect,useRef,useState} from 'react'
-import {AppState,BackHandler,Image,KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native'
+import {useWindowDimensions,AppState,BackHandler,Image,KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native'
 import {SafeAreaView} from 'react-native-safe-area-context'
 import {hydrate,session} from './native'
 import {draft,resume,toggle,type Intent,type Criteria} from './session'
@@ -35,6 +35,7 @@ export default function Shell(props:Props){
 }
 function Screen({page='home',auth}:Props){
   const router=useRouter()
+  const imageHeight=(useWindowDimensions().width-2*(Platform.OS==='ios'?g.contentInset.ios:g.contentInset.android))/1.65
   const go=(tab:Page)=>router.replace(paths[tab])
   const [dialog,setDialog]=useState<Dialog>(auth??null)
   function open(next:Dialog){
@@ -162,13 +163,13 @@ function Screen({page='home',auth}:Props){
     {!auth&&<KeyboardAvoidingView style={styles.root} behavior={Platform.OS==='ios'?'padding':undefined}>
       <ScrollView ref={list} keyboardShouldPersistTaps="handled" onScroll={e=>scroll.current=e.nativeEvent.contentOffset.y}
         scrollEventThrottle={32} contentContainerStyle={styles.content}>
-        {page!=='account'&&<View style={{alignItems:'flex-end'}}>{button('nav.account',()=>go('account'))}</View>}
+        {page!=='account'&&<View style={{alignItems:'flex-end',paddingRight:__DEV__?44:0}}>{button('nav.account',()=>go('account'))}</View>}
         <Text accessibilityRole="header" style={styles.title}>{t(page==='home'?'home.title':'nav.'+page)}</Text>
         {!dialog&&status}
         {!online&&!busy&&button('common.retry',()=>void run(boot))}
         {message==='auth.pending'&&button('common.retry',()=>void run(async()=>{if(!await session.detach())notify('auth.pending')}))}
         {page==='home'?<>
-          <Image style={styles.image} source={photos[0]} accessible={false}/>
+          <Image style={[styles.image,{height:imageHeight}]} source={photos[0]} accessible={false}/>
           <Text style={styles.place}>{t('home.place')}</Text>
           <Text style={styles.note}>{t('home.fixture')}</Text>
           <View style={styles.row}>{field('checkIn','home.in')}{field('checkOut','home.out')}</View>
@@ -186,7 +187,7 @@ function Screen({page='home',auth}:Props){
           <Text style={styles.note}>{t('home.limit')} · {ids.length}/3</Text>
           {rooms.map(([id,name],i)=><Pressable key={id} disabled={busy} accessibilityRole="checkbox"
             accessibilityLabel={name} accessibilityState={{checked:ids.includes(id)}} onPress={()=>select(toggle(ids,id))}>
-            <Image source={photos[i]} style={styles.image}/>
+            <Image source={photos[i]} style={[styles.image,{height:imageHeight}]}/>
             <Text style={styles.place}>{ids.includes(id)?'✓ ':''}{name}</Text>
           </Pressable>)}
           {button('home.save',()=>gate('save'),true,!ids.length||stale)}
@@ -233,7 +234,7 @@ const styles=StyleSheet.create({
   note:{color:c.textSecondary,fontSize:15,lineHeight:22},
   row:{flexDirection:'row',gap:12,flexWrap:'wrap'},
   input:{borderWidth:1,borderColor:c.controlBorder,borderRadius:12,minHeight:g.minimumTouchHeight,padding:10,fontSize:16,color:c.textPrimary},
-  image:{width:'100%',aspectRatio:1.65,borderRadius:18,backgroundColor:c.surfaceSubtle},
+  image:{width:'100%',borderRadius:18,backgroundColor:c.surfaceSubtle},
   button:{minHeight:g.minimumTouchHeight,padding:12,borderRadius:14,justifyContent:'center'},
   tabs:{flexDirection:'row',borderTopWidth:1,borderColor:c.divider},
   tab:{flex:1,justifyContent:'center',minHeight:56,paddingVertical:10}
