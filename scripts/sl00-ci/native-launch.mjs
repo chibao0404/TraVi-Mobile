@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 function command(file, args) {
   return execFileSync(file, args, {
-    encoding: "utf8", timeout: 30000, stdio: ["ignore", "pipe", "ignore"],
+    encoding: "utf8", timeout: file === "xcrun" ? 90000 : 5000, stdio: ["ignore", "pipe", "ignore"],
   });
 }
 
@@ -30,9 +30,9 @@ export function observe(pid, executable, run = command, alive = id => process.ki
 export async function launch({ udid, executable, record, run = command, sample = observe, sleep = delay }) {
   let output;
   try {
-    output = run("xcrun", ["simctl", "launch", udid, "com.travi.ie307"]);
-  } catch {
-    record("LAUNCH_COMMAND_FAILED");
+    output = run("xcrun", ["simctl", "launch", udid, "com.travi.ie307", "--initialUrl", "http://127.0.0.1:8081/?disableOnboarding=1"]);
+  } catch (error) {
+    record(error.code === "ETIMEDOUT" ? "LAUNCH_TIMEOUT" : "LAUNCH_COMMAND_FAILED");
     return null;
   }
   const match = /^com\.travi\.ie307:\s+([1-9]\d*)\s*$/m.exec(output);

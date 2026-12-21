@@ -8,7 +8,7 @@ try {
   const manifest = await response.json();
   const url = new URL(manifest.launchAsset.url);
   assert(["localhost", "127.0.0.1"].includes(url.hostname) && url.port === "8081");
-  const bundle = await fetch(origin + url.pathname + url.search, { redirect: "error", signal: AbortSignal.timeout(90000) });
+  const bundle = await fetch(origin + url.pathname + url.search, { headers: { "x-b05-runner": "1" }, redirect: "error", signal: AbortSignal.timeout(90000) });
   assert(bundle.ok);
   const data = Buffer.from(await bundle.arrayBuffer());
   assert(data.length > 10000);

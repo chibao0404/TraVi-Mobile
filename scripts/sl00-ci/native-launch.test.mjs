@@ -33,7 +33,7 @@ async function simulate(run, states = []) {
 
 function accepted(file, args) {
   assert.equal(file, "xcrun");
-  assert.deepEqual(args, ["simctl", "launch", "fixture", "com.travi.ie307"]);
+  assert.deepEqual(args, ["simctl", "launch", "fixture", "com.travi.ie307", "--initialUrl", "http://127.0.0.1:8081/?disableOnboarding=1"]);
   return "com.travi.ie307: 428\n";
 }
 
