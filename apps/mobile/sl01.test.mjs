@@ -1,0 +1,119 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Session,draft,resume,toggle } from './src/sl01/session.ts'
+import { t,localDate,vnd,timestamp } from './src/sl01/vi.ts'
+
+const ok=data=>Response.json({requestId:'fixture',data})
+const expired=()=>Response.json({}, {status:401})
+function fixture(){
+  const calls=[],vault=new Map()
+  let uid='A'
+  const port={
+    uid:()=>uid,token:async force=>force?'renewed':'old',
+    auth:async register=>{uid=register?'new':'existing'},
+    anonymous:async()=>{uid='guest'},
+    stop(){calls.push('stop')},signOut:async()=>{uid=null},
+    load:async k=>vault.get(k),save:async(k,v)=>vault.set(k,v),
+    send:async(path,method,body,headers)=>{
+      calls.push({path,method,body,headers})
+      return ok(path==='me'?{id:uid,kind:'REGISTERED',email:null}:{id:'context-'+uid,revision:1,criteria:draft})
+    }}
+  return {session:new Session(port),port,calls,vault}
+}
+for(const register of [false,true])test('returnTo / '+(register?'register':'existing'),async()=>{
+  const {session,calls}=fixture()
+  session.privateCache.set('A','private')
+  session.context={id:'A',revision:2}
+  await session.login(register,'local@example.test','never-forward',draft)
+  assert.equal(session.privateCache.has('A'),false)
+  assert.equal(session.context.id,register?'context-new':'context-existing')
+  assert.deepEqual(calls.slice(1).map(c=>c.path),['me','contexts'])
+  assert.equal(JSON.stringify(calls).includes('never-forward'),false)
+  assert.deepEqual(JSON.parse(calls[2].body).criteria,draft)
+})
+test('returnTo validates source, selection, fingerprint and scroll',()=>{
+  const ids=['a','b','c','d']
+  for(let i=0;i<=3;i++){
+    const selectedRoomIds=ids.slice(0,i)
+    const intent={action:'save',sourceRoute:'home',selectedRoomIds,scroll:133,fingerprint:JSON.stringify(draft)}
+    assert.deepEqual(resume(intent,draft,ids),intent)
+    assert.equal(resume({...intent,sourceRoute:'external'},draft,ids),null)
+    assert.equal(resume(intent,{...draft,guests:5},ids),null)
+  }
+  assert.equal(toggle(ids.slice(0,3),'d').length,3)
+})
+test('credential failure and network error do not open a session',async()=>{
+  for(const reason of ['auth/invalid-credential','auth/network-request-failed']){
+    const {session,port}=fixture()
+    port.auth=async()=>{throw Error(reason)}
+    await assert.rejects(session.login(false,'','',draft))
+    assert.equal(session.user,undefined)
+  }
+})
+test('refresh once, same payload and mutation key',async()=>{
+  for(const reject of [true,false]){
+    const {session,port}=fixture(),headers=[]
+    port.send=async(_p,_m,b,h)=>{
+      headers.push([b,h['Idempotency-Key'],h.Authorization])
+      return reject||headers.length===1?expired():ok({ok:true})
+    }
+    const p=session.request('fixture','POST',draft,'fixture-request-key')
+    if(reject)await assert.rejects(p,/expired/)
+    else assert.ok((await p).ok)
+    assert.equal(headers.length,2)
+    assert.deepEqual(headers[0].slice(0,2),headers[1].slice(0,2))
+    assert.equal(headers[1][2],'Bearer renewed')
+  }
+})
+test('late response cannot restore private cache after logout',async()=>{
+  const {session,port}=fixture()
+  let release
+  port.send=()=>new Promise(r=>{release=r})
+  const read=session.identify()
+  await new Promise(r=>setImmediate(r))
+  await session.logout()
+  release(ok({id:'A',kind:'REGISTERED'}))
+  await assert.rejects(read,/obsolete/)
+  assert.equal(session.privateCache.size,0)
+})
+test('offline logout stores only detach capability and retries without bearer',async()=>{
+  const {session,port,vault,calls}=fixture()
+  const cap={installationId:crypto.randomUUID(),bindingVersion:4,token:'fixture'}
+  vault.set('deviceBinding',JSON.stringify({...cap,extra:'omit'}))
+  session.privateCache.set('A','private')
+  port.send=async()=>{throw Error('offline')}
+  const pending=session.logout()
+  assert.equal(session.privateCache.size,0)
+  assert.equal(await pending,false)
+  assert.equal(calls[0],'stop')
+  assert.deepEqual(JSON.parse(vault.get('pendingDetach')),cap)
+  await port.auth(false)
+  port.send=async(_p,m,b,h)=>{
+    assert.equal(m,'DELETE')
+    assert.equal(h.Authorization,undefined)
+    assert.equal(JSON.parse(b).bindingVersion,4)
+    return ok({ok:true})
+  }
+  assert.equal(await session.detach(),true)
+  assert.equal(vault.get('pendingDetach'),null)
+})
+test('409 refetch only, no automatic replay',async()=>{
+  const {session,port}=fixture()
+  session.context={id:'test',revision:1}
+  session.user={id:'A'}
+  const methods=[]
+  port.send=async(p,m)=>{
+    methods.push(m)
+    return m==='PATCH'?Response.json({error:{code:'CONTEXT_STALE'}},{status:409}):ok({id:'test',revision:2})
+  }
+  await assert.rejects(session.sync(draft),/CONTEXT_STALE/)
+  assert.deepEqual(methods,['PATCH','GET'])
+  assert.equal(session.context.revision,2)
+})
+test('vi fallback and calendar dates',()=>{
+  assert.equal(t('auth.login','missing'),'Đăng nhập')
+  assert.equal(t('unknown'),t('common.error'))
+  assert.match(vnd(1250000),/1\.250\.000/)
+  assert.equal(localDate('2027-01-01'),'01/01/2027')
+  assert.match(timestamp('2027-01-01T19:00:00Z'),/2\/1\/2027|02\/01\/2027/)
+})

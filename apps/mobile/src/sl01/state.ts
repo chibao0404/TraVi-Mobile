@@ -1,0 +1,42 @@
+import { configureStore,createSlice,type PayloadAction } from '@reduxjs/toolkit'
+import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query'
+import type {Context,Intent} from './session'
+import {session} from './native'
+import {draft} from './session'
+
+export const initial={checkIn:'',checkOut:'',guests:'2',budgetTotalVnd:''}
+export const catalog=createApi({
+  baseQuery:fakeBaseQuery<string>(),
+  endpoints:build=>({
+    locations:build.query<boolean,void>({
+      async queryFn(){
+        try{
+          const r=await session.port.send('locations','GET',undefined,{},new AbortController().signal)
+          if(r.ok&&(await r.json()).data.items.some((x:{id:string})=>x.id===draft.locationId))return {data:true}
+        }catch{}
+        return {error:'offline'}
+      }
+    })
+  })
+})
+const empty={localDraft:initial,serverContext:null as Context|null,syncStatus:'idle'}
+export const search=createSlice({name:'search',initialState:empty,reducers:{
+  edit:(state,a:PayloadAction<typeof initial>)=>{state.localDraft=a.payload},
+  sync:(state,a:PayloadAction<{context:Context|null,status:string}>)=>{
+    state.serverContext=a.payload.context
+    state.syncStatus=a.payload.status
+  },
+  reset:()=>empty
+}})
+export const comparison=createSlice({name:'comparison',initialState:{
+  ids:[] as string[],pending:null as Intent|null,scroll:0,resultSetId:'fixture-catalog-v1',fingerprint:''
+},reducers:{
+  choose:(state,a:PayloadAction<{ids:string[],fingerprint:string}>)=>{state.ids=a.payload.ids;state.fingerprint=a.payload.fingerprint},
+  remember:(state,a:PayloadAction<Intent|null>)=>{state.pending=a.payload;state.scroll=a.payload?.scroll??0}
+}})
+export const store=configureStore({
+  reducer:{search:search.reducer,comparison:comparison.reducer,api:catalog.reducer},
+  middleware:get=>get().concat(catalog.middleware),
+  devTools:false
+})
+export type State=ReturnType<typeof store.getState>
