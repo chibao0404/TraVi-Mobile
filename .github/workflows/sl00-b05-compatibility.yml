@@ -2,9 +2,6 @@ name: SL00 B05 compatibility
 
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - sl00-b05-ci-v1
 
 permissions:
   contents: read
@@ -22,7 +19,7 @@ env:
 jobs:
   linux:
     name: Linux fixture and PostgreSQL
-    if: github.event.repository.private && github.run_attempt == 1
+    if: github.event.repository.private && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
@@ -89,7 +86,7 @@ jobs:
   ios:
     name: iOS Debug Development Client
     needs: linux
-    if: github.event.repository.private && github.run_attempt == 1 && needs.linux.result == 'success'
+    if: github.event.repository.private && github.ref == 'refs/heads/main' && github.run_attempt == 1 && needs.linux.result == 'success'
     runs-on: macos-26
     timeout-minutes: 60
     env:

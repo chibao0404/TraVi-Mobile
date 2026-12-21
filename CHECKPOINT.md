@@ -274,3 +274,7 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 
 - Sau bootstrap tag, GitHub vẫn trả 0 workflow, 0 run và 404 cho refs/heads/main. BLOCKED_DEFAULT_BRANCH_BOOTSTRAP. Đã hỏi anh phê duyệt riêng khởi tạo main với workflow manual-only. Chưa thao tác nhánh mặc định. 0 Linux, 0 macOS, 0 provider live. Local iOS JS fixture export PASS (SHA-256 ở evidence), native chưa chạy.
 - [Báo cáo WP0–WP4](docs/SL00_iOS_CI.md) · [Evidence](docs/evidence/sl00-ios-ci.json).
+
+### B05 · Owner duyệt tạo nhánh mặc định
+
+- Anh đã phê duyệt riêng khởi tạo main từ source B05 đã audit và một lượt dispatch thủ công. Repo Private, chưa có nhánh hoặc run trước thao tác. Bỏ trigger push tag khỏi workflow trên main; giữ tag bootstrap lịch sử. Linux bắt buộc đi trước và macOS chỉ chạy sau Linux PASS. Giữ timeout 20/60 và allowance đã xác nhận, không đổi billing hoặc quyền.
