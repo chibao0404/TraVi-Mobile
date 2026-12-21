@@ -21,7 +21,7 @@ jobs:
     name: Linux fixture and PostgreSQL
     if: github.event.repository.private && github.ref == 'refs/heads/sl00/b05-ios-ci' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     services:
       db:
         image: postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
@@ -88,10 +88,12 @@ jobs:
     needs: linux
     if: github.event.repository.private && github.ref == 'refs/heads/sl00/b05-ios-ci' && github.run_attempt == 1 && needs.linux.result == 'success'
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 35
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.4.1.app/Contents/Developer
     steps:
+      - name: Reserve cleanup and upload time
+        run: echo "B05_STOP=$(( $(date +%s) + 1910 ))" >> "$GITHUB_ENV"
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           persist-credentials: false
@@ -109,7 +111,8 @@ jobs:
           DATABASE_URL=postgresql://127.0.0.1:55432/ie307_sl00_ci pnpm --dir apps/api exec prisma generate
           pnpm build
       - name: Build and exercise the native simulator fixture
-        run: bash scripts/sl00-ci/ios-simulator.sh
+        run: |
+          python3 scripts/sl00-ci/watchdog.py npm exec --yes --package firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'bash scripts/sl00-ci/ios-simulator.sh'
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         if: always()
         with:

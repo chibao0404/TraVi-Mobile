@@ -1,4 +1,4 @@
-import { appendFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, renameSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
@@ -15,13 +15,13 @@ const phases = ["first", "relaunch"] as const;
 type Phase = typeof phases[number];
 
 const allowed = {
-  first: ["authAnonymous", "authPassword", "authNegative", "secureStoreWrite", "microphonePermission", "photoPermission",
+  first: ["sdkBinding", "emulatorHttp", "authAnonymous", "authPassword", "authNegative", "secureStoreWrite", "microphonePermission", "photoPermission",
     "cameraPermission", "ttsLifecycle", "notificationPermission", "verifierUnavailable"],
   relaunch: ["secureStoreRelaunch"],
 } as const;
 
 const resultEnums = new Set([
-  "PASS", "FAIL", "BLOCKED_NO_VI_VOICE", "BLOCKED_TTS_CALLBACK_TIMEOUT",
+  "PASS", "FAIL", "BLOCKED", "NOT_RUN", "TIMEOUT", "HTTP_ERROR", "INVALID_SHAPE", "REFUSED", "UNKNOWN", "BLOCKED_NO_VI_VOICE", "BLOCKED_TTS_CALLBACK_TIMEOUT",
   "PERMISSION_GRANTED", "PERMISSION_DENIED", "PERMISSION_UNDETERMINED",
 ]);
 const events = new Set<string>([...allowed.first, ...allowed.relaunch, "entry", "router", "mounted", "wrongIdentity", "passwordRefresh", "firebase", "emulator", "submit", "fixture", "phase", "refresh", "signOut", "guestCleanup", "passwordCleanup"]);
@@ -31,6 +31,19 @@ function mark(source: string, stage: string, result: string) {
 const reports: Partial<Record<Phase, Record<string, string>>> = {};
 let verifiedCount = { anonymous: 0, password: 0, rejected: 0 };
 
+let terminal = false;
+function nextPhase() {
+  if (terminal || reports.relaunch) return "complete";
+  if (!reports.first) return "first";
+  return reports.first.secureStoreWrite === "PASS" ? "relaunch" : "complete";
+}
+function persist() {
+  writeFileSync(evidencePath + ".tmp", JSON.stringify({
+    mode: "FIREBASE_AUTH_EMULATOR", reports, verifiedCount, next: nextPhase(), terminal,
+  }, null, 2) + "\n");
+  renameSync(evidencePath + ".tmp", evidencePath!);
+}
+
 const server = createServer({ requestTimeout: 5_000, headersTimeout: 4_000 }, async (req, res) => {
   const reply = (status: number, body: object) => {
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
@@ -38,13 +51,13 @@ const server = createServer({ requestTimeout: 5_000, headersTimeout: 4_000 }, as
   };
   if (req.method === "POST" && req.url?.startsWith("/stage/")) {
     const [, , stage, status] = req.url.split("/");
-    if (!events.has(stage) || !["START", "PASS", "FAIL", "TIMEOUT", ...resultEnums].includes(status)) return reply(400, {});
+    if (!events.has(stage) || !(resultEnums.has(status) || status === "START" || (stage === "emulatorHttp" && /^HTTP_[1-5]\d{2}$/.test(status)))) return reply(400, {});
     mark("js", stage, status);
     return reply(200, {});
   }
   if (req.method === "GET" && req.url === "/phase") {
     mark("verifier", "phase", "GET");
-    return reply(200, { phase: reports.relaunch ? "complete" : reports.first ? "relaunch" : "first" });
+    return reply(200, { phase: nextPhase(), project, hostReady: process.env.B05_HOST_READY === "1" });
   }
   if (req.method === "POST" && req.url === "/verify") {
     const token = req.headers.authorization?.match(/^Bearer ([A-Za-z0-9_.-]{24,4096})$/)?.[1];
@@ -71,8 +84,15 @@ const server = createServer({ requestTimeout: 5_000, headersTimeout: 4_000 }, as
         if (Buffer.byteLength(body) > 2_048) return reply(413, {});
       }
       const data = JSON.parse(body);
+      if (data.terminal === "FIXTURE_ERROR" && Object.keys(data).length === 1 && nextPhase() !== "complete") {
+        terminal = true;
+        persist();
+        mark("verifier", "terminal", "FAIL");
+        return reply(200, { recorded: true });
+      }
+      if (Object.keys(data).length !== 2) return reply(400, {});
       const phase = data.phase as Phase;
-      if (!phases.includes(phase) || phase !== (reports.first ? "relaunch" : "first") || reports[phase]) return reply(409, {});
+      if (!phases.includes(phase) || phase !== nextPhase() || reports[phase]) return reply(409, {});
       if (data.outcomes === null || typeof data.outcomes !== "object") return reply(400, {});
       const keys: readonly string[] = allowed[phase];
       const entries = Object.entries(data.outcomes);
@@ -80,7 +100,7 @@ const server = createServer({ requestTimeout: 5_000, headersTimeout: 4_000 }, as
         return reply(400, {});
       }
       reports[phase] = Object.fromEntries(entries.map(([key, value]) => [key, String(value)]));
-      writeFileSync(evidencePath, JSON.stringify({ mode: "FIREBASE_AUTH_EMULATOR", reports, verifiedCount }, null, 2) + "\n");
+      persist();
       mark("verifier", phase, "ACCEPTED");
       return reply(200, { recorded: true });
     } catch { return reply(400, {}); }
