@@ -7,6 +7,25 @@ export SL00_IOS_RESULTS="$RUNNER_TEMP/b05/results.json"
 report="$RUNNER_TEMP/b05/ios.txt"
 mkdir -p "$(dirname "$report")"
 
+stage() {
+  printf '%s runner %s\n' "$(date -u +%FT%TZ)" "$1" >> "$report"
+}
+
+snapshot() {
+  local image="$RUNNER_TEMP/b05-$1.png"
+  xcrun simctl io "$B05_SIM_UDID" screenshot "$image" >/dev/null 2>&1 || return 0
+  # Retain layout only. Downsample before publishing to suppress text.
+  sips -Z 48 "$image" --out "$RUNNER_TEMP/b05/$1.png" >/dev/null || true
+}
+
+process_status() {
+  if xcrun simctl spawn "$B05_SIM_UDID" launchctl list | awk '$1 ~ /^[0-9]+$/ && /com[.]travi[.]ie307/ {found=1} END {exit !found}'; then
+    stage PROCESS_OBSERVED
+  else
+    stage PROCESS_ABSENT
+  fi
+}
+
 wait_http() {
   local url=$1
   for _ in $(seq 1 45); do
@@ -37,19 +56,42 @@ if [[ "${1:-}" == "runtime" ]]; then
     exec node ../../node_modules/expo/bin/cli start --dev-client --localhost --port 8081
   ) > "$RUNNER_TEMP/b05-metro.log" 2>&1 &
   metro_pid=$!
-  trap 'kill "$metro_pid" "$verifier_pid" 2>/dev/null || true' EXIT
+  finish_runtime() {
+    local code=$?
+    set +e
+    if [[ "$code" != 0 ]]; then
+      stage RUNTIME_FAILURE
+      snapshot failure
+    fi
+    process_status
+    xcrun simctl spawn "$B05_SIM_UDID" log show --last 5m --style compact --predicate 'process == "IE307Compatibility"' 2>/dev/null |
+      awk '/Error|Fault/ {errors++} /ReactNative|React Native/ {rn++} /Firebase/ {fb++} END {print "native_log_lines",NR,"errors",errors+0,"react",rn+0,"firebase",fb+0}' >> "$report"
+    awk '/Bundled/ {ok++} /Bundling failed|Error:/ {bad++} END {print "metro_bundles",ok+0,"errors",bad+0}' "$RUNNER_TEMP/b05-metro.log" >> "$report"
+    kill "$metro_pid" "$verifier_pid" 2>/dev/null || true
+  }
+  trap finish_runtime EXIT
   wait_http http://127.0.0.1:8092/phase
   wait_http http://127.0.0.1:8081/status
-  launch_url='ie307://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081'
+  stage METRO_HTTP_READY
+  if node scripts/sl00-ci/check-bundle.mjs; then stage IOS_BUNDLE_READY; else stage IOS_BUNDLE_UNVERIFIED; fi
+  launch_url='ie307://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081&disableOnboarding=1'
   xcrun simctl openurl "$B05_SIM_UDID" "$launch_url"
+  stage LAUNCH_ACCEPTED
+  sleep 4
+  process_status
+  snapshot launch
   wait_phase first
+  stage FIRST_ACCEPTED
+  snapshot first
   xcrun simctl terminate "$B05_SIM_UDID" com.travi.ie307
   xcrun simctl openurl "$B05_SIM_UDID" "$launch_url"
+  stage RELAUNCH_ACCEPTED
+  sleep 3
+  snapshot relaunch
+  process_status
   wait_phase relaunch
-  xcrun simctl io "$B05_SIM_UDID" screenshot "$RUNNER_TEMP/b05/simulator.png"
-  if [[ $(wc -c < "$RUNNER_TEMP/b05/simulator.png") -gt 25000000 ]]; then
-    rm -f "$RUNNER_TEMP/b05/simulator.png"
-  fi
+  stage RELAUNCH_REPORTED
+  snapshot persisted
   node -e '
     const d=require(process.env.SL00_IOS_RESULTS), a=require("node:assert/strict");
     a.equal(d.mode,"FIREBASE_AUTH_EMULATOR");
@@ -90,11 +132,19 @@ export B05_SIM_UDID
 printf 'simulator=iPhone 17 / iOS 26.4 family\nudid=%s\n' "$B05_SIM_UDID" >> "$report"
 booted=0
 cleanup() {
-  if [[ "$booted" == 1 ]]; then xcrun simctl shutdown "$B05_SIM_UDID" || true; fi
+  if [[ "$booted" == 1 ]]; then
+    if xcrun simctl shutdown "$B05_SIM_UDID"; then stage SIMULATOR_SHUTDOWN; else stage SHUTDOWN_FAILED; fi
+  fi
 }
 trap cleanup EXIT
 
 node scripts/prepare-ios-fixture.mjs
+# Only the disposable CI checkout uses this wrapper.
+cat > apps/mobile/b05-entry.js <<'ENTRY'
+fetch("http://127.0.0.1:8092/stage/entry/PASS", {method:"POST"}).catch(() => {});
+require("expo-router/entry");
+ENTRY
+node -e 'const p="./apps/mobile/package.json", m=require(p); m.main="./b05-entry.js"; require("fs").writeFileSync(p, JSON.stringify(m))'
 (
   cd apps/mobile
   node ../../node_modules/expo/bin/cli prebuild --platform ios --no-install > "$RUNNER_TEMP/b05-prebuild.log" 2>&1
@@ -112,7 +162,6 @@ xcodebuild -workspace "${workspace[0]}" -scheme "$scheme" -configuration Debug -
   -destination "id=$B05_SIM_UDID" -derivedDataPath "$RUNNER_TEMP/b05-derived" CODE_SIGNING_ALLOWED=NO \
   -jobs 2 build > "$RUNNER_TEMP/b05-xcodebuild.log" 2>&1 || {
     printf 'Native simulator build failed\n' | tee -a "$report"
-    grep -E '(^|: )error:|BUILD FAILED' "$RUNNER_TEMP/b05-xcodebuild.log" | head -n 15 >> "$report" || true
     exit 1
   }
 
@@ -130,7 +179,9 @@ printf 'native_build=Debug Development Client / iphonesimulator / signing disabl
 booted=1
 xcrun simctl boot "$B05_SIM_UDID"
 xcrun simctl bootstatus "$B05_SIM_UDID" -b
+stage SIMULATOR_READY
 xcrun simctl install "$B05_SIM_UDID" "$app"
+stage APPLICATION_INSTALLED
 printf 'simulator_install=PASS\n' >> "$report"
 npm exec --yes --package firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 \
   --config scripts/firebase-emulator.json 'bash scripts/sl00-ci/ios-simulator.sh runtime'

@@ -41,8 +41,30 @@ async function verify(user: FirebaseAuthTypes.User, provider: "anonymous" | "pas
   return headers;
 }
 
-async function outcome(task: () => Promise<unknown>) {
-  try { await task(); return "PASS"; } catch { return "FAIL"; }
+async function mark(stage: string, status: string) {
+  await localRequest(verifier + "/stage/" + stage + "/" + status, { method: "POST" }).catch(() => undefined);
+}
+
+async function bounded<T>(stage: string, task: () => Promise<T>, ms = 12000): Promise<T> {
+  await mark(stage, "START");
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Error("deadline");
+  try {
+    const result = await Promise.race([task(), new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(timeout), ms);
+    })]);
+    await mark(stage, typeof result === "string" ? result : "PASS");
+    return result;
+  } catch (error) {
+    await mark(stage, error === timeout ? "TIMEOUT" : "FAIL");
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function outcome(stage: string, task: () => Promise<unknown>) {
+  try { await bounded(stage, task); return "PASS"; } catch { return "FAIL"; }
 }
 
 function permission(status: string) {
@@ -83,13 +105,13 @@ async function runFixture() {
   ensure(__DEV__ && process.env.EXPO_PUBLIC_SL00_IOS_CI === "1");
   ensure(process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_URL === emulator);
   ensure(process.env.EXPO_PUBLIC_SL00_FIREBASE_MODE !== "cloud");
-  const app = getApp();
+  const app = await bounded("firebase", async () => getApp());
   ensure(app.options.projectId === fixture);
-  const phase = (await (await localRequest(verifier + "/phase")).json()).phase;
+  const { phase } = await bounded("phase", async () => (await localRequest(verifier + "/phase")).json());
   const outcomes: Record<string, string> = {};
 
   if (phase === "relaunch") {
-    outcomes.secureStoreRelaunch = await outcome(async () => {
+    outcomes.secureStoreRelaunch = await outcome("secureStoreRelaunch", async () => {
       ensure(await SecureStore.getItemAsync(key) === sentinel);
       await SecureStore.deleteItemAsync(key);
       ensure(await SecureStore.getItemAsync(key) === null);
@@ -97,32 +119,36 @@ async function runFixture() {
   } else if (phase === "first") {
     const auth = getAuth(app);
     ensure(auth.currentUser === null);
-    connectAuthEmulator(auth, emulator);
-    outcomes.authNegative = await outcome(async () => {
+    await bounded("emulator", async () => {
+      connectAuthEmulator(auth, emulator);
+      const response = await localRequest(emulator + "/emulator/v1/projects/demo-ie307-sl00/config");
+      ensure(response.ok || response.status === 404);
+    });
+    outcomes.authNegative = await outcome("authNegative", async () => {
       const invalid = await localRequest(verifier + "/verify", { method: "POST", headers: { Authorization: "Bearer fixture-invalid-token-obviously" } });
       ensure(invalid.status === 401);
     });
-    outcomes.authAnonymous = await outcome(async () => {
+    outcomes.authAnonymous = await outcome("authAnonymous", async () => {
       const { user } = await signInAnonymously(auth);
       try {
         ensure(user.isAnonymous);
         const headers = await verify(user, "anonymous", false);
-        await verify(user, "anonymous", true);
+        await bounded("refresh", async () => { await verify(user, "anonymous", true); });
         const wrong = await localRequest(verifier + "/verify", { method: "POST", headers: { ...headers, "X-SL00-UID": user.uid + "-wrong" } });
         ensure(wrong.status === 401);
       } finally {
-        await deleteUser(user);
+        await bounded("guestCleanup", () => deleteUser(user));
         ensure(auth.currentUser === null);
       }
     });
-    outcomes.authPassword = await outcome(async () => {
+    outcomes.authPassword = await outcome("authPassword", async () => {
       const nonce = Date.now().toString(36) + Math.random().toString(36).slice(2);
       const address = "b05-" + nonce + "@example.test";
       const password = "Fixture-" + nonce;
       const first = (await createUserWithEmailAndPassword(auth, address, password)).user;
       try {
         await verify(first, "password", false);
-        await signOut(auth);
+        await bounded("signOut", () => signOut(auth));
         ensure(auth.currentUser === null);
         const signedIn = (await signInWithEmailAndPassword(auth, address, password)).user;
         ensure(signedIn.uid === first.uid && !signedIn.isAnonymous);
@@ -130,15 +156,15 @@ async function runFixture() {
       } finally {
         const current = auth.currentUser ?? (await signInWithEmailAndPassword(auth, address, password)).user;
         ensure(current.uid === first.uid);
-        await deleteUser(current);
+        await bounded("passwordCleanup", () => deleteUser(current));
         ensure(auth.currentUser === null);
       }
     });
-    outcomes.secureStoreWrite = await outcome(async () => {
+    outcomes.secureStoreWrite = await outcome("secureStoreWrite", async () => {
       await SecureStore.setItemAsync(key, sentinel);
       ensure(await SecureStore.getItemAsync(key) === sentinel);
     });
-    outcomes.verifierUnavailable = await outcome(async () => {
+    outcomes.verifierUnavailable = await outcome("verifierUnavailable", async () => {
       let failed = false;
       try { await localRequest("http://127.0.0.1:1/verify", { method: "POST" }); } catch { failed = true; }
       ensure(failed);
@@ -149,12 +175,13 @@ async function runFixture() {
       ["cameraPermission", ImagePicker.getCameraPermissionsAsync],
       ["notificationPermission", Notifications.getPermissionsAsync],
     ] as const) {
-      try { outcomes[name] = permission((await read()).status); } catch { outcomes[name] = "FAIL"; }
+      try { outcomes[name] = await bounded(name, async () => permission((await read()).status), 3000); } catch { outcomes[name] = "FAIL"; }
     }
-    try { outcomes.ttsLifecycle = await testTts(); } catch { outcomes.ttsLifecycle = "FAIL"; }
+    try { outcomes.ttsLifecycle = await bounded("ttsLifecycle", testTts, 19000); } catch { outcomes.ttsLifecycle = "FAIL"; }
   } else {
     throw new Error("Unexpected B05 fixture phase");
   }
+  await mark("submit", "START");
   const response = await localRequest(verifier + "/results", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phase, outcomes }),
   });
@@ -167,7 +194,7 @@ export function IosCiProbe() {
   useEffect(() => {
     if (started) return;
     started = true;
-    void runFixture().then(show, () => show("Probe iOS B05 bị chặn hoặc thất bại"));
+    void mark("mounted", "PASS").then(() => bounded("fixture", async () => ({ text: await runFixture() }), 85000)).then(value => value.text).then(show, () => show("Probe iOS B05 bị chặn hoặc thất bại"));
   }, []);
   return <View style={{ padding: 28, paddingTop: 96, gap: 16 }}>
     <Text accessibilityRole="header">IE307 · Kiểm tương thích SL00 · iOS</Text>
