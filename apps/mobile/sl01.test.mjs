@@ -23,13 +23,14 @@ function fixture(){
 for(const register of [false,true])test('returnTo / '+(register?'register':'existing'),async()=>{
   const {session,calls}=fixture()
   session.privateCache.set('A','private')
-  session.context={id:'A',revision:2}
-  await session.login(register,'local@example.test','never-forward',draft)
+  session.context={id:'A',revision:2,scope:{bookingId:'private-A'}}
+  const criteria={...draft,checkIn:'2026-12-25',checkOut:'2026-12-27',guests:3,budgetTotalVnd:2000000}
+  await session.login(register,'local@example.test','never-forward',criteria)
   assert.equal(session.privateCache.has('A'),false)
   assert.equal(session.context.id,register?'context-new':'context-existing')
   assert.deepEqual(calls.slice(1).map(c=>c.path),['me','contexts'])
   assert.equal(JSON.stringify(calls).includes('never-forward'),false)
-  assert.deepEqual(JSON.parse(calls[2].body).criteria,draft)
+  assert.deepEqual(JSON.parse(calls[2].body),{criteria,scope:{bookingId:null,stayId:null,roomId:null,imageId:null,imageVersion:null}})
 })
 test('returnTo validates source, selection, fingerprint and scroll',()=>{
   const ids=['a','b','c','d']
