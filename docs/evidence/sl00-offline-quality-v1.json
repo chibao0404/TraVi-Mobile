@@ -1,0 +1,210 @@
+{
+  "configCommit": "6a35151",
+  "status": "FAIL",
+  "pass": 6,
+  "fail": 1,
+  "failed": [
+    "IQ-04"
+  ],
+  "cloudRequests": 0,
+  "rows": [
+    {
+      "id": "ref-clear",
+      "partition": "calibration",
+      "label": "CLEAR",
+      "sourceHash": "55bfde92cea67b1181468b3b99e9d6d5725a1ef8cf530561eab3feb6df9b4749",
+      "fixtureHash": "55bfde92cea67b1181468b3b99e9d6d5725a1ef8cf530561eab3feb6df9b4749",
+      "quality": "PASS",
+      "reason": "DETAIL_AND_SPATIAL_SUPPORT",
+      "signals": {
+        "width": 1536,
+        "height": 864,
+        "sampleWidth": 256,
+        "sampleHeight": 144,
+        "laplacianVariance": 1410.9369057317017,
+        "supportedTiles": 62,
+        "tileCount": 64
+      }
+    },
+    {
+      "id": "ref-soft",
+      "partition": "calibration",
+      "label": "BORDERLINE",
+      "sourceHash": "55bfde92cea67b1181468b3b99e9d6d5725a1ef8cf530561eab3feb6df9b4749",
+      "fixtureHash": "c91294d7d598ba2909e3bc67cc8599a21d52d7a6bcc04a0770771d385f4774fe",
+      "quality": "UNCERTAIN",
+      "reason": "QUALITY_EVIDENCE_WEAK",
+      "signals": {
+        "width": 1536,
+        "height": 864,
+        "sampleWidth": 256,
+        "sampleHeight": 144,
+        "laplacianVariance": 974.4588983600948,
+        "supportedTiles": 62,
+        "tileCount": 64
+      }
+    },
+    {
+      "id": "ref-heavy",
+      "partition": "calibration",
+      "label": "LOW",
+      "sourceHash": "55bfde92cea67b1181468b3b99e9d6d5725a1ef8cf530561eab3feb6df9b4749",
+      "fixtureHash": "24dd56c3d118a38846a9fc54eaebc782672cb0c3536c854a50f9b4cf25db2ceb",
+      "quality": "UNCERTAIN",
+      "reason": "QUALITY_EVIDENCE_WEAK",
+      "signals": {
+        "width": 1536,
+        "height": 864,
+        "sampleWidth": 256,
+        "sampleHeight": 144,
+        "laplacianVariance": 41.55545055300089,
+        "supportedTiles": 52,
+        "tileCount": 64
+      }
+    },
+    {
+      "id": "ref-blur",
+      "partition": "calibration",
+      "label": "LOW",
+      "sourceHash": "61443e94d3eaabafb2b8343725a86cd8b469daf1ce5cad1e0adaec4b2d75f01e",
+      "fixtureHash": "61443e94d3eaabafb2b8343725a86cd8b469daf1ce5cad1e0adaec4b2d75f01e",
+      "quality": "REJECT",
+      "reason": "INSUFFICIENT_DETAIL",
+      "signals": {
+        "width": 1536,
+        "height": 864,
+        "sampleWidth": 256,
+        "sampleHeight": 144,
+        "laplacianVariance": 4.681185316273628,
+        "supportedTiles": 0,
+        "tileCount": 64
+      }
+    },
+    {
+      "id": "catalog-a",
+      "partition": "calibration",
+      "label": "CLEAR",
+      "sourceHash": "22b6f5dfebfa8c45d407740fc86f78f54196dd31fb14b8eeeedc3b3f4832034c",
+      "fixtureHash": "22b6f5dfebfa8c45d407740fc86f78f54196dd31fb14b8eeeedc3b3f4832034c",
+      "quality": "PASS",
+      "reason": "DETAIL_AND_SPATIAL_SUPPORT",
+      "signals": {
+        "width": 1536,
+        "height": 864,
+        "sampleWidth": 256,
+        "sampleHeight": 144,
+        "laplacianVariance": 1062.1412421584018,
+        "supportedTiles": 63,
+        "tileCount": 64
+      }
+    },
+    {
+      "id": "catalog-a-small",
+      "partition": "calibration",
+      "label": "LOW",
+      "sourceHash": "22b6f5dfebfa8c45d407740fc86f78f54196dd31fb14b8eeeedc3b3f4832034c",
+      "fixtureHash": "9a1e97beacc5894b2ffa6a876c7e3580f4321f9f114ae8d991a33838321ad146",
+      "quality": "UNCERTAIN",
+      "reason": "LOW_RESOLUTION",
+      "signals": {
+        "width": 72,
+        "height": 41,
+        "sampleWidth": 72,
+        "sampleHeight": 41,
+        "laplacianVariance": 2264.077064766735,
+        "supportedTiles": 64,
+        "tileCount": 64
+      }
+    },
+    {
+      "id": "catalog-b",
+      "partition": "holdout",
+      "label": "CLEAR",
+      "sourceHash": "c0ddb8494a0698d1fdbc349951e769c6760c898469768cfbaf9764dc7a144414",
+      "fixtureHash": "c0ddb8494a0698d1fdbc349951e769c6760c898469768cfbaf9764dc7a144414",
+      "quality": "UNCERTAIN",
+      "reason": "QUALITY_EVIDENCE_WEAK",
+      "signals": {
+        "width": 1536,
+        "height": 864,
+        "sampleWidth": 256,
+        "sampleHeight": 144,
+        "laplacianVariance": 864.4245293336103,
+        "supportedTiles": 57,
+        "tileCount": 64
+      }
+    },
+    {
+      "id": "catalog-d",
+      "partition": "holdout",
+      "label": "CLEAR",
+      "sourceHash": "1690703b580c4bccfd56a3a33002585cf0b3de5f6485eaa31632a6308055e8f5",
+      "fixtureHash": "1690703b580c4bccfd56a3a33002585cf0b3de5f6485eaa31632a6308055e8f5",
+      "quality": "PASS",
+      "reason": "DETAIL_AND_SPATIAL_SUPPORT",
+      "signals": {
+        "width": 1536,
+        "height": 864,
+        "sampleWidth": 256,
+        "sampleHeight": 144,
+        "laplacianVariance": 1264.1302565068183,
+        "supportedTiles": 61,
+        "tileCount": 64
+      }
+    },
+    {
+      "id": "catalog-d-soft",
+      "partition": "holdout",
+      "label": "BORDERLINE",
+      "sourceHash": "1690703b580c4bccfd56a3a33002585cf0b3de5f6485eaa31632a6308055e8f5",
+      "fixtureHash": "225d904b97bb68feb6c323d2b3ec98b993a9c35325d31b253704028f8e790271",
+      "quality": "UNCERTAIN",
+      "reason": "QUALITY_EVIDENCE_WEAK",
+      "signals": {
+        "width": 1536,
+        "height": 864,
+        "sampleWidth": 256,
+        "sampleHeight": 144,
+        "laplacianVariance": 875.7786819940828,
+        "supportedTiles": 61,
+        "tileCount": 64
+      }
+    },
+    {
+      "id": "catalog-d-heavy",
+      "partition": "holdout",
+      "label": "LOW",
+      "sourceHash": "1690703b580c4bccfd56a3a33002585cf0b3de5f6485eaa31632a6308055e8f5",
+      "fixtureHash": "e994d68015e92611bb33da04e2386d82510a601b716debb95dc28d0f71ba401e",
+      "quality": "UNCERTAIN",
+      "reason": "QUALITY_EVIDENCE_WEAK",
+      "signals": {
+        "width": 1536,
+        "height": 864,
+        "sampleWidth": 256,
+        "sampleHeight": 144,
+        "laplacianVariance": 45.053973890629784,
+        "supportedTiles": 54,
+        "tileCount": 64
+      }
+    },
+    {
+      "id": "outside-clear",
+      "partition": "holdout",
+      "label": "CLEAR",
+      "sourceHash": "af0b17ca9f5fa51f0459197df5a2499dd6b6485ae4fa7b8a77a95c1adb9e4d40",
+      "fixtureHash": "af0b17ca9f5fa51f0459197df5a2499dd6b6485ae4fa7b8a77a95c1adb9e4d40",
+      "quality": "UNCERTAIN",
+      "reason": "QUALITY_EVIDENCE_WEAK",
+      "signals": {
+        "width": 1536,
+        "height": 864,
+        "sampleWidth": 256,
+        "sampleHeight": 144,
+        "laplacianVariance": 366.5677434251119,
+        "supportedTiles": 62,
+        "tileCount": 64
+      }
+    }
+  ]
+}
