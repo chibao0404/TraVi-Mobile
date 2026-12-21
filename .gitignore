@@ -16,3 +16,20 @@ apps/mobile/GoogleService-Info.plist
 /firebase-admin*.json
 /apps/api/firebase-admin*.json
 **/service-account*.json
+
+# Local build, test and credential material
+*.p8
+*.p12
+*.jks
+*.key
+*.pem
+*.keystore
+*.mobileprovision
+*.apk
+*.aab
+*.ipa
+*.xcarchive/
+*.bundle
+__pycache__/
+*.pyc
+*.tsbuildinfo

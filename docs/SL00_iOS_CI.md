@@ -1,8 +1,8 @@
 # SL00 · B05 iOS Native Compatibility & CI
 
-**GATE 0 OPEN · SL01 NOT_STARTED.** Manual dispatch enabled on owner-approved main at 89daebd. Linux 5/5 CI criteria passed on the corrected branch. iOS 3 PASS, 1 FAIL, 4 BLOCKED, 3 NOT_RUN.
+**GATE 0 OPEN · SL01 DESIGN_APPROVED / NOT_STARTED.** Owner accepted the B05.4 partial result and E1–E6 carry-over. Acceptance tests remain required.
 
-## B05.4 · Final closeout · PARTIAL PASS proposed
+## B05.4 · Final closeout · PARTIAL PASS reviewed
 
 [Run 50774971932](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50774971932) · attempt 1 · sl00/b05-ios-ci · a9ca956c0f794ef6c04344a0600c3b44f829f895. Linux 156686696276 passed in 101 s. macOS 156687667381 started 3 s later and failed in 1724 s. [Summary and hashes](evidence/b05-50774971932/summary.json) · [Runner](evidence/b05-50774971932/ios.txt) · [Events](evidence/b05-50774971932/results.json.events) · [Partial report](evidence/b05-50774971932/results.json) · [Prior run](evidence/b05-50765092623/summary.json)
 
@@ -53,6 +53,10 @@ Retain direct launch, pinned single emulator lifecycle, strict config status/sha
 In an independently approved SL01 test, capture filtered Keychain OSStatus for write and read separately and the SDK error category before verification. Inspect signing and entitlements on the test device. In SL07 collect distinct speech start, completion and stop callbacks. Keep all acceptance thresholds. [GATE 0 review and exceptions](SL00_Compatibility.md). No B05 repetition.
 
 Linux 5/5 and macOS 4/4. Rounded compute 2 × $0.006 + 29 × $0.062 = $1.810 incremental, $7.438 cumulative. $0.562 estimate headroom. Post-run billing unknown. Seven-day artifacts 230 + 4292 bytes, cumulative 26884 bytes. Zero live provider calls. GATE 0 OPEN · SL01 DESIGN_APPROVED / NOT_STARTED.
+
+## Superseded observations and execution plans
+
+All following sections are historical. B05 is closed.
 
 ## Historical B05.3 · Owner review · runtime reached, Auth Emulator probe failed
 

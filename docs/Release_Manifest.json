@@ -1,5 +1,5 @@
 {
-  "status": "SL00_GATE_0_OPEN_B05_CLOSED_PENDING_OWNER_REVIEW",
+  "status": "SL00_GATE_0_OPEN_REPOSITORY_CANDIDATE_REVIEW",
   "baseline": "IE307 Implementation v1.0",
   "phase3FigmaVersion": "2434218251336150015",
   "commit": "3658735019b82f2b84ea159b6f6cf1ffc4a4c363",
@@ -49,24 +49,29 @@
       "platform": "Android",
       "model": "sdk_gphone64_x86_64",
       "apiLevel": 36,
-      "result": "Native launcher installed and focused. App JavaScript probes not run."
+      "result": "AVD 14/14 and push 17/17 within SL00 scope"
+    },
+    {
+      "platform": "iOS",
+      "model": "iPhone 17 Simulator",
+      "result": "B05.4 PARTIAL PASS. See iosCiB05 evidence."
     }
   ],
   "testReport": "docs/SL00_Compatibility.md",
-  "aiEvaluationReport": null,
-  "restoreEvidence": null,
+  "aiEvaluationReport": "docs/SL00_Groq_Offline_Hardening.md",
+  "restoreEvidence": "docs/Repository_Closeout.md",
   "knownLimitations": [
-    "iOS build requires macOS/Xcode.",
-    "Product slices are held for SL00 owner review.",
-    "The Cloud APK was built and signed. Android Emulator refused to start due to insufficient disk space. Metro local dev server start was blocked by policy, so Cloud native Firebase probes were not run.",
-    "Groq Cloud smoke used synthetic data. Broader AI and STT quality, sustained quotas and owner-confirmed Data Controls remain separate acceptance items."
+    "iOS anonymous auth, SecureStore and TTS failed. Physical devices and APNs pending.",
+    "E1–E6 carry-over approved. Product acceptance awaits slice tests.",
+    "Post-run billing unknown. Check dashboard when available."
   ],
   "iosPreparation": {
     "expoConfigIntrospection": "PASSED",
     "fixturePlistValidation": "PASSED",
     "javascriptBundle": "PASSED",
-    "nativeDevelopmentBuild": "NOT_RUN",
-    "javascriptBundleSha256": "bbf7060d872220afe4ecc0a2213068cef6fcd4669801042f334cfc67c2a4f542"
+    "nativeDevelopmentBuild": "PASS_SIMULATOR",
+    "javascriptBundleSha256": "bbf7060d872220afe4ecc0a2213068cef6fcd4669801042f334cfc67c2a4f542",
+    "runtime": "PARTIAL_PASS"
   },
   "firebaseCloudSpike": {
     "projectId": "travi-mobile-24db8",
@@ -304,7 +309,7 @@
     "completedAtUtc": "2026-12-19T17:32:23.624Z"
   },
   "iosCiB05": {
-    "status": "B05_CLOSED_PARTIAL_PASS_OWNER_REVIEW",
+    "status": "B05_CLOSED_PARTIAL_PASS_OWNER_REVIEWED",
     "sourceCommit": "a9ca956c0f794ef6c04344a0600c3b44f829f895",
     "tag": "sl00-b05-ci-v1",
     "usage": {
@@ -347,5 +352,47 @@
   "sl01": {
     "design": "DESIGN_APPROVED",
     "implementation": "NOT_STARTED"
-  }
+  },
+  "repositoryCloseout": {
+    "sourceCheckpoint": "94b73ca175e30f95d661efab566b7df8a2da1793",
+    "historyMap": "docs/SL00_History_Map.csv",
+    "report": "docs/Repository_Closeout.md",
+    "carryOver": "OWNER_APPROVED_ACCEPTANCE_REQUIRED",
+    "targets": {
+      "E1": "SL01",
+      "E2": "SL06",
+      "E3": "SL07",
+      "E4": "SL08",
+      "E5": "SL09",
+      "E6": "SL10"
+    },
+    "candidate": "PENDING_REVIEW",
+    "main": "NO_UPDATE",
+    "implementationV11": "PENDING_CONSOLIDATION"
+  },
+  "historicalSetup": {
+    "commit": "3658735019b82f2b84ea159b6f6cf1ffc4a4c363",
+    "deviceMatrix": [
+      {
+        "platform": "Android",
+        "model": "sdk_gphone64_x86_64",
+        "apiLevel": 36,
+        "result": "Native launcher installed and focused. App JavaScript probes not run."
+      }
+    ],
+    "knownLimitations": [
+      "iOS build requires macOS/Xcode.",
+      "Product slices are held for SL00 owner review.",
+      "The Cloud APK was built and signed. Android Emulator refused to start due to insufficient disk space. Metro local dev server start was blocked by policy, so Cloud native Firebase probes were not run.",
+      "Groq Cloud smoke used synthetic data. Broader AI and STT quality, sustained quotas and owner-confirmed Data Controls remain separate acceptance items."
+    ],
+    "iosPreparation": {
+      "expoConfigIntrospection": "PASSED",
+      "fixturePlistValidation": "PASSED",
+      "javascriptBundle": "PASSED",
+      "nativeDevelopmentBuild": "NOT_RUN",
+      "javascriptBundleSha256": "bbf7060d872220afe4ecc0a2213068cef6fcd4669801042f334cfc67c2a4f542"
+    }
+  },
+  "commitScope": "Original toolchain setup. Use iosCiB05.sourceCommit for B05.4."
 }

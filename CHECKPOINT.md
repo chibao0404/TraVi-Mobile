@@ -1,3 +1,15 @@
+# TraVi · Repository closeout candidate
+
+**GATE 0 OPEN · SL01 DESIGN_APPROVED / NOT_STARTED.** Owner accepted B05.4 PARTIAL PASS and carry-over E1–E6. All original tests remain required. 70 UAC and 179 UI states are NOT_RUN for product acceptance.
+
+- Local review branch chore/sl00-repo-closeout. [Closeout report](docs/Repository_Closeout.md) and [history map](docs/SL00_History_Map.csv). Original checkpoint 94b73ca, tested source a9ca956, [run 50774971932](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50774971932). B05 closed with no attempts available.
+- [Current acceptance and next gates](docs/SL00_Compatibility.md) · [iOS failures](docs/SL00_iOS_CI.md) · [Release manifest](docs/Release_Manifest.json) · [Historical operation log](#superseded-operation-log).
+- Pending owner review of exact candidate and integration method, current billing when available, consolidated Implementation v1.1 and GATE 0. Reconcile live refs and team work before any integration. No automatic push, CI or slice start.
+
+## Superseded operation log
+
+The following original entries are retained for historical references and the Whisper closeout parser. Only the top section is current.
+
 # IE307 · SL00 · GATE 0
 
 **GATE 0 OPEN · Firebase Cloud smoke PASS · Groq v2 7 PASS / 5 FAIL · Diagnostic 7 PASS / 10 FAIL · R2 PASS · SL01 NOT_STARTED.** Nhánh local main chỉ triển khai khởi tạo và kiểm tương thích SL00. Chủ dự án xác nhận GATE 0 sau khi hoàn tất các điều kiện nghiệm thu.
@@ -202,7 +214,7 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 
 - Chủ dự án yêu cầu tạm dừng để hoàn tất Expo/EAS/FCM với trợ lý tư vấn. Checkout local `main` sạch tại `1aca3d7` trước khi lưu lần bàn giao này. Màn probe, verifier, test fixture và tài liệu đã commit. Acceptance hiện hành 8 PASS, 8 BLOCKED, 1 NOT_RUN.
 - Đã link `@johndanny/ie307-compatibility`. Theo lần kiểm cuối, còn thiếu FCM V1 cho `com.travi.ie307`, chưa xác minh API v1 và IAM của service account FCM trong `travi-mobile-24db8`. Enhanced push security tắt tại thời điểm kiểm. Installation AVD sẽ xác nhận trên màn probe sau khi setup hoàn tất.
-- Anh xác minh API v1 và IAM scope, gán key service account FCM đúng project/package và báo xác nhận setup hoàn tất. Giữ key JSON và credential cục bộ. Các bước tham chiếu trong [báo cáo Expo remote push](docs/SL00_Expo_Remote_Push.md#điểm-tạm-dừng--waiting_for_owner_setup).
+- Anh xác minh API v1 và IAM scope, gán key service account FCM đúng project/package và báo xác nhận setup hoàn tất. Giữ key JSON và credential cục bộ. Các bước tham chiếu trong [báo cáo Expo remote push](docs/SL00_Expo_Remote_Push.md#b048-resume-v11).
 - 0 registration, 0 send, 0 receipt, 0 retry, 0 Groq; không có state live hay receipt cần resume. Giữ nguyên project, credentials, IAM và chi phí trong thời gian chờ. Chỉ tiếp tục sau khi anh xác nhận, bắt đầu bằng kiểm metadata rồi xác nhận target và chạy L1–L3 theo cap. GATE 0 OPEN · SL01 NOT_STARTED.
 
 ### B04.8 resume v1.1 · WP0

@@ -1,5 +1,42 @@
 # SL00 · Ma trận tương thích
 
+## Đối chiếu GATE 0 sau B05.4
+
+**B05.4 FINAL / PARTIAL PASS.** Linux 25/25. iOS host và app HTTP 200, SDK configuration chưa có native ack. Anonymous, SecureStore và TTS FAIL. Password BLOCKED. Relaunch NOT_RUN. Root causes UNCONFIRMED. [Run và probe](SL00_iOS_CI.md) · [Manifest](Release_Manifest.json). Đã hết lượt CI. Chi phí thực sau lượt cuối chưa xác minh.
+
+Phạm vi nghiệm thu là spike SL00. Owner đã duyệt chuyển tiếp E1–E6, giữ nguyên tiêu chí nghiệm thu. Baseline v1.1 chờ duyệt. SL01 DESIGN_APPROVED / NOT_STARTED. Cả 70 UAC và 179 trạng thái UI vẫn chờ kiểm nghiệm thu sản phẩm. [Backlog](Implementation_Backlog.csv) · [Manifest](Release_Manifest.json)
+
+| Mục | Mức kiểm chứng | Phần còn mở |
+|---|---|---|
+| SL00.1 Toolchain | PASS frozen lock strict, build, typecheck, Linux CI | Chốt profile v1.1 |
+| SL00.2 Android | PASS AVD 14/14, gồm xác nhận âm thanh của owner | Thiết bị thật E3–E5 |
+| SL00.3 iOS | PASS build/install/startup trên Simulator B05.4. Anonymous, SecureStore và TTS FAIL. Password BLOCKED. [Kết quả B05.4](SL00_iOS_CI.md) | E1, E3–E5 |
+| SL00.4 Firebase | PASS Auth Emulator và Admin, Cloud smoke, Android native. Mức xác minh iOS theo báo cáo B05.4 | E1 |
+| SL00.5 PostgreSQL | PASS migration hai lần, constraint, partial index, row lock, health | SL04 GATE 1 kiểm race và UNKNOWN nghiệp vụ |
+| SL00.6 pg-boss | PASS rollback, commit, dispatch và complete fixture | SL04 GATE 1 kiểm crash/replay và idempotency |
+| SL00.7 Groq | Có FAIL lịch sử 7 PASS/5 FAIL, retest 7 PASS/10 FAIL. Qwen hẹp 3/3. Whisper human-02 PASS, human-03 FAIL, lời nhớ về ASR chưa kiểm độc lập | E2, E3, E4 |
+| SL00.8 Adapter | R2 9/9, Android push 17/17, ticket và receipt 3/3, TTS AVD PASS | E3–E5, thời tiết theo SL05 GATE 2 |
+| SL00.9 Seed | PASS đối chiếu 8 ảnh, seed, UUID và [nguồn](../packages/design-tokens/Asset_Provenance.csv) | E4, SL02 GATE 1 kiểm dữ liệu thực và quyền trước khi thêm nguồn |
+| SL00.10 Quota và chi phí | Có SHA, logs lọc, dashboard trước lượt cuối, Data Controls theo xác nhận owner | E2, E6 |
+| SL00.11 Owner | OPEN | Duyệt candidate, v1.1 và GATE 0 |
+
+### E1–E6 · owner đã duyệt chuyển tiếp, còn phải kiểm
+
+| ID | Thiếu sót và tác động | Mức độ | Giảm thiểu và phép thử bắt buộc tại slice tương ứng |
+|---|---|---|---|
+| E1 | Anonymous và SecureStore FAIL trên Simulator, password BLOCKED. Chưa xác minh iOS thật và Cloud native. Rủi ro mất phiên hoặc sai danh tính | Cao | Chặn nghiệm thu E01 đến khi SL01 GATE 1 ghi riêng từng substage native, mã lỗi đã lọc và kiểm guest, password, refresh, sai UID, đăng xuất, lưu và xóa sau mở lại, detach trên iOS với tài khoản thử được duyệt |
+| E2 | Chưa chốt quota theo workload và policy AI, nguy cơ vượt hạn mức hoặc trả lời sai | Cao | Giữ fixture mặc định. SL06 GATE 2 kiểm admission, deadline, 429, fallback, schema, evidence, Data Controls và cấm ghi qua AI trước khi mở live |
+| E3 | TTS Simulator FAIL, mic, thu/phát và tiếng Việt trên máy thật, human-03 lỗi và human-06 chưa kiểm vòng cuối, nguy cơ sai ngày | Cao | SL07 GATE 3 kiểm E07.01–07 trên iOS và Android thật, so transcript theo corpus có nhãn, xác nhận ngày trước hành động, TTS stop và recovery |
+| E4 | Picker, camera, catalog candidate và corpus ảnh chưa đủ, nguy cơ sai nguồn/phạm vi | Cao | Khóa provenance trước dùng. SL08 GATE 3 kiểm 40 ảnh có nhãn, F07 chọn/đổi/hủy, quyền, cleanup và phân tách ảnh phòng với ảnh tham chiếu |
+| E5 | APNs và thông báo thật trên iPhone/iPad chưa kiểm, nguy cơ lỡ hoặc mở sai sự kiện | Cao | SL09 GATE 4 kiểm opt-in, từ chối quyền, binding, receipt, foreground, background, cold start, replay và suppression với thiết bị và quyền riêng được duyệt |
+| E6 | Billing sau lượt cuối và độ phủ release chưa được xác nhận | Vừa | Đối chiếu hóa đơn khi dashboard cập nhật, giữ chặn overage. SL10 GATE 5 kiểm hồ sơ chi phí, 70 UAC, ma trận UI và thiết bị, accessibility, offline, backup/restore trước release |
+
+Các mốc trên theo backlog đã duyệt chuyển tiếp. Mỗi lần kiểm iOS về sau cần duyệt riêng tại slice tương ứng. Không có B05.5.
+
+## Lịch sử · superseded
+
+Các bảng từ đây ghi nhận từng thời điểm. Trạng thái hiện hành nằm ở đầu tài liệu.
+
 | Lớp | Phiên bản hoặc cấu hình | Kết quả | Bằng chứng |
 | --- | --- | --- | --- |
 | Workspace | Windows, Node 24.18.0, pnpm 11.25.0, TypeScript 5.9.3 | Đã cài frozen strict peer dependencies sau khi khớp React/React DOM và chặn Firebase Web config postinstall | pnpm-lock.yaml, pnpm-workspace.yaml |
@@ -26,37 +63,6 @@
 Migration SQL có SHA-256 trùng reference DDL a60d82100ebd930722ea60b5c0f5c5f11b1de3910057ce021e9e18f4153b9b5e. Prisma giữ mappings snake_case, SQL migration bảo toàn CHECK và partial indexes.
 
 Tham chiếu toolchain [Expo SDK](https://docs.expo.dev/versions/latest/) · [Expo development builds](https://docs.expo.dev/develop/development-builds/introduction/) · [Prisma Node support](https://www.prisma.io/docs/orm/v7/reference/system-requirements) · [Firebase Auth Emulator](https://firebase.google.com/docs/emulator-suite/connect_auth).
-
-## Đối chiếu GATE 0 sau B05.4
-
-Phạm vi nghiệm thu là spike SL00. Chủ dự án quyết định từng ngoại lệ và baseline Implementation v1.1. SL01 DESIGN_APPROVED / NOT_STARTED. Cả 70 UAC và 179 trạng thái UI vẫn chờ kiểm nghiệm thu sản phẩm. [Backlog](Implementation_Backlog.csv) · [Manifest](Release_Manifest.json)
-
-| Mục | Mức kiểm chứng | Phần còn mở |
-|---|---|---|
-| SL00.1 Toolchain | PASS frozen lock strict, build, typecheck, Linux CI | Chốt profile v1.1 |
-| SL00.2 Android | PASS AVD 14/14, gồm xác nhận âm thanh của owner | Thiết bị thật E3–E5 |
-| SL00.3 iOS | PASS build/install/startup trên Simulator B05.3. [Kết quả B05.4](SL00_iOS_CI.md) | E1, E3–E5 |
-| SL00.4 Firebase | PASS Auth Emulator và Admin, Cloud smoke, Android native. Mức xác minh iOS theo báo cáo B05.4 | E1 |
-| SL00.5 PostgreSQL | PASS migration hai lần, constraint, partial index, row lock, health | SL04 GATE 1 kiểm race và UNKNOWN nghiệp vụ |
-| SL00.6 pg-boss | PASS rollback, commit, dispatch và complete fixture | SL04 GATE 1 kiểm crash/replay và idempotency |
-| SL00.7 Groq | Có FAIL lịch sử 7 PASS/5 FAIL, retest 7 PASS/10 FAIL. Qwen hẹp 3/3. Whisper human-02 PASS, human-03 FAIL, lời nhớ về ASR chưa kiểm độc lập | E2, E3, E4 |
-| SL00.8 Adapter | R2 9/9, Android push 17/17, ticket và receipt 3/3, TTS AVD PASS | E3–E5, thời tiết theo SL05 GATE 2 |
-| SL00.9 Seed | PASS đối chiếu 8 ảnh, seed, UUID và [nguồn](../packages/design-tokens/Asset_Provenance.csv) | E4, SL02 GATE 1 kiểm dữ liệu thực và quyền trước khi thêm nguồn |
-| SL00.10 Quota và chi phí | Có SHA, logs lọc, dashboard trước lượt cuối, Data Controls theo xác nhận owner | E2, E6 |
-| SL00.11 Owner | OPEN | Duyệt từng ngoại lệ, v1.1 và GATE 0 |
-
-### Ngoại lệ đề xuất · tất cả chờ owner phê duyệt
-
-| ID | Thiếu sót và tác động | Mức độ | Giảm thiểu và phép thử bắt buộc nếu được duyệt |
-|---|---|---|---|
-| E1 | iOS thật, Cloud native và Anonymous và SecureStore FAIL, password BLOCKED ở Simulator có thể làm mất phiên hoặc sai danh tính | Cao | Chặn nghiệm thu E01 đến khi SL01 GATE 1 kiểm guest, password, refresh, sai UID, đăng xuất, lưu và xóa sau mở lại, detach trên iOS với tài khoản thử được duyệt |
-| E2 | Chưa chốt quota theo workload và policy AI, nguy cơ vượt hạn mức hoặc trả lời sai | Cao | Giữ fixture mặc định. SL06 GATE 2 kiểm admission, deadline, 429, fallback, schema, evidence, Data Controls và cấm ghi qua AI trước khi mở live |
-| E3 | TTS Simulator FAIL, mic, thu/phát và tiếng Việt trên máy thật, human-03 lỗi và human-06 chưa kiểm vòng cuối, nguy cơ sai ngày | Cao | SL07 GATE 3 kiểm E07.01–07 trên iOS và Android thật, so transcript theo corpus có nhãn, xác nhận ngày trước hành động, TTS stop và recovery |
-| E4 | Picker, camera, catalog candidate và corpus ảnh chưa đủ, nguy cơ sai nguồn/phạm vi | Cao | Khóa provenance trước dùng. SL08 GATE 3 kiểm 40 ảnh có nhãn, F07 chọn/đổi/hủy, quyền, cleanup và phân tách ảnh phòng với ảnh tham chiếu |
-| E5 | APNs và thông báo thật trên iPhone/iPad chưa kiểm, nguy cơ lỡ hoặc mở sai sự kiện | Cao | SL09 GATE 4 kiểm opt-in, từ chối quyền, binding, receipt, foreground, background, cold start, replay và suppression với thiết bị và quyền riêng được duyệt |
-| E6 | Billing sau lượt cuối và độ phủ release chưa được xác nhận | Vừa | Đối chiếu hóa đơn khi dashboard cập nhật, giữ chặn overage. SL10 GATE 5 kiểm hồ sơ chi phí, 70 UAC, ma trận UI và thiết bị, accessibility, offline, backup/restore trước release |
-
-Các mốc trên lấy từ backlog để chủ dự án xét điều kiện. Mỗi lần kiểm iOS về sau cần duyệt riêng tại slice tương ứng. Không có B05.5.
 
 ## Checklist lịch sử trước các spike · GATE 0
 
