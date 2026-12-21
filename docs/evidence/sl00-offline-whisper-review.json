@@ -1,0 +1,174 @@
+{
+  "sourceCommit": "131369ce0d0d518c39b3201f069c2b4f99b621d1",
+  "scorerVersion": "sl00-whisper-scorer/2",
+  "scorerSha256": "9cd975ba76afa74d24c912f5f69c4813781bf6523c3d1ba328d989b177da824e",
+  "expectedManifestSha256": "697aad54ad6b9348817c3935134b3d2a6ae402f889f275b4a3be7274afe5229f",
+  "syntheticTests": {
+    "passed": 41,
+    "failed": 0,
+    "exitCode": 0
+  },
+  "originalHuman": [
+    {
+      "fixture": "human-01.wav",
+      "sha256Matches": true
+    },
+    {
+      "fixture": "human-02.wav",
+      "sha256Matches": true
+    },
+    {
+      "fixture": "human-03.wav",
+      "sha256Matches": true
+    },
+    {
+      "fixture": "human-04.wav",
+      "sha256Matches": true
+    },
+    {
+      "fixture": "human-05.wav",
+      "sha256Matches": true
+    },
+    {
+      "fixture": "human-06.wav",
+      "sha256Matches": true
+    }
+  ],
+  "approvedDiagnosticLogs": [
+    {
+      "name": "ie307-groq-v2-audio.jsonl",
+      "found": true,
+      "rows": 4,
+      "hasRawTranscript": false
+    },
+    {
+      "name": "ie307-sl00-groq-diagnostic-run.jsonl",
+      "found": true,
+      "rows": 36,
+      "hasRawTranscript": false
+    },
+    {
+      "name": "ie307-sl00-groq-diagnostic-preflight.jsonl",
+      "found": true,
+      "rows": 18,
+      "hasRawTranscript": false
+    }
+  ],
+  "historyPreserved": true,
+  "cloudRequests": 0,
+  "failures": [
+    {
+      "id": "WHISPER_VI_1",
+      "expected": [
+        "Đà Lạt",
+        "2 khách"
+      ],
+      "baselineScorer": "TRANSCRIPT_KEY_FACT_MISMATCH_01",
+      "oldMatcherMask": null,
+      "newScorerByField": "NOT_RUN",
+      "review": "AUDIO_REVIEW_PENDING",
+      "transcript": "RAW_TRANSCRIPT_UNAVAILABLE",
+      "cause": "UNDETERMINED"
+    },
+    {
+      "id": "WHISPER_VI_2",
+      "expected": [
+        "nhận 15/06, năm chưa nêu",
+        "cần bàn làm việc"
+      ],
+      "baselineScorer": "TRANSCRIPT_KEY_FACT_MISMATCH_01",
+      "oldMatcherMask": null,
+      "newScorerByField": "NOT_RUN",
+      "review": "AUDIO_REVIEW_PENDING",
+      "transcript": "RAW_TRANSCRIPT_UNAVAILABLE",
+      "cause": "UNDETERMINED"
+    },
+    {
+      "id": "WHISPER_REPLAY_01",
+      "expected": [
+        "Đà Lạt",
+        "2 khách"
+      ],
+      "baselineScorer": {
+        "place": "NOT_RECOGNIZED_BY_SCORER",
+        "guests": "MATCH"
+      },
+      "oldMatcherMask": "01",
+      "newScorerByField": "NOT_RUN",
+      "review": "AUDIO_REVIEW_PENDING",
+      "transcript": "RAW_TRANSCRIPT_UNAVAILABLE",
+      "cause": "UNDETERMINED"
+    },
+    {
+      "id": "WHISPER_REPLAY_02",
+      "expected": [
+        "nhận 15/06, năm chưa nêu",
+        "cần bàn làm việc"
+      ],
+      "baselineScorer": {
+        "checkIn": "NOT_RECOGNIZED_BY_SCORER",
+        "desk": "MATCH"
+      },
+      "oldMatcherMask": "01",
+      "newScorerByField": "NOT_RUN",
+      "review": "AUDIO_REVIEW_PENDING",
+      "transcript": "RAW_TRANSCRIPT_UNAVAILABLE",
+      "cause": "UNDETERMINED"
+    },
+    {
+      "id": "WHISPER_HUMAN_02",
+      "expected": [
+        "nhận 15/06, năm chưa nêu",
+        "cần bàn làm việc"
+      ],
+      "baselineScorer": {
+        "checkIn": "MISMATCH",
+        "desk": "MATCH"
+      },
+      "oldMatcherMask": "01",
+      "newScorerByField": "NOT_RUN",
+      "review": "AUDIO_REVIEW_PENDING",
+      "transcript": "RAW_TRANSCRIPT_UNAVAILABLE",
+      "cause": "UNDETERMINED"
+    },
+    {
+      "id": "WHISPER_HUMAN_03",
+      "expected": [
+        "Đà Nẵng",
+        "nhận 07/08",
+        "trả 09/08",
+        "năm chưa nêu"
+      ],
+      "baselineScorer": {
+        "checkIn": "AMBIGUOUS",
+        "checkOut": "NOT_RECOGNIZED_BY_SCORER",
+        "place": "MATCH"
+      },
+      "oldMatcherMask": null,
+      "newScorerByField": "NOT_RUN",
+      "review": "AUDIO_REVIEW_PENDING",
+      "transcript": "RAW_TRANSCRIPT_UNAVAILABLE",
+      "cause": "UNDETERMINED"
+    },
+    {
+      "id": "WHISPER_HUMAN_06",
+      "expected": [
+        "Cần Thơ",
+        "3 khách",
+        "ưu tiên giường đôi",
+        "không cần bàn làm việc"
+      ],
+      "baselineScorer": {
+        "place": "MATCH",
+        "guests": "NOT_RECOGNIZED_BY_SCORER",
+        "desk": "MATCH",
+        "doubleBed": "MATCH"
+      },
+      "oldMatcherMask": null,
+      "newScorerByField": "NOT_RUN",
+      "review": "AUDIO_REVIEW_PENDING",
+      "transcript": "RAW_TRANSCRIPT_UNAVAILABLE",
+      "cause": "UNDETERMINED"
+    }
+  ]
+}

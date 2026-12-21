@@ -57,6 +57,25 @@ Mã APK Cloud `026115f`, ca loopback `9035bea`. Các kết quả còn chờ và 
 - `evidence.mjs`, `workflow.mjs`, test EB. Raw ref sai giữ FAIL riêng; canonical projection bind đúng nguồn, từ chối stale/owner/scope/multi-image/schema. Catalog mock giữ verifiedDesk=null. Không baseline schema bị sửa.
 - Không có blocker kỹ thuật trong WP2; không có review private ở WP2. Tiếp tục WP3, 0 Cloud request và không triển khai product.
 
+## Groq Offline Hardening · WP3
+
+- Source đã chạy `131369c`; scorer `sl00-whisper-scorer/2` 41/41 test synthetic, exit 0. ST-01/02 PASS và mã hóa ngày nghiệp vụ riêng khỏi transcript. ST-03 PASS về tracking 7 ca FAIL lịch sử; ST-04 NOT_RUN do RAW_TRANSCRIPT_UNAVAILABLE; ST-05 PASS.
+- File `whisper-scorer.mjs`, `whisper-scorer.test.mjs`, expected manifest và `docs/evidence/sl00-offline-whisper-review.json`. Đã rà 3 log được duyệt, không có trường transcript thô; 6/6 human WAV hash khớp. AUDIO_REVIEW_PENDING; cần anh nghe ghi lại câu/ngày/người thực sự nói ở local, không chia sẻ raw.
+- Điểm v2/retest giữ nguyên, không chấm lại bằng câu giả lập. Tiếp tục WP4, 0 Cloud request.
+
+## Groq Offline Hardening · WP4
+
+- Source `d65d3c4`; candidate test 3/3, harness mock 3/3, exit 0. Prompt B gate giữ hash v2, extract/catalog đổi version để dùng provider schema nội bộ không có evidenceRef. Canonical schema và numeric profile giữ nguyên.
+- File `candidate.mjs`, `candidate.test.mjs`, `harness.mjs`, evidence prompt-b. REF-BLUR 0 mock dispatch, REF-OOS 1 gate, REF-01 2 mocks. Harness 0 outbound attempt và 0 Cloud request. Chưa chạy candidate Cloud.
+- Không có blocker offline ở WP4; chờ duyệt Cloud, điều chỉnh admission và review audio. Tiếp theo regression và báo cáo chốt tại GATE 0 OPEN / SL01 NOT_STARTED.
+
+## Groq Offline Hardening · Bàn giao
+
+- Source hợp nhất đã xác minh `4020090`. Regression 70/70, Firebase Auth Emulator loopback 1/1, build và mobile typecheck exit 0. Tổng AC 17 PASS, ST-04 NOT_RUN. 0 request Cloud.
+- [Báo cáo và AC](docs/SL00_Groq_Offline_Hardening.md) · [Evidence regression](docs/evidence/sl00-offline-hardening-regression.json) · [Plan 3 Qwen + 2 Whisper tùy chọn](docs/SL00_Groq_Test_Plan.md#cloud-sau-offline-hardening--chờ-duyệt). Source được test trước commit tài liệu chốt.
+- AUDIO_REVIEW_PENDING, RAW_TRANSCRIPT_UNAVAILABLE, INSUFFICIENT_COVERAGE. Cần rà local lời thực nói ở human-02/03/06, review chất lượng ảnh trên corpus có nhãn và duyệt lại đúng fixture nếu muốn gọi Cloud. Không phát sinh retention mới.
+- Bảo toàn evidence v2/retest/R2, canonical contract, numeric profile, lockfile và backlog. Dừng tại GATE 0 OPEN · SL01 NOT_STARTED.
+
 ## Tiếp tục GATE 0
 
 1. Giải phóng dung lượng ổ C, khởi động AVD và cài APK Cloud. Chạy hai probe bằng Metro trên máy anh rồi ghi kết quả backend verify và dọn tài khoản. Công cụ trong phiên này bị policy chặn mở Metro.

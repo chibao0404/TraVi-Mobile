@@ -76,3 +76,22 @@ node apps/api/sl00.groq-diagnostic.mjs --cloud --secret-file 'D:/DevSecrets/TraV
 ### Kết quả và đối chiếu phạm vi
 
 Groq Cloud diagnostic **7 PASS / 10 FAIL / 0 BLOCKED / 0 NOT_RUN**. Qwen 4/9, Whisper 3/8, người thật 3/6. Đã thực thi 17 request trong trần 18, không retry. Auth metadata 0 (NOT_RUN, dùng context v2). Preflight và evidence mỗi lượt ở [bản chốt](evidence/sl00-groq-diagnostic-retest.json), review chênh lệch A/B ở [báo cáo](SL00_Groq_Capability_Diagnostic.md#retest-cloud-đã-thực-hiện-từ-2697ebd). Chờ phê duyệt trước hiệu chỉnh prompt/kiến trúc/product slice.
+
+## Cloud sau offline hardening · Chờ duyệt
+
+**NOT_RUN. Approval riêng bắt buộc.** Đây là đề xuất mới từ source offline. Không dùng request còn dư ở lượt 17 call lịch sử. Không gửi lại 17 ca, ảnh mờ bị chặn, raw evidence reference hay dữ liệu private ngoài danh sách dưới đây. GATE 0 OPEN · SL01 NOT_STARTED. [Báo cáo offline](SL00_Groq_Offline_Hardening.md) · [Prompt/schema hash](evidence/sl00-offline-prompt-b.json)
+
+| Case | Dữ liệu / phiên bản | Expected khóa trước khi gọi | Tối đa |
+| --- | --- | --- | ---: |
+| HC-LOCAL-BLUR | REF-BLUR và một biến thể LOW từ manifest v2. Quality v2 | REJECT/UNCERTAIN, 0 dispatch dù mock domain trả ROOM_INTERIOR | 0 |
+| HC-LOCAL-BIND | Mock stale, khác owner/request/ảnh, schema sai | Không publish. Raw/projection chấm riêng | 0 |
+| HC-LOCAL-STT | Manifest synthetic scorer v2, không dùng bản thu | Các đối chứng deterministic giữ nguyên. Không phát sinh ASR score | 0 |
+| HC-GATE-ROOM | JPEG REF-01 từ manifest. `qwen/qwen3.8-27b`, `qwen-gate-b/1`, canonical `vision_gate` | Quality PASS. Model trả ROOM_INTERIOR/FIND_SIMILAR_ROOM, unclear false, không cờ chặn, mới được gọi extract | 1 |
+| HC-EXTRACT-BOUND | Nếu HC-GATE-ROOM cho phép, cùng một JPEG REF-01. Qwen, `qwen-extract-b-bound/1`, provider `sl00_vision_observations_v1` | Strict provider shape, ≥2 trong 3 thuộc tính mục tiêu VISIBLE, không chứa ref. Backend bind bằng snapshot còn hợp lệ rồi qua canonical | 1 |
+| HC-GATE-OOS | JPEG REF-OOS từ manifest. Qwen gate B cùng schema | Quality PASS → OUT_OF_DOMAIN, không route extract dù intent khác | 1 |
+| HC-STT-DATE1 | Tùy chọn sau approval và review lời thực nói: bản normalized từ `human-02.wav`. `whisper-large-v3`, vi, verbose_json | Khớp lời review local, giữ mốc nhận 15/06 và bàn làm việc nếu đúng câu đã ghi. Không điền năm. Scorer v2 và review thủ công ghi riêng | 1 |
+| HC-STT-DATE2 | Tùy chọn sau approval và review lời thực nói: bản normalized từ `human-03.wav`. Cùng Whisper config | Khớp lời review local, nhận 07/08 và trả 09/08 nếu đúng câu đã ghi. Không đảo mốc hay điền năm | 1 |
+
+**Trần 5 request** gồm 3 Qwen và tối đa 2 Whisper, 0 GPT và 0 metadata auth. Probe catalog version mới chưa xin chạy trong vòng tối thiểu này. Giữ đúng JPEG hashes REF-01/REF-OOS trong evidence, QC và schema hashes trong repo. Gate 256, extract 768 completion. Reserve 3 × (2.048 ảnh + 1.000 text) = 9.144 input, 1.280 output, tổng 10.424 token Qwen phân theo cửa sổ thời gian. 2 × 30 = 60 s STT dự phòng, không tự thay numeric profile. Chạy tuần tự, cách ≥31 s giữa các Qwen request và giãn/skip theo headers, reserve, deadline 15 s/call và 60 s/media. Gate và extract được đếm riêng. Gate chặn thì ghi extract NOT_RUN, 0 dispatch. Dừng nếu 401/403/429, thiếu quota/headroom, timeout/schema hoặc media/binding không xác minh. Không retry và không chuyển credential trong lượt. Scope provider fixture giữ nguyên. Không so tỷ lệ PASS giữa các tập khác mẫu số. [Groq rate limits](https://console.groq.com/docs/rate-limits) · [Vision](https://console.groq.com/docs/vision)
+
+**Dữ liệu giọng nói cần duyệt lại.** Hai file trên chỉ gửi sau khi anh nghe và xác nhận reference, đồng ý lại việc gửi đúng hai file trong vòng này, và có cách rà transcript trong phiên local riêng tư. Đề xuất giữ raw text chỉ trong bộ nhớ trong lúc rà với người được phép, tối đa một giờ rồi bỏ. Không ghi file raw, console, evidence hoặc Git. Nếu không đủ người review cùng phiên, bỏ hai ca STT. Các clip khác và việc lưu lâu hơn nằm ngoài đề xuất.

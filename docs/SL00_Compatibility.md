@@ -267,3 +267,7 @@ Preflight xác minh 6 WAV gốc PCM 16-bit mono 48 kHz, duration 4,352–7,765 s
 `Transport` là HTTP/SDK, `Schema` với Qwen là JSON Schema canonical, với Whisper là shape của response `verbose_json`, `Semantic` là tiêu chí fixture riêng. Giữ kết quả v2. Auth metadata 0 (NOT_RUN, dùng context v2). Không giữ transcript thô, raw WAV, data URL hay reasoning text.
 
 Regression tại source `e314a32`: diagnostic + Groq fixture 10/10, adapters 3/3, Firebase Auth Emulator 1/1; `pnpm build` và `pnpm check:mobile` PASS. Kiểm R2 CLI thiếu opt-in dừng local với 0 request. [Phân tích và đề xuất](SL00_Groq_Capability_Diagnostic.md#retest-cloud-đã-thực-hiện-từ-2697ebd) · [Evidence retest](evidence/sl00-groq-diagnostic-retest.json)
+
+## Groq Offline Hardening
+
+Đã thêm quality gate nội bộ, evidence binding cuối workflow, scorer tiếng Việt và Prompt B freeze trong harness SL00. Giữ nguyên Groq Cloud v2, retest và R2 lịch sử. Không gọi Cloud trong vòng offline. [Ma trận acceptance và regression](SL00_Groq_Offline_Hardening.md) · [Kế hoạch Cloud mới cần duyệt](SL00_Groq_Test_Plan.md#cloud-sau-offline-hardening--chờ-duyệt).
