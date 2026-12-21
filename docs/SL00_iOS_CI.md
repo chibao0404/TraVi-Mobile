@@ -2,7 +2,24 @@
 
 **GATE 0 OPEN · SL01 NOT_STARTED.** Manual dispatch enabled on owner-approved main at 89daebd. Linux 5/5 CI criteria passed on the corrected branch. iOS 3 PASS, 1 FAIL, 4 BLOCKED, 3 NOT_RUN.
 
-## Current checkpoint · final controlled retest
+## B05.3 Phase A · offline review at c4fa436
+
+Historical run 50757465868 tested 735f53f. All five archived file hashes match. Git diff to c4fa436 contains evidence and documentation only. Root cause remains UNCONFIRMED.
+
+| Hypothesis | Evidence and limits | Discriminating observation |
+|---|---|---|
+| System confirmation | Both 48 px images resemble a home screen with a dialog. Text unavailable. URL acceptance only records command success. | Verify direct launch before URL and compare PID after routing. |
+| Expo launcher | ie307 scheme and disableOnboarding=1 match installed launcher code. This flag controls Expo onboarding. Delivery to the app is unknown. | Native PID survives URL but no JS marker. Check foreground routing separately. |
+| Early exit | First sample came 49 s after URL acceptance. No crash record. | PID returned then missing or zombie indicates exit. Crash attribution needs further evidence. |
+| Observer | launchctl pipeline assigned the same absence label to command errors and no regex match. Confirmed measurement defect. | Signal zero plus host ps identity and status classify missing, unreadable and mismatched separately. |
+| Simulator networking | One Metro bundle is explained by the runner manifest fetch. HTTP readiness only covers host loopback. | Correlate simulator requests with JS and verifier events. |
+| JS or reporting | Entry fetch suppresses network errors. Only readiness GET reached verifier. Router mount requires iOS, dev and CI flag. | Distinguish entry, mount, phase, submit and acceptance. Zero markers cannot establish a Firebase failure. |
+
+Both startup paths request a PID from simctl launch for the selected UDID and com.travi.ie307. The binary name comes from CFBundleExecutable. Record samples immediately and after 1 and 2 additional seconds. A failed command or unparseable PID leaves startup unverified. Exit or identity mismatch stops routing. The last sample must confirm a live matching process before the existing Expo URL step. Host PID visibility and ps output still need macOS validation. Running means a live matching process, with UI and JS assessed separately.
+
+Offline checks passed 11/11 via node --test scripts/sl00-ci/native-launch.test.mjs, Bash syntax, archive hashes and diff checks. Native execution NOT_RUN. No new runner or provider usage. GATE 0 OPEN · SL01 NOT_STARTED.
+
+## Historical checkpoint · final controlled retest
 
 [Run 50757465868](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50757465868) · sl00/b05-ios-ci · 735f53f8fe3f9d92af53a39bd971ce5e71742927 · attempt 1. See [versioned evidence](evidence/b05-50757465868/summary.json). Earlier results below are historical.
 

@@ -18,11 +18,18 @@ snapshot() {
   sips -Z 48 "$image" --out "$RUNNER_TEMP/b05/$1.png" >/dev/null || true
 }
 
+native_pid=""
+launch_native() {
+  native_pid="$(node scripts/sl00-ci/native-launch.mjs "$1")" || return 1
+  [[ "$native_pid" =~ ^[1-9][0-9]*$ ]] || return 1
+  stage "NATIVE_STARTUP_OBSERVED_$1"
+}
+
 process_status() {
-  if xcrun simctl spawn "$B05_SIM_UDID" launchctl list | awk '$1 ~ /^[0-9]+$/ && /com[.]travi[.]ie307/ {found=1} END {exit !found}'; then
-    stage PROCESS_OBSERVED
+  if [[ -n "$native_pid" ]]; then
+    node scripts/sl00-ci/native-launch.mjs "$1" "$native_pid" || stage PROCESS_CHECK_FAILED
   else
-    stage PROCESS_ABSENT
+    stage NO_VERIFIED_PID
   fi
 }
 
@@ -63,8 +70,8 @@ if [[ "${1:-}" == "runtime" ]]; then
       stage RUNTIME_FAILURE
       snapshot failure
     fi
-    process_status
-    xcrun simctl spawn "$B05_SIM_UDID" log show --last 5m --style compact --predicate 'process == "IE307Compatibility"' 2>/dev/null |
+    process_status finish
+    xcrun simctl spawn "$B05_SIM_UDID" log show --last 5m --style compact --predicate "process == \"$B05_EXECUTABLE\"" 2>/dev/null |
       awk '/Error|Fault/ {errors++} /ReactNative|React Native/ {rn++} /Firebase/ {fb++} END {print "native_log_lines",NR,"errors",errors+0,"react",rn+0,"firebase",fb+0}' >> "$report"
     awk '/Bundled/ {ok++} /Bundling failed|Error:/ {bad++} END {print "metro_bundles",ok+0,"errors",bad+0}' "$RUNNER_TEMP/b05-metro.log" >> "$report"
     kill "$metro_pid" "$verifier_pid" 2>/dev/null || true
@@ -74,21 +81,23 @@ if [[ "${1:-}" == "runtime" ]]; then
   wait_http http://127.0.0.1:8081/status
   stage METRO_HTTP_READY
   if node scripts/sl00-ci/check-bundle.mjs; then stage IOS_BUNDLE_READY; else stage IOS_BUNDLE_UNVERIFIED; fi
+  launch_native first
   launch_url='ie307://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081&disableOnboarding=1'
   xcrun simctl openurl "$B05_SIM_UDID" "$launch_url"
   stage LAUNCH_ACCEPTED
   sleep 4
-  process_status
+  process_status route
   snapshot launch
   wait_phase first
   stage FIRST_ACCEPTED
   snapshot first
   xcrun simctl terminate "$B05_SIM_UDID" com.travi.ie307
+  launch_native relaunch
   xcrun simctl openurl "$B05_SIM_UDID" "$launch_url"
   stage RELAUNCH_ACCEPTED
   sleep 3
   snapshot relaunch
-  process_status
+  process_status route
   wait_phase relaunch
   stage RELAUNCH_REPORTED
   snapshot persisted
@@ -174,6 +183,8 @@ for key in NSCameraUsageDescription NSMicrophoneUsageDescription NSPhotoLibraryU
   /usr/libexec/PlistBuddy -c "Print $key" "$app/Info.plist" > /dev/null
 done
 executable="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Info.plist")"
+[[ "$executable" =~ ^[A-Za-z0-9._[:space:]-]+$ ]]
+export B05_EXECUTABLE="$executable"
 shasum -a 256 "$app/$executable" >> "$report"
 printf 'native_build=Debug Development Client / iphonesimulator / signing disabled for simulator\n' >> "$report"
 booted=1

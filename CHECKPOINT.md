@@ -301,3 +301,7 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - WP5 run 50757465868 candidate 735f53f Linux 156628445252 allocated 3/3. No further dispatch authorized. Follow existing run only.
 - Linux PASS 08:10:02–08:11:48 UTC. macOS job 156629339077 started 08:11:51Z on same source, 2/2 allocated.
 - WP6 50757465868 macOS 156629339077 failed after 1764 s. Native build/install and runner bundle PASS. LAUNCH_ACCEPTED then process absent twice, zero JS markers, first timeout. Shutdown PASS. See docs/evidence/b05-50757465868/summary.json and docs/SL00_iOS_CI.md. Linux 3/3 macOS 2/2 exhausted. $3.756 estimated cumulative included. No more dispatch. GATE 0 OPEN · SL01 NOT_STARTED. Owner review.
+
+### B05.3 Phase A · WP1
+- Local c4fa436 on sl00/b05-ios-ci. Run 50757465868 had 49 s between URL acceptance and first sample. Previous pipe conflated launchctl failure and missing matches. Runner bundle fetch and readiness GET cannot verify app execution. Cause UNCONFIRMED. Offline only.
+- WP2 direct native PID gate on first and relaunch, CFBundleExecutable identity and separate observation errors. Offline 11/11 mocks, Bash syntax and 5/5 archived hashes PASS. Native NOT_RUN. No dispatch, providers or push. See docs/SL00_iOS_CI.md. Pending remainder of owner instructions after native startup. GATE 0 OPEN · SL01 NOT_STARTED.
