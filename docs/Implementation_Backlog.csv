@@ -1,6 +1,6 @@
-﻿slice_id,gate,title,dependencies,deliverable,exit_criteria,status
-SL00,GATE 0,Spike và khóa toolchain,None,Devbuild iOS/Android; Firebase; PostgreSQL/Prisma locks; pg-boss/outbox; Groq model/strict/vision/STT; Expo push/TTS; licensed seed,Logs/builds/lockfile/quota/data-controls/cost; unresolved blockers ghi rõ,IN_PROGRESS
-SL01,GATE 1,"Auth, shell và context",SL00,Tabs/tokens; authgate; guest/registered; contextCAS; private cache/device detach,E01.01–06; no private leak; returnTo/back0–3 selections,NOT_STARTED
+slice_id,gate,title,dependencies,deliverable,exit_criteria,status
+SL00,GATE 0,Spike và khóa toolchain,None,Devbuild iOS/Android; Firebase; PostgreSQL/Prisma locks; pg-boss/outbox; Groq model/strict/vision/STT; Expo push/TTS; licensed seed,Logs/builds/lockfile/quota/data-controls/cost; unresolved blockers ghi rõ,CLOSED_WITH_CARRY_OVERS
+SL01,GATE 1,"Auth, shell và context",SL00,Tabs/tokens; authgate; guest/registered; contextCAS; private cache/device detach,E01.01–06; no private leak; returnTo/back0–3 selections | E1 + localization NFR02,IN_PROGRESS
 SL02,GATE 1,Catalog/search/detail/compare,SL01,Seed/metadata; query/rank; UI S01–05; empty/error/offline/stale,"E02.01–08; A/B eligible, C/D excluded; responsive screenshots",NOT_STARTED
 SL03,GATE 1,Savedstay và context đồng bộ,SL02,Save/update/delete/revision; stay snapshot/watch placeholders,E03.01–06; linkedstaydeleteblocked; no holds,NOT_STARTED
 SL04,GATE 1,Quote/booking/cancel/recovery,SL03,Transactions; allocations; outbox; workerresolve; UNKNOWNlookup; socket/poll,E04.01–08; PostgreSQL race/crash tests; core works AIoff,NOT_STARTED
@@ -9,4 +9,4 @@ SL06,GATE 2,Chat và policy/media gates,SL05,Orchestrator; tools; strict compose
 SL07,GATE 3,Voice workflow,SL06,Foregroundaudio/STT/transcript/TTS; permissions/background/recovery,E07.01–07 on real iOS/Android; speech evaluation,NOT_STARTED
 SL08,GATE 3,Hai use case hình ảnh,SL06,Pickerpreview/gate/extract/preferences/search; catalogQA; cleanup/F07,E07.08–15 and media-related E06;40labeledimages; source separation,NOT_STARTED
 SL09,GATE 4,Watch/inbox/push/deep links,SL04;SL05;SL06,Rules/jobs/dedup; lineage; template fallback; device binding/receipt/current target,E08.01–08; native push and replay/suppress tests,NOT_STARTED
-SL10,GATE 5,Hardening và nghiệm thu release,SL07;SL08;SL09,70UAC evidence; accessibility/offline; AI/formcomparison; performance; backuprestore; contributionreport,No blocker; actual build/commit/report/knownlimitations; explicit finalacceptance,NOT_STARTED
+SL10,GATE 5,Hardening và nghiệm thu release,SL07;SL08;SL09,70UAC evidence; accessibility/offline; AI/formcomparison; performance; backuprestore; contributionreport,No blocker; actual build/commit/report/knownlimitations; explicit finalacceptance | Release_Readiness.md + E6,NOT_STARTED

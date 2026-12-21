@@ -1,6 +1,6 @@
 # TraVi · accommodation search and booking
 
-[Checkpoint](CHECKPOINT.md) controls recovery. GATE 0 remains open. Hold SL01 until owner acceptance of the final candidate, main integration, Implementation Final v1.1 approval and gate closure. Check branch, status and pending changes first. Protect owner work and original evidence.
+[Checkpoint](CHECKPOINT.md) controls recovery. GATE 0 closed with E1–E6 carry-overs on 21 December 2026. Only SL01 is authorized locally under Implementation Final v1.1. Stop before publication or SL02. Check branch, status and pending changes first. Protect owner work and original evidence.
 
 For a small documentation edit read only relevant sources. For a slice use the [context map](docs/README.md), backlog, UAC, UI and applicable contracts. Explicitly read the nearest scoped AGENTS.md in every affected runtime directory. Root safeguards always apply. Stop and report conflicting sources with an example and minimal proposed decision.
 

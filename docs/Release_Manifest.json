@@ -1,6 +1,6 @@
 {
-  "status": "SL00_GATE_0_OPEN_REPOSITORY_CANDIDATE_REVIEW",
-  "baseline": "IE307 Implementation v1.0",
+  "status": "SL01_IN_PROGRESS",
+  "baseline": "Implementation Final v1.1",
   "phase3FigmaVersion": "2434218251336150015",
   "commit": "3658735019b82f2b84ea159b6f6cf1ffc4a4c363",
   "androidBuild": {
@@ -348,7 +348,7 @@
     "executableSha256": "f6234c8becafc7fc94604f47521e736b21fbfea95e21e95b3d005b70fae04e05",
     "previousEvidence": "docs/evidence/b05-50765092623/summary.json"
   },
-  "gate0": "OPEN",
+  "gate0": "CLOSED_WITH_CARRY_OVERS",
   "sl01": {
     "design": "DESIGN_APPROVED",
     "implementation": "NOT_STARTED"
@@ -366,9 +366,9 @@
       "E5": "SL09",
       "E6": "SL10"
     },
-    "candidate": "PENDING_REVIEW",
-    "main": "NO_UPDATE",
-    "implementationV11": "PENDING_CONSOLIDATION",
+    "candidate": "ACCEPTED",
+    "main": "9d9de67bfbe56731cab35056ee7df719e35beaea",
+    "implementationV11": "APPROVED",
     "agentStandards": {
       "revision": 3,
       "parent": "0fa2828bf38e405148ca60e302d439572031bb26",

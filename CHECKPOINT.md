@@ -1,3 +1,9 @@
+# SL01 · Identity, shell and context
+
+Owner accepted RC8 and closed GATE 0 with carry-overs on 2026-12-21. Base main 9d9de67. Local implementation IN_PROGRESS. Source 4_TraVi_Implementation_Final_v1.1.zip, 05_Quality/GATE_0.md and 06_Delivery/Implementation_Start_Prompt.md. E1 iOS blocks E01 acceptance. E2–E6 remain assigned to SL06–10. No live calls, CI or publication.
+
+## Historical RC7 snapshot
+
 # TraVi · Repository closeout candidate
 
 **GATE 0 OPEN · SL01 DESIGN_APPROVED / NOT_STARTED.** Owner accepted B05.4 PARTIAL PASS and carry-over E1–E6. All original tests remain required. 70 UAC and 179 UI states are NOT_RUN for product acceptance.
