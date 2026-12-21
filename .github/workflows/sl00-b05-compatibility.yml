@@ -117,6 +117,7 @@ jobs:
           path: |
             ${{ runner.temp }}/b05/ios.txt
             ${{ runner.temp }}/b05/results.json
-            ${{ runner.temp }}/b05/simulator.png
+            ${{ runner.temp }}/b05/results.json.events
+            ${{ runner.temp }}/b05/*.png
           retention-days: 7
           if-no-files-found: warn

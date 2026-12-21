@@ -41,4 +41,22 @@ test("B05 fixture verifier correlates Auth Emulator identity and rejects wrong o
   });
   assert.equal(reject.status, 400);
   await assert.rejects(readFile(results), { code: "ENOENT" });
+
+  const post = (path, body) => fetch("http://127.0.0.1:8092/" + path, {
+    method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(3000),
+  });
+  assert.equal((await post("stage/unknown/PASS", {})).status, 400);
+  assert.equal((await post("stage/authAnonymous/TIMEOUT", {})).status, 200);
+  const stages = await readFile(results + ".events", "utf8");
+  assert.match(stages, /js authAnonymous TIMEOUT/);
+  assert.ok(!stages.includes(token.idToken));
+  const outcomes = Object.fromEntries(["authAnonymous", "authPassword", "authNegative", "secureStoreWrite",
+    "microphonePermission", "photoPermission", "cameraPermission", "ttsLifecycle", "notificationPermission",
+    "verifierUnavailable"].map(key => [key, "FAIL"]));
+  const first = { phase: "first", outcomes };
+  assert.equal((await post("results", first)).status, 200);
+  assert.equal((await post("results", first)).status, 409);
+  assert.equal((await post("results", { phase: "relaunch", outcomes: { secureStoreRelaunch: "PASS" } })).status, 200);
+  assert.deepEqual(JSON.parse(await readFile(results, "utf8")).reports.first, outcomes);
 });
