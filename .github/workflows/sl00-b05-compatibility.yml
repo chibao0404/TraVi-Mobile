@@ -19,7 +19,7 @@ env:
 jobs:
   linux:
     name: Linux fixture and PostgreSQL
-    if: github.event.repository.private && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    if: github.event.repository.private && github.ref == 'refs/heads/sl00/b05-ios-ci' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
@@ -53,6 +53,7 @@ jobs:
       - name: Build and run existing offline tests
         run: |
           node scripts/sl00-ci/contracts.mjs
+          DATABASE_URL=postgresql://127.0.0.1:55432/ie307_sl00_ci pnpm --dir apps/api exec prisma generate
           pnpm build
           pnpm check:mobile
           node --test apps/api/sl00.adapters.test.mjs apps/api/sl00.firebase-native-binding.test.mjs apps/api/sl00.push.test.mjs
@@ -64,7 +65,6 @@ jobs:
         run: |
           version="$(docker exec "$SL00_DB_CONTAINER" psql -U ie307 -d ie307_sl00_ci -Atc 'show server_version_num')"
           test "$version" = 180003
-          pnpm --dir apps/api exec prisma generate
           pnpm --dir apps/api exec prisma migrate deploy
           pnpm --dir apps/api exec prisma migrate deploy
           pnpm --dir apps/api exec prisma migrate status
@@ -86,7 +86,7 @@ jobs:
   ios:
     name: iOS Debug Development Client
     needs: linux
-    if: github.event.repository.private && github.ref == 'refs/heads/main' && github.run_attempt == 1 && needs.linux.result == 'success'
+    if: github.event.repository.private && github.ref == 'refs/heads/sl00/b05-ios-ci' && github.run_attempt == 1 && needs.linux.result == 'success'
     runs-on: macos-26
     timeout-minutes: 60
     env:
@@ -106,6 +106,7 @@ jobs:
           npm install --global pnpm@11.25.0
           pnpm install --frozen-lockfile --strict-peer-dependencies
           git diff --exit-code -- pnpm-lock.yaml
+          DATABASE_URL=postgresql://127.0.0.1:55432/ie307_sl00_ci pnpm --dir apps/api exec prisma generate
           pnpm build
       - name: Build and exercise the native simulator fixture
         run: bash scripts/sl00-ci/ios-simulator.sh

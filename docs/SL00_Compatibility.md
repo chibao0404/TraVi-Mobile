@@ -286,4 +286,4 @@ APK Cloud cùng bản Android đã ký có Expo Firebase Messaging và sender đ
 
 ## B05 · iOS và GitHub Actions
 
-Local Windows đã kiểm frozen install, build/typecheck, fixture regressions và iOS JS export. Tag spike đã được xác nhận trên remote Private, nhưng GitHub không đăng ký workflow khi chưa có default branch ref. Linux/macOS chưa chạy. [Báo cáo B05](SL00_iOS_CI.md).
+Local Windows đã kiểm frozen install, build/typecheck, fixture regressions và iOS JS export. Đã khởi tạo main. Linux lượt 1 FAIL TS2305 trước prisma generate. macOS SKIPPED. [Báo cáo B05](SL00_iOS_CI.md).

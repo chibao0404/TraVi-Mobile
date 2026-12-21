@@ -1,14 +1,37 @@
 {
-  "state": "BLOCKED_DEFAULT_BRANCH_BOOTSTRAP",
+  "state": "LINUX_FAILED",
   "branch": "sl00/b05-ios-ci",
-  "source": "513dd2ddfe75cff5bef95a90011b6f0894250a09",
+  "source": "89daebdc0744e25ad9efe7a67041cb3c31d92778",
   "tag": "sl00-b05-ci-v1",
   "repo": "chibao0404/TraVi-Mobile",
   "private": true,
   "defaultBranch": "main",
-  "defaultBranchRefExists": false,
-  "workflows": 0,
-  "runs": [],
+  "defaultBranchRefExists": true,
+  "workflows": 1,
+  "runs": [
+    {
+      "id": 50746556399,
+      "source": "89daebdc0744e25ad9efe7a67041cb3c31d92778",
+      "ref": "main",
+      "attempt": 1,
+      "linux": {
+        "id": 156593609150,
+        "status": "FAIL",
+        "image": "20261129.29.1",
+        "arch": "X64",
+        "seconds": 77,
+        "exit": 2,
+        "reason": "TS2305 PrismaClient before generation",
+        "artifact": "b05-linux-50746556399-1/linux.txt",
+        "bytesArchived": 232,
+        "sha256": "0c29ec00ea296e781a31945c495524ce0f9c6c3f22063a149f31464e99e6e7cb"
+      },
+      "macos": {
+        "id": 156594184733,
+        "status": "SKIPPED"
+      }
+    }
+  ],
   "ownerBilling": {
     "includedComputeUsd": 18,
     "usedComputeUsd": 0,
@@ -19,9 +42,11 @@
     "source": "OWNER_CONFIRMATION"
   },
   "usage": {
-    "linux": 0,
+    "linux": 1,
     "macos": 0,
-    "liveProviderRequests": 0
+    "liveProviderRequests": 0,
+    "estimatedIncludedUsd": 0.012,
+    "actualBilling": "UNKNOWN"
   },
   "local": {
     "frozenLock": "PASS",
@@ -46,8 +71,8 @@
   },
   "acceptance": {
     "CI-01": "PASS",
-    "CI-02": "BLOCKED",
-    "CI-03": "NOT_RUN",
+    "CI-02": "PASS",
+    "CI-03": "FAIL",
     "CI-04": "NOT_RUN",
     "CI-05": "PASS",
     "IO-01": "BLOCKED",
@@ -63,5 +88,6 @@
     "IO-11": "PASS"
   },
   "gate": "OPEN",
-  "sl01": "NOT_STARTED"
+  "sl01": "NOT_STARTED",
+  "tagSource": "513dd2ddfe75cff5bef95a90011b6f0894250a09"
 }

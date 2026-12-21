@@ -281,3 +281,8 @@ Giữ 70 UAC và 179 trạng thái UI ở mức chưa nghiệm thu implementatio
 - Đã khởi tạo remote main tại 89daebd, workflow ID 462146883 active, 0 run trước dispatch. Reserve lượt manual Linux 1/2, macOS có điều kiện tối đa 1/2, UTC 2026-12-21T06:53:12.1965710Z.
 
 - Dispatch thủ công được GitHub nhận thành run 50746556399 trên main tại 89daebd. [Run](https://github.com/chibao0404/TraVi-Mobile/actions/runs/50746556399). Chưa dispatch thêm. Linux phải đạt trước macOS.
+
+### B05 · Linux 1/2 FAIL · macOS 0/2
+- Run 50746556399, job 156593609150, 89daebd. 06:53:17–06:54:34 UTC 2026-12-21, 77 s, estimated $0.012 included. Frozen install passed. TS2305 PrismaClient at apps/api/src/app.ts:4. Generation was scheduled after compilation. Integration skipped. Job 156594184733 skipped by Linux gate.
+- Artifact b05-linux-50746556399-1/linux.txt verified, 232-byte archive. No live providers. Fix order before both builds on isolated sl00/b05-ios-ci. GATE 0 OPEN · SL01 NOT_STARTED.
+- Clean detached checkout 89daebd reproduced TS2305. Frozen strict-peer install (one npm package absent from local cache), Prisma 7.10.1 generation before compilation, build, mobile typecheck and contracts PASS. Reserve manual Linux 2/2 plus macOS 1/2 only on success on sl00/b05-ios-ci. Estimated cumulative upper bound $3.852 from $18 owner snapshot. Only existing archive 232 bytes.
