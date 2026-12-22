@@ -1,3 +1,7 @@
+# SL02 · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
+
+f9783940eccd02da3c66fde581f5a6fcb6e292f0 · [Delta và kiểm thử](docs/SL02.md) · AB/BA PASS. Android NOT_RUN chờ dung lượng cho một lượt nghiệm thu.
+
 # SL02 F03 · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
 
 Source 1b3a7cdbd582da3b59bdf6ea5c80ba4b26f4fc7d · [F03](docs/SL02.md) · 22 Jest, 17 Node, tsc PASS. Native NOT_RUN pending disk capacity.
