@@ -13,4 +13,4 @@ Base and exact HEAD, evidence paths and actual tested SHA. Use PASS / FAIL / BLO
 Include sanitized screenshots only for changed UI. List open defects and applicable E1–E6.
 
 ## Recovery and owner checkpoint
-Rollback steps, review scope, unresolved decisions and SHA awaiting review.
+Approved candidate SHA, allowed delta, actual PR head/base, owner decision, conditional authority, cost evidence, required reviews, exact CI run, rollback and unresolved decisions.

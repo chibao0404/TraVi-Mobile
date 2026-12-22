@@ -1,5 +1,5 @@
 {
-  "status": "SL01_OWNER_REVIEW",
+  "status": "SL01_INTEGRATION_PENDING",
   "baseline": "Implementation Final v1.1",
   "phase3FigmaVersion": "2434218251336150015",
   "commit": "3658735019b82f2b84ea159b6f6cf1ffc4a4c363",
@@ -351,7 +351,9 @@
   "gate0": "CLOSED_WITH_CARRY_OVERS",
   "sl01": {
     "design": "DESIGN_APPROVED",
-    "implementation": "LOCAL_OWNER_REVIEW",
+    "implementation": "OWNER_ACCEPTED",
+    "candidate": "3d0c351f7728353ba6bdaa7a3a6d449e1fb7511e",
+    "integration": "CI_BLOCKED",
     "source": "fc489e53414d3f4885cc8e357df8589369b7dc33",
     "report": "docs/SL01.md",
     "evidence": "docs/evidence/sl01.json",
