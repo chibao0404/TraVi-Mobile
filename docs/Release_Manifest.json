@@ -424,6 +424,11 @@
       "source": "f9783940eccd02da3c66fde581f5a6fcb6e292f0",
       "runtime": "NOT_RUN",
       "report": "docs/SL02.md"
+    },
+    "polish": {
+      "source": "063190945b7884d1b1d269a4c638f9bc9ffe213d",
+      "evidence": "docs/evidence/sl02-polish/checks.json",
+      "status": "WAITING_FOR_OWNER_REVIEW"
     }
   }
 }

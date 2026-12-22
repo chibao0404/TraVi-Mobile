@@ -1,5 +1,9 @@
 # SL02 · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
 
+063190945b7884d1b1d269a4c638f9bc9ffe213d · [Owner checklist](docs/SL02.md) · Android fixture 360×800, S05 200%, Node 19, Jest 26, tsc PASS.
+
+# SL02 · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
+
 f9783940eccd02da3c66fde581f5a6fcb6e292f0 · [Delta và kiểm thử](docs/SL02.md) · AB/BA PASS. Android NOT_RUN chờ dung lượng cho một lượt nghiệm thu.
 
 # SL02 F03 · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
