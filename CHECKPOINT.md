@@ -1,3 +1,7 @@
+# SL02 correction · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
+
+2208499 · F01–F04 · [Results and pending device checks](docs/SL02.md). Runtime NOT_RUN due to disk capacity.
+
 # SL02 · PARTIAL · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
 
 a815431cfc39353ac196869bd5ddca83832c4d69 tree 0c4f04526d2021821ee76c2cd4c542bda5ebf965 based on 20781003b00bc5012a8bb3490b96db7da7f3e16d. See [handover](docs/SL02.md) and [evidence](docs/evidence/sl02.json). Android second run verified filter, one-item tray and price dock. AVD and fixture services stopped. Reserve disk before another run. Remaining device and state checks listed in handover. No push or SL03.
