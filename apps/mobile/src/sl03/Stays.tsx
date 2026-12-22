@@ -61,13 +61,16 @@ export function Review({ids,close,open}:Props&{ids:string[]}){
     return ()=>{live=false}
   },[])
   async function save(){
-    if(!ctx||!result||busy||session.context!==ctx||session.port.uid()!==uid)return
+    if(!ctx||!result||busy)return
+    if(session.context!==ctx||session.port.uid()!==uid||Date.parse(result.expiresAt)<=Date.now()){
+      warn(message(Error('RESULT_SET_EXPIRED')));return
+    }
     wait(true)
     try{
       const row=await session.request<Stay>(target?'stays/'+target.id:'stays',target?'PATCH':'POST',{
         ...(target?{expectedRevision:target.revision}:{}),contextId:ctx.id,contextRevision:ctx.revision,
         resultSetId:result.resultSetId,candidateRoomIds:ids,label:label.trim()},target?undefined:token.current)
-      if(!row.id||!row.revision)throw Error()
+      if(!row.id||!row.revision||session.port.uid()!==uid)throw Error()
       open(row)
     }catch(e){warn(message(e));wait(false)}
   }
@@ -107,7 +110,7 @@ function syncForm(criteria:Criteria){
   store.dispatch(search.actions.sync({context:session.context??null,status:'ready'}))
   store.dispatch(browse.actions.change({dirty:true}))
 }
-export function Stays({initial,home,chat}:{initial?:Stay,home:()=>void,chat:()=>void}){
+export function Stays({initial,home,chat,top}:{top?:()=>void,initial?:Stay,home:()=>void,chat:()=>void}){
   const uid=session.port.uid()!,owner=session.user?.id??session.privateCache.get('offlineOwner.'+uid)
   const generation=session.generation
   const [booked,segment]=useState(false)
@@ -152,6 +155,7 @@ export function Stays({initial,home,chat}:{initial?:Stay,home:()=>void,chat:()=>
       .then(room=>{if(live&&valid())setNames(old=>({...old,[id]:room.name}))}).catch(()=>{})
     return ()=>{live=false}
   },[current,offline])
+  useEffect(()=>{top?.()},[current?.id,mode])
   function back(){
     if(busy)return true
     warn('')
@@ -199,10 +203,11 @@ export function Stays({initial,home,chat}:{initial?:Stay,home:()=>void,chat:()=>
       if(!valid()||updated.id!==current.id)throw Error('obsolete')
       const next=[updated,...rows.filter(r=>r.id!==updated.id)]
       await session.port.save('draft.'+uid+'.'+current.id,null).catch(()=>{})
-      setRows(next);show(updated);setMode('view');await cache(next)
+      setRows(next);warn('');show(updated);setMode('view');await cache(next)
     }catch(e){warn(message(e))}finally{wait(false)}
   }
   return <View style={{gap:14}}>
+    {!current&&session.user&&<Text accessibilityRole="header" style={s.title}>Kỳ lưu trú</Text>}
     {!!offline&&<Text style={s.note}>Ngoại tuyến · {offline}. Chỉ sửa nháp trên thiết bị.</Text>}
     {!!error&&<Text accessibilityRole="alert" style={s.bad}>{error}</Text>}
     {busy&&<Text accessibilityLiveRegion="polite">Đang cập nhật…</Text>}
@@ -213,10 +218,9 @@ export function Stays({initial,home,chat}:{initial?:Stay,home:()=>void,chat:()=>
         <Field title="Nhận phòng (YYYY-MM-DD)" value={draft.checkIn} change={checkIn=>edit({...draft,checkIn})}/>
         <Field title="Trả phòng (YYYY-MM-DD)" value={draft.checkOut} change={checkOut=>edit({...draft,checkOut})}/>
         <Field numeric title="Ngân sách toàn kỳ (₫)" value={draft.budgetTotalVnd} change={budgetTotalVnd=>edit({...draft,budgetTotalVnd})}/>
-        <Text style={s.note}>{draft.guests} khách · {labels(draft.filters.mandatory)||'Không có điều kiện bắt buộc'}</Text>
-        <Text style={s.note}>Để đổi số khách hoặc bộ lọc, hãy tìm lại theo kỳ này và chọn lại phòng.</Text>
+        <Text style={s.note}>{draft.guests} khách · {labels(draft.filters.mandatory)||'Không có điều kiện bắt buộc'}. Tìm lại để đổi khách hoặc bộ lọc.</Text>
         {current.linkedBookingId&&<Text>Đặt phòng liên kết không thay đổi.</Text>}
-        <Text style={s.note}>Khi đổi ngày hoặc ngân sách, bạn cần kiểm tra lại các phương án.</Text>
+        <Text style={s.note}>Đổi ngày hoặc ngân sách cần kiểm tra lại phòng.</Text>
         <Action solid title={offline?'Giữ bản nháp':'Lưu thay đổi'} disabled={busy} onPress={()=>offline?
           void session.port.save('draft.'+uid+'.'+current.id,JSON.stringify({draft,revision:current.revision})).then(()=>setMode('view')).catch(()=>warn('Không thể lưu nháp.')):void mutate('edit')}/>
       </>:mode==='delete'?<>
@@ -246,7 +250,7 @@ export function Stays({initial,home,chat}:{initial?:Stay,home:()=>void,chat:()=>
         <Action outline title="Tiếp tục với trợ lý" disabled={busy||!!offline} onPress={()=>void mutate('chat')}/>
         {current.linkedBookingId?<Text>Kỳ đã liên kết đặt phòng nên không thể xóa.</Text>:
           <Pressable accessibilityRole="button" accessibilityState={{disabled:busy||!!offline}} style={s.action}
-            disabled={busy||!!offline} onPress={()=>setMode('delete')}><Text style={s.bad}>Xóa kỳ lưu trú</Text></Pressable>}
+            disabled={busy||!!offline} onPress={()=>setMode('delete')}><Text style={[s.bad,{opacity:offline||busy?0.44:1}]}>Xóa kỳ lưu trú</Text></Pressable>}
       </>}
     </View>:<>
       <View style={[s.row,{gap:8}]}>{['Đã lưu','Đã đặt'].map((name,i)=>

@@ -193,7 +193,7 @@ function Screen({page='home',auth}:Props){
       <ScrollView ref={list} keyboardShouldPersistTaps="handled" onScroll={e=>scroll.current=e.nativeEvent.contentOffset.y}
         scrollEventThrottle={32} contentContainerStyle={styles.content}>
         {page!=='home'&&page!=='account'&&<View style={styles.header}><Text style={styles.wordmark}>TraVi</Text>{button('nav.account',()=>go('account'))}</View>}
-        {page!=='home'&&<Text accessibilityRole="header" style={styles.title}>{t('nav.'+page)}</Text>}
+        {page!=='home'&&(page!=='stays'||!registered)&&<Text accessibilityRole="header" style={styles.title}>{t('nav.'+page)}</Text>}
         {dialog!=='gate'&&message!=='home.done'&&status}
         {!online&&!busy&&button('common.retry',()=>void run(boot))}
         {message==='auth.pending'&&button('common.retry',()=>void run(async()=>{if(!await session.detach())notify('auth.pending')}))}
@@ -230,7 +230,7 @@ function Screen({page='home',auth}:Props){
               {button('auth.stay',close)}
             </View>:button('auth.logout',()=>open('logout'))}
           </View>:button('auth.login',()=>open('login'),true)}
-        </>:page==='stays'?busy?null:registered||session.privateCache?.has('offlineOwner.'+session.port.uid())?<Stays initial={session.privateCache.get('openedStay') as Stay|undefined} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
+        </>:page==='stays'?busy?null:registered||session.privateCache?.has('offlineOwner.'+session.port.uid())?<Stays top={()=>list.current?.scrollTo({y:0,animated:false})} initial={session.privateCache.get('openedStay') as Stay|undefined} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
       </ScrollView>
       {review&&registered&&<Review ids={review} close={()=>setReview(undefined)} open={row=>{session.privateCache.set('openedStay',row);setReview(undefined);go('stays')}}/>}
       {inner&&!busy&&<CatalogDock gate={gate} scroll={scroll}/>}
