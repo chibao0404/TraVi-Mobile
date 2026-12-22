@@ -55,7 +55,8 @@ function sameData(a:unknown,b:unknown):boolean{
   return Object.keys(a).length===Object.keys(b).length&&Object.entries(a).every(([key,v])=>
     Object.hasOwn(b,key)&&sameData(v,(b as Record<string,unknown>)[key]))
 }
-export type StayIntent={key?:string,method:'POST'|'PATCH',path:string,body:{label:string,candidateRoomIds:string[],[field:string]:unknown},criteria:Criteria,names:string[]}
+export type SavedRoom={name:string,hotel:string,imageId?:string}
+export type StayIntent={rooms?:SavedRoom[],key?:string,method:'POST'|'PATCH',path:string,body:{label:string,candidateRoomIds:string[],[field:string]:unknown},criteria:Criteria,names:string[]}
 export const transport=(e:unknown)=>e instanceof Error&&(['network','Aborted','Network request failed','offline'].includes(e.message)||e.name==='AbortError'||(e as {code?:string}).code==='auth/network-request-failed')
 export class Session {
   generation=0

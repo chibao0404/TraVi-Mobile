@@ -1,3 +1,8 @@
+import {StackHeader} from '../sl01/Headers'
+import {ConfirmDialog,Recheck,SavedRoomItem} from './StayUI'
+import type {SavedRoom} from '../sl01/session'
+import type {Room} from '../sl02/model'
+import {catalogImage} from '../sl02/ui'
 import React,{useEffect,useRef,useState} from 'react'
 import {BackHandler,Modal,Pressable,ScrollView,Text,TextInput,View} from 'react-native'
 import {SafeAreaView} from 'react-native-safe-area-context'
@@ -105,6 +110,10 @@ export function Review({ids,close,open}:Props&{ids:string[]}){
     wait(true)
     const intent:StayIntent=pending??{
       path:target?'stays/'+target.id:'stays',method:target?'PATCH':'POST',key:target?undefined:key(),
+      rooms:ids.map(id=>{
+        const {room,hotelName}=result!.items.find(i=>i.room.id===id)!
+        return {name:room.name,hotel:hotelName,imageId:catalogImage(room)?.id}
+      }),
       criteria:ctx!.criteria,names:ids.map(id=>result!.items.find(i=>i.room.id===id)!.room.name),
       body:{...(target?{expectedRevision:target.revision}:{}),contextId:ctx!.id,contextRevision:ctx!.revision,
         resultSetId:result!.resultSetId,candidateRoomIds:ids,label:label.trim()}}
@@ -124,13 +133,13 @@ export function Review({ids,close,open}:Props&{ids:string[]}){
     <SafeAreaView style={{flex:1,backgroundColor:c.canvas}}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:20,gap:16}}>
         <Text accessibilityRole="header" style={s.title}>Lưu phương án</Text>
-        {pending?<><Text style={s.bad}>Chưa nhận xác nhận cho lần lưu trước</Text><Text style={s.name}>{pending.body.label}</Text><Summary criteria={pending.criteria}/><Text>{pending.names.join(" · ")}</Text><Text style={s.note}>Chỉ gửi lại yêu cầu cũ. Không tạo bản lưu mới.</Text></>:<>
+        {pending?<><Text style={s.bad}>Chưa nhận xác nhận cho lần lưu trước</Text><Text style={s.name}>{pending.body.label}</Text><Summary criteria={pending.criteria}/>{pending.body.candidateRoomIds.map((id,i)=><SavedRoomItem key={id} id={id} room={pending.rooms?.[i]??pending.names[i]}/>)}<Text style={s.note}>Chỉ gửi lại yêu cầu cũ. Không tạo bản lưu mới.</Text></>:<>
         {ctx&&<Summary criteria={ctx.criteria}/>}
         <View style={s.panel}>
           <Text style={s.label}>{ids.length} phương án · Chưa giữ phòng</Text>
           {result?ids.map(id=>{
             const item=result.items.find(i=>i.room.id===id)!
-            return <Text key={id} style={s.name}>{item.hotelName} · {item.room.name}</Text>
+            return <SavedRoomItem key={id} id={id} room={{name:item.room.name,hotel:item.hotelName,imageId:catalogImage(item.room)?.id}}/>
           }):!error&&<Text>Đang kiểm tra phòng…</Text>}
         </View>
         {choices.length>0&&<View style={s.panel}>
@@ -157,13 +166,13 @@ function syncForm(criteria:Criteria){
   store.dispatch(search.actions.sync({context:session.context??null,status:'ready'}))
   store.dispatch(browse.actions.change({dirty:true}))
 }
-export function Stays({stayId,editing,route,recover,retry,home,chat,top}:{retry?:()=>void,stayId?:string,editing?:boolean,route?:(id?:string,edit?:boolean)=>void,recover?:()=>void,top?:()=>void,home:()=>void,chat:()=>void}){
+export function Stays({loaded,position,stayId,editing,route,recover,retry,home,chat,top}:{loaded?:()=>void,position?:{booked?:boolean},retry?:()=>void,stayId?:string,editing?:boolean,route?:(id?:string,edit?:boolean)=>void,recover?:()=>void,top?:()=>void,home:()=>void,chat:()=>void}){
   const uid=session.port.uid()!,owner=session.user?.id??session.privateCache.get('offlineOwner.'+uid)
   const generation=session.generation
-  const [booked,segment]=useState(false)
+  const [booked,segment]=useState(position?.booked??false)
   const [rows,setRows]=useState<Stay[]>([]),[current,show]=useState<Stay>()
   const [mode,setMode]=useState<'view'|'edit'|'delete'>('view'),[error,warn]=useState('')
-  const [offline,stamp]=useState(''),[busy,wait]=useState(true),[names,setNames]=useState<Record<string,string>>({})
+  const [offline,stamp]=useState(''),[busy,wait]=useState(true),[names,setNames]=useState<Record<string,SavedRoom|string>>({})
   const [draft,edit]=useState<ReturnType<typeof formOf>>()
   const token=useRef(key()),alive=useRef(true)
   const valid=()=>alive.current&&session.port.uid()===uid&&session.generation===generation&&(session.user?.id??session.privateCache.get('offlineOwner.'+uid))===owner
@@ -181,12 +190,16 @@ export function Stays({stayId,editing,route,recover,retry,home,chat,top}:{retry?
     const time=Date.now()
     await write(cacheKey(uid),JSON.stringify({owner,items,names:roomNames,time})).catch(()=>{})
   }
+  const initialDraft=useRef('')
+  const [leaving,leave]=useState(false)
+  const deleting=useRef(false)
   async function startEdit(item:Stay){
     const raw=await session.port.load(draftKey(item.id)).catch(()=>null)
     let local
     try{local=JSON.parse(raw??'null')}catch{}
     if(!valid())return
     editContext.current=session.context
+    initialDraft.current=JSON.stringify(local?.draft??formOf(item.criteria))
     edit(local?.draft??formOf(item.criteria));setMode('edit');validate(false)
     if(local?.draft){
       if(local.revision!==item.revision)compare(item.criteria)
@@ -202,15 +215,22 @@ export function Stays({stayId,editing,route,recover,retry,home,chat,top}:{retry?
       const items=await queryList(scope)
       if(!valid())return
       const old=await session.port.load(cacheKey(uid)).catch(()=>null)
-      let previous:Record<string,string>={}
+      let previous:Record<string,SavedRoom|string>={}
       try{const data=JSON.parse(old??'null');if(data?.owner===owner)previous=data.names??{}}catch{}
-      const roomNames:Record<string,string>={}
+      const roomNames:Record<string,SavedRoom|string>={}
       for(const id of new Set(items.flatMap(row=>row.candidateRoomIds))){
         if(!valid())return
-        if(previous[id])roomNames[id]=previous[id]
+        if(typeof previous[id]==='object'&&(previous[id] as SavedRoom).hotel)roomNames[id]=previous[id]
         else try{
-          const room=await session.request<{name:string}>('rooms/'+id)
-          if(room.name)roomNames[id]=room.name
+          if(previous[id])roomNames[id]=previous[id]
+          const room=await session.request<Room>('rooms/'+id)
+          if(!valid())return
+          if(room.id!==id||!room.name)continue
+          const info={name:room.name,hotel:'',imageId:catalogImage(room)?.id}
+          roomNames[id]=info
+          if(!valid())return
+          const hotel=await session.request<{id:string,name:string}>('hotels/'+room.hotelId)
+          if(hotel.id===room.hotelId)info.hotel=hotel.name
         }catch(e){if(!valid())return}
       }
       if(!valid())return
@@ -244,8 +264,21 @@ export function Stays({stayId,editing,route,recover,retry,home,chat,top}:{retry?
     }finally{if(valid())wait(false)}
   }
   useEffect(()=>{alive.current=true;void load();return ()=>{alive.current=false}},[stayId,editing,uid,generation])
-  useEffect(()=>{top?.()},[current?.id,mode])
+  useEffect(()=>{top?.()},[current?.id,mode==='edit'])
+  useEffect(()=>{
+    if(busy)return
+    const frame=requestAnimationFrame(()=>loaded?.())
+    return ()=>cancelAnimationFrame(frame)
+  },[busy])
   function back(){
+    if(!busy&&mode==='edit'&&draft&&JSON.stringify(draft)!==initialDraft.current){
+      leave(true)
+      return true
+    }
+    return exitScreen()
+  }
+  function exitScreen(){
+    leave(false)
     if(busy)return true
     warn('')
     if(mode==='edit'&&route)route(current?.id)
@@ -316,7 +349,7 @@ export function Stays({stayId,editing,route,recover,retry,home,chat,top}:{retry?
       setRows(next);warn('');show(updated);setMode('view');await cache(next);route?.(updated.id)
     }catch(e){
       if(!valid())return
-      warn(message(e));top?.()
+      warn(message(e));if(action!=='delete')top?.()
       if(action==='edit'&&(e as Error).message==='VERSION_STALE'){
         try{
           const latest=await queryDetail(scope,current.id)
@@ -347,14 +380,25 @@ export function Stays({stayId,editing,route,recover,retry,home,chat,top}:{retry?
     {!busy&&<Action title="Tải lại" onPress={()=>void load()}/>}
   </View>
   return <View style={{gap:14}}>
+    {current&&<StackHeader title={mode==='edit'?'Sửa kỳ lưu trú':current.label} busy={busy} back={back}/>}
+    {leaving&&<ConfirmDialog title="Rời màn hình sửa?" action="Rời màn hình" keep="Tiếp tục sửa" busy={busy} cancel={()=>leave(false)} confirm={exitScreen}>
+      <Text style={s.note}>Thay đổi chưa lưu sẽ mất. Bản nháp đã lưu trên thiết bị vẫn được giữ.</Text>
+    </ConfirmDialog>}
+    {mode==='delete'&&current&&<ConfirmDialog title="Xóa kỳ đã lưu?" action="Xác nhận xóa" keep="Hủy"
+      busy={busy} error={error} cancel={back} confirm={async()=>{
+        if(deleting.current)return
+        deleting.current=true
+        try{await mutate('delete')}finally{deleting.current=false}
+      }}>
+      <Text style={s.label}>{current.label}</Text><Summary criteria={current.criteria}/>
+      <Text style={s.note}>Thao tác này sẽ dừng theo dõi kỳ lưu trú và không thể hoàn tác.</Text>
+    </ConfirmDialog>}
     {recovery&&!offline&&<Action outline title="Kiểm tra lần lưu chưa xác nhận" onPress={()=>recover?.()}/>}
     {!current&&<Text accessibilityRole="header" style={s.title}>Kỳ lưu trú</Text>}
     {!!offline&&<Text style={s.note}>Ngoại tuyến · {offline}. Chỉ sửa nháp trên thiết bị.</Text>}
-    {!!error&&<Text accessibilityRole="alert" style={s.bad}>{error}</Text>}
+    {!!error&&mode!=='delete'&&<Text accessibilityRole="alert" style={s.bad}>{error}</Text>}
     {busy&&<Text accessibilityLiveRegion="polite">Đang cập nhật…</Text>}
     {current?<View style={{gap:14}}>
-      <Action title={mode==='view'?'Danh sách kỳ lưu trú':'Quay lại'} icon="arrow-left" disabled={busy} onPress={back}/>
-      <Text accessibilityRole="header" style={s.title}>{mode==='edit'?'Sửa kỳ lưu trú':mode==='delete'?'Xóa kỳ đã lưu?':current.label}</Text>
       {mode==='edit'&&draft?<>
         {conflict&&<View style={s.panel}>
           <Text style={s.label}>Bản mới trên máy chủ</Text><Summary criteria={conflict}/>
@@ -363,7 +407,7 @@ export function Stays({stayId,editing,route,recover,retry,home,chat,top}:{retry?
           <Action outline title="Tiếp tục sửa bản nháp" onPress={()=>{compare(undefined);warn('Kiểm tra lại trước khi lưu.')}}/>
           <Action title="Bỏ nháp, dùng bản máy chủ" onPress={async()=>{
             await write(draftKey(current.id),null)
-            edit(formOf(conflict));compare(undefined);warn('');validate(false)
+            initialDraft.current=JSON.stringify(formOf(conflict));edit(formOf(conflict));compare(undefined);warn('');validate(false)
           }}/>
         </View>}
         <Text style={s.label}>Ngày nhận và trả phòng</Text>
@@ -380,17 +424,11 @@ export function Stays({stayId,editing,route,recover,retry,home,chat,top}:{retry?
         {current.linkedBookingId&&<Text>Đặt phòng liên kết không thay đổi.</Text>}
         <Text style={s.note}>Đổi ngày hoặc ngân sách cần kiểm tra lại phòng.</Text>
         <Action solid title={offline?'Giữ bản nháp':'Lưu thay đổi'} disabled={busy||!!conflict} onPress={()=>void saveEdit()}/>
-      </>:mode==='delete'?<>
-        <Text style={s.label}>{current.label}</Text><Summary criteria={current.criteria}/>
-        <Text>Thao tác này sẽ dừng theo dõi kỳ lưu trú và không thể hoàn tác.</Text>
-        <Pressable accessibilityRole="button" disabled={busy||!!offline} style={[s.action,{backgroundColor:c.danger}]} onPress={()=>void mutate('delete')}>
-          <Text style={{color:c.canvas,fontWeight:'700'}}>Xác nhận xóa</Text></Pressable>
-        <Action outline title="Hủy" disabled={busy} onPress={back}/>
       </>:<>
         <Summary criteria={current.criteria}/>
         <View style={s.panel}><Text style={s.label}>Phương án đã lưu</Text>
-          {current.candidateRoomIds.map((id,i)=><Text style={s.name} key={id}>{names[id]??'Phương án '+(i+1)}</Text>)}
-          <Text style={current.candidatesNeedRefresh?s.bad:s.note}>{current.candidatesNeedRefresh?'Cần kiểm tra lại phòng và giá':'Lưu không giữ giá hoặc chỗ'}</Text>
+          {current.candidateRoomIds.map((id,i)=><SavedRoomItem key={id} id={id} room={names[id]??'Phương án '+(i+1)}/>)}
+          {current.candidatesNeedRefresh?<Recheck/>:<Text style={s.note}>Lưu không giữ giá hoặc chỗ</Text>}
         </View>
         {offline?<Action outline title="Kết nối lại" onPress={()=>retry?.()}/>:<Text style={s.note}>Đã đồng bộ · {new Date(current.updatedAt).toLocaleString('vi-VN')}</Text>}
         <Text style={s.note}>{current.watchId?'Đã có theo dõi':'Chưa theo dõi'} · Chưa hỗ trợ dự báo thời tiết</Text>
@@ -399,19 +437,19 @@ export function Stays({stayId,editing,route,recover,retry,home,chat,top}:{retry?
         <Action outline title="Tiếp tục với trợ lý" disabled={busy||!!offline} onPress={()=>void mutate('chat')}/>
         {current.linkedBookingId?<Text>Kỳ đã liên kết đặt phòng nên không thể xóa.</Text>:
           <Pressable accessibilityRole="button" accessibilityState={{disabled:busy||!!offline}} style={s.action}
-            disabled={busy||!!offline} onPress={()=>setMode('delete')}><Text style={[s.bad,{opacity:offline||busy?0.44:1}]}>Xóa kỳ lưu trú</Text></Pressable>}
+            disabled={busy||!!offline} onPress={()=>{warn('');setMode('delete')}}><Text style={[s.bad,{opacity:offline||busy?0.44:1}]}>Xóa kỳ lưu trú</Text></Pressable>}
       </>}
     </View>:<>
       <View style={[s.row,{gap:8}]}>{['Đã lưu','Đã đặt'].map((name,i)=>
         <Pressable key={name} accessibilityRole="tab" accessibilityState={{selected:booked===!!i}}
           style={[s.action,{flex:1,backgroundColor:booked===!!i?c.brandTint:c.canvas}]}
-          onPress={()=>segment(!!i)}><Text style={[s.label,{color:booked===!!i?c.brand:c.textSecondary}]}>{name}</Text></Pressable>)}</View>
+          onPress={()=>{segment(!!i);if(position)position.booked=!!i}}><Text style={[s.label,{color:booked===!!i?c.brand:c.textSecondary}]}>{name}</Text></Pressable>)}</View>
       {booked?<Text style={s.note}>Danh sách đặt phòng chưa được hỗ trợ trong bản này.</Text>:<>
       {!busy&&!error&&!rows.length&&!offline&&<><Text style={s.name}>Chưa có kỳ lưu trú đã lưu</Text><Action solid title="Tìm phòng" onPress={home}/></>}
       {rows.map(row=><View key={row.id} style={s.panel}><Text style={s.label}>{row.label}</Text>
         <Summary criteria={row.criteria}/>
         <Text style={s.note}>{row.candidateRoomIds.length} phương án · {row.watchId?'Có theo dõi':'Chưa theo dõi'}</Text>
-        {row.candidatesNeedRefresh&&<Text style={s.bad}>Cần kiểm tra lại phòng và giá</Text>}
+        {row.candidatesNeedRefresh&&<Recheck/>}
         <Action outline title="Xem chi tiết" disabled={busy} onPress={()=>void detail(row)}/></View>)}
       </>}
       <Action title="Tải lại" disabled={busy} onPress={()=>offline&&retry?retry():void load()}/>

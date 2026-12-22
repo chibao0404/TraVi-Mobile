@@ -1,3 +1,4 @@
+import {StackHeader} from './Headers'
 import React, {useRef, useState} from 'react'
 import {Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native'
 import {useForm} from 'react-hook-form'
@@ -77,10 +78,7 @@ export function AuthPanel({register,busy,message,reason,onBack,switchMode,submit
   }
   return <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
     contentContainerStyle={styles.body}>
-    <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{reset();onBack()}} style={styles.back}>
-      <Text style={styles.link}>{t('common.back')}</Text>
-    </Pressable>
-    <Text accessibilityRole="header" style={styles.title}>{t(register?'auth.new':'auth.login')}</Text>
+    <StackHeader title={t(register?'auth.new':'auth.login')} busy={busy} back={()=>{reset();onBack()}}/>
     <Text style={styles.reason}>{t(reason)}</Text>
     {field('email','password')}
     {field('password',register?'confirm':undefined)}

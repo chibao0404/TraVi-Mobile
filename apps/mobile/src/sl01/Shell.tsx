@@ -1,3 +1,4 @@
+import {AppHeader,StackHeader} from './Headers'
 import {Stays,Review,ChatContext} from '../sl03/Stays'
 import {Explore,CatalogDock} from '../sl02/Explore'
 import {useRouter} from 'expo-router'
@@ -16,6 +17,8 @@ const {theme:c,geometry:g,typography:font}=require('../../../../packages/design-
 const tabs=['home','chat','stays','notifications'] as const
 type Page=typeof tabs[number]|'account'
 const paths={home:'/(tabs)/search',stays:'/(tabs)/stays',notifications:'/(tabs)/notifications',chat:'/(tabs)/assistant',account:'/account'} as const
+// Only route position lives here. Private destinations expire with the session.
+let position:{generation:number,stay?:string,from?:Page,booked?:boolean,offsets?:Partial<Record<Page,{key:string,y:number}>>}={generation:-1}
 type Dialog='gate'|'login'|'new'|'logout'|null
 type Props={stayId?:string,editing?:boolean,page?:Page,auth?:'login'|'new'}
 export default function Shell(props:Props){
@@ -23,7 +26,20 @@ export default function Shell(props:Props){
 }
 function Screen({page='home',auth,stayId,editing}:Props){
   const router=useRouter()
-  const go=(tab:Page)=>router.replace(paths[tab])
+  if(position.generation!==session.generation)position={generation:session.generation}
+  function go(tab:Page){
+    if(tab==='account'&&!auth)position.from=page
+    if(tab==='stays')position.stay=undefined
+    router.replace(paths[tab])
+  }
+  function switchTab(tab:typeof tabs[number]){
+    if(tab===page)return
+    position.offsets={...position.offsets,[page]:{key:routeKey,y:scroll.current}}
+    if(page==='stays')position.stay=stayId
+    if(page==='home'&&view.page==='results')store.dispatch(browse.actions.change({scroll:scroll.current}))
+    if(tab==='stays'&&position.stay)route(position.stay)
+    else go(tab)
+  }
   const route=(id?:string,edit=false)=>id?router.replace({pathname:edit?'/stays/[id]/edit':'/stays/[id]',params:{id}}):go('stays')
   const [review,setReview]=useState<string[]>()
   const [dialog,setDialog]=useState<Dialog>(auth??null)
@@ -33,6 +49,18 @@ function Screen({page='home',auth,stayId,editing}:Props){
   }
   const form=useSelector((s:State)=>s.search.localDraft)
   const view=useSelector((s:State)=>s.browse)
+  const routeKey=page==='home'?[view.page,view.roomId,view.result?.resultSetId].join(':'):stayId??page
+  const resumePosition=useRef(position.offsets?.[page])
+  useEffect(()=>{if(position.offsets)delete position.offsets[page]},[])
+  function restoreScroll(_:number,height:number){
+    const saved=resumePosition.current
+    if(!saved||saved.key!==routeKey||height<saved.y||busy)return
+    if(page==='home'&&(view.page==='room'||view.page==='hotel')&&!detailReady.current)return
+    if(page==='stays'&&!stayReady.current)return
+    resumePosition.current=undefined
+    list.current?.scrollTo({y:saved.y,animated:false})
+  }
+  const detailReady=useRef(false),stayReady=useRef(false)
   const inner=page==='home'&&view.page!=='start'
   const ids=useSelector((s:State)=>s.comparison.ids)
   const pendingAction=useSelector((s:State)=>s.comparison.pending)
@@ -85,11 +113,13 @@ function Screen({page='home',auth,stayId,editing}:Props){
     const back=BackHandler.addEventListener('hardwareBackPress',()=>{
       if(busy)return true
       if(auth||dialog==='logout'){close();return true}
-      if(page==='home')return false
+      if(stayId&&!canReadStays){go('stays');return true}
+      if(page==='home'||stayId)return false
+      if(page==='account'){go(position.from??'home');return true}
       go('home');return true
     })
     return ()=>back.remove()
-  },[page,auth,pendingAction,busy,dialog])
+  },[page,auth,pendingAction,busy,dialog,stayId,canReadStays])
   async function run(work:()=>Promise<void>){
     const started=session.context
     wait(true);notify('')
@@ -199,16 +229,18 @@ function Screen({page='home',auth,stayId,editing}:Props){
   </View>
   return <SafeAreaView style={styles.root}>
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS==='ios'?'padding':undefined}>
-      <ScrollView ref={list} keyboardShouldPersistTaps="handled" onScroll={e=>scroll.current=e.nativeEvent.contentOffset.y}
+      <ScrollView ref={list} onContentSizeChange={restoreScroll} onScrollBeginDrag={()=>{resumePosition.current=undefined}} keyboardShouldPersistTaps="handled" onScroll={e=>scroll.current=e.nativeEvent.contentOffset.y}
         scrollEventThrottle={32} contentContainerStyle={styles.content}>
-        {page!=='home'&&page!=='account'&&<View style={styles.header}><Text style={styles.wordmark}>TraVi</Text>{button('nav.account',()=>go('account'))}</View>}
-        {page!=='home'&&(page!=='stays'||!canReadStays)&&<Text accessibilityRole="header" style={styles.title}>{t('nav.'+page)}</Text>}
+        {!inner&&!stayId&&page!=='account'&&<AppHeader account={()=>go('account')} busy={busy}/>}
+        {page==='account'&&<StackHeader title={t('nav.account')} back={()=>go(position.from??'home')} busy={busy}/>}
+        {stayId&&!canReadStays&&<StackHeader title={t('nav.stays')} back={()=>go('stays')}/>}
+        {!stayId&&page!=='home'&&page!=='account'&&(page!=='stays'||!canReadStays)&&<Text accessibilityRole="header" style={styles.title}>{t('nav.'+page)}</Text>}
         {!stayOffline&&dialog!=='gate'&&message!=='home.done'&&status}
         {!stayOffline&&!online&&!busy&&button('common.retry',()=>void run(boot))}
         {message==='auth.pending'&&button('common.retry',()=>void run(async()=>{if(!await session.detach())notify('auth.pending')}))}
         {page==='home'?<>
           {syncStatus==='unsynced'&&<Text accessibilityRole="alert">{t('home.unsynced')}</Text>}
-          <Explore account={()=>go('account')} assistant={()=>go('chat')}
+          <Explore restored={()=>{detailReady.current=true;restoreScroll(0,Infinity)}} assistant={()=>go('chat')}
             invalid={field=>{validate(true);requireSearch(true);requestAnimationFrame(()=>inputs.current[field]?.focus())}}
             recover={error=>void run(async()=>{throw error})}
             busy={busy} gate={gate} list={list} scroll={scroll} showForm={stale||showErrors||syncStatus==='invalid'||syncStatus==='unsynced'}>
@@ -239,12 +271,12 @@ function Screen({page='home',auth,stayId,editing}:Props){
               {button('auth.stay',close)}
             </View>:button('auth.logout',()=>open('logout'))}
           </View>:button('auth.login',()=>open('login'),true)}
-        </>:page==='stays'?busy?null:canReadStays?<Stays retry={()=>void run(boot)} key={(stayId??'list')+String(editing)+session.generation} top={()=>list.current?.scrollTo({y:0,animated:false})} stayId={stayId} editing={editing} route={route} recover={()=>setReview([])} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
+        </>:page==='stays'?busy?null:canReadStays?<Stays loaded={()=>{stayReady.current=true;restoreScroll(0,Infinity)}} position={position} retry={()=>void run(boot)} key={(stayId??'list')+String(editing)+session.generation} top={()=>list.current?.scrollTo({y:0,animated:false})} stayId={stayId} editing={editing} route={route} recover={()=>setReview([])} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
       </ScrollView>
       {review&&registered&&<Review ids={review} close={()=>setReview(undefined)} open={row=>{setReview(undefined);route(row.id)}}/>}
       {inner&&!busy&&<CatalogDock gate={gate} scroll={scroll}/>}
-      {!inner&&<View style={styles.tabs}>{tabs.map(tab=><Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected:page===tab}}
-        disabled={busy} onPress={()=>{go(tab);notify('');list.current?.scrollTo({y:0,animated:false})}} style={styles.tab}>
+      {!editing&&page!=='account'&&<View style={styles.tabs}>{tabs.map(tab=><Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected:page===tab}}
+        disabled={busy} onPress={()=>switchTab(tab)} style={[styles.tab,page===tab&&{backgroundColor:c.brandTint}]}>
         <Text style={{color:page===tab?c.brand:c.textSecondary,textAlign:'center',fontWeight:'600'}}>{t('nav.'+tab)}</Text>
       </Pressable>)}</View>}
     </KeyboardAvoidingView>
@@ -267,8 +299,6 @@ function Screen({page='home',auth,stayId,editing}:Props){
   </SafeAreaView>
 }
 const styles=StyleSheet.create({
-  header:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',paddingRight:__DEV__?44:0},
-  wordmark:{fontSize:22,fontWeight:'700',letterSpacing:-0.6,color:c.brand},
   summary:{padding:16,borderRadius:16,backgroundColor:c.surfaceSubtle,gap:10},
   scrim:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,0.42)'},
   sheet:{backgroundColor:c.canvas,borderTopLeftRadius:24,borderTopRightRadius:24,maxHeight:'90%'},
