@@ -1,6 +1,6 @@
 # SL02 · IN_PROGRESS · GATE 1 OPEN
 
-Base origin/main 2078100 verified PR #1 and Linux 50999113931. Canonical seed, catalog, search and owner-approved no-op CAS. First PostgreSQL run reproduced no-op conflict, seven focused scenarios passed after fix. Next: mobile and integration. No publication.
+Base origin/main 2078100 verified PR #1 and Linux 50999113931. Canonical seed, catalog, search and owner-approved no-op CAS. First PostgreSQL run reproduced no-op conflict, seven focused scenarios passed after fix. Backend 9601fc0. Mobile milestone S01–S05, O01–04 and isolated demo seed. Android 360×800 walkthrough observed S01–05 and O01–03, including Back with two selections. Emulator stopped when temporary disk filled during O04. Follow-up dock and filter spacing require new runtime check. No publication.
 
 # SL01 · Identity, shell and context
 

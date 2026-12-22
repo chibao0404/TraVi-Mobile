@@ -2,7 +2,7 @@ export const blankScope={bookingId:null,stayId:null,roomId:null,imageId:null,ima
 export const draft={locationId:'139b691a-1e30-5734-83cf-32e30503cf14',checkIn:null as string|null,
   checkOut:null as string|null,guests:2 as number|null,budgetTotalVnd:null as number|null,mandatory:[] as string[],preferences:[] as {attribute:string,value:boolean,source:'FORM'|'IMAGE_CONFIRMED',analysisId:string|null}[],sort:'RELEVANCE'}
 export type Criteria=typeof draft
-type Form={checkIn:string,checkOut:string,guests:string,budgetTotalVnd:string}
+type Form={locationId?:string,filters?:Pick<Criteria,'mandatory'|'preferences'|'sort'>,checkIn:string,checkOut:string,guests:string,budgetTotalVnd:string}
 export function validateDraft(form:Form,now=Date.now()){
   const {checkIn:a,checkOut:b,guests,budgetTotalVnd:money}=form
   const errors:Partial<Record<keyof Form,string>>={}
@@ -20,7 +20,7 @@ export function validateDraft(form:Form,now=Date.now()){
   if(guests&&!/^([1-9]|1\d|20)$/.test(guests))errors.guests='home.guestRange'
   if(!/^\d*$/.test(money)||!Number.isSafeInteger(+money))errors.budgetTotalVnd='home.budgetRange'
   const criteria:Criteria|null=Object.keys(errors).length?null:{
-    ...draft,checkIn:a||null,checkOut:b||null,guests:guests?+guests:null,budgetTotalVnd:money?+money:null
+    ...draft,...form.filters,locationId:form.locationId??draft.locationId,checkIn:a||null,checkOut:b||null,guests:guests?+guests:null,budgetTotalVnd:money?+money:null
   }
   return {errors,criteria}
 }

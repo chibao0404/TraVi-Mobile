@@ -49,7 +49,8 @@ try {
   } finally { Pop-Location }
   Invoke-Native 'pnpm' @('build')
   Invoke-Native 'node' @('apps/worker/dist/main.js','--check')
-  Invoke-Native 'node' @('--test','apps/api/sl00.database.test.mjs','apps/api/sl00.http.test.mjs')
+  # Smoke inserts inventory fixtures. Keep those out of the interactive catalog.
+  if (!$ServeIdentity) { Invoke-Native 'node' @('--test','apps/api/sl00.database.test.mjs','apps/api/sl00.http.test.mjs') }
   if ($ServeIdentity) {
     if ($env:FIREBASE_AUTH_EMULATOR_HOST -ne '127.0.0.1:9099') { throw 'Auth Emulator required' }
     Invoke-Native 'node' @('apps/api/seed-demo.mjs')
