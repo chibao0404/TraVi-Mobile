@@ -1,5 +1,9 @@
 # SL02 · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
 
+Correction on 6bd656a. [S04 and S05 evidence](docs/SL02.md). Android 360×800, tsc PASS, Node 19/19, Jest 26/26. Owner retest pending.
+
+# SL02 · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
+
 063190945b7884d1b1d269a4c638f9bc9ffe213d · [Owner checklist](docs/SL02.md) · Android fixture 360×800, S05 200%, Node 19, Jest 26, tsc PASS.
 
 # SL02 · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN

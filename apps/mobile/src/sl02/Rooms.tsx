@@ -20,8 +20,8 @@ function matches(item: Card) {
   ].filter(Boolean).join('\n')
 }
 
-export function CompareToggle({selected, toggle, label}: {selected:boolean, toggle:()=>void, label?:string}) {
-  return <Action selected={selected} label={label} title={selected?'Đã chọn':'Thêm vào so sánh'} onPress={toggle}/>
+export function CompareToggle({selected, toggle, label, compact=false}: {compact?:boolean, selected:boolean, toggle:()=>void, label?:string}) {
+  return <Action selected={selected} label={label} title={selected?'Đã chọn':compact?'+ So sánh':'Thêm vào so sánh'} onPress={toggle}/>
 }
 
 export function RoomCard({item, open, selected, toggle, feedback}: {
@@ -94,7 +94,7 @@ export function ComparisonMatrix({items, choose, remove}: {
       <View style={styles.row}>{items.map(item =>
         <View key={item.room.id} style={[styles.cell,{width:column}]}>
           <Text accessibilityLabel={[item.room.name,label,value(item)].join(', ')}
-            style={[index === 0 ? s.name : s.note,different&&{fontWeight:'700',color:c.textPrimary,backgroundColor:c.surfaceSubtle,padding:6}]}>{value(item)}</Text>
+            style={[s.note, index === 0 && {fontSize:font.roomTitle.size}, different && {fontWeight:'600',color:c.textPrimary}]}>{value(item)}</Text>
         </View>)}</View>
     </View>})}
     <View style={styles.row}>{items.map(({room}) =>
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   capacity:{backgroundColor:c.surfaceSubtle,color:c.textPrimary,paddingHorizontal:10,paddingVertical:6,borderRadius:12,fontWeight:'600'},
   match: {color:c.textPrimary, backgroundColor:c.surfaceSubtle, padding:10, borderRadius:12},
   row: {flexDirection:'row'},
-  cell: {padding:8, gap:8, borderLeftWidth:1,borderColor:c.controlBorder},
+  cell: {padding:8, gap:8, borderLeftWidth:StyleSheet.hairlineWidth,borderColor:c.divider},
   criterion: {borderTopWidth:1,borderColor:c.divider,paddingVertical:8},
   heading: {color:c.textPrimary,fontWeight:'600',fontSize:16,paddingHorizontal:8}
 })

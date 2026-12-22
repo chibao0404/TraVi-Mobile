@@ -263,15 +263,20 @@ export function Explore({busy,children,scroll,list,showForm,account,assistant,in
   return <>{heroBack}{detail?.id===active.room.id&&<Motion ms={motionMs.roomDetail}>
 
     <View style={{backgroundColor:c.canvas,borderRadius:22,marginHorizontal:-inset,marginTop:detail.images.length?-32:0,padding:inset,gap:8}}>
-      <Text style={s.title}>{detail.name}</Text>{info}
+      <View style={s.row}>
+        <Text style={[s.title,{flexGrow:1,flexBasis:140,flexShrink:1}]}>{detail.name}</Text>
+        <View style={{marginLeft:'auto',maxWidth:'100%'}}>
+          <CompareToggle compact selected={ids.includes(detail.id)} toggle={()=>select(detail.id)}/>
+        </View>
+      </View>
+      {limit(detail.id)}
+      {info}
     <Action outline title={active.hotelName+' · '+(form.label??'Đà Lạt')} icon="chevron-right" onPress={()=>go('hotel')}/>
     </View>
     <View style={[s.line,{gap:12,paddingBottom:16}]}>
     <Text style={s.name}>Thông tin phòng</Text>
     <Text>{detail.capacity} khách · {detail.description??'Chưa có mô tả phòng'}</Text>
     {message}
-    {limit(detail.id)}
-    <View style={{alignSelf:'flex-start'}}><CompareToggle selected={ids.includes(detail.id)} toggle={()=>select(detail.id)}/></View>
     {match(active)}
     <Text style={s.label}>Tiện nghi</Text>
     {Object.keys(attr).map(k=><View key={k} style={s.row}><Text>{attr[k]}</Text><Text style={s.note}>{attribute(detail,k)}</Text></View>)}
