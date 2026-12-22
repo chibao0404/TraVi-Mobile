@@ -81,6 +81,8 @@ async function validate(tx:Prisma.TransactionClient,ownerId:string,b:any,update:
   if(!matches(update?schemas.ContextUpdate:schemas.ContextCreate,b))invalid()
   if(update&&(b.source!=='FORM'||b.proposalId!==null))invalid()
   const c=b.criteria,s=b.scope
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(Date.now())
+  if(c.checkIn&&c.checkIn<today)invalid()
   const nights=(Date.parse(c.checkOut)-Date.parse(c.checkIn))/86400000
   if(c.checkIn&&c.checkOut&&(nights<1||nights>366))invalid()
   if(new Set(c.mandatory).size!==c.mandatory.length ||

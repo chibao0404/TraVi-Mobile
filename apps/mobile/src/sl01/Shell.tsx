@@ -7,7 +7,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import {useWindowDimensions,AppState,BackHandler,Image,KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native'
 import {SafeAreaView} from 'react-native-safe-area-context'
 import {hydrate,session} from './native'
-import {draft,resume,toggle,type Intent,type Criteria} from './session'
+import {validateDraft,resume,toggle,type Intent} from './session'
 import {t,vnd,localDate} from './vi'
 
 const {theme:c,geometry:g,typography:font}=require('../../../../packages/design-tokens/Design_Tokens.v1.2.json')
@@ -21,13 +21,6 @@ const tabs=['home','chat','stays','notifications'] as const
 type Page=typeof tabs[number]|'account'
 const paths={home:'/(tabs)/search',stays:'/(tabs)/stays',notifications:'/(tabs)/notifications',chat:'/(tabs)/assistant',account:'/account'} as const
 type Dialog='gate'|'login'|'new'|'logout'|null
-function parse(form:typeof initial):Criteria{
-  const {checkIn:a,checkOut:b,guests,budgetTotalVnd:money}=form
-  const date=(v:string)=>!v||/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().startsWith(v)
-  if(!date(a)||!date(b)||a&&b&&(b<=a||Date.parse(b)-Date.parse(a)>366*86400000)||
-    !/^([1-9]|1\d|20)$/.test(guests)||!/^\d*$/.test(money)||!Number.isSafeInteger(+money))throw Error('INVALID_INPUT')
-  return {...draft,checkIn:a||null,checkOut:b||null,guests:+guests,budgetTotalVnd:money?+money:null}
-}
 type Props={page?:Page,auth?:'login'|'new'}
 export default function Shell(props:Props){
   return <Provider store={store}><Screen {...props}/></Provider>
@@ -47,7 +40,21 @@ function Screen({page='home',auth}:Props){
   const set=(v:typeof initial)=>store.dispatch(search.actions.edit(v))
   const select=(v:string[])=>store.dispatch(comparison.actions.choose({ids:v,fingerprint:JSON.stringify(form)}))
   const [busy,wait]=useState(!auth),[message,notify]=useState('')
-  const stale=useSelector((s:State)=>s.search.syncStatus==='stale')
+  const syncStatus=useSelector((s:State)=>s.search.syncStatus)
+  const [showErrors,validate]=useState(syncStatus==='invalid')
+  const errors=showErrors?validateDraft(form).errors:{}
+  const inputs=useRef<Record<string,TextInput|null>>({})
+  function checked(){
+    validate(true)
+    const {criteria,errors:issues}=validateDraft(form)
+    if(!criteria){
+      const first=Object.keys(issues)[0]
+      inputs.current[first]?.focus()
+      throw Error('fields')
+    }
+    return criteria
+  }
+  const stale=syncStatus==='stale'
   const conflict=(v:boolean)=>store.dispatch(search.actions.sync({context:session.context??null,status:v?'stale':'ready'}))
   const [permission,setPermission]=useState('auth.permission')
   useEffect(()=>{
@@ -80,7 +87,7 @@ function Screen({page='home',auth}:Props){
     try{await work()}
     catch(e:any){
       const code=e?.code||e?.message
-      if(code==='obsolete')return
+      if(code==='obsolete'||code==='fields')return
       if(code==='expired'){
         session.clear()
         conflict(false)
@@ -100,7 +107,7 @@ function Screen({page='home',auth}:Props){
   async function boot(){
     await hydrate()
     if(await session.port.load?.('pendingDetach'))notify('auth.pending')
-    if(!session.context)conflict(false)
+    if(!session.context&&syncStatus!=='invalid'&&syncStatus!=='unsynced')conflict(false)
     await store.dispatch(catalog.endpoints.locations.initiate(undefined,{subscribe:false,forceRefetch:true})).unwrap()
     available(true)
   }
@@ -109,7 +116,8 @@ function Screen({page='home',auth}:Props){
     void run(async()=>{
       try{await boot()}finally{
         if(page==='home'&&pendingAction){
-          const target=resume(pendingAction,parse(form),rooms.map(r=>r[0]))
+          const active=validateDraft(form).criteria
+          const target=active&&syncStatus!=='unsynced'&&resume(pendingAction,active,rooms.map(r=>r[0]))
           store.dispatch(comparison.actions.remember(null))
           if(target){
             if(session.user?.kind==='REGISTERED')notify(target.action==='save'?'home.resume':'home.quoteResume')
@@ -124,12 +132,12 @@ function Screen({page='home',auth}:Props){
     return ()=>reg.remove()
   },[])
   async function sync(){
-    await session.sync(parse(form))
+    await session.sync(checked())
     conflict(false);notify('home.done')
   }
   function gate(action:Intent['action']){
     void run(async()=>{
-      const criteria=parse(form)
+      const criteria=checked()
       if(registered){notify('home.future');return}
       store.dispatch(comparison.actions.remember({action,sourceRoute:'home',selectedRoomIds:ids,scroll:scroll.current,
         fingerprint:JSON.stringify(criteria),contextId:session.context?.id,revision:session.context?.revision}))
@@ -138,11 +146,12 @@ function Screen({page='home',auth}:Props){
   }
   async function login(email:string,password:string){
     const pending=pendingAction
-    const criteria=pending?parse(form):draft
+    const {criteria}=validateDraft(form)
     store.dispatch(search.actions.sync({context:null,status:'idle'}))
-    try{await session.login(dialog==='new',email.trim(),password,criteria)}
-    finally{conflict(false)}
-    go(pending?'home':'account')
+    const status=await session.login(dialog==='new',email.trim(),password,criteria)
+    const needsReview=!criteria||status==='unsynced'
+    store.dispatch(search.actions.sync({context:session.context??null,status:criteria?status??'ready':'invalid'}))
+    go(pending||needsReview?'home':'account')
   }
   async function logout(){
     close();select([]);store.dispatch(search.actions.reset());store.dispatch(catalog.util.resetApiState())
@@ -151,7 +160,7 @@ function Screen({page='home',auth}:Props){
   }
   const reason=pendingAction?.action==='save'?'auth.saveReason':pendingAction?.action==='quote'?'auth.quoteReason':'auth.accountReason'
   const summary=[form.checkIn&&localDate(form.checkIn),form.checkOut&&localDate(form.checkOut),
-    form.guests+' '+t('home.people'),form.budgetTotalVnd&&vnd(+form.budgetTotalVnd)].filter(Boolean).join(' · ')
+    form.guests&&form.guests+' '+t('home.people'),form.budgetTotalVnd&&vnd(+form.budgetTotalVnd)].filter(Boolean).join(' · ')
   const selectedNames=rooms.filter(([id])=>ids.includes(id)).map(([,name])=>name).join(' · ')
   if(auth)return <SafeAreaView style={styles.root}>
     <AuthPanel register={auth==='new'} busy={busy} message={message} reason={reason}
@@ -167,10 +176,11 @@ function Screen({page='home',auth}:Props){
   const status=busy||message?<Text accessibilityLiveRegion="polite" style={styles.note}>{t(busy?'common.wait':message)}</Text>:null
   const field=(k:keyof typeof initial,label:string,numeric=false)=><View style={{flexGrow:1,flexBasis:148,minWidth:135,gap:6}}>
     <Text style={styles.label}>{t(label)}</Text>
-    <TextInput accessibilityLabel={t(label)} editable={!busy} keyboardType={numeric?'number-pad':'default'}
+    <TextInput ref={input=>{inputs.current[k]=input}} accessibilityLabel={t(label)} accessibilityHint={errors[k]?t(errors[k]!):undefined} editable={!busy} keyboardType={numeric?'number-pad':'default'}
       placeholder={numeric?'':t('home.date')} style={styles.input} value={form[k]} onChangeText={v=>{
         set({...form,[k]:v});select([]);notify('')
       }}/>
+    {errors[k]&&<Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.note}>{t(errors[k]!)}</Text>}
   </View>
   return <SafeAreaView style={styles.root}>
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS==='ios'?'padding':undefined}>
@@ -182,6 +192,7 @@ function Screen({page='home',auth}:Props){
         {!online&&!busy&&button('common.retry',()=>void run(boot))}
         {message==='auth.pending'&&button('common.retry',()=>void run(async()=>{if(!await session.detach())notify('auth.pending')}))}
         {page==='home'?<>
+          {syncStatus==='unsynced'&&<Text accessibilityRole="alert">{t('home.unsynced')}</Text>}
           <Image style={[styles.image,{height:imageHeight}]} source={photos[0]} accessible={false}/>
           <Text style={styles.place}>{t('home.place')}</Text>
           <Text style={styles.note}>{t('home.fixture')}</Text>
@@ -190,9 +201,9 @@ function Screen({page='home',auth}:Props){
           {!!form.budgetTotalVnd&&/^\d+$/.test(form.budgetTotalVnd)&&<Text>{vnd(+form.budgetTotalVnd)}</Text>}
           {stale&&session.context&&<View>
             <Text>{t('home.stale')}</Text>
-            <Text>{[session.context.criteria.checkIn,session.context.criteria.checkOut].map(d=>d?localDate(d):'—').join(' → ')} · {session.context.criteria.guests} {t('home.guests')} · {session.context.criteria.budgetTotalVnd===null?'—':vnd(session.context.criteria.budgetTotalVnd)}</Text>
+            <Text>{[session.context.criteria.checkIn,session.context.criteria.checkOut].map(d=>d?localDate(d):'—').join(' → ')} · {session.context.criteria.guests??'—'} {t('home.guests')} · {session.context.criteria.budgetTotalVnd===null?'—':vnd(session.context.criteria.budgetTotalVnd)}</Text>
             {button('home.latest',()=>{const x=session.context!.criteria
-              set({checkIn:x.checkIn??'',checkOut:x.checkOut??'',guests:String(x.guests),budgetTotalVnd:String(x.budgetTotalVnd??'')})
+              set({checkIn:x.checkIn??'',checkOut:x.checkOut??'',guests:String(x.guests??''),budgetTotalVnd:String(x.budgetTotalVnd??'')})
               select([]);conflict(false);notify('')})}
           </View>}
           {button(stale?'home.apply':'home.sync',()=>void run(sync),true,!online)}

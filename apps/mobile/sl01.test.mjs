@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Session,draft,resume,toggle } from './src/sl01/session.ts'
+import { Session,draft,resume,toggle,validateDraft } from './src/sl01/session.ts'
 import { t,localDate,vnd,timestamp } from './src/sl01/vi.ts'
 
 const ok=data=>Response.json({requestId:'fixture',data})
@@ -117,4 +117,40 @@ test('vi fallback and calendar dates',()=>{
   assert.match(vnd(1250000),/1\.250\.000/)
   assert.equal(localDate('2027-01-01'),'01/01/2027')
   assert.match(timestamp('2027-01-01T19:00:00Z'),/2\/1\/2027|02\/01\/2027/)
+})
+
+test('Vietnam calendar cutover, partial fields, duration and numeric boundaries',()=>{
+  const before=Date.parse('2090-06-24T16:59:59Z'),midnight=before+1000
+  const form={checkIn:'2090-06-24',checkOut:'2090-06-25',guests:'1',budgetTotalVnd:'0'}
+  assert.ok(validateDraft(form,before).criteria)
+  assert.equal(validateDraft(form,midnight).errors.checkIn,'home.past')
+  const valid={...form,checkIn:'2090-06-25',checkOut:'2090-06-26'}
+  const check=changes=>validateDraft({...valid,...changes},midnight)
+  assert.equal(check({}).criteria.budgetTotalVnd,0)
+  assert.ok(check({checkIn:'2090-06-26',checkOut:'',guests:'20',budgetTotalVnd:String(Number.MAX_SAFE_INTEGER)}).criteria)
+  assert.equal(check({guests:'',checkIn:'',checkOut:'',budgetTotalVnd:''}).criteria.guests,null)
+  assert.equal(check({checkIn:''}).criteria.checkIn,null)
+  for(const [field,value,code] of [
+    ['checkIn','2091-02-30','badDate'],['checkOut','25/06/2090','badDate'],
+    ['checkOut','2090-06-24','order'],['checkOut','2090-06-25','order'],
+    ['checkOut','2091-06-27','duration'],['guests','0','guestRange'],['guests','21','guestRange'],
+    ['budgetTotalVnd','-1','budgetRange'],['budgetTotalVnd','1.5','budgetRange'],['budgetTotalVnd',String(2**53),'budgetRange']
+  ])assert.equal(check({[field]:value}).errors[field],'home.'+code)
+  assert.ok(check({checkOut:'2091-06-26'}).criteria)
+})
+test('invalid local draft skips write and partial draft sync failure keeps verified principal',async()=>{
+  const {session,port,calls}=fixture()
+  assert.equal(await session.login(false,'','',null),'invalid')
+  assert.deepEqual(calls.slice(1).map(c=>c.path),['me'])
+  const send=port.send
+  port.send=async(...args)=>{
+    if(args[0]==='contexts')throw Error('network')
+    return send(...args)
+  }
+  assert.equal(await session.login(false,'','',{...draft,guests:null}),'unsynced')
+  assert.equal(session.user.id,'existing')
+  assert.equal(session.context,undefined)
+  port.send=send
+  await session.sync({...draft,guests:null})
+  assert.equal(JSON.parse(calls.at(-1).body).criteria.guests,null)
 })

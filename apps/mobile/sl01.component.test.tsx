@@ -11,7 +11,7 @@ function mockRoute(url:string){replace(url)}
 jest.mock('./src/sl01/native',()=>({
   hydrate:jest.fn(async()=>{}),
   session:{port:{send:async()=>({ok:true,json:async()=>({data:{items:[{id:'139b691a-1e30-5734-83cf-32e30503cf14'}]}})})},
-    login:jest.fn(async()=>{}),detach:jest.fn(async()=>true)}
+    sync:jest.fn(async()=>{}),login:jest.fn(async()=>{}),detach:jest.fn(async()=>true)}
 }))
 jest.mock('expo-notifications',()=>({getPermissionsAsync:async()=>({granted:false,status:'undetermined'})}))
 jest.mock('react-native-safe-area-context',()=>({SafeAreaView:require('react-native').View}))
@@ -82,4 +82,76 @@ test('invalid email remains on the form without contacting Firebase',async()=>{
   fireEvent.press(screen.getByRole('button',{name:'Đăng nhập'}))
   expect(await screen.findByText(/Kiểm tra email/)).toBeTruthy()
   expect(session.login).not.toHaveBeenCalled()
+})
+
+const publicDraft={checkIn:'2090-06-25',checkOut:'2090-06-27',guests:'4',budgetTotalVnd:'1800000'}
+test.each(['login','new'] as const)('direct %s sends the edited guest criteria',async mode=>{
+  const home=render(<Shell/>)
+  await act(async()=>{})
+  for(const [label,value] of Object.entries({'Nhận phòng':publicDraft.checkIn,'Trả phòng':publicDraft.checkOut,'Số khách':'4','Ngân sách toàn kỳ (₫)':'1800000'}))
+    fireEvent.changeText(screen.getByLabelText(label),value)
+  await act(async()=>{fireEvent.press(screen.getByText('Lưu nhu cầu'))})
+  const guest=jest.mocked(session.sync).mock.calls.at(-1)?.[0]
+  expect(guest?.guests).toBe(4)
+  fireEvent.press(screen.getByText('Tài khoản'))
+  home.unmount()
+  const account=render(<Shell page="account"/>)
+  await act(async()=>{})
+  fireEvent.press(screen.getByText('Đăng nhập'))
+  account.unmount()
+  await authenticate(mode)
+  expect(jest.mocked(session.login).mock.calls.at(-1)?.[3]).toEqual(guest)
+  expect(replace).toHaveBeenLastCalledWith('/account')
+})
+async function authenticate(mode:'login'|'new'){
+  render(<Shell auth={mode}/>)
+  const value=String(Date.now())
+  fireEvent.changeText(screen.getByLabelText('Email'),'fixture@example.test')
+  fireEvent.changeText(screen.getByLabelText('Mật khẩu'),value)
+  if(mode==='new')fireEvent.changeText(screen.getByLabelText('Xác nhận mật khẩu'),value)
+  await act(async()=>{fireEvent.press(screen.getByRole('button',{name:mode==='new'?'Tạo tài khoản':'Đăng nhập'}))})
+}
+test('invalid direct draft authenticates without submitting or replacing the draft',async()=>{
+  store.dispatch(search.actions.edit({...publicDraft,checkIn:'2025-02-30'}))
+  await authenticate('login')
+  expect(jest.mocked(session.login).mock.calls.at(-1)?.[3]).toBeNull()
+  expect(store.getState().search.localDraft.checkIn).toBe('2025-02-30')
+  expect(replace).toHaveBeenLastCalledWith('/(tabs)/search')
+})
+test('field errors clear individually and offline save retains draft for retry',async()=>{
+  const sync=jest.mocked(session.sync)
+  sync.mockClear()
+  store.dispatch(search.actions.edit({...publicDraft,checkIn:'2000-02-01',guests:'21'}))
+  render(<Shell/>)
+  await act(async()=>{})
+  const save=()=>act(async()=>{fireEvent.press(screen.getByText('Lưu nhu cầu'))})
+  await save()
+  expect(screen.getByText(/không được trong quá khứ/)).toBeTruthy()
+  fireEvent.changeText(screen.getByLabelText('Nhận phòng'),publicDraft.checkIn)
+  expect(screen.queryByText(/không được trong quá khứ/)).toBeNull()
+  expect(screen.getByText(/từ 1 đến 20/)).toBeTruthy()
+  expect(sync).not.toHaveBeenCalled()
+  fireEvent.changeText(screen.getByLabelText('Số khách'),'4')
+  sync.mockRejectedValueOnce(Error('network'))
+  await save()
+  expect(screen.queryAllByText(/Đã đồng bộ/)).toHaveLength(0)
+  expect(store.getState().search.localDraft).toEqual(publicDraft)
+  await save()
+  expect(sync).toHaveBeenCalledTimes(2)
+  expect(screen.getAllByText(/Đã đồng bộ/).length).toBeGreaterThan(0)
+})
+
+test('context outage after direct auth returns to an editable draft without a success banner',async()=>{
+  store.dispatch(search.actions.edit(publicDraft))
+  jest.mocked(session.login).mockResolvedValueOnce('unsynced')
+  await authenticate('login')
+  expect(replace).toHaveBeenLastCalledWith('/(tabs)/search')
+  screen.unmount()
+  render(<Shell/>)
+  await act(async()=>{})
+  expect(screen.getByText(/Nhu cầu chưa đồng bộ/)).toBeTruthy()
+  expect(screen.queryAllByText(/Đã đồng bộ/)).toHaveLength(0)
+  expect(screen.getByLabelText('Số khách').props.value).toBe('4')
+  await act(async()=>{fireEvent.press(screen.getByText('Lưu nhu cầu'))})
+  expect(screen.queryByText(/Nhu cầu chưa đồng bộ/)).toBeNull()
 })

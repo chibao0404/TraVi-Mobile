@@ -1,7 +1,29 @@
 export const blankScope={bookingId:null,stayId:null,roomId:null,imageId:null,imageVersion:null}
 export const draft={locationId:'139b691a-1e30-5734-83cf-32e30503cf14',checkIn:null as string|null,
-  checkOut:null as string|null,guests:2,budgetTotalVnd:null as number|null,mandatory:[],preferences:[],sort:'RELEVANCE'}
+  checkOut:null as string|null,guests:2 as number|null,budgetTotalVnd:null as number|null,mandatory:[],preferences:[],sort:'RELEVANCE'}
 export type Criteria=typeof draft
+type Form={checkIn:string,checkOut:string,guests:string,budgetTotalVnd:string}
+export function validateDraft(form:Form,now=Date.now()){
+  const {checkIn:a,checkOut:b,guests,budgetTotalVnd:money}=form
+  const errors:Partial<Record<keyof Form,string>>={}
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(now)
+  for(const key of ['checkIn','checkOut'] as const){
+    const value=form[key]
+    if(value&&(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(Date.parse(value))||
+      !new Date(value).toISOString().startsWith(value)))errors[key]='home.badDate'
+  }
+  if(a&&!errors.checkIn&&a<today)errors.checkIn='home.past'
+  if(a&&b&&!errors.checkIn&&!errors.checkOut){
+    if(b<=a)errors.checkOut='home.order'
+    else if(Date.parse(b)-Date.parse(a)>366*86400000)errors.checkOut='home.duration'
+  }
+  if(guests&&!/^([1-9]|1\d|20)$/.test(guests))errors.guests='home.guestRange'
+  if(!/^\d*$/.test(money)||!Number.isSafeInteger(+money))errors.budgetTotalVnd='home.budgetRange'
+  const criteria:Criteria|null=Object.keys(errors).length?null:{
+    ...draft,checkIn:a||null,checkOut:b||null,guests:guests?+guests:null,budgetTotalVnd:money?+money:null
+  }
+  return {errors,criteria}
+}
 export type Context={id:string,revision:number,criteria:Criteria,scope:typeof blankScope}
 export type Principal={id:string,kind:'GUEST'|'REGISTERED',email:string|null}
 export type Binding={installationId:string,bindingVersion:number,token:string}
@@ -102,17 +124,29 @@ export class Session {
       throw e
     }
   }
-  async login(register:boolean,email:string,password:string,criteria:Criteria){
+  async login(register:boolean,email:string,password:string,criteria:Criteria|null){
     this.clear()
     try{
       await this.port.auth(register,email,password)
       if((await this.identify()).kind!=='REGISTERED')throw Error('expired')
-      await this.sync(criteria)
     }catch(e){
       this.clear()
       if(this.port.uid())await this.port.signOut()
       throw e
     }
+    // Authentication succeeded. A context transport failure is not an auth failure.
+    if(!criteria)return 'invalid'
+    try{await this.sync(criteria)}
+    catch(error){
+      if(error instanceof Error&&error.message==='obsolete')throw error
+      if(error instanceof Error&&error.message==='expired'){
+        this.clear()
+        if(this.port.uid())await this.port.signOut()
+        throw error
+      }
+      return 'unsynced'
+    }
+    return 'ready'
   }
   async detach(){
     const pending=await this.port.load('pendingDetach')
