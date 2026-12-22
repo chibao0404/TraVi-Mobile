@@ -198,6 +198,13 @@ export function Explore({gate,busy,children,scroll,list,showForm,account,assista
       </View>
         <Action title="Tìm phòng" solid icon="magnify" disabled={busy||syncStatus==='stale'} onPress={()=>void find(form)}/>
         <Action outline icon="message-outline" title="Hỏi trợ lý" onPress={assistant}/>
+        {!!session.context?.scope?.stayId&&<Action title="Bắt đầu nhu cầu mới" disabled={busy} onPress={()=>{
+          seq.current++
+          session.startNew()
+          store.dispatch(search.actions.reset())
+          store.dispatch(browse.actions.clear())
+          store.dispatch(comparison.actions.choose({ids:[],fingerprint:''}))
+        }}/>}
     </View>
     {message}
     <View style={s.row}>{filtersButton}<Action title={expanded?'Thu gọn':'Nhập chi tiết'} onPress={()=>expand(!expanded)}/></View>

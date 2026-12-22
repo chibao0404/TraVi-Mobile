@@ -1,4 +1,4 @@
-import {Stays,Review,ChatContext,type Stay} from '../sl03/Stays'
+import {Stays,Review,ChatContext} from '../sl03/Stays'
 import {Explore,CatalogDock} from '../sl02/Explore'
 import {useRouter} from 'expo-router'
 import {Provider,useSelector} from 'react-redux'
@@ -17,13 +17,14 @@ const tabs=['home','chat','stays','notifications'] as const
 type Page=typeof tabs[number]|'account'
 const paths={home:'/(tabs)/search',stays:'/(tabs)/stays',notifications:'/(tabs)/notifications',chat:'/(tabs)/assistant',account:'/account'} as const
 type Dialog='gate'|'login'|'new'|'logout'|null
-type Props={page?:Page,auth?:'login'|'new'}
+type Props={stayId?:string,editing?:boolean,page?:Page,auth?:'login'|'new'}
 export default function Shell(props:Props){
   return <Provider store={store}><Screen {...props}/></Provider>
 }
-function Screen({page='home',auth}:Props){
+function Screen({page='home',auth,stayId,editing}:Props){
   const router=useRouter()
   const go=(tab:Page)=>router.replace(paths[tab])
+  const route=(id?:string,edit=false)=>id?router.replace({pathname:edit?'/stays/[id]/edit':'/stays/[id]',params:{id}}):go('stays')
   const [review,setReview]=useState<string[]>()
   const [dialog,setDialog]=useState<Dialog>(auth??null)
   function open(next:Dialog){
@@ -71,6 +72,7 @@ function Screen({page='home',auth}:Props){
   },[page,auth])
   const [online,available]=useState(false)
   const scroll=useRef(0),list=useRef<ScrollView>(null)
+  React.useSyncExternalStore(session.subscribe??(()=>()=>{}),session.snapshot??(()=>0))
   const registered=session.user?.kind==='REGISTERED'
   function close(){
     open(null);notify('')
@@ -87,13 +89,14 @@ function Screen({page='home',auth}:Props){
     return ()=>back.remove()
   },[page,auth,pendingAction,busy,dialog])
   async function run(work:()=>Promise<void>){
+    const started=session.context
     wait(true);notify('')
     try{await work()}
     catch(e:any){
       const code=e?.code||e?.message
       if(code==='obsolete'||code==='fields')return
       if(code==='expired'){
-        session.clear()
+        await session.clear()
         conflict(false)
         open('gate')
         notify('auth.expired')
@@ -103,7 +106,10 @@ function Screen({page='home',auth}:Props){
       else if(code==='fixture')notify('common.fixture')
       else if(code==='auth/email-already-in-use')notify('auth.duplicate')
       else if(code?.startsWith('auth/')&&code!=='auth/network-request-failed')notify(auth==='new'?'auth.failed':'auth.invalid')
-      else if(code==='NOT_FOUND'){session.context=undefined;conflict(false);notify('home.missing')}
+      else if(code==='NOT_FOUND'){
+        if(started===session.context&&!started?.scope?.stayId){session.context=undefined;conflict(false)}
+        notify('home.missing')
+      }
       else if(code==='FORBIDDEN')notify('common.error')
       else notify('common.offline')
     }finally{wait(false)}
@@ -121,7 +127,7 @@ function Screen({page='home',auth}:Props){
       try{await boot()}finally{
         if(page==='home'&&pendingAction){
           const active=validateDraft(form).criteria
-          const target=active&&syncStatus!=='unsynced'&&resume(pendingAction,active,view.result?.items.map(r=>r.room.id)??[])
+          const target=active&&syncStatus!=='unsynced'&&resume(pendingAction,active,pendingAction.action==='save'?pendingAction.selectedRoomIds:view.result?.items.map(r=>r.room.id)??[])
           store.dispatch(comparison.actions.remember(null))
           if(target){
             if(session.user?.kind==='REGISTERED'&&target.action==='save'&&target.selectedRoomIds.length)setReview(target.selectedRoomIds)
@@ -132,6 +138,7 @@ function Screen({page='home',auth}:Props){
       }
     })
     const reg=AppState.addEventListener('change',state=>{
+      if(state==='active'&&session.bind)void session.bind(session.port.uid()).catch(()=>{})
       if(state==='active')void session.detach().then(ok=>{if(ok)notify(old=>old==='auth.pending'?'':old)}).catch(()=>{})
     })
     return ()=>reg.remove()
@@ -230,9 +237,9 @@ function Screen({page='home',auth}:Props){
               {button('auth.stay',close)}
             </View>:button('auth.logout',()=>open('logout'))}
           </View>:button('auth.login',()=>open('login'),true)}
-        </>:page==='stays'?busy?null:registered||session.privateCache?.has('offlineOwner.'+session.port.uid())?<Stays top={()=>list.current?.scrollTo({y:0,animated:false})} initial={session.privateCache.get('openedStay') as Stay|undefined} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
+        </>:page==='stays'?busy?null:registered||session.privateCache?.has('offlineOwner.'+session.port.uid())?<Stays key={(stayId??'list')+String(editing)+session.generation} top={()=>list.current?.scrollTo({y:0,animated:false})} stayId={stayId} editing={editing} route={route} recover={()=>setReview([])} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
       </ScrollView>
-      {review&&registered&&<Review ids={review} close={()=>setReview(undefined)} open={row=>{session.privateCache.set('openedStay',row);setReview(undefined);go('stays')}}/>}
+      {review&&registered&&<Review ids={review} close={()=>setReview(undefined)} open={row=>{setReview(undefined);route(row.id)}}/>}
       {inner&&!busy&&<CatalogDock gate={gate} scroll={scroll}/>}
       {!inner&&<View style={styles.tabs}>{tabs.map(tab=><Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected:page===tab}}
         disabled={busy} onPress={()=>{go(tab);notify('');list.current?.scrollTo({y:0,animated:false})}} style={styles.tab}>
