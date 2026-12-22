@@ -55,6 +55,8 @@ function sameData(a:unknown,b:unknown):boolean{
   return Object.keys(a).length===Object.keys(b).length&&Object.entries(a).every(([key,v])=>
     Object.hasOwn(b,key)&&sameData(v,(b as Record<string,unknown>)[key]))
 }
+export type StayIntent={key?:string,method:'POST'|'PATCH',path:string,body:{label:string,candidateRoomIds:string[],[field:string]:unknown},criteria:Criteria,names:string[]}
+export const transport=(e:unknown)=>e instanceof TypeError||e instanceof Error&&(['network','Aborted','Network request failed'].includes(e.message)||e.name==='AbortError'||(e as {code?:string}).code==='auth/network-request-failed')
 export class Session {
   generation=0
   private activeUid?:string
@@ -64,7 +66,92 @@ export class Session {
   requests=new Set<AbortController>()
   port:Port
   constructor(port:Port){this.port=port}
+  private storage=Promise.resolve()
+  private submitting=false
+  onReset?:()=>void
+  private listeners=new Set<()=>void>()
+  subscribe=(fn:()=>void)=>{this.listeners.add(fn);return ()=>{this.listeners.delete(fn)}}
+  snapshot=()=>this.generation
+  private serial<T>(work:()=>Promise<T>){
+    const task=this.storage.then(work)
+    this.storage=task.then(()=>{},()=>{})
+    return task
+  }
+  private purge(uid:string){
+    return this.serial(async()=>{
+      const cache='stays.v1.'+uid,index='drafts.'+uid
+      const keys=new Set([cache,index,'recovery.'+uid])
+      const stored=await this.port.load(cache)
+      const drafts=await this.port.load(index)
+      try{
+        for(const item of JSON.parse(stored??'{}').items??[])keys.add('draft.'+uid+'.'+item.id)
+      }catch{}
+      try{
+        for(const id of JSON.parse(drafts??'[]'))keys.add('draft.'+uid+'.'+id)
+      }catch{}
+      await Promise.all([...keys].map(k=>this.port.save(k,null)))
+      if(await this.port.load('stayOwner')===uid)await this.port.save('stayOwner',null)
+    })
+  }
+  async bind(uid:string|undefined){
+    if(uid!==this.port.uid())throw Error('obsolete')
+    if(this.activeUid&&this.activeUid!==uid)await this.clear()
+    const old=await this.port.load('stayOwner')
+    if(uid!==this.port.uid())throw Error('obsolete')
+    if(old&&old!==uid)await this.purge(old)
+    if(uid!==this.port.uid())throw Error('obsolete')
+    this.activeUid=uid
+  }
+  savePrivate(uid:string,generation:number,key:string,value:string|null){
+    const check=()=>{if(this.port.uid()!==uid||generation!==this.generation)throw Error('obsolete')}
+    return this.serial(async()=>{
+      check()
+      await this.port.save('stayOwner',uid)
+      const prefix='draft.'+uid+'.'
+      if(key.startsWith(prefix)&&value){
+        const index='drafts.'+uid
+        const ids=new Set<string>(JSON.parse(await this.port.load(index)??'[]'))
+        ids.add(key.slice(prefix.length))
+        await this.port.save(index,JSON.stringify([...ids]))
+      }
+      check()
+      await this.port.save(key,value)
+      if(this.port.uid()!==uid||generation!==this.generation){
+        await this.port.save(key,null)
+        throw Error('obsolete')
+      }
+    })
+  }
+  async pendingStay():Promise<StayIntent|null>{
+    const uid=this.port.uid(),gen=this.generation
+    if(!uid)return null
+    const raw=await this.serial(()=>this.port.load('recovery.'+uid))
+    if(uid!==this.port.uid()||gen!==this.generation)throw Error('obsolete')
+    return raw?JSON.parse(raw):null
+  }
+  async submitStay<T extends {id:string,revision:number}>(intent:StayIntent,replay=false):Promise<T>{
+    const uid=this.port.uid(),gen=this.generation
+    if(!uid||this.submitting)throw Error('pending')
+    this.submitting=true
+    try{
+      const previous=await this.pendingStay()
+      if(previous?!replay||!sameData(previous,intent):replay)throw Error('pending')
+      const frozen=previous??JSON.parse(JSON.stringify(intent)) as StayIntent
+      const write=(v:string|null)=>this.savePrivate(uid,gen,'recovery.'+uid,v)
+      if(!previous)await write(JSON.stringify(frozen))
+      try{
+        const row=await this.request<T>(frozen.path,frozen.method,frozen.body,frozen.key)
+        if(!row.id||!row.revision)throw Error('network')
+        await write(null)
+        return row
+      }catch(e){
+        if(e instanceof Error&&['INVALID_INPUT','CONTEXT_STALE','VERSION_STALE','RESULT_SET_EXPIRED','NOT_FOUND','REGISTERED_REQUIRED'].includes(e.message))await write(null)
+        throw e
+      }
+    }finally{this.submitting=false}
+  }
   clear(){
+    const uid=this.activeUid??this.port.uid()
     this.generation++
     this.activeUid=undefined
     this.user=undefined
@@ -73,15 +160,29 @@ export class Session {
     for(const c of this.requests)c.abort()
     this.requests.clear()
     this.port.stop()
+    this.onReset?.()
+    for(const fn of this.listeners)fn()
+    return uid?this.purge(uid):Promise.resolve()
   }
   async request<T>(path:string,method='GET',body?:unknown,key?:string):Promise<T>{
     const uid=this.port.uid(),generation=this.generation
-    if(this.activeUid&&this.activeUid!==uid){this.clear();throw Error('expired')}
-    const check=()=>{if(!uid||uid!==this.port.uid()||generation!==this.generation)throw Error('obsolete')}
+    if(this.activeUid&&this.activeUid!==uid){await this.clear();throw Error('expired')}
+    const check=()=>{
+      if(generation!==this.generation)throw Error('obsolete')
+      if(!uid||uid!==this.port.uid()){
+        void this.clear().catch(()=>{})
+        throw Error('obsolete')
+      }
+    }
     const payload=JSON.stringify(body)
     for(const force of [false,true]){
       check()
-      const token=await this.port.token(force).catch(()=>{throw Error('expired')})
+      const token=await this.port.token(force).catch(async e=>{
+        check()
+        if(transport(e))throw Error('network')
+        await this.clear()
+        throw Error('expired')
+      })
       check()
       const controller=new AbortController()
       this.requests.add(controller)
@@ -89,27 +190,34 @@ export class Session {
         const r=await this.port.send(path,method,payload,{Authorization:'Bearer '+token,...(key?{'Idempotency-Key':key}:{})},controller.signal)
         check()
         if(r.status===401)continue
+        if(r.status===403){await this.clear();throw Error('FORBIDDEN')}
         const reply=await r.json()
         check()
-        if(!r.ok)throw Error(reply.error?.code??'network')
-        if(!reply.data||!reply.requestId)throw Error('network')
+        if(!r.ok)throw Error(reply.error?.code??'protocol')
+        if(!reply.data||!reply.requestId)throw Error('protocol')
         return reply.data
       }finally{this.requests.delete(controller)}
     }
+    check()
+    await this.clear()
     throw Error('expired')
+  }
+  startNew(){
+    this.context=undefined
   }
   async identify(){
     const u=await this.request<Principal>('me')
-    if(!u.id||!['GUEST','REGISTERED'].includes(u.kind))throw Error('expired')
-    if(this.user&&this.user.id!==u.id)this.clear()
+    if(!u.id||!['GUEST','REGISTERED'].includes(u.kind)){await this.clear();throw Error('expired')}
+    if(this.user&&this.user.id!==u.id)await this.clear()
+    this.privateCache.delete('offlineOwner.'+this.port.uid())
     this.activeUid=this.port.uid()
     this.user=u
     this.privateCache.set(u.id,u)
     return u
   }
-  async sync(criteria:Criteria,stayId:string|null=null){
+  async sync(criteria:Criteria,stayId:string|null=this.context?.scope?.stayId??null){
     if(!this.port.uid()){
-      if(this.user)this.clear()
+      if(this.user)await this.clear()
       await this.port.anonymous()
     }
     if(!this.user)await this.identify()
@@ -130,6 +238,7 @@ export class Session {
       // A no-op must preserve the snapshot held by concurrent PATCH requests.
       if(!unchanged)this.context=next
     }catch(e){
+      if(e instanceof Error&&e.message==='expired')throw e
       guard()
       if(previous&&e instanceof Error&&e.message==='CONTEXT_STALE'){
         const fresh=await this.request<Context>(path)
@@ -141,12 +250,12 @@ export class Session {
     }
   }
   async login(register:boolean,email:string,password:string,criteria:Criteria|null){
-    this.clear()
+    await this.clear()
     try{
       await this.port.auth(register,email,password)
       if((await this.identify()).kind!=='REGISTERED')throw Error('expired')
     }catch(e){
-      this.clear()
+      await this.clear()
       if(this.port.uid())await this.port.signOut()
       throw e
     }
@@ -156,7 +265,7 @@ export class Session {
     catch(error){
       if(error instanceof Error&&error.message==='obsolete')throw error
       if(error instanceof Error&&error.message==='expired'){
-        this.clear()
+        await this.clear()
         if(this.port.uid())await this.port.signOut()
         throw error
       }
@@ -178,8 +287,9 @@ export class Session {
     return ack
   }
   async logout(){
-    this.clear()
+    const purge=this.clear()
     try{
+      await purge
       await this.port.save('loggedOut','1')
       const raw=await this.port.load('deviceBinding')
       if(raw){

@@ -203,3 +203,92 @@ for (const order of ['AB','BA']) test('concurrent PATCH '+order+' retains r2 and
   assert.equal(session.context.criteria.guests,3)
   assert.deepEqual(calls,[2,3].map(guests=>['contexts/'+initial.id,'PATCH',1,guests]))
 })
+test('F01 logout purges persisted stays, legacy draft and recovery even after late write',async()=>{
+  const {session,vault,port}=fixture()
+  await session.identify()
+  vault.set('stays.v1.A',JSON.stringify({items:[{id:'x'}]}))
+  vault.set('draft.A.x','private')
+  vault.set('stays.v1.B','foreign')
+  await session.logout()
+  assert.ok(!vault.get('stays.v1.A')&&!vault.get('draft.A.x'))
+  assert.equal(vault.get('stays.v1.B'),'foreign')
+})
+test('F01 auth failure invalidates private state, transport preserves it',async()=>{
+  const {session,vault,port}=fixture()
+  await session.identify()
+  vault.set('stays.v1.A','private')
+  port.send=async()=>{throw TypeError('offline')}
+  await assert.rejects(session.request('stays'))
+  assert.equal(vault.get('stays.v1.A'),'private')
+  port.send=async()=>expired()
+  await assert.rejects(session.request('stays'),/expired/)
+  assert.equal(session.user,undefined)
+  assert.ok(!vault.get('stays.v1.A'))
+})
+test('F02 uncertain create survives remount, cannot be replaced, explicit replay only',async()=>{
+  const {session,port,calls}=fixture()
+  await session.identify()
+  const mutation={key:'fixed-key-123456',body:{label:'original'},path:'stays',method:'POST'}
+  port.send=async(...args)=>{calls.push(args);throw TypeError('lost ACK')}
+  await assert.rejects(session.submitStay(mutation))
+  const next=new Session(port)
+  const saved=await next.pendingStay()
+  assert.deepEqual(saved,mutation)
+  await assert.rejects(next.submitStay({...mutation,key:'other'}))
+  assert.equal(calls.length,2)
+  port.send=async(...args)=>{calls.push(args);return ok({id:'x',revision:1})}
+  await next.submitStay(saved,true)
+  assert.deepEqual(calls[1].slice(0,4),calls[2].slice(0,4))
+  assert.equal(await next.pendingStay(),null)
+})
+test('F03 ordinary sync retains stay scope until explicit new search',async()=>{
+  const {session,port}=fixture()
+  await session.identify()
+  session.context={id:'c',revision:1,criteria:draft,scope:{stayId:'A'}}
+  const scopes=[]
+  port.send=async(p,m,b)=>{const input=JSON.parse(b);scopes.push(input.scope.stayId);return ok({...input,id:'c',revision:input.expectedRevision+1})}
+  await session.sync({...draft,guests:3})
+  await session.sync(draft,null)
+  assert.deepEqual(scopes,['A',null])
+})
+test('F01 generation fence purges a write that finishes during logout',async()=>{
+  const {session,vault,port}=fixture()
+  await session.identify()
+  let release,begin
+  const ready=new Promise(resolve=>{begin=resolve})
+  const gate=new Promise(resolve=>{release=resolve})
+  port.save=async(k,v)=>{
+    if(k==='draft.A.x'&&v){begin();await gate}
+    vault.set(k,v)
+  }
+  const write=session.savePrivate('A',session.generation,'draft.A.x','late')
+  await ready
+  const logout=session.logout()
+  release()
+  await assert.rejects(write,/obsolete/)
+  await logout
+  assert.ok(!vault.get('draft.A.x'))
+})
+test('F01 account switch purges prior UID, including indexed draft outside cache',async()=>{
+  const {session,vault,port}=fixture()
+  await session.identify()
+  await session.savePrivate('A',0,'draft.A.elsewhere','draft')
+  await session.savePrivate('A',0,'recovery.A','unknown')
+  port.uid=()=> 'B'
+  await session.bind('B')
+  assert.ok(!vault.get('draft.A.elsewhere')&&!vault.get('recovery.A'))
+  assert.equal(session.user,undefined)
+})
+test('F01 token network failure preserves session and 403 does not',async()=>{
+  const {session,vault,port}=fixture()
+  await session.identify()
+  vault.set('stays.v1.A','private')
+  port.token=async()=>{throw Object.assign(Error('offline'),{code:'auth/network-request-failed'})}
+  await assert.rejects(session.request('stays'),/network/)
+  assert.ok(session.user)
+  port.token=async()=> 'fixture'
+  port.send=async()=>Response.json({},{status:403})
+  await assert.rejects(session.request('stays'),/FORBIDDEN/)
+  assert.equal(session.user,undefined)
+  assert.ok(!vault.get('stays.v1.A'))
+})

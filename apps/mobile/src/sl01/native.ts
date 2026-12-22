@@ -4,7 +4,7 @@ import { getAuth, connectAuthEmulator, signInAnonymously, signOut, getIdToken, s
   createUserWithEmailAndPassword, EmailAuthProvider, linkWithCredential, onAuthStateChanged } from '@react-native-firebase/auth'
 import * as Secure from 'expo-secure-store'
 import * as Speech from 'expo-speech'
-import { Session, type Port } from './session'
+import { transport,Session, type Port } from './session'
 
 const host=Platform.OS==='android'?'10.0.2.2':'127.0.0.1'
 let configured=false
@@ -54,6 +54,7 @@ export const port:Port={
   }
 }
 export const session=new Session(port)
+let observing=false
 export async function hydrate(){
   const sdk=local()
   if(await port.load('loggedOut'))await session.logout()
@@ -61,16 +62,23 @@ export async function hydrate(){
     const timer=setTimeout(()=>{unsubscribe();reject(Error('network'))},8000)
     const unsubscribe=onAuthStateChanged(sdk,()=>{clearTimeout(timer);resolve()})
   })
+  await session.bind(sdk.currentUser?.uid)
+  if(!observing){
+    observing=true
+    onAuthStateChanged(sdk,user=>{
+      if((user?.uid??null)===(sdk.currentUser?.uid??null))void session.bind(user?.uid).catch(()=>{})
+    })
+  }
   if(sdk.currentUser){
     const uid=sdk.currentUser.uid
     try{await session.identify()}
     catch(error){
-      if(sdk.currentUser?.uid!==uid||sdk.currentUser.isAnonymous||!(error instanceof TypeError||error instanceof Error&&['network','Aborted'].includes(error.message)))throw error
+      if(sdk.currentUser?.uid!==uid||sdk.currentUser.isAnonymous||!transport(error))throw error
       const raw=await port.load('stays.v1.'+uid)
       if(!raw||sdk.currentUser?.uid!==uid)throw error
       session.privateCache.set('offlineOwner.'+uid,JSON.parse(raw).owner)
     }
   }
-  else if(session.user)session.clear()
+  else if(session.user)await session.clear()
   void session.detach().catch(()=>{})
 }

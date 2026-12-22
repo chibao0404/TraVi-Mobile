@@ -30,7 +30,7 @@ test('SL01 HTTP + disposable PostgreSQL, fixture identity only',async t=>{
   const payload={criteria,scope:blankScope}
   for(const register of [false,true])await t.test('guest → '+(register?'registration':'existing')+' transfers only public criteria',async()=>{
     let uid=guest
-    const session=new Session({uid:()=>uid,token:async()=>uid,stop(){},send,auth:async()=>{uid=register?registered:existing}})
+    const session=new Session({uid:()=>uid,token:async()=>uid,stop(){},load:async()=>null,save:async()=>{},send,auth:async()=>{uid=register?registered:existing}})
     await session.sync(criteria)
     const prior=session.context.id
     await session.login(register,'', '',criteria)
