@@ -16,7 +16,7 @@ const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).f
 type Props={account:()=>void,restored?:()=>void,gate:(a:'save'|'quote',selected?:string[])=>void,busy:boolean,children:React.ReactNode,scroll:React.MutableRefObject<number>,
   list:React.RefObject<ScrollView|null>,showForm:boolean,assistant:()=>void,invalid:(field:string)=>void,recover:(error:unknown)=>void}
 export function Explore({account,restored,gate,busy,children,scroll,list,showForm,assistant,invalid,recover}:Props){
-  const {page,result,roomId,key,dirty,origin,contextId}=useSelector((x:State)=>x.browse)
+  const {page,result,roomId,key,dirty,origin,contextId,refreshResults}=useSelector((x:State)=>x.browse)
   const {localDraft:form,syncStatus}=useSelector((x:State)=>x.search)
   const ids=useSelector((x:State)=>x.comparison.ids)
   const [editor,open]=useState<Editor>(),[expanded,expand]=useState(showForm)
@@ -160,6 +160,11 @@ export function Explore({account,restored,gate,busy,children,scroll,list,showFor
     }
   }
   useEffect(()=>{
+    if(!refreshResults||busy||page!=='results')return
+    change({refreshResults:false})
+    if(syncStatus!=='stale')void find(form)
+  },[refreshResults,busy,page])
+  useEffect(()=>{
     if(result&&page!=='start'&&session.context&&contextId!==session.context.id&&!dirty)void find(form,true)
   },[])
   function update(value:Form){
@@ -223,7 +228,7 @@ export function Explore({account,restored,gate,busy,children,scroll,list,showFor
     <StackHeader title={page==='results'?'Kết quả':page==='compare'?'So sánh cùng kỳ':page==='hotel'?'Khách sạn':'Chi tiết phòng'} back={back}/>
     {page==='results'&&status!=='loading'&&filtersButton}
   </>
-  if(status==='loading')return <>{header}<Text accessibilityLiveRegion="polite">{page==='results'?'Đang tìm phòng…':'Đang tải thông tin…'}</Text></>
+  if(status==='loading'||refreshResults&&page==='results')return <>{header}<Text accessibilityLiveRegion="polite">{page==='results'?'Đang tìm phòng…':'Đang tải thông tin…'}</Text></>
   if(status==='unavailable')return <>{header}<Text>Phòng không còn phù hợp cho kỳ này</Text><Action title="Tìm lại" onPress={()=>void find(form)}/></>
   if(status==='error')return <>{header}<Text style={s.bad}>Chưa tải được dữ liệu. Kiểm tra kết nối.</Text>
     {page==='hotel'&&hotel?.id===active?.room.hotelId&&hotel&&<Text>{hotel.name} · {hotel.address} · Dữ liệu đã lưu lúc {cachedAt}</Text>}

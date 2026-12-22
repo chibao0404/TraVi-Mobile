@@ -95,7 +95,7 @@ export function BookingCard({item,retry,open}:{item:Booking,retry?:number,open:O
     <Action outline title="Xem chi tiết" onPress={()=>open('booking',item.id)}/>
   </View>
 }
-type Props={previous?:string,search?:()=>void,kind:Flow|'list',id?:string,open:OpenFlow,back:()=>void}
+type Props={previous?:string,search?:(soldOut?:boolean)=>void,kind:Flow|'list',id?:string,open:OpenFlow,back:()=>void}
 export function Transactions({kind,id,open,back,search=back,previous}:Props){
   const [journal]=useState(()=>new Journal(session))
   const [intent,setIntent]=useState<RequestIntent|null>()
@@ -197,7 +197,7 @@ export function Transactions({kind,id,open,back,search=back,previous}:Props){
       <Text style={s.note}>{error&&error!==errors[rejected]?error:renewable?'Kiểm tra giá và điều kiện mới trước khi đồng ý lại.':'Bạn có thể tìm lại với các điều kiện đã chọn.'}</Text>
     </View>
     {renewable&&<Action solid title={refreshing?'Đang kiểm tra…':'Lấy báo giá mới'} disabled={blocked} onPress={requote}/>}
-    <Action outline title="Tìm phòng khác" disabled={refreshing} onPress={search}/>
+    <Action outline title="Tìm phòng khác" disabled={refreshing} onPress={()=>search(rejected==='AVAILABILITY_CHANGED')}/>
   </View>
   return <View style={{gap:14}}>
     {kind!=='list'&&<StackHeader busy={sending} title={kind==='quote'?'Báo giá':kind==='result'?'Kết quả yêu cầu':'Chi tiết đặt phòng'} back={back}/>}
@@ -243,7 +243,7 @@ export function Transactions({kind,id,open,back,search=back,previous}:Props){
       <Text style={s.note}>Cập nhật {new Date(item.updatedAt).toLocaleString('vi-VN')} · Mô phỏng, không thu tiền</Text>
       {item.status==='PENDING'&&item.pendingExpiresAt&&<Text style={s.note}>Chờ xử lý đến {new Date(item.pendingExpiresAt).toLocaleTimeString('vi-VN')}. Trạng thái do máy chủ cập nhật.</Text>}
       {kind!=='booking'?<Action outline title="Xem chi tiết" onPress={()=>open('booking',item.id)}/>:<>
-        {item.status==='REJECTED'&&<Action solid title="Tìm phòng khác" onPress={search}/>}
+        {item.status==='REJECTED'&&<Action solid title="Tìm phòng khác" onPress={()=>search()}/>}
         {item.status==='CONFIRMED'&&item.criteria.checkOut&&new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(data.asOf??Date.now()))>=item.criteria.checkOut&&<Text style={s.note}>Kỳ lưu trú đã kết thúc</Text>}
         <Action outline title="Cập nhật trạng thái" disabled={isFetching||sending} onPress={()=>{report('');void refetch()}}/>
         {item.cancelAllowed?<Action outline title="Hủy đặt phòng" disabled={blocked||isFetching} onPress={()=>ask(item)}/>:<Text style={s.note}>{item.cancelDeniedReason}</Text>}

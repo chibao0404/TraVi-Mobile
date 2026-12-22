@@ -1,5 +1,6 @@
+import {bookings} from './src/sl04/data'
 import React from 'react'
-import {act,render,fireEvent,screen,waitFor,within} from '@testing-library/react-native'
+import {act,cleanup,render,fireEvent,screen,waitFor,within} from '@testing-library/react-native'
 import {store,catalog,comparison,search,browse} from './src/sl01/state'
 afterEach(()=>{store.dispatch(browse.actions.clear());store.dispatch(catalog.util.resetApiState());store.dispatch(search.actions.reset());store.dispatch(comparison.actions.choose({ids:[],fingerprint:''}));store.dispatch(comparison.actions.remember(null))})
 import Shell from './src/sl01/Shell'
@@ -34,6 +35,7 @@ async function openResults(count=4){
   await act(async()=>{fireEvent.press(screen.getByRole('button',{name:'Tìm phòng'}))})
   expect(screen.getByText(new RegExp(count+" phòng"))).toBeTruthy()
 }
+jest.mock('socket.io-client',()=>({io:()=>({on(){return this},disconnect(){}})}))
 const replace=jest.fn()
 jest.mock('expo-router',()=>({useRouter:()=>({replace:mockRoute})}))
 function mockRoute(url:string){replace(url)}
@@ -478,4 +480,66 @@ test.each(['S04','S05'])('%s guest returns to requested room without auto-bookin
     expect(store.getState().comparison.ids).toHaveLength(2)
     expect(store.getState().comparison.pending).toBeNull()
   }finally{issue.mockRestore();session.user=undefined}
+})
+
+test.each(['ready','empty','retry'])('S12 sold out returns to fresh S02 %s with unchanged draft',async mode=>{
+  const id='a'.repeat(36)
+  const entry=render(<Shell/>)
+  await act(async()=>{})
+  await openResults()
+  const draft=store.getState().search.localDraft
+  entry.unmount()
+  store.dispatch(browse.actions.change({page:'room',roomId:mockRooms[0].id}))
+  const fixture=session as any
+  fixture.user={id:'owner',kind:'REGISTERED',email:null}
+  fixture.verifiedBookingUid='fixture'
+  fixture.port.load=async()=>null
+  fixture.savePrivate=jest.fn()
+  const original=(session.request as jest.Mock).getMockImplementation()
+  let searches=0,posts=0
+  ;(session.request as jest.Mock).mockImplementation(async(path,method,body,_key,clock)=>{
+    if(path==='quotes/'+id){
+      clock(new Date().toISOString())
+      return {id,roomId:mockRooms[0].id,contextRevision:1,criteria:session.context!.criteria,
+        price:{totalVnd:2,nights:[]},policy:{version:1,summary:'Mẫu'},expiresAt:new Date(Date.now()+300000).toISOString()}
+    }
+    if(path==='me')return fixture.user
+    if(path==='bookings'){posts++;throw Error('AVAILABILITY_CHANGED')}
+    if(path==='contexts/context/search'){
+      searches++
+      if(mode==='retry'&&searches===1)throw Error('network')
+      const fresh=mockResult()
+      return {...fresh,items:mode==='empty'?[]:fresh.items.slice(1)}
+    }
+    throw Error('unexpected '+path)
+  })
+  try{
+    const review=render(<Shell page="stays" flow="quote" resource={id}/>)
+    fireEvent.press(await screen.findByRole('checkbox'))
+    fireEvent.press(screen.getByText('Xác nhận đặt phòng'))
+    fireEvent.press(await screen.findByText('Tìm phòng khác'))
+    expect(store.getState().browse.page).toBe('results')
+    expect(store.getState().browse.result).toBeUndefined()
+    review.unmount()
+    render(<Shell/>)
+    if(mode==='retry'){
+      await screen.findByText(/Chưa tải được dữ liệu/)
+      expect(screen.queryByText('Phòng Gỗ')).toBeNull()
+      fireEvent.press(screen.getByText('Thử lại'))
+    }
+    await screen.findByText(mode==='empty'?/Chưa có phòng đáp ứng/:/3 phòng/)
+    expect(screen.queryByText('Phòng Gỗ')).toBeNull()
+    expect(store.getState().search.localDraft).toEqual(draft)
+    expect(searches).toBe(mode==='retry'?2:1)
+    expect(posts).toBe(1)
+  }finally{
+    await cleanup()
+    store.dispatch(bookings.util.resetApiState())
+    await new Promise(resolve=>setTimeout(resolve,50))
+    ;(session.request as jest.Mock).mockImplementation(original!)
+    delete fixture.verifiedBookingUid
+    delete fixture.savePrivate
+    delete fixture.port.load
+    session.user=undefined
+  }
 })

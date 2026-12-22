@@ -171,7 +171,7 @@ export class Session {
   }
   async request<T>(path:string,method='GET',body?:unknown,key?:string,clock?:(time:string)=>void):Promise<T>{
     const uid=this.port.uid(),generation=this.generation
-    if(this.activeUid&&this.activeUid!==uid){await this.clear();throw Error('expired')}
+    if(this.activeUid&&this.activeUid!==uid){await this.clear(!uid);throw Error('expired')}
     const check=()=>{
       if(generation!==this.generation)throw Error('obsolete')
       if(!uid||uid!==this.port.uid()){

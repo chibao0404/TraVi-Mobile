@@ -35,6 +35,13 @@ function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
     if(next==='result')router.replace({pathname:'/booking-result',params:id?{id}:{}})
     else if(id)router.replace({pathname:next==='booking'?'/bookings/[id]':'/quotes/[id]',params:prior?{id,previous:prior}:{id}})
   }
+  function returnToSearch(soldOut=false){
+    if(soldOut){
+      store.dispatch(browse.actions.change({page:'results',origin:'results',scroll:0,ready:false,
+        dirty:true,roomId:undefined,result:undefined,contextId:undefined,refreshResults:true}))
+    }else store.dispatch(browse.actions.clear())
+    go('home')
+  }
   const leave=()=>go(flow==='quote'?'home':'stays')
   function go(tab:Page){
     if(tab==='account'&&!auth)position.from=page
@@ -271,7 +278,7 @@ function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
         </>:page==='account'?<Account registered={registered} email={registered?session.user?.email:null}
           busy={busy} permission={permission} stays={()=>go('stays')} settings={()=>notify('auth.simulated')}
           simulated={message==='auth.simulated'} login={()=>open('login')} requestLogout={()=>open('logout')}
-          confirming={dialog==='logout'} cancel={close} logout={()=>void run(logout)}/>:page==='stays'?busy?null:canReadStays?flow?<Transactions key={flow+resource+session.generation} kind={flow} id={resource} previous={previous} search={()=>{store.dispatch(browse.actions.clear());go('home')}} open={transaction} back={leave}/>:<Stays transaction={transaction} loaded={()=>{stayReady.current=true;restoreScroll(0,Infinity)}} position={position} retry={()=>void run(boot)} key={(stayId??'list')+String(editing)+session.generation} top={()=>list.current?.scrollTo({y:0,animated:false})} stayId={stayId} editing={editing} route={route} recover={()=>setReview([])} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
+          confirming={dialog==='logout'} cancel={close} logout={()=>void run(logout)}/>:page==='stays'?busy?null:canReadStays?flow?<Transactions key={flow+resource+session.generation} kind={flow} id={resource} previous={previous} search={returnToSearch} open={transaction} back={leave}/>:<Stays transaction={transaction} loaded={()=>{stayReady.current=true;restoreScroll(0,Infinity)}} position={position} retry={()=>void run(boot)} key={(stayId??'list')+String(editing)+session.generation} top={()=>list.current?.scrollTo({y:0,animated:false})} stayId={stayId} editing={editing} route={route} recover={()=>setReview([])} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
       </ScrollView>
       {review&&registered&&<Review ids={review} close={()=>setReview(undefined)} open={row=>{setReview(undefined);route(row.id)}}/>}
       {inner&&!busy&&<CatalogDock gate={gate} scroll={scroll}/>}

@@ -26,6 +26,43 @@ test('offline before sending does not queue',async()=>{
  assert.equal(vault.size,0)
 })
 for(const intent of [create,{operation:'CANCEL_BOOKING',key:'request-for-cancel-0001',id:'id',body:{reason:null,expectedVersion:1}}]){
+ test(intent.operation+' SDK loses UID before observer, same verified owner recovers without replay',async()=>{
+   const {port,calls,vault}=fixture()
+   const s=new Session(port)
+   await s.identify()
+   const old=new Journal(s)
+   await assert.rejects(old.send(intent),/network/)
+   assert.deepEqual(await old.read(),intent)
+   vault.set('stays.v1.a','{}')
+   vault.set('drafts.a','["stay"]')
+   vault.set('draft.a.stay','private')
+   const uid=port.uid
+   port.uid=()=>undefined
+   await assert.rejects(s.request('me'),/expired/)
+   await assert.rejects(old.read(),/obsolete/)
+   assert.equal(vault.has('stays.v1.a'),false)
+   assert.equal(vault.has('draft.a.stay'),false)
+   await s.bind(undefined)
+   port.uid=uid
+   await s.bind('a')
+   await assert.rejects(new Journal(s).read(),/obsolete/)
+   await s.identify()
+   assert.deepEqual(await new Journal(s).read(),intent)
+   assert.equal(calls.length,1)
+   await s.logout()
+   assert.equal(vault.has('booking.a'),false)
+ })
+ test(intent.operation+' direct SDK switch before observer purges previous owner',async()=>{
+   const {port,vault,swap}=fixture()
+   const s=new Session(port)
+   await s.identify()
+   await assert.rejects(new Journal(s).send(intent),/network/)
+   swap()
+   await assert.rejects(s.request('me'),/expired/)
+   assert.equal(vault.has('booking.a'),false)
+   await s.identify()
+   assert.equal(await new Journal(s).read(),null)
+ })
  test(intent.operation+' expiry isolates recovery until same UID verifies, logout purges',async()=>{
    const {port,calls,vault}=fixture()
    const session=new Session(port)
