@@ -12,9 +12,9 @@ import {Sheet,type Editor,type Form} from './Sheet'
 
 const change=(data:Partial<Browse>)=>store.dispatch(browse.actions.change(data))
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(Date.now())
-type Props={gate:(a:'save'|'quote')=>void,busy:boolean,children:React.ReactNode,scroll:React.MutableRefObject<number>,
+type Props={gate:(a:'save'|'quote',selected?:string[])=>void,busy:boolean,children:React.ReactNode,scroll:React.MutableRefObject<number>,
   list:React.RefObject<ScrollView|null>,showForm:boolean,account:()=>void,assistant:()=>void,invalid:(field:string)=>void,recover:(error:unknown)=>void}
-export function Explore({busy,children,scroll,list,showForm,account,assistant,invalid,recover}:Props){
+export function Explore({gate,busy,children,scroll,list,showForm,account,assistant,invalid,recover}:Props){
   const {page,result,roomId,key,dirty,origin,contextId}=useSelector((x:State)=>x.browse)
   const {localDraft:form,syncStatus}=useSelector((x:State)=>x.search)
   const ids=useSelector((x:State)=>x.comparison.ids)
@@ -233,12 +233,13 @@ export function Explore({busy,children,scroll,list,showForm,account,assistant,in
       <Text style={s.note}>Thử chỉnh ngày ở, ngân sách hoặc bộ lọc. Các điều kiện vẫn được giữ nguyên.</Text>
       <Action title="Sửa nhu cầu" onPress={()=>go('start')}/></>}
     {cards.map(item=><View key={item.room.id}><RoomCard item={item} feedback={limit(item.room.id)} selected={ids.includes(item.room.id)}
-      open={()=>go('room',item.room.id)} toggle={()=>select(item.room.id)}/></View>)}
+      open={()=>go('room',item.room.id)} toggle={()=>select(item.room.id)}/><Action title="Lưu phương án" icon="bookmark-outline" disabled={stale||busy} onPress={()=>gate('save',[item.room.id])}/></View>)}
     {result.nextCursor&&<Action title={paging==='loading'?'Đang tải…':paging==='error'?'Thử tải thêm':'Xem thêm phòng'}
       disabled={paging==='loading'} onPress={()=>void find(form,false,true)}/>}
     {sheet}
   </>
   if(page==='compare')return <>{header}<Text style={s.title}>So sánh cùng kỳ</Text>{info}
+    {can&&<Action outline title={'Lưu '+ids.length+' phương án'} disabled={busy||stale} onPress={()=>gate('save',ids)}/>}
     {!can?<Text>Chọn thêm một phòng để so sánh</Text>:<ComparisonMatrix items={selected} choose={id=>go('room',id)} remove={select}/>}
   </>
   if(!active)return <>{header}<Text>Phòng không còn phù hợp cho kỳ này</Text></>

@@ -61,7 +61,16 @@ export async function hydrate(){
     const timer=setTimeout(()=>{unsubscribe();reject(Error('network'))},8000)
     const unsubscribe=onAuthStateChanged(sdk,()=>{clearTimeout(timer);resolve()})
   })
-  if(sdk.currentUser)await session.identify()
+  if(sdk.currentUser){
+    const uid=sdk.currentUser.uid
+    try{await session.identify()}
+    catch(error){
+      if(sdk.currentUser?.uid!==uid||sdk.currentUser.isAnonymous||!(error instanceof TypeError||error instanceof Error&&['network','Aborted'].includes(error.message)))throw error
+      const raw=await port.load('stays.v1.'+uid)
+      if(!raw||sdk.currentUser?.uid!==uid)throw error
+      session.privateCache.set('offlineOwner.'+uid,JSON.parse(raw).owner)
+    }
+  }
   else if(session.user)session.clear()
   void session.detach().catch(()=>{})
 }

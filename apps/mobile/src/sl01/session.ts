@@ -1,4 +1,4 @@
-export const blankScope={bookingId:null,stayId:null,roomId:null,imageId:null,imageVersion:null}
+export const blankScope={bookingId:null,stayId:null as string|null,roomId:null,imageId:null,imageVersion:null}
 export const draft={locationId:'139b691a-1e30-5734-83cf-32e30503cf14',checkIn:null as string|null,
   checkOut:null as string|null,guests:2 as number|null,budgetTotalVnd:null as number|null,mandatory:[] as string[],preferences:[] as {attribute:string,value:boolean,source:'FORM'|'IMAGE_CONFIRMED',analysisId:string|null}[],sort:'RELEVANCE'}
 export type Criteria=typeof draft
@@ -107,7 +107,7 @@ export class Session {
     this.privateCache.set(u.id,u)
     return u
   }
-  async sync(criteria:Criteria){
+  async sync(criteria:Criteria,stayId:string|null=null){
     if(!this.port.uid()){
       if(this.user)this.clear()
       await this.port.anonymous()
@@ -120,12 +120,12 @@ export class Session {
         this.context?.revision!==revision)throw Error('obsolete')
     }
     const path=previous?'contexts/'+previous.id:'contexts'
-    const data={criteria,scope:blankScope}
+    const data={criteria,scope:{...blankScope,stayId}}
     try {
       const next=await this.request<Context>(path,previous?'PATCH':'POST',previous?
         {...data,source:'FORM',proposalId:null,expectedRevision:previous.revision}:data)
       guard()
-      const unchanged=previous&&next.revision===previous.revision&&sameData(next.criteria,criteria)&&sameData(next.scope,blankScope)
+      const unchanged=previous&&next.revision===previous.revision&&sameData(next.criteria,criteria)&&sameData(next.scope,data.scope)
       if(!next.id||(!unchanged&&next.revision!==(previous?.revision??0)+1)||previous&&previous.id!==next.id)throw Error('network')
       // A no-op must preserve the snapshot held by concurrent PATCH requests.
       if(!unchanged)this.context=next

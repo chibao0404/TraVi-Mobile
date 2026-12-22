@@ -1,3 +1,4 @@
+import {Stays,Review,ChatContext,type Stay} from '../sl03/Stays'
 import {Explore,CatalogDock} from '../sl02/Explore'
 import {useRouter} from 'expo-router'
 import {Provider,useSelector} from 'react-redux'
@@ -23,6 +24,7 @@ export default function Shell(props:Props){
 function Screen({page='home',auth}:Props){
   const router=useRouter()
   const go=(tab:Page)=>router.replace(paths[tab])
+  const [review,setReview]=useState<string[]>()
   const [dialog,setDialog]=useState<Dialog>(auth??null)
   function open(next:Dialog){
     if(next==='login'||next==='new')router.replace(next==='login'?'/auth/login':'/auth/register')
@@ -122,7 +124,8 @@ function Screen({page='home',auth}:Props){
           const target=active&&syncStatus!=='unsynced'&&resume(pendingAction,active,view.result?.items.map(r=>r.room.id)??[])
           store.dispatch(comparison.actions.remember(null))
           if(target){
-            if(session.user?.kind==='REGISTERED')notify(target.action==='save'?'home.resume':'home.quoteResume')
+            if(session.user?.kind==='REGISTERED'&&target.action==='save'&&target.selectedRoomIds.length)setReview(target.selectedRoomIds)
+            else if(session.user?.kind==='REGISTERED')notify(target.action==='save'?'home.resume':'home.quoteResume')
             requestAnimationFrame(()=>list.current?.scrollTo({y:target.scroll,animated:false}))
           }
         }
@@ -138,13 +141,13 @@ function Screen({page='home',auth}:Props){
     await session.sync(checked())
     conflict(false);notify('home.done')
   }
-  function gate(action:Intent['action']){
+  function gate(action:Intent['action'],selected= view.page==='room'&&view.roomId?[view.roomId]:ids){
     void run(async()=>{
       if(!view.result||store.getState().comparison.resultSetId!==view.result.resultSetId||
-        !view.result.items.some(item=>item.room.id===view.roomId)||ids.some(id=>!view.result!.items.some(item=>item.room.id===id))||!session.context||view.dirty||view.contextId!==session.context?.id||view.result.contextRevision!==session.context.revision||Date.parse(view.result.expiresAt)<=Date.now()){store.dispatch(browse.actions.change({dirty:true}));return}
+        !selected.length||selected.some(id=>!view.result!.items.some(item=>item.room.id===id))||!session.context||view.dirty||view.contextId!==session.context?.id||view.result.contextRevision!==session.context.revision||Date.parse(view.result.expiresAt)<=Date.now()){store.dispatch(browse.actions.change({dirty:true}));return}
       const criteria=checked()
-      if(registered){notify('home.future');return}
-      store.dispatch(comparison.actions.remember({action,sourceRoute:'home',selectedRoomIds:ids,scroll:scroll.current,
+      if(registered){if(action==='save')setReview(selected);else notify('home.future');return}
+      store.dispatch(comparison.actions.remember({action,sourceRoute:'home',selectedRoomIds:selected,scroll:scroll.current,
         fingerprint:JSON.stringify(criteria),contextId:session.context?.id,revision:session.context?.revision}))
       open('gate')
     })
@@ -164,7 +167,7 @@ function Screen({page='home',auth}:Props){
     go('home')
   }
   const reason=pendingAction?.action==='save'?'auth.saveReason':pendingAction?.action==='quote'?'auth.quoteReason':'auth.accountReason'
-  const selectedNames=view.result?.items.filter(x=>ids.includes(x.room.id)||x.room.id===view.roomId).map(x=>x.room.name).join(' · ')
+  const selectedNames=view.result?.items.filter(x=>pendingAction?pendingAction.selectedRoomIds.includes(x.room.id):ids.includes(x.room.id)||x.room.id===view.roomId).map(x=>x.room.name).join(' · ')
   if(auth)return <SafeAreaView style={styles.root}>
     <AuthPanel register={auth==='new'} busy={busy} message={message} reason={reason}
       onBack={close} switchMode={email=>{transferEmail(email);open(auth==='new'?'login':'new')}}
@@ -227,8 +230,9 @@ function Screen({page='home',auth}:Props){
               {button('auth.stay',close)}
             </View>:button('auth.logout',()=>open('logout'))}
           </View>:button('auth.login',()=>open('login'),true)}
-        </>:<Text>{t('home.future')}</Text>}
+        </>:page==='stays'?busy?null:registered||session.privateCache?.has('offlineOwner.'+session.port.uid())?<Stays initial={session.privateCache.get('openedStay') as Stay|undefined} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
       </ScrollView>
+      {review&&registered&&<Review ids={review} close={()=>setReview(undefined)} open={row=>{session.privateCache.set('openedStay',row);setReview(undefined);go('stays')}}/>}
       {inner&&!busy&&<CatalogDock gate={gate} scroll={scroll}/>}
       {!inner&&<View style={styles.tabs}>{tabs.map(tab=><Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected:page===tab}}
         disabled={busy} onPress={()=>{go(tab);notify('');list.current?.scrollTo({y:0,animated:false})}} style={styles.tab}>
