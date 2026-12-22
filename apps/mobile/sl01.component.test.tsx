@@ -1,6 +1,6 @@
 import {bookings} from './src/sl04/data'
 import React from 'react'
-import {act,cleanup,render,fireEvent,screen,waitFor,within} from '@testing-library/react-native'
+import {act,render,fireEvent,screen,waitFor,within} from '@testing-library/react-native'
 import {store,catalog,comparison,search,browse} from './src/sl01/state'
 afterEach(()=>{store.dispatch(browse.actions.clear());store.dispatch(catalog.util.resetApiState());store.dispatch(search.actions.reset());store.dispatch(comparison.actions.choose({ids:[],fingerprint:''}));store.dispatch(comparison.actions.remember(null))})
 import Shell from './src/sl01/Shell'
@@ -496,6 +496,7 @@ test.each(['ready','empty','retry'])('S12 sold out returns to fresh S02 %s with 
   fixture.port.load=async()=>null
   fixture.savePrivate=jest.fn()
   const original=(session.request as jest.Mock).getMockImplementation()
+  let results:ReturnType<typeof render>|undefined
   let searches=0,posts=0
   ;(session.request as jest.Mock).mockImplementation(async(path,method,body,_key,clock)=>{
     if(path==='quotes/'+id){
@@ -521,7 +522,7 @@ test.each(['ready','empty','retry'])('S12 sold out returns to fresh S02 %s with 
     expect(store.getState().browse.page).toBe('results')
     expect(store.getState().browse.result).toBeUndefined()
     review.unmount()
-    render(<Shell/>)
+    results=render(<Shell/>)
     if(mode==='retry'){
       await screen.findByText(/Chưa tải được dữ liệu/)
       expect(screen.queryByText('Phòng Gỗ')).toBeNull()
@@ -533,9 +534,9 @@ test.each(['ready','empty','retry'])('S12 sold out returns to fresh S02 %s with 
     expect(searches).toBe(mode==='retry'?2:1)
     expect(posts).toBe(1)
   }finally{
-    await cleanup()
+    results?.unmount()
     store.dispatch(bookings.util.resetApiState())
-    await new Promise(resolve=>setTimeout(resolve,50))
+    await act(async()=>{await new Promise(resolve=>setTimeout(resolve,50))})
     ;(session.request as jest.Mock).mockImplementation(original!)
     delete fixture.verifiedBookingUid
     delete fixture.savePrivate
