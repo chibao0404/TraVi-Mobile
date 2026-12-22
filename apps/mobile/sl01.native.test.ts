@@ -28,3 +28,14 @@ test('link requires fresh sign-in proof for the same UID',async()=>{
   mockSignIn.mockResolvedValueOnce({user:{uid:'other'}})
   await expect(port.auth(true,'','')).rejects.toThrow('expired')
 })
+test('F01 native transport maps rejected fetch but preserves HTTP status for auth',async()=>{
+  const control=new AbortController()
+  const request=()=>port.send('stays','GET',undefined,{},control.signal)
+  const fetchMock=jest.spyOn(global,'fetch')
+  try{
+    fetchMock.mockRejectedValueOnce(Error('native network unavailable'))
+    await expect(request()).rejects.toThrow('network')
+    fetchMock.mockResolvedValueOnce({status:401} as Response)
+    await expect(request()).resolves.toMatchObject({status:401})
+  }finally{fetchMock.mockRestore()}
+})

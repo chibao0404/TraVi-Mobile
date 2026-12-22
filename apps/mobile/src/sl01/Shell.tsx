@@ -74,6 +74,8 @@ function Screen({page='home',auth,stayId,editing}:Props){
   const scroll=useRef(0),list=useRef<ScrollView>(null)
   React.useSyncExternalStore(session.subscribe??(()=>()=>{}),session.snapshot??(()=>0))
   const registered=session.user?.kind==='REGISTERED'
+  const canReadStays=page==='stays'&&(registered||session.privateCache?.has('offlineOwner.'+session.port.uid()))
+  const stayOffline=canReadStays&&message==='common.offline'
   function close(){
     open(null);notify('')
     if(auth)go(pendingAction?'home':'account')
@@ -200,9 +202,9 @@ function Screen({page='home',auth,stayId,editing}:Props){
       <ScrollView ref={list} keyboardShouldPersistTaps="handled" onScroll={e=>scroll.current=e.nativeEvent.contentOffset.y}
         scrollEventThrottle={32} contentContainerStyle={styles.content}>
         {page!=='home'&&page!=='account'&&<View style={styles.header}><Text style={styles.wordmark}>TraVi</Text>{button('nav.account',()=>go('account'))}</View>}
-        {page!=='home'&&(page!=='stays'||!registered)&&<Text accessibilityRole="header" style={styles.title}>{t('nav.'+page)}</Text>}
-        {dialog!=='gate'&&message!=='home.done'&&status}
-        {!online&&!busy&&button('common.retry',()=>void run(boot))}
+        {page!=='home'&&(page!=='stays'||!canReadStays)&&<Text accessibilityRole="header" style={styles.title}>{t('nav.'+page)}</Text>}
+        {!stayOffline&&dialog!=='gate'&&message!=='home.done'&&status}
+        {!stayOffline&&!online&&!busy&&button('common.retry',()=>void run(boot))}
         {message==='auth.pending'&&button('common.retry',()=>void run(async()=>{if(!await session.detach())notify('auth.pending')}))}
         {page==='home'?<>
           {syncStatus==='unsynced'&&<Text accessibilityRole="alert">{t('home.unsynced')}</Text>}
@@ -237,7 +239,7 @@ function Screen({page='home',auth,stayId,editing}:Props){
               {button('auth.stay',close)}
             </View>:button('auth.logout',()=>open('logout'))}
           </View>:button('auth.login',()=>open('login'),true)}
-        </>:page==='stays'?busy?null:registered||session.privateCache?.has('offlineOwner.'+session.port.uid())?<Stays key={(stayId??'list')+String(editing)+session.generation} top={()=>list.current?.scrollTo({y:0,animated:false})} stayId={stayId} editing={editing} route={route} recover={()=>setReview([])} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
+        </>:page==='stays'?busy?null:canReadStays?<Stays retry={()=>void run(boot)} key={(stayId??'list')+String(editing)+session.generation} top={()=>list.current?.scrollTo({y:0,animated:false})} stayId={stayId} editing={editing} route={route} recover={()=>setReview([])} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
       </ScrollView>
       {review&&registered&&<Review ids={review} close={()=>setReview(undefined)} open={row=>{setReview(undefined);route(row.id)}}/>}
       {inner&&!busy&&<CatalogDock gate={gate} scroll={scroll}/>}

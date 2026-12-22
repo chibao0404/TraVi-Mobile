@@ -56,7 +56,7 @@ function sameData(a:unknown,b:unknown):boolean{
     Object.hasOwn(b,key)&&sameData(v,(b as Record<string,unknown>)[key]))
 }
 export type StayIntent={key?:string,method:'POST'|'PATCH',path:string,body:{label:string,candidateRoomIds:string[],[field:string]:unknown},criteria:Criteria,names:string[]}
-export const transport=(e:unknown)=>e instanceof TypeError||e instanceof Error&&(['network','Aborted','Network request failed'].includes(e.message)||e.name==='AbortError'||(e as {code?:string}).code==='auth/network-request-failed')
+export const transport=(e:unknown)=>e instanceof Error&&(['network','Aborted','Network request failed','offline'].includes(e.message)||e.name==='AbortError'||(e as {code?:string}).code==='auth/network-request-failed')
 export class Session {
   generation=0
   private activeUid?:string
@@ -89,7 +89,8 @@ export class Session {
       try{
         for(const id of JSON.parse(drafts??'[]'))keys.add('draft.'+uid+'.'+id)
       }catch{}
-      await Promise.all([...keys].map(k=>this.port.save(k,null)))
+      const removed=await Promise.allSettled([...keys].map(k=>this.port.save(k,null)))
+      if(removed.some(item=>item.status==='rejected'))throw Error('storage')
       if(await this.port.load('stayOwner')===uid)await this.port.save('stayOwner',null)
     })
   }
@@ -188,6 +189,7 @@ export class Session {
       this.requests.add(controller)
       try{
         const r=await this.port.send(path,method,payload,{Authorization:'Bearer '+token,...(key?{'Idempotency-Key':key}:{})},controller.signal)
+          .catch(error=>{check();throw error})
         check()
         if(r.status===401)continue
         if(r.status===403){await this.clear();throw Error('FORBIDDEN')}

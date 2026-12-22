@@ -157,7 +157,7 @@ function syncForm(criteria:Criteria){
   store.dispatch(search.actions.sync({context:session.context??null,status:'ready'}))
   store.dispatch(browse.actions.change({dirty:true}))
 }
-export function Stays({stayId,editing,route,recover,home,chat,top}:{stayId?:string,editing?:boolean,route?:(id?:string,edit?:boolean)=>void,recover?:()=>void,top?:()=>void,home:()=>void,chat:()=>void}){
+export function Stays({stayId,editing,route,recover,retry,home,chat,top}:{retry?:()=>void,stayId?:string,editing?:boolean,route?:(id?:string,edit?:boolean)=>void,recover?:()=>void,top?:()=>void,home:()=>void,chat:()=>void}){
   const uid=session.port.uid()!,owner=session.user?.id??session.privateCache.get('offlineOwner.'+uid)
   const generation=session.generation
   const [booked,segment]=useState(false)
@@ -172,7 +172,6 @@ export function Stays({stayId,editing,route,recover,home,chat,top}:{stayId?:stri
   const [conflict,compare]=useState<Criteria>(),[recovery,pending]=useState(false)
   const editContext=useRef(session.context)
   const budgetInput=useRef<TextInput>(null)
-  const [cacheTime,cached]=useState('')
   const issues=draft&&validateDraft(draft).errors
   const dateError=!!draft&&(!draft.checkIn||!draft.checkOut||issues?.checkIn||issues?.checkOut)
   const draftKey=(id:string)=>'draft.'+uid+'.'+id
@@ -181,7 +180,6 @@ export function Stays({stayId,editing,route,recover,home,chat,top}:{stayId?:stri
     if(!valid())return
     const time=Date.now()
     await write(cacheKey(uid),JSON.stringify({owner,items,names:roomNames,time})).catch(()=>{})
-    if(valid())cached(new Date(time).toLocaleString('vi-VN'))
   }
   async function startEdit(item:Stay){
     const raw=await session.port.load(draftKey(item.id)).catch(()=>null)
@@ -235,7 +233,7 @@ export function Stays({stayId,editing,route,recover,home,chat,top}:{stayId?:stri
         const saved=JSON.parse(raw??'null')
         if(!saved||saved.owner!==owner)throw Error()
         const time=new Date(saved.time).toLocaleString('vi-VN')
-        setRows(saved.items);setNames(saved.names??{});stamp(time);cached(time)
+        setRows(saved.items);setNames(saved.names??{});stamp(time)
         if(stayId){
           const item=saved.items.find((x:Stay)=>x.id===stayId)
           if(!item){warn('Kỳ này chưa có trên thiết bị.');return}
@@ -350,7 +348,7 @@ export function Stays({stayId,editing,route,recover,home,chat,top}:{stayId?:stri
   </View>
   return <View style={{gap:14}}>
     {recovery&&!offline&&<Action outline title="Kiểm tra lần lưu chưa xác nhận" onPress={()=>recover?.()}/>}
-    {!current&&session.user&&<Text accessibilityRole="header" style={s.title}>Kỳ lưu trú</Text>}
+    {!current&&<Text accessibilityRole="header" style={s.title}>Kỳ lưu trú</Text>}
     {!!offline&&<Text style={s.note}>Ngoại tuyến · {offline}. Chỉ sửa nháp trên thiết bị.</Text>}
     {!!error&&<Text accessibilityRole="alert" style={s.bad}>{error}</Text>}
     {busy&&<Text accessibilityLiveRegion="polite">Đang cập nhật…</Text>}
@@ -394,7 +392,7 @@ export function Stays({stayId,editing,route,recover,home,chat,top}:{stayId?:stri
           {current.candidateRoomIds.map((id,i)=><Text style={s.name} key={id}>{names[id]??'Phương án '+(i+1)}</Text>)}
           <Text style={current.candidatesNeedRefresh?s.bad:s.note}>{current.candidatesNeedRefresh?'Cần kiểm tra lại phòng và giá':'Lưu không giữ giá hoặc chỗ'}</Text>
         </View>
-        <Text style={s.note}>{offline?'Bản lưu trên máy':'Đã đồng bộ'} · {offline?cacheTime:new Date(current.updatedAt).toLocaleString('vi-VN')}</Text>
+        {offline?<Action outline title="Kết nối lại" onPress={()=>retry?.()}/>:<Text style={s.note}>Đã đồng bộ · {new Date(current.updatedAt).toLocaleString('vi-VN')}</Text>}
         <Text style={s.note}>{current.watchId?'Đã có theo dõi':'Chưa theo dõi'} · Chưa hỗ trợ dự báo thời tiết</Text>
         <Action solid title="Sửa kỳ lưu trú" disabled={busy} onPress={()=>route?route(current.id,true):void startEdit(current)}/>
         <Action outline title="Tìm lại theo kỳ này" disabled={busy||!!offline} onPress={()=>void mutate('search')}/>
@@ -416,7 +414,7 @@ export function Stays({stayId,editing,route,recover,home,chat,top}:{stayId?:stri
         {row.candidatesNeedRefresh&&<Text style={s.bad}>Cần kiểm tra lại phòng và giá</Text>}
         <Action outline title="Xem chi tiết" disabled={busy} onPress={()=>void detail(row)}/></View>)}
       </>}
-      <Action title="Tải lại" disabled={busy} onPress={()=>void load()}/>
+      <Action title="Tải lại" disabled={busy} onPress={()=>offline&&retry?retry():void load()}/>
     </>}
   </View>
 }
