@@ -64,4 +64,3 @@ export async function startJobs(db:PrismaClient,boss:PgBoss,mode=scenario()){
   const timer=setInterval(tick,1000)
   return ()=>clearInterval(timer)
 }
-

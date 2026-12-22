@@ -1,0 +1,52 @@
+import React from 'react'
+import {Provider} from 'react-redux'
+import {render,screen,fireEvent,waitFor} from '@testing-library/react-native'
+import {Transactions} from './src/sl04/Transactions'
+import {session} from './src/sl01/native'
+import {store} from './src/sl01/state'
+import {bookings} from './src/sl04/data'
+
+jest.mock('@react-native-vector-icons/material-design-icons',()=>({MaterialDesignIcons:()=>null}))
+jest.mock('react-native-safe-area-context',()=>({SafeAreaView:require('react-native').View}))
+jest.mock('socket.io-client',()=>({io:()=>({on(){return this},disconnect(){}})}))
+jest.mock('./src/sl01/native',()=>({session:{generation:1,savePrivate:jest.fn(),port:{uid:()=> 'A',load:jest.fn(async()=>null)},request:jest.fn()}}))
+const id='a'.repeat(36)
+const row={id,roomId:'r',criteria:{checkIn:'2090-01-01',checkOut:'2090-01-02',guests:1},
+  price:{totalVnd:123,nights:[{date:'2090-01-01',baseVnd:120,taxVnd:2,feeVnd:1,totalVnd:123}]},
+  policy:{version:4,summary:'Chính sách mẫu'},contextRevision:7,status:'CONFIRMED',version:2,cancelAllowed:true,updatedAt:new Date().toISOString()}
+const open=jest.fn()
+function mount(kind:'quote'|'booking',ttl=300000){
+  ;(session.request as jest.Mock).mockImplementation(async(path,method,_body,_key,clock)=>{
+    if(path.startsWith('rooms/'))throw Error('network')
+    clock?.(new Date().toISOString())
+    return {...row,expiresAt:new Date(Date.now()+ttl).toISOString(),...(method==='POST'?{status:'CANCELLED'}:{})}
+  })
+  render(<Provider store={store}><Transactions kind={kind} id={id} open={open} back={jest.fn()}/></Provider>)
+}
+beforeEach(()=>{store.dispatch(bookings.util.resetApiState());jest.clearAllMocks()})
+test('requires explicit policy consent and sends only snapshot references',async()=>{
+  mount('quote')
+  const button=await screen.findByText('Xác nhận đặt phòng')
+  fireEvent.press(button)
+  expect(open).not.toHaveBeenCalled()
+  fireEvent.press(screen.getByRole('checkbox'))
+  fireEvent.press(button)
+  await waitFor(()=>expect(open).toHaveBeenCalledWith('result',id))
+  expect(session.request).toHaveBeenCalledWith('bookings','POST',{quoteId:id,contextRevision:7,acceptedPolicyVersion:4},expect.any(String))
+})
+test('expired quote cannot submit',async()=>{
+  mount('quote',-500)
+  await screen.findByText('Báo giá đã hết hạn')
+  fireEvent.press(screen.getByRole('checkbox'))
+  fireEvent.press(screen.getByText('Xác nhận đặt phòng'))
+  expect(session.savePrivate).not.toHaveBeenCalled()
+})
+test('O08 keep is side effect free and confirm uses displayed version',async()=>{
+  mount('booking')
+  fireEvent.press(await screen.findByText('Hủy đặt phòng'))
+  fireEvent.press(await screen.findByText('Giữ đặt phòng'))
+  expect(session.savePrivate).not.toHaveBeenCalled()
+  fireEvent.press(screen.getByText('Hủy đặt phòng'))
+  fireEvent.press(await screen.findByText('Xác nhận hủy'))
+  await waitFor(()=>expect(session.request).toHaveBeenCalledWith('bookings/'+id+'/cancel','POST',{expectedVersion:2,reason:null},expect.any(String)))
+})

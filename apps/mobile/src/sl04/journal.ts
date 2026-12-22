@@ -44,15 +44,15 @@ export class Journal{
     const reply=await this.session.request<Outcome>('booking-requests/'+intent.key+'?operation='+intent.operation)
     if(reply.key!==intent.key||reply.operation!==intent.operation||reply.state==='PROCESSING')throw Error('pending')
     this.check()
-    if(reply.state==='FAILED')throw Error(reply.errorCode??'pending')
-    if(!reply.bookingId||reply.state!=='SUCCEEDED'||intent.operation==='CANCEL_BOOKING'&&intent.id!==reply.bookingId)throw Error('pending')
+    if(reply.state!=='FAILED'&&(!reply.bookingId||reply.state!=='SUCCEEDED'||intent.operation==='CANCEL_BOOKING'&&intent.id!==reply.bookingId))throw Error('pending')
     // A concurrent resend may already have settled this record. Never erase a newer intent.
     if(running.has(this.session))throw Error('pending')
     running.add(this.session)
     try{
       if((await this.read())?.key!==intent.key)throw Error('obsolete')
       await this.write(null)
-      return reply.bookingId
+      if(reply.state==='FAILED')throw Error(reply.errorCode??'pending')
+      return reply.bookingId!
     }finally{running.delete(this.session)}
   }
   async send(intent:RequestIntent,replay=false){
@@ -81,4 +81,3 @@ export class Journal{
     }finally{running.delete(this.session)}
   }
 }
-

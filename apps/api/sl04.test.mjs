@@ -89,7 +89,21 @@ test('SL04 independent HTTP servers and database pools',async t=>{
  await t.test('DB01 independent owners contend for capacity one',async()=>{
    await db.inventoryDay.updateMany({where:{roomId},data:{capacity:1}})
    const quotes=await Promise.all([offer(),offer(1)])
-   const race=await Promise.all(quotes.map((q,u)=>call('bookings',order(q),randomUUID(),u)))
+   let concurrent
+   await db.$transaction(async tx=>{
+     await tx.$queryRaw`SELECT id FROM room_type WHERE id=${roomId}::uuid FOR UPDATE`
+     concurrent=Promise.all(quotes.map((q,u)=>call('bookings',order(q),randomUUID(),u)))
+     // Both HTTP writers must have reached PostgreSQL before releasing the barrier.
+     for(let i=0;i<100;i++){
+       const blocked=await tx.$queryRaw`SELECT pid FROM pg_stat_activity WHERE datname=current_database()
+         AND wait_event_type='Lock' AND query LIKE '%room_type%' AND pid<>pg_backend_pid()`
+       if(blocked.length===2)return
+       await tx.$queryRaw`SELECT pg_stat_clear_snapshot()::text`
+       await new Promise(r=>setTimeout(r,25))
+     }
+     assert.fail('writers did not overlap')
+   })
+   const race=await concurrent
    assert.deepEqual(race.map(r=>r.status).sort(),[201,409],JSON.stringify(race))
    assert.equal(race.find(r=>r.status===409).error.code,'AVAILABILITY_CHANGED')
    const result=race.find(r=>r.status===201)
@@ -214,5 +228,13 @@ test('SL04 independent HTTP servers and database pools',async t=>{
      await cancel(id,2)
      await stock(0)
    }finally{stop();await boss.stop()}
+ })
+ await t.test('reconcile all fixture nights against allocations',async()=>{
+   const mismatch=await db.$queryRaw`SELECT i.date FROM inventory_day i LEFT JOIN booking_night n
+     ON n.room_id=i.room_id AND n.date=i.date GROUP BY i.room_id,i.date,i.held,i.confirmed,i.capacity
+     HAVING i.held<>count(*) FILTER (WHERE n.allocation='HELD')
+       OR i.confirmed<>count(*) FILTER (WHERE n.allocation='CONFIRMED')
+       OR i.held+i.confirmed>i.capacity`
+   assert.deepEqual(mismatch,[])
  })
 })

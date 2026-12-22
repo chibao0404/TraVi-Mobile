@@ -201,4 +201,3 @@ export async function transition(tx:Tx,id:string,expected:number,mode:Mode|'CANC
   const next=await tx.booking.update({where:{id},data:{version:{increment:1},updatedAt:now,pendingExpiresAt:null,status:cancel?'CANCELLED':confirm?'CONFIRMED':'REJECTED'}})
   return publish(tx,next)
 }
-

@@ -1,5 +1,5 @@
 import React,{useEffect,useState,useRef} from 'react'
-import {AppState,Platform,Pressable,Text,View} from 'react-native'
+import {AppState,BackHandler,Platform,Pressable,Text,View} from 'react-native'
 import {session} from '../sl01/native'
 import {StackHeader} from '../sl01/Headers'
 import {store,browse} from '../sl01/state'
@@ -88,6 +88,7 @@ export function Transactions({kind,id,open,back}:Props){
   const [journal]=useState(()=>new Journal(session))
   const [intent,setIntent]=useState<RequestIntent|null>()
   const [error,report]=useState('')
+  const [rejected,reject]=useState(false)
   const [sending,wait]=useState(false)
   const [cancel,ask]=useState<Booking>()
   const [active,focus]=useState(AppState.currentState!=='background')
@@ -95,7 +96,7 @@ export function Transactions({kind,id,open,back}:Props){
   const locked=useRef(false),alive=useRef(true)
   const {uid,generation}=journal
   const skip=kind==='result'&&!id
-  const {currentData:data,isError,isFetching,refetch}=bookings.useRecordsQuery({kind,id,uid,generation},
+  const {currentData:data,isError,error:failure,fulfilledTimeStamp,isFetching,refetch}=bookings.useRecordsQuery({kind,id,uid,generation},
     {skip,refetchOnMountOrArgChange:true,pollingInterval:active&&poll?10000:0})
   useEffect(()=>{setPoll(!!data?.items.some(x=>x.status==='PENDING'))},[data])
   const valid=()=>alive.current&&generation===session.generation&&session.port.uid()===uid
@@ -110,13 +111,15 @@ export function Transactions({kind,id,open,back}:Props){
     return ()=>{alive.current=false;listener.remove()}
   },[])
   useEffect(()=>{
-    if(!active||skip||kind==='quote')return
+    if(!active||skip)return
     const {io}=require('socket.io-client') as typeof import('socket.io-client')
     const socket=io('http://'+(Platform.OS==='android'?'10.0.2.2':'127.0.0.1')+':3000',{
       forceNew:true,transports:['websocket'],auth:cb=>{void session.port.token(false).then(token=>{if(valid())cb({token})}).catch(()=>cb({}))}
     })
-    const refresh=()=>{if(valid())void refetch()}
-    socket.on('connect',refresh).on('booking.changed',refresh)
+    const refresh=()=>{if(valid()&&!locked.current)void refetch()}
+    socket.on('disconnect',reason=>{if(reason==='io server disconnect'&&valid())socket.connect()})
+    socket.on('connect',refresh)
+    if(kind!=='quote')socket.on('booking.changed',refresh)
     return ()=>{socket.disconnect()}
   },[active,skip,kind])
   async function submit(next?:RequestIntent,replay=false){
@@ -137,17 +140,37 @@ export function Transactions({kind,id,open,back}:Props){
       if(!valid())return
       setIntent(pending)
       if(pending&&!skip)return open('result')
+      if(pending===null&&next?.operation==='CREATE_BOOKING'&&errors[(e as Error).message])reject(true)
       report(pending?'Chưa có kết quả chắc chắn. Bạn có thể kiểm tra lại.':errors[(e as Error).message]??'Chưa thể thực hiện. Kiểm tra kết nối rồi thử lại.')
       if(!skip)void refetch()
     }finally{locked.current=false;if(valid())wait(false)}
   }
+  useEffect(()=>{
+    if(!sending)return
+    const reg=BackHandler.addEventListener('hardwareBackPress',()=>true)
+    return ()=>reg.remove()
+  },[sending])
+  const offline=isError&&failure&&'code' in failure&&failure.code==='network'
+  if(isError&&!offline)return <View style={s.panel}>
+    <Text style={s.bad}>Không thể mở dữ liệu này. Kiểm tra tài khoản và quyền truy cập.</Text>
+    <Action outline title="Tải lại" onPress={refetch}/>
+    <Action title="Quay lại" onPress={back}/>
+  </View>
+  if(kind==='quote'&&(sending||rejected))return <View style={{gap:14}}>
+    <StackHeader title="Kết quả yêu cầu" busy={sending} back={back}/>
+    <View style={s.panel}>
+      <Text accessibilityLiveRegion="polite" style={s.name}>{sending?'Đang gửi yêu cầu đặt phòng…':'Yêu cầu chưa được ghi nhận'}</Text>
+      <Text style={s.note}>{sending?'Đang kiểm tra lại giá và tình trạng phòng.':error+' Hãy xem lại báo giá trước khi xác nhận.'}</Text>
+    </View>
+    {!sending&&<Action solid title="Quay lại phòng" onPress={back}/>}
+  </View>
   const row=data?.items[0],q=data?.quote
   const blocked=!!intent||intent===undefined||sending||isError||!active
   return <View style={{gap:14}}>
     {kind!=='list'&&<StackHeader busy={sending} title={kind==='quote'?'Báo giá':kind==='result'?'Kết quả yêu cầu':'Chi tiết đặt phòng'} back={back}/>}
     {sending&&<Text accessibilityLiveRegion="polite" style={s.name}>Đang gửi yêu cầu…</Text>}
     {!!error&&<Text accessibilityRole="alert" style={s.bad}>{error}</Text>}
-    {isError?<View style={s.panel}><Text style={s.bad}>Không thể tải dữ liệu mới nhất. Kiểm tra kết nối và quyền truy cập.</Text>
+    {isError?<View style={s.panel}><Text style={s.bad}>Mất kết nối. {fulfilledTimeStamp?'Dữ liệu lưu lúc '+new Date(fulfilledTimeStamp).toLocaleTimeString('vi-VN')+', có thể đã thay đổi.':'Hãy kiểm tra kết nối.'}</Text>
       <Action outline title="Tải lại" onPress={refetch}/></View>:!skip&&!data?<Text style={s.note}>Đang tải…</Text>:null}
     {intent&&!skip&&<Action title="Kiểm tra yêu cầu trước" outline onPress={()=>open('result')}/>}
     {skip&&intent&&<>
@@ -166,6 +189,7 @@ export function Transactions({kind,id,open,back}:Props){
       <Text style={[s.label,{color:item.status==='REJECTED'?c.danger:c.brand}]} accessibilityLiveRegion="polite">{status[item.status]} · #{item.id.slice(0,8).toUpperCase()}</Text>
       <Summary row={item} compact={kind!=='booking'}/>
       <Text style={s.note}>Cập nhật {new Date(item.updatedAt).toLocaleString('vi-VN')} · Mô phỏng, không thu tiền</Text>
+      {item.status==='PENDING'&&item.pendingExpiresAt&&<Text style={s.note}>Chờ xử lý đến {new Date(item.pendingExpiresAt).toLocaleTimeString('vi-VN')}. Trạng thái do máy chủ cập nhật.</Text>}
       {kind!=='booking'?<Action outline title="Xem chi tiết" onPress={()=>open('booking',item.id)}/>:<>
         <Action outline title="Cập nhật trạng thái" disabled={isFetching||sending} onPress={()=>{report('');void refetch()}}/>
         {item.cancelAllowed?<Action outline title="Hủy đặt phòng" disabled={blocked||isFetching} onPress={()=>ask(item)}/>:<Text style={s.note}>{item.cancelDeniedReason}</Text>}

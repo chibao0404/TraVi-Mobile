@@ -1,3 +1,4 @@
+import {transport} from '../sl01/session'
 import {session} from '../sl01/native'
 import {staysApi} from '../sl03/api'
 import type {Stay} from '../sl03/Stays'
@@ -39,7 +40,7 @@ export const bookings=staysApi.enhanceEndpoints({addTagTypes:['Booking','Quote']
           guard()
           if(row.id!==id)throw Error('NOT_FOUND')
           return {data:{items:[row]}}
-        }catch(e){return {error:{code:(e as Error).message}}}
+        }catch(e){return {error:{code:transport(e)?'network':(e as Error).message}}}
       },
       providesTags:(_,__,arg)=>[arg.kind==='quote'?'Quote':'Booking']
     })

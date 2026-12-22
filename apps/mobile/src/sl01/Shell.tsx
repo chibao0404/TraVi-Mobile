@@ -229,7 +229,7 @@ function Screen({page='home',auth,stayId,editing,flow,resource}:Props){
         (busy||disabled)&&{opacity:0.5}]}>
       <Text style={{textAlign:'center',color:primary?c.surface:c.brand,fontSize:16,fontWeight:'600'}}>{t(label)}</Text>
     </Pressable>
-  const status=busy||message?<Text accessibilityLiveRegion="polite" style={styles.note}>{t(busy?'common.wait':message)}</Text>:null
+  const status=busy&&flow?<View style={{gap:14}}><StackHeader title={flow==='result'?'Kết quả yêu cầu':flow==='quote'?'Báo giá':'Chi tiết đặt phòng'} back={leave} busy/><Text accessibilityLiveRegion="polite" style={styles.note}>Đang kiểm tra dữ liệu từ máy chủ…</Text></View>:busy||message?<Text accessibilityLiveRegion="polite" style={styles.note}>{t(busy?'common.wait':message)}</Text>:null
   const field=(k:'checkIn'|'checkOut'|'guests'|'budgetTotalVnd',label:string,numeric=false)=><View style={{flexGrow:1,flexBasis:148,minWidth:135,gap:6}}>
     <Text style={styles.label}>{t(label)}</Text>
     <TextInput ref={input=>{inputs.current[k]=input}} accessibilityLabel={t(label)} accessibilityHint={errors[k]?t(errors[k]!):undefined} editable={!busy} keyboardType={numeric?'number-pad':'default'}

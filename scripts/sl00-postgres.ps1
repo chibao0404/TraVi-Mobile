@@ -49,6 +49,7 @@ try {
   } finally { Pop-Location }
   Invoke-Native 'pnpm' @('build')
   Invoke-Native 'node' @('apps/worker/dist/main.js','--check')
+  if ($BookingTests) { Invoke-Native 'node' @('--test','apps/api/sl04.test.mjs') }
   # Smoke inserts inventory fixtures. Keep those out of the interactive catalog.
   if (!$ServeIdentity) { Invoke-Native 'node' @('--test','apps/api/sl00.database.test.mjs','apps/api/sl00.http.test.mjs') }
   if ($ServeIdentity) {
@@ -62,7 +63,6 @@ try {
     try { Invoke-Native 'node' @('apps/api/dist/main.js') }
     finally { if (!$worker.HasExited) { $worker.Kill() } }
   }
-  if ($BookingTests) { Invoke-Native 'node' @('--test','apps/api/sl04.test.mjs') }
   if ($CatalogTests) { Invoke-Native 'node' @('--test','--test-concurrency=1','apps/api/sl01.context.test.mjs','apps/api/sl02.test.mjs') }
   if ($Identity) { Invoke-Native 'node' @('--test','apps/api/sl01.test.mjs') }
 } finally {
