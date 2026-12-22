@@ -102,7 +102,7 @@ test('list refresh without socket replaces status and reconnect restores missing
   await act(async()=>mockEvents['booking.changed']())
   await waitFor(()=>expect(reads).toBe(4))
 })
-test('expired server quote uses explicit new intent after catalog validation',async()=>{
+test('expired quote blocks reissue without valid context',async()=>{
   mount('quote',-1000)
   await screen.findByText('Báo giá đã hết hạn')
   expect(screen.getByText('Lấy báo giá mới')).toBeTruthy()
@@ -134,4 +134,39 @@ test('replacement quote displays old and new, no inherited consent',async()=>{
   await screen.findByText('Báo giá cũ → mới')
   expect(screen.getByText(/Điều kiện trước/)).toBeTruthy()
   expect(screen.getByRole('checkbox').props.accessibilityState.checked).toBe(false)
+})
+
+test('foreground pending polls without socket events and stops on confirmation',async()=>{
+  let reads=0
+  ;(session.request as jest.Mock).mockImplementation(async(path:string)=>{
+    if(path.startsWith('rooms/'))throw Error('network')
+    if(path.startsWith('bookings/'))return {...row,status:++reads===1?'PENDING':'CONFIRMED'}
+    throw Error('unexpected')
+  })
+  render(<Provider store={store}><Transactions kind="booking" id={id} open={open} back={jest.fn()}/></Provider>)
+  await screen.findByText(/Chờ xác nhận/)
+  expect(reads).toBe(1)
+  await screen.findByText(/Đã xác nhận/,{},{timeout:14000})
+  await act(async()=>{await new Promise(resolve=>setTimeout(resolve,10500))})
+  expect(reads).toBe(2)
+},30000)
+test('expired quote refresh validates room, creates a different quote and never books',async()=>{
+  const old={...row,contextId:'ctx',stayId:null,stayRevision:null}
+  const fresh='b'.repeat(36)
+  const lookup=jest.spyOn(require('./src/sl02/selectedPage'),'selectedPage').mockResolvedValue({})
+  ;(session as any).context={id:'ctx',revision:7,scope:{stayId:null}}
+  ;(session.request as jest.Mock).mockImplementation(async(path,method,_body,_key,clock)=>{
+    if(path.startsWith('rooms/'))throw Error('network')
+    if(path==='me')return {kind:'REGISTERED'}
+    clock?.(new Date().toISOString())
+    return {...old,id:method==='POST'?fresh:id,expiresAt:new Date(Date.now()+(method==='POST'?300000:-2000)).toISOString()}
+  })
+  try{
+    render(<Provider store={store}><Transactions kind="quote" id={id} open={open} back={jest.fn()}/></Provider>)
+    fireEvent.press(await screen.findByText('Lấy báo giá mới'))
+    await waitFor(()=>expect(open).toHaveBeenCalledWith('quote',fresh,id))
+    expect(lookup).toHaveBeenCalledWith(session.context,['r'],expect.any(Function))
+    expect(session.request).toHaveBeenCalledWith('quotes','POST',{contextId:'ctx',contextRevision:7,roomId:'r',stayId:null,expectedStayRevision:null},expect.any(String))
+    expect((session.request as jest.Mock).mock.calls.filter(([p])=>p==='bookings')).toHaveLength(0)
+  }finally{lookup.mockRestore();session.context=undefined}
 })
