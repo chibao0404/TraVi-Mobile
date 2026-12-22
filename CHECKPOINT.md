@@ -1,3 +1,7 @@
+# SL02 · IN_PROGRESS · GATE 1 OPEN
+
+Base origin/main 2078100 verified PR #1 and Linux 50999113931. Canonical seed, catalog, search and owner-approved no-op CAS. First PostgreSQL run reproduced no-op conflict, seven focused scenarios passed after fix. Next: mobile and integration. No publication.
+
 # SL01 · Identity, shell and context
 
 OWNER_ACCEPTED · INTEGRATION_PENDING / CI_PREPARED. Shared Linux PR workflow prepared on closeout 7e1f771. Verify cost, refs and actual merge-ref run before integration. No CI result implied. GATE 1 OPEN · SL02 NOT_STARTED.

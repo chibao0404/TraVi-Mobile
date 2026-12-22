@@ -1,6 +1,6 @@
 export const blankScope={bookingId:null,stayId:null,roomId:null,imageId:null,imageVersion:null}
 export const draft={locationId:'139b691a-1e30-5734-83cf-32e30503cf14',checkIn:null as string|null,
-  checkOut:null as string|null,guests:2 as number|null,budgetTotalVnd:null as number|null,mandatory:[],preferences:[],sort:'RELEVANCE'}
+  checkOut:null as string|null,guests:2 as number|null,budgetTotalVnd:null as number|null,mandatory:[] as string[],preferences:[] as {attribute:string,value:boolean,source:'FORM'|'IMAGE_CONFIRMED',analysisId:string|null}[],sort:'RELEVANCE'}
 export type Criteria=typeof draft
 type Form={checkIn:string,checkOut:string,guests:string,budgetTotalVnd:string}
 export function validateDraft(form:Form,now=Date.now()){
@@ -48,6 +48,12 @@ export function resume(intent:Intent,criteria:Criteria,ids:string[]){
 }
 export function toggle(ids:string[],id:string){
   return ids.includes(id)?ids.filter(x=>x!==id):ids.length===3?ids:[...ids,id]
+}
+function sameData(a:unknown,b:unknown):boolean{
+  if(a===b)return true
+  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false
+  return Object.keys(a).length===Object.keys(b).length&&Object.entries(a).every(([key,v])=>
+    Object.hasOwn(b,key)&&sameData(v,(b as Record<string,unknown>)[key]))
 }
 export class Session {
   generation=0
@@ -113,7 +119,8 @@ export class Session {
     try {
       const next=await this.request<Context>(path,previous?'PATCH':'POST',previous?
         {...data,source:'FORM',proposalId:null,expectedRevision:previous.revision}:data)
-      if(!next.id||next.revision!==(previous?.revision??0)+1||previous&&previous.id!==next.id)throw Error('network')
+      const unchanged=previous&&next.revision===previous.revision&&sameData(next.criteria,criteria)&&sameData(next.scope,blankScope)
+      if(!next.id||(!unchanged&&next.revision!==(previous?.revision??0)+1)||previous&&previous.id!==next.id)throw Error('network')
       this.context=next
     }catch(e){
       if(previous&&e instanceof Error&&e.message==='CONTEXT_STALE'){

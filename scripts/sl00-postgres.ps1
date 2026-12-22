@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Identity,[switch]$ServeIdentity,[string]$PostgresBin = 'C:/Program Files/PostgreSQL/18/bin')
+param([switch]$CatalogTests,[switch]$Identity,[switch]$ServeIdentity,[string]$PostgresBin = 'C:/Program Files/PostgreSQL/18/bin')
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
@@ -45,17 +45,19 @@ try {
   try {
     Invoke-Native 'node' @('../../node_modules/prisma/build/index.js','migrate','deploy')
     Invoke-Native 'node' @('../../node_modules/prisma/build/index.js','migrate','deploy')
-    Invoke-Native 'node' @('../../node_modules/prisma/build/index.js','generate')
+    if (!(Get-Item '../../node_modules').LinkType) { Invoke-Native 'node' @('../../node_modules/prisma/build/index.js','generate') }
   } finally { Pop-Location }
   Invoke-Native 'pnpm' @('build')
   Invoke-Native 'node' @('apps/worker/dist/main.js','--check')
   Invoke-Native 'node' @('--test','apps/api/sl00.database.test.mjs','apps/api/sl00.http.test.mjs')
   if ($ServeIdentity) {
     if ($env:FIREBASE_AUTH_EMULATOR_HOST -ne '127.0.0.1:9099') { throw 'Auth Emulator required' }
+    Invoke-Native 'node' @('apps/api/seed-demo.mjs')
     $env:PORT='3000'
     $env:BIND_HOST='127.0.0.1'
     Invoke-Native 'node' @('apps/api/dist/main.js')
   }
+  if ($CatalogTests) { Invoke-Native 'node' @('--test','--test-concurrency=1','apps/api/sl01.context.test.mjs','apps/api/sl02.test.mjs') }
   if ($Identity) { Invoke-Native 'node' @('--test','apps/api/sl01.test.mjs') }
 } finally {
   if ($pgProcess -and -not $pgProcess.HasExited) { & "$PostgresBin/pg_ctl.exe" -D $dataDir -m fast -w stop }
