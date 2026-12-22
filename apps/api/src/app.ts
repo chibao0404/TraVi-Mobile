@@ -1,3 +1,4 @@
+import {Stays} from './stays.js'
 import {CatalogController} from './catalog.js'
 import "reflect-metadata";
 import { IdentityController, identityProviders } from "./identity.js";
@@ -41,7 +42,7 @@ class AppModule {}
 export async function createApp(database: PrismaClient) {
   return NestFactory.create({
     module: AppModule,
-    controllers: [CatalogController, HealthController, IdentityController],
+    controllers: [Stays, CatalogController, HealthController, IdentityController],
     providers: [...identityProviders, { provide: PrismaClient, useValue: database }],
   }, { logger: false });
 }

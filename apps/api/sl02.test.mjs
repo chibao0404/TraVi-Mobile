@@ -16,7 +16,7 @@ test('SL02 isolated HTTP and PostgreSQL',async t=>{
   const other={...user,id:randomUUID()}
   t.mock.method(app.get(identityProviders[0]),'verify',h=>h==='other'?other:user)
   async function call(path,body,method=body?'POST':'GET',authorization='fixture'){
-    const r=await fetch(await app.getUrl()+'/api/v1/'+path,{method,headers:{'Content-Type':'application/json',authorization},body:JSON.stringify(body)})
+    const r=await fetch(await app.getUrl()+'/api/v1/'+path,{method,headers:{'Content-Type':'application/json',authorization,'Idempotency-Key':'fixture-stay-key-0001'},body:JSON.stringify(body)})
     return {status:r.status,...await r.json()}
   }
   const payload={criteria:draft,scope:blankScope}
@@ -85,6 +85,31 @@ test('SL02 isolated HTTP and PostgreSQL',async t=>{
     const page=await find({limit:1})
     await db.resultSet.update({where:{id:page.data.resultSetId},data:{expiresAt:new Date(0)}})
     assert.equal((await find({cursor:page.data.nextCursor})).error.code,'RESULT_SET_EXPIRED')
+  })
+  await t.test('SL03 registered snapshot, replay, owner, CAS and soft deletion',async()=>{
+    const criteria={...draft,checkIn,checkOut,budgetTotalVnd:2000000}
+    const ctx=(await call('contexts',{...payload,criteria})).data
+    const page=(await call('contexts/'+ctx.id+'/search',{expectedRevision:1,cursor:null,limit:3})).data
+    const body={contextId:ctx.id,contextRevision:1,resultSetId:page.resultSetId,candidateRoomIds:[page.items[0].room.id],label:'Kỳ nghỉ'}
+    assert.equal((await call('stays',body)).status,403)
+    user.kind=other.kind='REGISTERED'
+    assert.equal((await call('stays',{...body,candidateRoomIds:[]})).status,400)
+    const saved=await call('stays',body)
+    assert.equal(saved.status,201)
+    const route='stays/'+saved.data.id
+    assert.deepEqual((await call('stays',body)).data,saved.data)
+    assert.equal((await call('stays',{...body,label:'new'})).status,409)
+    assert.equal((await call(route,undefined,'GET','other')).status,404)
+    assert.deepEqual((await call(route,{...body,expectedRevision:1},'PATCH')).data,saved.data)
+    await call('contexts/'+ctx.id,{...patch,criteria:{...criteria,budgetTotalVnd:3000000}},'PATCH')
+    const update={...body,contextRevision:2,expectedRevision:1,resultSetId:null}
+    assert.equal((await call(route,update,'PATCH')).data.candidatesNeedRefresh,true)
+    assert.equal((await call(route,update,'PATCH')).status,409)
+    assert.equal((await call(route,{expectedRevision:2},'DELETE')).data.ok,true)
+    assert.equal((await call(route)).status,404)
+    assert.equal((await call('stays')).data.items.length,0)
+    assert.ok(await db.outbox.count({where:{aggregateId:saved.data.id}}))
+    user.kind=other.kind='GUEST'
   })
   await t.test('missing rate, sold out, frozen page',async()=>{
     const page=await find({limit:1})

@@ -29,7 +29,7 @@ function parse(q:QueryParams){
     guests:integer(q.guests,'guests',1,20),budgetTotalVnd:q.budgetTotalVnd===undefined?null:integer(q.budgetTotalVnd,'budgetTotalVnd',0,Number.MAX_SAFE_INTEGER),
     mandatory:list('mandatory'),preferences:list('preferences').map(attribute=>({attribute,value:true,source:'FORM',analysisId:null}))}
 }
-function validate(value:unknown):asserts value is Criteria{
+export function validate(value:unknown):asserts value is Criteria{
   const c=value as Criteria
   for(const [field,rule] of Object.entries(schemas.Criteria.properties)){
     if(!matches(rule,c[field as keyof Criteria]))invalid(field)
@@ -53,7 +53,7 @@ function money(n:bigint){
   if(n<0n||n>BigInt(Number.MAX_SAFE_INTEGER))fail(503,'SERVICE_UNAVAILABLE')
   return Number(n)
 }
-async function rank(tx:Tx,c:Criteria){
+export async function rank(tx:Tx,c:Criteria){
   const date={gte:new Date(c.checkIn),lt:new Date(c.checkOut)}
   const count=(+date.lt- +date.gte)/86400000
   const rows=await tx.roomType.findMany({where:{active:true,capacity:{gte:c.guests},hotel:{locationId:c.locationId}},
