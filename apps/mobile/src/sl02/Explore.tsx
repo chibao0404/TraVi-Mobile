@@ -1,19 +1,19 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {BackHandler,Image,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native'
+import {Platform,BackHandler,Image,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native'
 import {useSelector} from 'react-redux'
 import {browse,comparison,search,store,type State} from '../sl01/state'
 import {session} from '../sl01/native'
 import {validateDraft,toggle} from '../sl01/session'
 import {vnd,localDate,t} from '../sl01/vi'
 import {accept,canCompare,signature,hotelSchema,roomSchema,resultSchema,validResult,filters,nextDay,type Hotel,type Room,type Browse} from './model'
-import {Action,Motion,Photo,attr,dates,hero,labels,s,c,motionMs} from './ui'
+import {Action,Motion,Photo,attr,dates,hero,labels,s,c,g,motionMs} from './ui'
 import {Sheet,type Editor,type Form} from './Sheet'
 
 const change=(data:Partial<Browse>)=>store.dispatch(browse.actions.change(data))
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(Date.now())
 type Props={gate:(a:'save'|'quote')=>void,busy:boolean,children:React.ReactNode,scroll:React.MutableRefObject<number>,
-  list:React.RefObject<ScrollView|null>,showForm:boolean}
-export function Explore({busy,children,scroll,list,showForm}:Props){
+  list:React.RefObject<ScrollView|null>,showForm:boolean,account:()=>void,assistant:()=>void,invalid:(field:string)=>void,recover:(error:unknown)=>void}
+export function Explore({busy,children,scroll,list,showForm,account,assistant,invalid,recover}:Props){
   const {page,result,roomId,key,dirty,origin,contextId}=useSelector((x:State)=>x.browse)
   const {localDraft:form,syncStatus}=useSelector((x:State)=>x.search)
   const ids=useSelector((x:State)=>x.comparison.ids)
@@ -22,6 +22,7 @@ export function Explore({busy,children,scroll,list,showForm}:Props){
   const [notice,note]=useState(''),[detail,setDetail]=useState<Room>(),[hotel,setHotel]=useState<Hotel>()
   const [cachedAt,rememberTime]=useState('')
   const [reload,retry]=useState(0),[now,clock]=useState(Date.now)
+  const [paging,setPaging]=useState<'idle'|'loading'|'error'>('idle')
   const seq=useRef(0),detailSeq=useRef(0)
   const {width,fontScale}=useWindowDimensions()
   const {criteria,errors}=validateDraft(form)
@@ -29,7 +30,7 @@ export function Explore({busy,children,scroll,list,showForm}:Props){
     Date.parse(result.expiresAt)<=now||contextId!==session.context?.id||result.contextRevision!==session.context?.revision)
   const cards=result?.items??[],selected=cards.filter(x=>ids.includes(x.room.id))
   const active=cards.find(x=>x.room.id===roomId)
-  const choose=(items:string[])=>store.dispatch(comparison.actions.choose({ids:items,fingerprint:key??''}))
+  const choose=(items:string[])=>store.dispatch(comparison.actions.choose({ids:items,resultSetId:result?.resultSetId,fingerprint:key??''}))
   const filter=form.filters??filters
   const nights=form.checkIn&&form.checkOut?(Date.parse(form.checkOut)-Date.parse(form.checkIn))/86400000:0
   const period=dates(form.checkIn,form.checkOut)
@@ -39,6 +40,7 @@ export function Explore({busy,children,scroll,list,showForm}:Props){
   useEffect(()=>{change({ready})},[ready,page])
   function go(next:Browse['page'],id?:string){
     note('')
+    if(page==='results'){seq.current++;setPaging('idle')}
     if(page==='results')change({scroll:scroll.current})
     change({ready:false,page:next,...(id?{roomId:id,origin:page==='compare'?'compare':'results'}:{})})
   }
@@ -83,42 +85,71 @@ export function Explore({busy,children,scroll,list,showForm}:Props){
     }).catch(()=>{if(token===detailSeq.current)setStatus('error')})
     return ()=>{detailSeq.current++;controller.abort()}
   },[page,roomId,reload,result,stale])
-  async function find(value:Form,restore=false){
+  async function find(value:Form,restore=false,append=false){
+    const prior=append?result:undefined
+    if(append&&(!prior?.nextCursor||paging==='loading'||stale))return
     const {criteria:q,errors:issues}=validateDraft(value)
     if(!q||!q.checkIn||!q.checkOut||!q.guests){
       expand(true)
+      invalid(['checkIn','checkOut','guests','budgetTotalVnd'].find(k=>k in issues||(k!=='budgetTotalVnd'&&!value[k as keyof Form]))??'checkIn')
       note(!q?t(Object.values(issues)[0]!):!q.guests?'Hãy nhập số khách.':'Chọn đủ ngày nhận và trả phòng.')
       return
     }
     const request=++seq.current,stamp=signature(q)
-    note('');setStatus('loading')
-    if(!restore)change({page:'results',scroll:0,ready:false})
+    note('')
+    setPaging(append?'loading':'idle')
+    if(!append)setStatus('loading')
+    if(!restore&&!append)change({page:'results',scroll:0,ready:false})
     try{
-      await session.sync(q)
+      if(!append)await session.sync(q)
       if(request!==seq.current)return
       const ctx=session.context
       if(!ctx||signature(ctx.criteria)!==stamp)throw Error('CONTEXT_STALE')
       store.dispatch(search.actions.sync({context:ctx,status:'ready'}))
-      const raw=await session.request<unknown>('contexts/'+ctx.id+'/search','POST',{expectedRevision:ctx.revision,limit:20,cursor:null})
+      const uid=session.port.uid(),generation=session.generation
+      if(prior&&(ctx.id!==contextId||ctx.revision!==prior.contextRevision||stamp!==key||
+        Date.parse(prior.expiresAt)<=Date.now()))throw Error('CONTEXT_STALE')
+      const raw=await session.request<unknown>('contexts/'+ctx.id+'/search','POST',{expectedRevision:ctx.revision,limit:20,cursor:prior?.nextCursor??null})
       if(request!==seq.current)return
+      if(uid!==session.port.uid()||generation!==session.generation)throw Error('obsolete')
+      if(session.context!==ctx)throw Error('obsolete')
       const data=resultSchema.parse(raw)
       const current=validateDraft(store.getState().search.localDraft).criteria
       if(!current||signature(current)!==stamp||session.context?.id!==ctx.id||!accept(request,seq.current,data.contextRevision,session.context.revision)||
         !validResult(raw,q)||Date.parse(data.expiresAt)<=Date.now())throw Error('CONTEXT_STALE')
+      if(prior){
+        if(store.getState().browse.page!=='results')return
+        if(store.getState().browse.result!==prior||data.resultSetId!==prior.resultSetId||
+          data.expiresAt!==prior.expiresAt||data.nextCursor===prior.nextCursor)throw Error('RESULT_SET_EXPIRED')
+        const items=new Map(prior.items.map(item=>[item.room.id,item]))
+        for(const item of data.items)if(!items.has(item.room.id))items.set(item.room.id,item)
+        change({result:{...data,items:Array.from(items.values())}})
+        setPaging('idle')
+        return
+      }
       const allowed=data.items.map(x=>x.room.id)
       const keep=key===stamp?ids.filter(id=>allowed.includes(id)):[]
-      store.dispatch(comparison.actions.choose({ids:keep,fingerprint:stamp}))
+      store.dispatch(comparison.actions.choose({ids:keep,fingerprint:stamp,resultSetId:data.resultSetId}))
       change({result:data,contextId:ctx.id,key:stamp,dirty:false,
         ...(restore&&roomId&&!allowed.includes(roomId)?{page:'results'}:{})})
       clock(Date.now());setStatus('idle')
     }catch(e){
       if(request!==seq.current)return
       const code=e instanceof Error?e.message:''
+      setPaging('idle')
+      if(code==='expired'||code==='NOT_FOUND'||code==='FORBIDDEN'||code==='obsolete'){
+        setStatus('idle')
+        if(code==='obsolete')return
+        change({page:'start',dirty:true,ready:false})
+        recover(e)
+        return
+      }
       if(code==='CONTEXT_STALE'||code==='RESULT_SET_EXPIRED'){
         if(session.context&&session.context.revision!==result?.contextRevision)
           store.dispatch(search.actions.sync({context:session.context,status:'stale'}))
         change({dirty:true});setStatus('stale')
-      }else setStatus('error')
+      }else if(append)setPaging('error')
+      else setStatus('error')
     }
   }
   useEffect(()=>{
@@ -144,15 +175,26 @@ export function Explore({busy,children,scroll,list,showForm}:Props){
   const filtersButton=<Action title="Bộ lọc" icon="tune-variant" onPress={()=>open('filter')}/>
   const datesButton=<Action title={form.checkIn?period:'Chọn ngày ở'} label="Chọn ngày ở" icon="calendar-month-outline" onPress={()=>open('dates')}/>
   const people=<Action title={party} icon="account-multiple-outline" onPress={()=>open('people')}/>
+  const inset=Platform.OS==='ios'?g.contentInset.ios:g.contentInset.android
   if(page==='start')return <>
     <View style={{gap:10}}>
-      <View style={s.photo}><Image source={hero} style={s.fill} accessibilityLabel="Phòng Gỗ · ảnh minh họa"/></View>
+      <View style={{marginHorizontal:-inset,marginTop:-inset,minHeight:260,backgroundColor:c.textPrimary}}>
+        <Image source={hero} style={{position:'absolute',width:'100%',height:'100%',opacity:.58}} accessibilityLabel="Phòng Gỗ · ảnh minh họa"/>
+        <View style={{padding:20,gap:36,paddingBottom:60}}>
+          <View style={{alignSelf:'flex-end',marginRight:__DEV__?40:0,backgroundColor:'white',borderRadius:30}}>
+            <Action title={t('nav.account')} onPress={account} disabled={busy}/>
+          </View>
+          <Text accessibilityRole="header" style={[s.title,{color:'white',fontSize:32,lineHeight:40}]}>{t('home.title')}</Text>
+        </View>
+      </View>
       <View style={[s.panel,{marginTop:-32,marginHorizontal:6,shadowColor:'#000',shadowOpacity:.09,shadowRadius:10,elevation:3}]}>
         <View style={s.line}><Action title={form.label??'Đà Lạt'} icon="map-marker-outline" onPress={()=>open('location')}/></View>
         <View style={s.line}>{datesButton}</View>
         {people}
-        <Action title="Tìm phòng" solid icon="magnify" disabled={busy||syncStatus==='stale'} onPress={()=>void find(form)}/>
+        <Action title="Điều kiện bắt buộc" onPress={()=>open('filter')}/>
       </View>
+        <Action title="Tìm phòng" solid icon="magnify" disabled={busy||syncStatus==='stale'} onPress={()=>void find(form)}/>
+        <Action title="Hỏi trợ lý" onPress={assistant}/>
     </View>
     {message}
     <View style={s.row}>{filtersButton}<Action title={expanded?'Thu gọn':'Nhập chi tiết'} onPress={()=>expand(!expanded)}/></View>
@@ -197,16 +239,18 @@ export function Explore({busy,children,scroll,list,showForm}:Props){
       </Pressable>
       <Action selected={ids.includes(x.room.id)} label={x.room.name} title={ids.includes(x.room.id)?'✓ Đã chọn':'Thêm vào so sánh'} onPress={()=>select(x.room.id)}/>
     </View>)}
+    {result.nextCursor&&<Action title={paging==='loading'?'Đang tải…':paging==='error'?'Thử tải thêm':'Xem thêm phòng'}
+      disabled={paging==='loading'} onPress={()=>void find(form,false,true)}/>}
     {sheet}
   </>
   if(page==='compare')return <>{header}<Text style={s.title}>So sánh cùng kỳ</Text>{info}
     {!can?<Text>Chọn thêm một phòng để so sánh</Text>:<ScrollView horizontal contentContainerStyle={{gap:12}}>
       {selected.map(x=><View key={x.room.id} style={{gap:10,width:Math.max(210,(width-48)/2,180*fontScale)}}>
         <Photo room={x.room}/><Text style={s.name}>{x.room.name}</Text>{price(x)}
+        <Action title={'Chọn '+x.room.name} solid onPress={()=>go('room',x.room.id)}/>
         <Text>{x.hotelName} · {x.room.capacity} khách</Text>{match(x)}
         {Object.keys(attr).map(k=><Text key={k}>{attr[k]} · {attribute(x.room,k)}</Text>)}
         <Text style={s.note}>{x.room.policy.summary}</Text>
-        <Action title={'Chọn '+x.room.name} solid onPress={()=>go('room',x.room.id)}/>
         <Action title="Bỏ lựa chọn" onPress={()=>select(x.room.id)}/>
       </View>)}
     </ScrollView>}
@@ -217,12 +261,17 @@ export function Explore({busy,children,scroll,list,showForm}:Props){
     <Text>{hotel.location.label} · {hotel.address}</Text>
     <Text style={s.note}>{hotel.description??'Chưa có mô tả cơ sở'}</Text>
     <Text>Nhận phòng {hotel.checkInTime} · Trả phòng {hotel.checkOutTime}</Text>
-    <Text>Thông tin cơ sở trong danh mục demo</Text>
+    <Text style={s.name}>Phòng phù hợp đã tải cho kỳ này</Text>
+    {cards.filter(item=>item.room.hotelId===hotel.id).map(item=>
+      <Action key={item.room.id} title={item.room.name+' · '+vnd(item.price.totalVnd)}
+        onPress={()=>change({page:'room',roomId:item.room.id,ready:false})}/>)}
   </>}</>
   return <>{header}{detail?.id===active.room.id&&<Motion ms={motionMs.roomDetail}>
     <Photo room={detail}/><Text style={s.title}>{detail.name}</Text>{info}
     <Action title={active.hotelName+' · '+(form.label??'Đà Lạt')} icon="map-marker-outline" onPress={()=>go('hotel')}/>
     <Text>{detail.capacity} khách · {detail.description??'Chưa có mô tả phòng'}</Text>
+    {message}
+    <Action title={ids.includes(detail.id)?'Bỏ khỏi so sánh':'Thêm vào so sánh'} onPress={()=>select(detail.id)}/>
     {match(active)}
     {Object.keys(attr).map(k=><View key={k} style={s.row}><Text>{attr[k]}</Text><Text style={s.note}>{attribute(detail,k)}</Text></View>)}
     <Text style={s.name}>Chính sách · v{detail.policy.version}</Text>

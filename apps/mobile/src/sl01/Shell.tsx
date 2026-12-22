@@ -38,7 +38,13 @@ function Screen({page='home',auth}:Props){
   const [busy,wait]=useState(!auth),[message,notify]=useState('')
   const syncStatus=useSelector((s:State)=>s.search.syncStatus)
   const [showErrors,validate]=useState(syncStatus==='invalid')
+  const [required,requireSearch]=useState(false)
   const errors=showErrors?validateDraft(form).errors:{}
+  if(required){
+    if(!form.checkIn)errors.checkIn='home.needIn'
+    if(!form.checkOut)errors.checkOut='home.needOut'
+    if(!form.guests)errors.guests='home.needGuests'
+  }
   const inputs=useRef<Record<string,TextInput|null>>({})
   function checked(){
     validate(true)
@@ -133,7 +139,8 @@ function Screen({page='home',auth}:Props){
   }
   function gate(action:Intent['action']){
     void run(async()=>{
-      if(!view.result||!session.context||view.dirty||view.contextId!==session.context?.id||view.result.contextRevision!==session.context.revision||Date.parse(view.result.expiresAt)<=Date.now()){store.dispatch(browse.actions.change({dirty:true}));return}
+      if(!view.result||store.getState().comparison.resultSetId!==view.result.resultSetId||
+        !view.result.items.some(item=>item.room.id===view.roomId)||ids.some(id=>!view.result!.items.some(item=>item.room.id===id))||!session.context||view.dirty||view.contextId!==session.context?.id||view.result.contextRevision!==session.context.revision||Date.parse(view.result.expiresAt)<=Date.now()){store.dispatch(browse.actions.change({dirty:true}));return}
       const criteria=checked()
       if(registered){notify('home.future');return}
       store.dispatch(comparison.actions.remember({action,sourceRoute:'home',selectedRoomIds:ids,scroll:scroll.current,
@@ -181,14 +188,17 @@ function Screen({page='home',auth}:Props){
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS==='ios'?'padding':undefined}>
       <ScrollView ref={list} keyboardShouldPersistTaps="handled" onScroll={e=>scroll.current=e.nativeEvent.contentOffset.y}
         scrollEventThrottle={32} contentContainerStyle={styles.content}>
-        {!inner&&page!=='account'&&<View style={styles.header}><Text style={styles.wordmark}>TraVi</Text>{button('nav.account',()=>go('account'))}</View>}
-        {!inner&&<Text accessibilityRole="header" style={styles.title}>{t(page==='home'?'home.title':'nav.'+page)}</Text>}
+        {page!=='home'&&page!=='account'&&<View style={styles.header}><Text style={styles.wordmark}>TraVi</Text>{button('nav.account',()=>go('account'))}</View>}
+        {page!=='home'&&<Text accessibilityRole="header" style={styles.title}>{t('nav.'+page)}</Text>}
         {dialog!=='gate'&&status}
         {!online&&!busy&&button('common.retry',()=>void run(boot))}
         {message==='auth.pending'&&button('common.retry',()=>void run(async()=>{if(!await session.detach())notify('auth.pending')}))}
         {page==='home'?<>
           {syncStatus==='unsynced'&&<Text accessibilityRole="alert">{t('home.unsynced')}</Text>}
-          <Explore busy={busy} gate={gate} list={list} scroll={scroll} showForm={stale||showErrors||syncStatus==='invalid'||syncStatus==='unsynced'}>
+          <Explore account={()=>go('account')} assistant={()=>go('chat')}
+            invalid={field=>{validate(true);requireSearch(true);requestAnimationFrame(()=>inputs.current[field]?.focus())}}
+            recover={error=>void run(async()=>{throw error})}
+            busy={busy} gate={gate} list={list} scroll={scroll} showForm={stale||showErrors||syncStatus==='invalid'||syncStatus==='unsynced'}>
           <View style={styles.row}>{field('checkIn','home.in')}{field('checkOut','home.out')}</View>
           {field('guests','home.guests',true)}{field('budgetTotalVnd','home.money',true)}
           {!!form.budgetTotalVnd&&/^\d+$/.test(form.budgetTotalVnd)&&<Text>{vnd(+form.budgetTotalVnd)}</Text>}

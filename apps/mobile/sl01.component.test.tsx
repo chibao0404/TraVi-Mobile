@@ -26,20 +26,20 @@ beforeEach(()=>{
     session.context={id:'context',revision:1,criteria,scope:require('./src/sl01/session').blankScope}
   })
 })
-async function openResults(){
+async function openResults(count=4){
   fireEvent.press(screen.getByText('Nhập chi tiết'))
   fireEvent.changeText(screen.getByLabelText('Nhận phòng'),'2090-06-25')
   fireEvent.changeText(screen.getByLabelText('Trả phòng'),'2090-06-27')
   fireEvent.changeText(screen.getByLabelText('Số khách'),'1')
   await act(async()=>{fireEvent.press(screen.getByRole('button',{name:'Tìm phòng'}))})
-  expect(screen.getByText(/4 phòng/)).toBeTruthy()
+  expect(screen.getByText(new RegExp(count+" phòng"))).toBeTruthy()
 }
 const replace=jest.fn()
 jest.mock('expo-router',()=>({useRouter:()=>({replace:mockRoute})}))
 function mockRoute(url:string){replace(url)}
 jest.mock('./src/sl01/native',()=>({
   hydrate:jest.fn(async()=>{}),
-  session:{request:jest.fn(async()=>mockResult()),port:{send:async(path:string)=>({ok:true,json:async()=>({data:path.startsWith('rooms/')?mockRooms.find(r=>path.endsWith(r.id)):{items:[{id:'139b691a-1e30-5734-83cf-32e30503cf14'}]}})})},
+  session:{generation:0,clear:jest.fn(),request:jest.fn(async()=>mockResult()),port:{uid:()=> 'fixture',signOut:async()=>{},send:async(path:string)=>({ok:true,json:async()=>({data:path.startsWith('rooms/')?mockRooms.find(r=>path.endsWith(r.id)):{items:[{id:'139b691a-1e30-5734-83cf-32e30503cf14'}]}})})},
     sync:jest.fn(async()=>{}),login:jest.fn(async()=>{}),detach:jest.fn(async()=>true)}
 }))
 jest.mock('expo-notifications',()=>({getPermissionsAsync:async()=>({granted:false,status:'undetermined'})}))
@@ -240,4 +240,67 @@ test('SL02 cancel editing without clearing previous filters or period',async()=>
   fireEvent.press(screen.getByLabelText('Ưu tiên Chất liệu gỗ'))
   fireEvent.press(screen.getByText('Hủy'))
   expect(store.getState().search.localDraft).toEqual(before)
+})
+
+test('search CTA exposes required fields before transport',async()=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  fireEvent.press(screen.getByRole('button',{name:'Tìm phòng'}))
+  expect(screen.getByText('Chọn ngày nhận phòng.')).toBeTruthy()
+  expect(screen.getByText('Chọn ngày trả phòng.')).toBeTruthy()
+  expect(session.request).not.toHaveBeenCalled()
+})
+test.each(['NOT_FOUND','expired'])('recover %s and retain draft',async code=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  await openResults()
+  fireEvent.press(screen.getByText('Quay lại'))
+  jest.mocked(session.request).mockRejectedValueOnce(Error(code))
+  await act(async()=>{fireEvent.press(screen.getByRole('button',{name:'Tìm phòng'}))})
+  expect(store.getState().browse.page).toBe('start')
+  expect(store.getState().search.localDraft.guests).toBe('1')
+  if(code==='expired')expect(session.clear).toHaveBeenCalled()
+  else expect(session.context).toBeUndefined()
+})
+test('20 + duplicate + room 21, retry, comparison and expired page',async()=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  const api=jest.mocked(session.request)
+  api.mockImplementationOnce(async()=>{
+    const first=mockResult()
+    const seed=first.items[0]
+    const rooms=Array.from({length:21},(_,i)=>({...seed,room:{...seed.room,
+      id:seed.room.id.slice(0,-2)+String(i).padStart(2,'0'),name:'Test '+(i+1)}}))
+    api.mockRejectedValueOnce(Error('network')).mockResolvedValueOnce({...first,items:rooms.slice(19),nextCursor:'b'})
+      .mockRejectedValueOnce(Error('RESULT_SET_EXPIRED'))
+    return {...first,items:rooms.slice(0,20),nextCursor:'a'}
+  })
+  await openResults(20)
+  const tap=async(label:string)=>act(async()=>{fireEvent.press(screen.getByLabelText(label))})
+  await tap('Test 1')
+  await tap('Xem thêm phòng')
+  await tap('Thử tải thêm')
+  await tap('Test 21')
+  expect(store.getState().browse.result?.items).toHaveLength(21)
+  expect(store.getState().comparison.resultSetId).toEqual(store.getState().browse.result?.resultSetId)
+  await tap('So sánh · 2/3')
+  await tap('Quay lại')
+  await tap('Xem thêm phòng')
+  expect(store.getState().browse.dirty).toBe(true)
+})
+
+test('late next page after Back cannot append',async()=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  const api=jest.mocked(session.request)
+  api.mockImplementationOnce(async()=>({...mockResult(),nextCursor:'next'}))
+  await openResults()
+  const prior=store.getState().browse.result
+  let resolve!:(v:unknown)=>void
+  api.mockImplementationOnce(()=>new Promise(done=>{resolve=done}))
+  fireEvent.press(screen.getByText('Xem thêm phòng'))
+  fireEvent.press(screen.getByText('Quay lại'))
+  await act(async()=>{resolve({...mockResult(),expiresAt:prior?.expiresAt})})
+  expect(store.getState().browse.result).toBe(prior)
+  expect(store.getState().browse.page).toBe('start')
 })

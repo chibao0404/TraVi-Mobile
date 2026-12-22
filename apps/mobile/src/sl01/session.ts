@@ -114,17 +114,25 @@ export class Session {
     }
     if(!this.user)await this.identify()
     const previous=this.context
+    const uid=this.port.uid(),generation=this.generation,revision=previous?.revision
+    const guard=()=>{
+      if(this.generation!==generation||this.port.uid()!==uid||this.context!==previous||
+        this.context?.revision!==revision)throw Error('obsolete')
+    }
     const path=previous?'contexts/'+previous.id:'contexts'
     const data={criteria,scope:blankScope}
     try {
       const next=await this.request<Context>(path,previous?'PATCH':'POST',previous?
         {...data,source:'FORM',proposalId:null,expectedRevision:previous.revision}:data)
+      guard()
       const unchanged=previous&&next.revision===previous.revision&&sameData(next.criteria,criteria)&&sameData(next.scope,blankScope)
       if(!next.id||(!unchanged&&next.revision!==(previous?.revision??0)+1)||previous&&previous.id!==next.id)throw Error('network')
       this.context=next
     }catch(e){
+      guard()
       if(previous&&e instanceof Error&&e.message==='CONTEXT_STALE'){
         const fresh=await this.request<Context>(path)
+        guard()
         if(fresh.id!==previous.id||fresh.revision<=previous.revision)throw Error('network')
         this.context=fresh
       }

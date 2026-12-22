@@ -31,6 +31,7 @@ const vi:Record<string,string>={
  'common.fixture':'Cần bản phát triển dùng Firebase Emulator.','common.error':'Chưa thể hoàn tất. Vui lòng thử lại.',
  'home.missing':'Nhu cầu không còn khả dụng. Lưu lại để tạo bản mới.',
  'home.past':'Ngày nhận phòng không được trong quá khứ.',
+ 'home.needIn':'Chọn ngày nhận phòng.','home.needOut':'Chọn ngày trả phòng.','home.needGuests':'Nhập số khách.',
  'home.badDate':'Ngày không hợp lệ. Nhập theo YYYY-MM-DD.',
  'home.order':'Ngày trả phòng phải sau ngày nhận phòng.',
  'home.duration':'Kỳ lưu trú tối đa 366 đêm.',

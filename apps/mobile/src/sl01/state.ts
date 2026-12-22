@@ -30,9 +30,9 @@ export const search=createSlice({name:'search',initialState:empty,reducers:{
   reset:()=>empty
 }})
 export const comparison=createSlice({name:'comparison',initialState:{
-  ids:[] as string[],pending:null as Intent|null,scroll:0,resultSetId:'fixture-catalog-v1',fingerprint:''
+  ids:[] as string[],pending:null as Intent|null,scroll:0,resultSetId:'',fingerprint:''
 },reducers:{
-  choose:(state,a:PayloadAction<{ids:string[],fingerprint:string}>)=>{state.ids=a.payload.ids;state.fingerprint=a.payload.fingerprint},
+  choose:(state,a:PayloadAction<{ids:string[],fingerprint:string,resultSetId?:string}>)=>{state.resultSetId=a.payload.resultSetId??'';state.ids=a.payload.ids;state.fingerprint=a.payload.fingerprint},
   remember:(state,a:PayloadAction<Intent|null>)=>{state.pending=a.payload;state.scroll=a.payload?.scroll??0}
 }})
 export const browse=createSlice({name:'browse',initialState:start as Browse,reducers:{

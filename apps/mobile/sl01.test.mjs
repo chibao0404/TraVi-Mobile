@@ -154,3 +154,26 @@ test('invalid local draft skips write and partial draft sync failure keeps verif
   await session.sync({...draft,guests:null})
   assert.equal(JSON.parse(calls.at(-1).body).criteria.guests,null)
 })
+
+for(const conflict of [false,true])test('late '+(conflict?'refresh':'no-op')+' preserves newest context',async()=>{
+  const {session}=fixture()
+  await session.sync(draft)
+  const previous={...session.context,scope:(await import('./src/sl01/session.ts')).blankScope}
+  session.context=previous
+  const delayed=Promise.withResolvers()
+  const latest={...previous,revision:conflict?3:2,criteria:{...draft,guests:3}}
+  let calls=0
+  session.request=async()=>{
+    if(conflict&&calls++===0)throw Error('CONTEXT_STALE')
+    if(session.context===previous)return delayed.promise
+    return latest
+  }
+  const old=session.sync(draft).catch(e=>e.message)
+  await Promise.resolve()
+  if(conflict)session.context={...previous,revision:2}
+  session.request=async()=>latest
+  await session.sync(latest.criteria)
+  delayed.resolve({...previous,revision:conflict?2:1})
+  await old
+  assert.equal(session.context,latest)
+})
