@@ -1,3 +1,5 @@
+[SL03 · OWNER_ACCEPTED · 2fbb1a8](SL03_Closeout.md) · E03 PARTIAL · GATE 1 OPEN · SL04 DESIGN_APPROVED / NOT_STARTED. Integration receipt external. Earlier entries are historical.
+
 [SL03 Header & Account · Owner retest](SL03_Polish.md) · [Component Contract](Component_Contract.md)
 
 [SL03 Owner UX · WAITING_FOR_OWNER_REVIEW](SL03_Owner_UX.md) · GATE 1 OPEN · E03 PARTIAL · Android fixture only. No publication or SL04.

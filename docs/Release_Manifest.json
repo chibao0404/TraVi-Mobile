@@ -1,8 +1,9 @@
 {
-  "status": "SL03_WAITING_FOR_OWNER_REVIEW",
+  "status": "SL03_OWNER_ACCEPTED",
   "baseline": "Implementation Final v1.1",
   "phase3FigmaVersion": "2434218251336150015",
-  "commit": "b0671a024503b7bc6d8099a2b1895f2c61321417",
+  "commit": "2fbb1a8cf39150a41bfde61f3e02e66c6d62f252",
+  "sl03Acceptance": {"approved":"2fbb1a8cf39150a41bfde61f3e02e66c6d62f252","tree":"7d628e8ad529feec66545345c7ac394fccf04a08","status":"OWNER_ACCEPTED","E03":"PARTIAL","gate1":"OPEN","SL04":"DESIGN_APPROVED / NOT_STARTED","report":"docs/SL03_Closeout.md","previousEntries":"historical"},
   "androidBuild": {
     "status": "BUILD_SUCCESSFUL",
     "profile": "fixture-development",
