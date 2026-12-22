@@ -1,6 +1,6 @@
 import React from 'react'
 import {Provider} from 'react-redux'
-import {render,screen,fireEvent,waitFor} from '@testing-library/react-native'
+import {cleanup,render,screen,fireEvent,waitFor} from '@testing-library/react-native'
 import {Transactions} from './src/sl04/Transactions'
 import {session} from './src/sl01/native'
 import {store} from './src/sl01/state'
@@ -23,6 +23,7 @@ function mount(kind:'quote'|'booking',ttl=300000){
   })
   render(<Provider store={store}><Transactions kind={kind} id={id} open={open} back={jest.fn()}/></Provider>)
 }
+afterEach(()=>{cleanup();store.dispatch(bookings.util.resetApiState())})
 beforeEach(()=>{store.dispatch(bookings.util.resetApiState());jest.clearAllMocks()})
 test('requires explicit policy consent and sends only snapshot references',async()=>{
   mount('quote')

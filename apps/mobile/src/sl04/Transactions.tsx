@@ -1,5 +1,5 @@
 import React,{useEffect,useState,useRef} from 'react'
-import {AppState,BackHandler,Platform,Pressable,Text,View} from 'react-native'
+import {AppState,BackHandler,Modal,Platform,Pressable,Text,View} from 'react-native'
 import {session} from '../sl01/native'
 import {StackHeader} from '../sl01/Headers'
 import {store,browse} from '../sl01/state'
@@ -71,7 +71,7 @@ function Consent({quote:q,offset,send,blocked,back}:{quote:Quote,offset:number,s
       <Text style={[s.label,{flex:1}]}>Tôi đồng ý với giá và chính sách hủy trên.</Text>
     </Pressable>
     <Action solid disabled={!accepted||blocked||!left} title="Xác nhận đặt phòng" onPress={send}/>
-    {(!left||blocked)&&<Action outline title="Quay lại phòng" onPress={back}/>}
+    {!left&&<Action outline title="Quay lại phòng" onPress={back}/>}
   </>
 }
 export function RecoveryCard({open}:{open:OpenFlow}){
@@ -116,8 +116,8 @@ export function Transactions({kind,id,open,back}:Props){
     const socket=io('http://'+(Platform.OS==='android'?'10.0.2.2':'127.0.0.1')+':3000',{
       forceNew:true,transports:['websocket'],auth:cb=>{void session.port.token(false).then(token=>{if(valid())cb({token})}).catch(()=>cb({}))}
     })
-    const refresh=()=>{if(valid()&&!locked.current)void refetch()}
-    socket.on('disconnect',reason=>{if(reason==='io server disconnect'&&valid())socket.connect()})
+    const refresh=()=>{if(valid()&&!locked.current){if(kind==='quote')report('');void refetch()}}
+    socket.on('disconnect',reason=>{if(valid()&&!locked.current&&reason!=='io client disconnect')void refetch();if(reason==='io server disconnect'&&valid())socket.connect()})
     socket.on('connect',refresh)
     if(kind!=='quote')socket.on('booking.changed',refresh)
     return ()=>{socket.disconnect()}
@@ -156,7 +156,7 @@ export function Transactions({kind,id,open,back}:Props){
     <Action outline title="Tải lại" onPress={refetch}/>
     <Action title="Quay lại" onPress={back}/>
   </View>
-  if(kind==='quote'&&(sending||rejected))return <View style={{gap:14}}>
+  if(kind==='quote'&&rejected)return <View style={{gap:14}}>
     <StackHeader title="Kết quả yêu cầu" busy={sending} back={back}/>
     <View style={s.panel}>
       <Text accessibilityLiveRegion="polite" style={s.name}>{sending?'Đang gửi yêu cầu đặt phòng…':'Yêu cầu chưa được ghi nhận'}</Text>
@@ -168,10 +168,18 @@ export function Transactions({kind,id,open,back}:Props){
   const blocked=!!intent||intent===undefined||sending||isError||!active
   return <View style={{gap:14}}>
     {kind!=='list'&&<StackHeader busy={sending} title={kind==='quote'?'Báo giá':kind==='result'?'Kết quả yêu cầu':'Chi tiết đặt phòng'} back={back}/>}
-    {sending&&<Text accessibilityLiveRegion="polite" style={s.name}>Đang gửi yêu cầu…</Text>}
-    {!!error&&<Text accessibilityRole="alert" style={s.bad}>{error}</Text>}
+    {sending&&kind==='quote'&&<Modal visible transparent onRequestClose={()=>{}}>
+      <View accessibilityViewIsModal style={{flex:1,backgroundColor:'rgba(0,0,0,0.48)',justifyContent:'center',padding:20}}>
+        <View style={s.panel}>
+          <Text accessibilityLiveRegion="polite" style={s.name}>Đang gửi yêu cầu đặt phòng…</Text>
+          <Text style={s.note}>Đang kiểm tra lại giá và tình trạng phòng.</Text>
+        </View>
+      </View>
+    </Modal>}
+    {sending&&kind!=='quote'&&<Text accessibilityLiveRegion="polite" style={s.name}>Đang gửi yêu cầu…</Text>}
+    {!!error&&!offline&&<Text accessibilityRole="alert" style={s.bad}>{error}</Text>}
     {isError?<View style={s.panel}><Text style={s.bad}>Mất kết nối. {fulfilledTimeStamp?'Dữ liệu lưu lúc '+new Date(fulfilledTimeStamp).toLocaleTimeString('vi-VN')+', có thể đã thay đổi.':'Hãy kiểm tra kết nối.'}</Text>
-      <Action outline title="Tải lại" onPress={refetch}/></View>:!skip&&!data?<Text style={s.note}>Đang tải…</Text>:null}
+      <Action outline title="Tải lại" onPress={()=>{report('');void refetch()}}/></View>:!skip&&!data?<Text style={s.note}>Đang tải…</Text>:null}
     {intent&&!skip&&<Action title="Kiểm tra yêu cầu trước" outline onPress={()=>open('result')}/>}
     {skip&&intent&&<>
       <Text style={s.name}>Chưa rõ kết quả</Text>
@@ -181,6 +189,7 @@ export function Transactions({kind,id,open,back}:Props){
     </>}
     {skip&&intent===null&&<Text style={s.note}>Không còn yêu cầu cần kiểm tra.</Text>}
     {skip&&<Action disabled={sending} title="Về danh sách đặt phòng" onPress={back}/>}
+    {q&&!!error&&!isError&&<Action outline title="Kiểm tra lại báo giá" disabled={isFetching} onPress={()=>{report('');void refetch()}}/>}
     {q&&<Consent key={q.id} quote={q} offset={data.offset!} blocked={blocked||!!error||isFetching} back={back}
       send={()=>void submit({operation:'CREATE_BOOKING',key:requestId(),body:{quoteId:q.id,contextRevision:q.contextRevision,acceptedPolicyVersion:q.policy.version}})}/>}
     {kind==='list'&&data&&!data.items.length&&<Text style={s.note}>Bạn chưa đặt phòng nào.</Text>}
