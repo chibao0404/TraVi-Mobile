@@ -50,6 +50,9 @@ export const port:Port={
     try{
       return await fetch('http://'+host+':3000/api/v1/'+path,{method,body,
         headers:{'Content-Type':'application/json',...headers},signal:control.signal})
+    }catch{
+      // fetch rejects before an HTTP response exists. HTTP auth errors are handled in Session.
+      throw Error(signal.aborted?'obsolete':'network')
     }finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
   }
 }

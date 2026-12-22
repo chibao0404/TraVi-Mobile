@@ -227,7 +227,7 @@ export function Stays({stayId,editing,route,recover,home,chat,top}:{stayId?:stri
           await write(cacheKey(uid),null).catch(()=>{})
           if(stayId)await write(draftKey(stayId),null).catch(()=>{})
         }
-        warn(message(e));return
+        warn((e as Error).message==='NOT_FOUND'||(e as Error).message==='FORBIDDEN'?message(e):'Không tải được kỳ lưu trú. Vui lòng thử lại.');return
       }
       const raw=await session.port.load(cacheKey(uid)).catch(()=>null)
       if(!valid())return
@@ -377,7 +377,7 @@ export function Stays({stayId,editing,route,recover,home,chat,top}:{stayId?:stri
         <Text style={s.label}>Ngân sách toàn kỳ (₫)</Text>
         <TextInput ref={budgetInput} accessibilityLabel="Ngân sách toàn kỳ (₫)" style={s.input} editable={!busy}
           keyboardType="number-pad" value={draft.budgetTotalVnd} onChangeText={budgetTotalVnd=>edit({...draft,budgetTotalVnd})}/>
-        {submitted&&issues?.budgetTotalVnd&&<Text style={s.bad} accessibilityRole="alert">Nhập số nguyên không âm, không dùng dấu phân cách.</Text>}
+        {submitted&&issues?.budgetTotalVnd&&<Text style={s.bad} accessibilityRole="alert">{(/^\d+$/.test(draft.budgetTotalVnd)?'Ngân sách quá lớn. Nhập tối đa 9.007.199.254.740.991 ₫.':'Nhập số nguyên không âm, không dùng dấu phân cách.')}</Text>}
         <Text style={s.note}>{draft.guests} khách · {labels(draft.filters.mandatory)||'Không có điều kiện bắt buộc'}. Tìm lại để đổi khách hoặc bộ lọc.</Text>
         {current.linkedBookingId&&<Text>Đặt phòng liên kết không thay đổi.</Text>}
         <Text style={s.note}>Đổi ngày hoặc ngân sách cần kiểm tra lại phòng.</Text>
@@ -409,7 +409,7 @@ export function Stays({stayId,editing,route,recover,home,chat,top}:{stayId?:stri
           style={[s.action,{flex:1,backgroundColor:booked===!!i?c.brandTint:c.canvas}]}
           onPress={()=>segment(!!i)}><Text style={[s.label,{color:booked===!!i?c.brand:c.textSecondary}]}>{name}</Text></Pressable>)}</View>
       {booked?<Text style={s.note}>Danh sách đặt phòng chưa được hỗ trợ trong bản này.</Text>:<>
-      {!busy&&!rows.length&&!offline&&<><Text style={s.name}>Chưa có kỳ lưu trú đã lưu</Text><Action solid title="Tìm phòng" onPress={home}/></>}
+      {!busy&&!error&&!rows.length&&!offline&&<><Text style={s.name}>Chưa có kỳ lưu trú đã lưu</Text><Action solid title="Tìm phòng" onPress={home}/></>}
       {rows.map(row=><View key={row.id} style={s.panel}><Text style={s.label}>{row.label}</Text>
         <Summary criteria={row.criteria}/>
         <Text style={s.note}>{row.candidateRoomIds.length} phương án · {row.watchId?'Có theo dõi':'Chưa theo dõi'}</Text>
