@@ -43,7 +43,8 @@ async function invalidateWatch(tx:Tx,row:Row,remove:boolean){
   if(watchId){
     await tx.weatherWatch.updateMany({where:{id:watchId,targetType:'STAY',stayId:row.id,ownerId:row.ownerId},
       data:{revision:{increment:1},targetRevision:revision,...(remove?{state:'STOPPED',optIn:false}:{lastEvaluatedAt:null})}})
-    await tx.notification.updateMany({where:{watchId,suppressedAt:null},data:{suppressedAt:new Date()}})
+    await tx.notification.updateMany({where:{watchId,suppressedAt:null,readAt:null,
+      deliveryAttempt:{some:{state:'READY'},none:{state:{in:['SENDING','ACCEPTED','DELIVERED_TO_PROVIDER','UNKNOWN']}}}},data:{suppressedAt:new Date()}})
     await tx.deliveryAttempt.updateMany({where:{notification:{watchId},state:'READY'},data:{state:'SUPPRESSED'}})
   }
   await tx.outbox.create({data:{id:randomUUID(),aggregateId:row.id,aggregateVersion:revision,
