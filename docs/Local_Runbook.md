@@ -46,3 +46,7 @@ pnpm --filter @ie307/mobile exec expo start --dev-client --offline
 ```
 
 For a separately authorized local Android build use `pnpm --filter @ie307/mobile exec expo run:android`. On macOS use Xcode and CocoaPods, `node scripts/prepare-ios-fixture.mjs` and `export EXPO_PUBLIC_FIREBASE_EMULATOR_URL=http://127.0.0.1:9099`. Start the existing fixture client with the same Expo start command. A future iOS build requires separate slice approval. The [manual B05 workflow](../.github/workflows/sl00-b05-compatibility.yml) is historical and exhausted. Its disposable CI entry is separate from normal mobile startup.
+
+## Shared PR checks
+
+CI / Linux fixture checks runs once per eligible private internal non-draft PR event targeting main. Verify the checkout and both parents in the summary. The ten-minute job uses a fresh PostgreSQL 18.3 service, sequential migrations, DB smoke, context tests with mocked identity and then one Auth Emulator process for serial fixture and identity suites. Use Linux npm exec in CI. The iOS verifier suite only tests a local server. No device build or provider credentials. Extend this job by reviewed PR when adding slices. A skipped or unsuccessful run is not acceptance. Check cost and authorization before any new event.

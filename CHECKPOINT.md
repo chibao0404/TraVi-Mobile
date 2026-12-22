@@ -1,5 +1,9 @@
 # SL01 · Identity, shell and context
 
+OWNER_ACCEPTED · INTEGRATION_PENDING / CI_PREPARED. Shared Linux PR workflow prepared on closeout 7e1f771. Verify cost, refs and actual merge-ref run before integration. No CI result implied. GATE 1 OPEN · SL02 NOT_STARTED.
+
+## Historical 7e1f771
+
 OWNER_ACCEPTED · W01–W05 · 3d0c351f7728353ba6bdaa7a3a6d449e1fb7511e · INTEGRATION_PENDING / CI_BLOCKED. Runtime fc489e53414d3f4885cc8e357df8589369b7dc33. Base main 9d9de67bfbe56731cab35056ee7df719e35beaea. Only B05 dispatch exists, restricted to sl00/b05-ios-ci with macOS after Linux. No eligible SL01 run. Budget verification pending. No push, PR, dispatch or merge. Keep demo intact. Recheck owner instructions, refs, costs and eligible current-head CI before integration. GATE 0 CLOSED_WITH_CARRY_OVERS · E1–E6 retained · GATE 1 OPEN · SL02 NOT_STARTED.
 
 [Closeout](docs/SL01.md) · [Evidence](docs/evidence/sl01.json)

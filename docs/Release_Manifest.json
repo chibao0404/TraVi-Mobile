@@ -353,7 +353,7 @@
     "design": "DESIGN_APPROVED",
     "implementation": "OWNER_ACCEPTED",
     "candidate": "3d0c351f7728353ba6bdaa7a3a6d449e1fb7511e",
-    "integration": "CI_BLOCKED",
+    "integration": "CI_PREPARED",
     "source": "fc489e53414d3f4885cc8e357df8589369b7dc33",
     "report": "docs/SL01.md",
     "evidence": "docs/evidence/sl01.json",
