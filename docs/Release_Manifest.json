@@ -1,8 +1,8 @@
 {
-  "status": "SL02_OWNER_ACCEPTED_INTEGRATION_PENDING",
+  "status": "SL03_WAITING_FOR_OWNER_REVIEW",
   "baseline": "Implementation Final v1.1",
   "phase3FigmaVersion": "2434218251336150015",
-  "commit": "3658735019b82f2b84ea159b6f6cf1ffc4a4c363",
+  "commit": "604883ca5f01573fc5d630aaa52244ef1956be68",
   "androidBuild": {
     "status": "BUILD_SUCCESSFUL",
     "profile": "fixture-development",
@@ -413,6 +413,7 @@
   },
   "commitScope": "Original toolchain setup. Use iosCiB05.sourceCommit for B05.4.",
   "previousStatus": "SL01_INTEGRATION_PENDING",
+  "sl03": {"base":"440af2b93a4d34d3fa8e73d28548070eaf408922","source":"604883ca5f01573fc5d630aaa52244ef1956be68","status":"WAITING_FOR_OWNER_REVIEW","report":"docs/SL03.md","checks":"docs/evidence/sl03/verification.json","gate1":"OPEN","ios":"BLOCKED"},
   "sl02": {
     "base": "20781003b00bc5012a8bb3490b96db7da7f3e16d",
     "source": "a815431cfc39353ac196869bd5ddca83832c4d69",

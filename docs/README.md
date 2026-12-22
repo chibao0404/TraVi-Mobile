@@ -1,3 +1,7 @@
+[SL03 · WAITING_FOR_OWNER_REVIEW](SL03.md) · GATE 1 OPEN · E03 PARTIAL · 604883c
+
+Owner approved D01–D06 on merged SL02 base 440af2b. Local review only. Preserve E1–E6. No push, PR, CI, merge or SL04. Earlier entries below are historical.
+
 [SL02 · OWNER_ACCEPTED và bằng chứng Android](SL02.md) · GATE 1 OPEN
 
 # Engineering index

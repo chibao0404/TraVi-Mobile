@@ -1,0 +1,78 @@
+{
+  "base": "440af2b93a4d34d3fa8e73d28548070eaf408922",
+  "source": "604883ca5f01573fc5d630aaa52244ef1956be68",
+  "tree": "c233a473df854108ae0457ded2f5a2b5df319c03",
+  "status": "WAITING_FOR_OWNER_REVIEW",
+  "scope": "E03.01–06 PARTIAL",
+  "android": {
+    "api": 36,
+    "avd": "Travi_Android",
+    "apk": "tv01 fixture",
+    "apkSHA256": "CC2E53A6CACEF7BFE8F23217AB531728E2D89864671319DB75344F863AF5112B",
+    "apiProcess": "6900b2f",
+    "density": 480,
+    "primary": "360x800 dp",
+    "font": 1
+  },
+  "checks": [
+    [
+      "node_modules/.bin/tsc.cmd -p apps/mobile --noEmit",
+      "PASS"
+    ],
+    [
+      "node --test apps/mobile/sl01.test.mjs apps/mobile/sl02.test.mjs",
+      "19/19"
+    ],
+    [
+      "node node_modules/jest/bin/jest.js --config apps/mobile/jest.sl01.cjs --runInBand",
+      "30/30"
+    ],
+    [
+      "npm.cmd exec --offline --yes --package=firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'pwsh -NoProfile -File scripts/sl00-postgres.ps1 -CatalogTests -Identity'",
+      "3/3 + 15/15 + 9/9"
+    ]
+  ],
+  "firstRed": "SL03 registered snapshot: 503 !== 400",
+  "coverageNotes": "docs/SL03.md",
+  "files": {
+    "chat-ack.png": "47cd8afd2d1610994c97cb0393feaba04a35cd3823126d79903ad1aa7e65cc0c",
+    "chat-final.png": "def499e9bd1bcf84bebbdf3507754d7780b7afdd54f52f150b9b0f802b7f33ec",
+    "chat.png": "75ce0f236deba22717844013e39fb6820f139a4a3c89dc168e23bd3f3a0c95f7",
+    "draft-kept.png": "e2de65274fd947cb4df5eb6870d55e7eb6b80132b3d675b3917b38c5ce045773",
+    "draft-review.png": "a1cc7bf37cdd47c45eb6669c7e8b711ef62d6cf8c6e10a30ba4834c026a39abc",
+    "draft.png": "a4df0fbfab7438a5098ecf17f640ea9a44e84c5117b601d648120ee68baeb6f0",
+    "form-sync.png": "2aec56d6f6d21c5df441b3074d4398b6c7ec5295ecb9d41d2d650df6d6a049e6",
+    "O05.png": "b2660558e4d0eec9834c504d5c852ebbe283d83835cd1dfac33bbc6a1917e050",
+    "O06-pair.png": "b4a92c9ec039e4a3d0bd404c791dced7f6f46bd54fd2bfeb68a11dc8081ed49a",
+    "O06-S02.png": "f62a48c7011853610e84ac0c50aa2357d61bc6fbff81725a7ce69230507266ec",
+    "O06-update.png": "de30a9e5c463dafbb810b19e03b5741fb11544cf7cf61cf9edb82475f0070144",
+    "O06.png": "f4232e42466d4567b96bfc272313fa0a406772cbeb40d2d81eee96eff624d761",
+    "O07-polish.png": "c83cb5313408b5e664678e9a980748193aae8a8fb447762a52704074a3accf07",
+    "O07.png": "7d1b969b31d02537060353b26b2f650d7cb9ed01684934fc6da333043983a029",
+    "reconnect.png": "f46b1e9413b29ec2b738f1040f32d6008b9b62c76f866fc76602bfd31d53fad5",
+    "S02-selected.png": "613e047c482117e2c24e0dccf41f1b5a840d80a91ccb65929b68cad31e1f0622",
+    "S04.png": "2810c00fcc155efaa8ba5ed1744eb061e1a3681b77c6fa38470c23e155882c03",
+    "S05.png": "a7819915fb10d1d13712d55e4eba8a2bcc79c01f1dd264b14d0af4ba9ee9e658",
+    "S09-320.png": "fba3732e8c15e801810727a9ae4e17c038db2f1a5ad6b0d900b896b54b5d863f",
+    "S09-390.png": "b4c983e3091849e8ca3e5c7b68e8c4613a0470292a2966f63c5345f8e6c652fb",
+    "S09-430.png": "7d1a0b3adc11a7e6728b895400548a4bc3e8e3917b5e57446c32cc468c96f2ac",
+    "S09-empty.png": "e78e4fb16a40dac36a62b726d7ff4625751aa9088019afbb7f043809524e0dac",
+    "S09-large.png": "8b17ea782b38b93d5a4ab30d21a09d18066633fa3197b7822157540154d76c90",
+    "S09-network.png": "d0d7421d587ff283234448a380ca557c0e4abb88fc6aca3373e9956f039c08ef",
+    "S09-polish.png": "f3881e343c121cfe03fb0d7f8c9276bdb1a94ee1d0c0520bb205735a7ded127d",
+    "S09.png": "02ce5f4784b3b69e77a5e39bdf2bebd61470f87ee955e9cfc693f5ca2016408f",
+    "S10-offline.png": "f881d3758f922549e3ba5c454f4f31234b29d0d374a9cf8968e9d0c230299561",
+    "S10-pair.png": "962423f6e3339b3f934aa5ac3b93b43a2915f0096f71f26d276fd3681c55e66e",
+    "S10-polish-refresh.png": "39065f7e2a01004398a8f9b8eade62cce03adc9ba98ae682fbafcdcc5a6f041c",
+    "S10-polish.png": "fb8ff6146b6f92c999011689bd90409af60714586cbbb30a1308cd4924cf0f81",
+    "S10-refresh.png": "c608567d0a5f3960924c4e22472e4aa1254baefe956170dd93fdb65e84a4e6c5",
+    "S10.png": "913317f7c3d96badb6024470a23ae6e13b7640936b44ecf0a9d24ee4e09a5ba1",
+    "S11-final.png": "d2cca367355ddcc4a096c741c097113a4a09ec41e307eb207484a5ba0db6bd87",
+    "S11-offline.png": "3d277b84cd785b69a7285209b0a7cbc0c8db1efe91526967dfaffb277a5c74e4",
+    "S11-pending.png": "a4cb06c95ba7e21f0ebeafd73f329d0a6f6f4e8736cd04445295581008815cb9",
+    "S11-polish.png": "241d50108aa05ebc89db1595c3315f0ab95dba4c8de2ccf3fdcaa0fca95d58c7",
+    "S11.png": "8fc416dbe0d099ddb2ba29e901bd560f22f15f470af28f1d205ab420b13bf2ac",
+    "talkback-action.png": "79cdc7311ab5a2e937230c7d0318c04983585978f0ac00e67d00fa7e957cdfd7",
+    "talkback-focus.png": "37b3e28b82315ee8887883c124d33aba188df0f11f9a19a3fb22b1b38c9a4f5e"
+  }
+}

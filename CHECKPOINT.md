@@ -1,3 +1,7 @@
+[SL03 · WAITING_FOR_OWNER_REVIEW](docs/SL03.md) · GATE 1 OPEN · E03 PARTIAL · 604883c
+
+Owner approved D01–D06 on merged SL02 base 440af2b. Local review only. Preserve E1–E6. No push, PR, CI, merge or SL04. Earlier entries below are historical.
+
 # SL02 · OWNER_ACCEPTED · GATE 1 OPEN
 
 Owner trực tiếp nghiệm thu Android tại 33488378bfbabae1cbb0576481b140ce5227a45c. E02.01–08 PARTIAL. Tích hợp có điều kiện qua PR từ main 2078100. Xem [báo cáo](docs/SL02.md). Lịch sử bên dưới theo từng mốc. E1–E6 tiếp tục theo tiêu chí gốc. Chờ quyết định riêng cho SL03.
