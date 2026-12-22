@@ -1,0 +1,99 @@
+{
+  "source": "a815431cfc39353ac196869bd5ddca83832c4d69",
+  "tree": "0c4f04526d2021821ee76c2cd4c542bda5ebf965",
+  "base": "20781003b00bc5012a8bb3490b96db7da7f3e16d",
+  "status": "PARTIAL",
+  "gate": 1,
+  "tests": {
+    "postgresHttp": {
+      "catalog": 7,
+      "context": 5,
+      "identityEmulator": 8,
+      "smoke": 3,
+      "identityMockedFor": [
+        "catalog",
+        "context"
+      ],
+      "result": "PASS"
+    },
+    "mobileNode": "15/15",
+    "mobileJest": "16/16",
+    "mobileTypecheck": "PASS",
+    "apiWorkerBuild": "PASS",
+    "fixtureGuard": "PASS",
+    "contractRefs": "PASS",
+    "auditBeforeHandoff": "0 findings"
+  },
+  "android": {
+    "viewport": "360x800",
+    "density": 320,
+    "apkSHA256": "cc2e53a6cacef7bfe8f23217ab531728e2d89864671319db75344f863af5112b",
+    "shots": [
+      {
+        "file": "S01-final.png",
+        "sha256": "8d3c275d4c3e71f3889206d6a939a4bd94a676ea9b85f1a3de0564647ae9e8f2",
+        "revision": "a815431cfc39353ac196869bd5ddca83832c4d69"
+      },
+      {
+        "file": "filter.png",
+        "sha256": "413036c4965bf377c1245865158b67182b54180912b6161826e49bba8c401b79",
+        "revision": "a815431cfc39353ac196869bd5ddca83832c4d69"
+      },
+      {
+        "file": "check.png",
+        "sha256": "629b6876aefd9a70df6916670b355376824e12035e68c6f2027ef3a80c82102d",
+        "revision": "a815431cfc39353ac196869bd5ddca83832c4d69"
+      },
+      {
+        "file": "tray.png",
+        "sha256": "706ec96cd1dce115ec4da2e9227bff06261e9961c4cfcf97184801c459dd1e02",
+        "revision": "a815431cfc39353ac196869bd5ddca83832c4d69"
+      },
+      {
+        "file": "detail.png",
+        "sha256": "73c22749c98a31fdb7e08e11127e1429b1092913955153662bcef908ed611e5e",
+        "revision": "a815431cfc39353ac196869bd5ddca83832c4d69"
+      },
+      {
+        "file": "O01-selected.png",
+        "sha256": "9d98fb6f4b2d411dddc275327e874ad7bf122a42efdd7120a27319771c64f71f",
+        "revision": "working tree before final dock and seed isolation"
+      },
+      {
+        "file": "O02.png",
+        "sha256": "4c0738cd6d41d76e6392b7fc3212e18ed19efba5cebc3d72761e347bd8e8aece",
+        "revision": "working tree before final dock and seed isolation"
+      },
+      {
+        "file": "O03-set.png",
+        "sha256": "041072eef274be3ffcc309681d98bea0a8be1af4c75f55e454ce3315fac5c733",
+        "revision": "working tree before final dock and seed isolation"
+      },
+      {
+        "file": "S02-two.png",
+        "sha256": "aa1363b5282f7843e06864efa0326093648ee363b6d8ee0920e4a79b09a4f929",
+        "revision": "working tree before final dock and seed isolation"
+      },
+      {
+        "file": "S05.png",
+        "sha256": "1e717506d952131b8109b450f85250dca86c6504ab097fc7f6b8e080b1d4c8cb",
+        "revision": "working tree before final dock and seed isolation"
+      },
+      {
+        "file": "S03.png",
+        "sha256": "d9391db380a4ac0db257b2b6c22cfdacd2846874c517e7dffacedac187b4f7f2",
+        "revision": "working tree before final dock and seed isolation"
+      },
+      {
+        "file": "S02-back.png",
+        "sha256": "aa1363b5282f7843e06864efa0326093648ee363b6d8ee0920e4a79b09a4f929",
+        "revision": "working tree before final dock and seed isolation"
+      }
+    ]
+  },
+  "limitations": [
+    "First O04 capture interrupted by disk pressure. Recaptured as filter.png.",
+    "iOS GoogleService-Info.plist config warning during Metro. No native iOS run.",
+    "No live providers or CI. See docs/SL02.md for remaining cases."
+  ]
+}

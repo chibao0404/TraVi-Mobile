@@ -1,10 +1,11 @@
+import {start,type Browse,type Filter} from '../sl02/model'
 import { configureStore,createSlice,type PayloadAction } from '@reduxjs/toolkit'
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query'
 import type {Context,Intent} from './session'
 import {session} from './native'
 import {draft} from './session'
 
-export const initial={checkIn:'',checkOut:'',guests:'2',budgetTotalVnd:''}
+export const initial:{checkIn:string,checkOut:string,guests:string,budgetTotalVnd:string,filters?:Filter,locationId?:string,label?:string}={checkIn:'',checkOut:'',guests:'2',budgetTotalVnd:''}
 export const catalog=createApi({
   baseQuery:fakeBaseQuery<string>(),
   endpoints:build=>({
@@ -29,13 +30,17 @@ export const search=createSlice({name:'search',initialState:empty,reducers:{
   reset:()=>empty
 }})
 export const comparison=createSlice({name:'comparison',initialState:{
-  ids:[] as string[],pending:null as Intent|null,scroll:0,resultSetId:'fixture-catalog-v1',fingerprint:''
+  ids:[] as string[],pending:null as Intent|null,scroll:0,resultSetId:'',fingerprint:''
 },reducers:{
-  choose:(state,a:PayloadAction<{ids:string[],fingerprint:string}>)=>{state.ids=a.payload.ids;state.fingerprint=a.payload.fingerprint},
+  choose:(state,a:PayloadAction<{ids:string[],fingerprint:string,resultSetId?:string}>)=>{state.resultSetId=a.payload.resultSetId??'';state.ids=a.payload.ids;state.fingerprint=a.payload.fingerprint},
   remember:(state,a:PayloadAction<Intent|null>)=>{state.pending=a.payload;state.scroll=a.payload?.scroll??0}
 }})
+export const browse=createSlice({name:'browse',initialState:start as Browse,reducers:{
+  change:(state,a:PayloadAction<Partial<Browse>>)=>({...state,...a.payload}),
+  clear:()=>start
+}})
 export const store=configureStore({
-  reducer:{search:search.reducer,comparison:comparison.reducer,api:catalog.reducer},
+  reducer:{browse:browse.reducer,search:search.reducer,comparison:comparison.reducer,api:catalog.reducer},
   middleware:get=>get().concat(catalog.middleware),
   devTools:false
 })

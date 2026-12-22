@@ -16,7 +16,7 @@ const vi:Record<string,string>={
  'home.quoteResume':'Đã quay lại báo giá mẫu. Cần kiểm tra lại giá và tình trạng phòng.',
  'nav.notifications':'Thông báo','nav.home':'Tìm phòng','nav.stays':'Kỳ lưu trú','nav.chat':'Trợ lý','nav.account':'Tài khoản',
  'home.title':'Bạn muốn nghỉ ở đâu?','home.place':'Đà Lạt','home.in':'Nhận phòng','home.out':'Trả phòng',
- 'home.guests':'Số khách','home.money':'Ngân sách toàn kỳ (₫)','home.sync':'Lưu nhu cầu','home.done':'Đã đồng bộ nhu cầu.',
+ 'home.guests':'Số khách','home.money':'Ngân sách toàn kỳ (₫)','home.sync':'Lưu bản nháp','home.done':'Đã đồng bộ bản nháp.',
  'home.rooms':'Phòng tham khảo','home.fixture':'Dữ liệu mẫu · Chưa kiểm tra giá và phòng trống',
  'home.limit':'Chọn tối đa 3 phòng','home.save':'Lưu kỳ nghỉ','home.quote':'Xem báo giá',
  'home.resume':'Đã trở lại lựa chọn. Cần kiểm tra lại phòng và giá trước khi tiếp tục.',
@@ -31,12 +31,13 @@ const vi:Record<string,string>={
  'common.fixture':'Cần bản phát triển dùng Firebase Emulator.','common.error':'Chưa thể hoàn tất. Vui lòng thử lại.',
  'home.missing':'Nhu cầu không còn khả dụng. Lưu lại để tạo bản mới.',
  'home.past':'Ngày nhận phòng không được trong quá khứ.',
+ 'home.needIn':'Chọn ngày nhận phòng.','home.needOut':'Chọn ngày trả phòng.','home.needGuests':'Nhập số khách.',
  'home.badDate':'Ngày không hợp lệ. Nhập theo YYYY-MM-DD.',
  'home.order':'Ngày trả phòng phải sau ngày nhận phòng.',
  'home.duration':'Kỳ lưu trú tối đa 366 đêm.',
  'home.guestRange':'Số khách phải là số nguyên từ 1 đến 20.',
  'home.budgetRange':'Ngân sách phải là số nguyên từ 0 đến 9.007.199.254.740.991 ₫.',
- 'home.unsynced':'Đã đăng nhập. Nhu cầu chưa đồng bộ. Kiểm tra rồi bấm Lưu nhu cầu.',
+ 'home.unsynced':'Đã đăng nhập. Nhu cầu chưa đồng bộ. Kiểm tra rồi bấm Lưu bản nháp.',
  'home.invalid':'Kiểm tra ngày, số khách và ngân sách.','home.apply':'Áp lại bản nháp','home.latest':'Dùng bản mới',
  'home.stale':'Nhu cầu đã thay đổi ở nơi khác. Chọn bản muốn dùng.','home.date':'YYYY-MM-DD'
 }

@@ -1,3 +1,36 @@
+# SL02 · OWNER_ACCEPTED · GATE 1 OPEN
+
+Owner trực tiếp nghiệm thu Android tại 33488378bfbabae1cbb0576481b140ce5227a45c. E02.01–08 PARTIAL. Tích hợp có điều kiện qua PR từ main 2078100. Xem [báo cáo](docs/SL02.md). Lịch sử bên dưới theo từng mốc. E1–E6 tiếp tục theo tiêu chí gốc. Chờ quyết định riêng cho SL03.
+
+# SL02 · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
+
+Correction on 6bd656a. [S04 and S05 evidence](docs/SL02.md). Android 360×800, tsc PASS, Node 19/19, Jest 26/26. Owner retest pending.
+
+# SL02 · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
+
+063190945b7884d1b1d269a4c638f9bc9ffe213d · [Owner checklist](docs/SL02.md) · Android fixture 360×800, S05 200%, Node 19, Jest 26, tsc PASS.
+
+# SL02 · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
+
+f9783940eccd02da3c66fde581f5a6fcb6e292f0 · [Delta và kiểm thử](docs/SL02.md) · AB/BA PASS. Android NOT_RUN chờ dung lượng cho một lượt nghiệm thu.
+
+# SL02 F03 · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
+
+Source 1b3a7cdbd582da3b59bdf6ea5c80ba4b26f4fc7d · [F03](docs/SL02.md) · 22 Jest, 17 Node, tsc PASS. Native NOT_RUN pending disk capacity.
+
+# SL02 correction · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
+
+2208499 · F01–F04 · [Results and pending device checks](docs/SL02.md). Runtime NOT_RUN due to disk capacity.
+
+# SL02 · PARTIAL · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
+
+a815431cfc39353ac196869bd5ddca83832c4d69 tree 0c4f04526d2021821ee76c2cd4c542bda5ebf965 based on 20781003b00bc5012a8bb3490b96db7da7f3e16d. See [handover](docs/SL02.md) and [evidence](docs/evidence/sl02.json). Android second run verified filter, one-item tray and price dock. AVD and fixture services stopped. Reserve disk before another run. Remaining device and state checks listed in handover. No push or SL03.
+
+## Historical mobile milestone
+
+
+Base origin/main 2078100 verified PR #1 and Linux 50999113931. Canonical seed, catalog, search and owner-approved no-op CAS. First PostgreSQL run reproduced no-op conflict, seven focused scenarios passed after fix. Backend 9601fc0. Mobile milestone S01–S05, O01–04 and isolated demo seed. Android 360×800 walkthrough observed S01–05 and O01–03, including Back with two selections. Emulator stopped when temporary disk filled during O04. Follow-up dock and filter spacing require new runtime check. No publication.
+
 # SL01 · Identity, shell and context
 
 OWNER_ACCEPTED · INTEGRATION_PENDING / CI_PREPARED. Shared Linux PR workflow prepared on closeout 7e1f771. Verify cost, refs and actual merge-ref run before integration. No CI result implied. GATE 1 OPEN · SL02 NOT_STARTED.

@@ -6,22 +6,22 @@ import { createHash, randomUUID } from 'node:crypto'
 import { createRequire } from 'node:module'
 
 const local = createRequire(import.meta.url)
-const schemas = local('../../../packages/contracts/spec/openapi.json').components.schemas
+export const schemas = local('../../../packages/contracts/spec/openapi.json').components.schemas
 const seed = local('../../../packages/test-fixtures/data/Seed_Data.json')
 const fixtureLocation = seed.idMap['DL-DEMO']
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-function fail(status:number, code:string):never {
+export function fail(status:number, code:string,field?:string):never {
   throw new HttpException({requestId:randomUUID(),error:{code,message:'Không thể xử lý yêu cầu.',
-    retryable:status===503,retryAfterMs:null,fieldErrors:[]}},status)
+    retryable:status===503,retryAfterMs:null,fieldErrors:field?[{field,message:'Giá trị không hợp lệ.'}]:[]}},status)
 }
 function invalid():never {return fail(400,'INVALID_INPUT')}
 function missing():never {return fail(404,'NOT_FOUND')}
-function envelope(data:unknown,version:number|null=null){
+export function envelope(data:unknown,version:number|null=null){
   return {requestId:randomUUID(),data,version,sourceTime:new Date().toISOString()}
 }
 
 // Only the schema keywords used by ContextCreate, ContextUpdate and DetachRequest.
-function matches(rule:any, value:any):boolean {
+export function matches(rule:any, value:any):boolean {
   if(rule.$ref)return matches(schemas[rule.$ref.split('/').pop()],value)
   if(rule.anyOf)return rule.anyOf.some((r:unknown)=>matches(r,value))
   switch(rule.type){
@@ -63,7 +63,7 @@ class Identity {
   }
 }
 @Injectable()
-class Guard implements CanActivate {
+export class Guard implements CanActivate {
   constructor(private readonly identity:Identity){}
   async canActivate(context:ExecutionContext){
     const req=context.switchToHttp().getRequest()
@@ -85,6 +85,7 @@ async function validate(tx:Prisma.TransactionClient,ownerId:string,b:any,update:
   if(c.checkIn&&c.checkIn<today)invalid()
   const nights=(Date.parse(c.checkOut)-Date.parse(c.checkIn))/86400000
   if(c.checkIn&&c.checkOut&&(nights<1||nights>366))invalid()
+  if(c.preferences.some((p:any)=>!p.value&&c.mandatory.includes(p.attribute)))invalid()
   if(new Set(c.mandatory).size!==c.mandatory.length ||
     new Set(c.preferences.map((p:any)=>p.attribute)).size!==c.preferences.length ||
     c.preferences.some((p:any)=>p.source!=='FORM'||p.analysisId!==null))invalid()
@@ -100,11 +101,6 @@ async function validate(tx:Prisma.TransactionClient,ownerId:string,b:any,update:
 @Controller('api/v1')
 export class IdentityController {
   constructor(private readonly db:PrismaClient,private readonly identity:Identity){}
-  @Get('locations')
-  locations(){
-    const {latitude,longitude,timezone}=seed.locationOverrides['DL-DEMO']
-    return envelope({items:[{id:fixtureLocation,label:seed.base.context.destination_label,latitude,longitude,timezone}],nextCursor:null})
-  }
   @Get('me') @UseGuards(Guard)
   me(@Req() req:Session){return envelope(req.user)}
 
@@ -127,6 +123,12 @@ export class IdentityController {
     const where=visible(user.id,id)
     return this.db.$transaction(async tx=>{
       const fields=await validate(tx,user.id,body,true)
+      const [current]=await tx.$queryRaw<{revision:number,same:boolean}[]>`SELECT revision,
+        criteria=${JSON.stringify(fields.criteria)}::jsonb AND scope=${JSON.stringify(fields.scope)}::jsonb AS same
+        FROM search_context WHERE id=${id}::uuid AND owner_id=${user.id}::uuid AND expires_at>now() FOR UPDATE`
+      if(!current)missing()
+      if(current.revision!==body.expectedRevision)fail(409,'CONTEXT_STALE')
+      if(current.same)return envelope(await tx.searchContext.findUniqueOrThrow({where:{id},select:view}),current.revision)
       const [row]=await tx.searchContext.updateManyAndReturn({where:{...where,revision:body.expectedRevision},
         data:{...fields,revision:{increment:1},updatedAt:new Date()},select:view})
       if(row)return envelope(row,row.revision)

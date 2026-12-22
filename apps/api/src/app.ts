@@ -1,3 +1,4 @@
+import {CatalogController} from './catalog.js'
 import "reflect-metadata";
 import { IdentityController, identityProviders } from "./identity.js";
 import { Controller, Get, Module, ServiceUnavailableException } from "@nestjs/common";
@@ -40,7 +41,7 @@ class AppModule {}
 export async function createApp(database: PrismaClient) {
   return NestFactory.create({
     module: AppModule,
-    controllers: [HealthController, IdentityController],
+    controllers: [CatalogController, HealthController, IdentityController],
     providers: [...identityProviders, { provide: PrismaClient, useValue: database }],
   }, { logger: false });
 }

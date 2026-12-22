@@ -67,7 +67,7 @@ test('SL01 isolated HTTP + Firebase + PostgreSQL', async t => {
   const path='contexts/'+initial.data.id
   const patch={...draft,source:'FORM',proposalId:null,expectedRevision:1}
   await t.test('E01.02 parallel CAS and explicit reapply',async()=>{
-    const writes=await Promise.all([2,3].map(guests=>call(path,A,'PATCH',{...patch,criteria:{...draft.criteria,guests}})))
+    const writes=await Promise.all([3,4].map(guests=>call(path,A,'PATCH',{...patch,criteria:{...draft.criteria,guests}})))
     assert.deepEqual(writes.map(x=>x.status).sort(),[200,409])
     assert.equal(writes.find(x=>x.status===409).code,'CONTEXT_STALE')
     assert.equal((await call(path,A)).data.revision,2)

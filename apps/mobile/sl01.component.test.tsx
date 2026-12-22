@@ -1,16 +1,48 @@
 import React from 'react'
 import {act,render,fireEvent,screen,waitFor} from '@testing-library/react-native'
-import {store,catalog,comparison,search} from './src/sl01/state'
-afterEach(()=>{store.dispatch(catalog.util.resetApiState());store.dispatch(search.actions.reset());store.dispatch(comparison.actions.choose({ids:[],fingerprint:''}));store.dispatch(comparison.actions.remember(null))})
+import {store,catalog,comparison,search,browse} from './src/sl01/state'
+afterEach(()=>{store.dispatch(browse.actions.clear());store.dispatch(catalog.util.resetApiState());store.dispatch(search.actions.reset());store.dispatch(comparison.actions.choose({ids:[],fingerprint:''}));store.dispatch(comparison.actions.remember(null))})
 import Shell from './src/sl01/Shell'
 import {session} from './src/sl01/native'
 
+jest.mock('@react-native-vector-icons/material-design-icons',()=>({MaterialDesignIcons:()=>null}))
+const mockRooms=['Phòng Gỗ','Phòng Sáng','Phòng Vườn','Phòng Đơn'].map((name,i)=>({
+  name,id:'eba17cc8-d7f3-5907-9851-51972117b50'+i,hotelId:'31344ad8-ab42-52d0-bfd2-98576ad88e5f',
+  description:null,active:true,capacity:i===3?1:2,version:1,images:[],attributes:[],
+  policy:{id:'0fcef5f4-e210-5f7c-9ed8-a052fd0eba83',version:1,summary:'Chính sách mẫu'}
+}))
+function mockResult(){
+  const criteria=session.context!.criteria
+  return {criteria,contextRevision:1,resultSetId:'455edb93-60f6-4ede-a098-7737a6725430',
+    expiresAt:new Date(Date.now()+300000).toISOString(),nextCursor:null,items:mockRooms.map((room,i)=>({
+      room,hotelName:'Mẫu',availabilityCheckedAt:new Date().toISOString(),matched:[],unmatched:[],unknown:['desk'],
+      price:{currency:'VND',includesTaxAndFees:'YES',totalVnd:2*(i+1),nights:[{date:criteria.checkIn,totalVnd:i+1},{date:'2090-06-26',totalVnd:i+1}]}
+    }))}
+}
+beforeEach(()=>{
+  jest.clearAllMocks()
+  session.context=undefined
+  jest.mocked(session.sync).mockImplementation(async criteria=>{
+    session.context={id:'context',revision:1,criteria,scope:require('./src/sl01/session').blankScope}
+  })
+})
+async function openResults(count=4){
+  fireEvent.press(screen.getByText('Nhập chi tiết'))
+  fireEvent.changeText(screen.getByLabelText('Nhận phòng'),'2090-06-25')
+  fireEvent.changeText(screen.getByLabelText('Trả phòng'),'2090-06-27')
+  fireEvent.changeText(screen.getByLabelText('Số khách'),'1')
+  await act(async()=>{fireEvent.press(screen.getByRole('button',{name:'Tìm phòng'}))})
+  expect(screen.getByText(new RegExp(count+" phòng"))).toBeTruthy()
+}
 const replace=jest.fn()
 jest.mock('expo-router',()=>({useRouter:()=>({replace:mockRoute})}))
 function mockRoute(url:string){replace(url)}
 jest.mock('./src/sl01/native',()=>({
   hydrate:jest.fn(async()=>{}),
-  session:{port:{send:async()=>({ok:true,json:async()=>({data:{items:[{id:'139b691a-1e30-5734-83cf-32e30503cf14'}]}})})},
+  session:{generation:0,clear:jest.fn(),request:jest.fn(async()=>mockResult()),port:{uid:()=> 'fixture',signOut:async()=>{},send:async(path:string)=>({ok:true,json:async()=>({data:path.startsWith('rooms/')?mockRooms.find(r=>path.endsWith(r.id)):path.startsWith('hotels/')?{
+    id:mockRooms[0].hotelId,name:'Cơ sở mẫu',description:null,address:'Đà Lạt',location:{label:'Đà Lạt'},
+    checkInTime:'14:00',checkOutTime:'12:00',roomIds:mockRooms.slice(0,2).map(room=>room.id)
+  }:{items:[{id:'139b691a-1e30-5734-83cf-32e30503cf14'}]}})})},
     sync:jest.fn(async()=>{}),login:jest.fn(async()=>{}),detach:jest.fn(async()=>true)}
 }))
 jest.mock('expo-notifications',()=>({getPermissionsAsync:async()=>({granted:false,status:'undetermined'})}))
@@ -20,12 +52,15 @@ test('public shell → one selection → gate → Back → registration preserve
   const view=render(<Shell/>)
   await act(async()=>{await Promise.resolve()})
   expect(screen.queryAllByText('Đang xử lý…')).toHaveLength(0)
-  fireEvent.changeText(screen.getByLabelText('Số khách'),'3')
+  await openResults()
   fireEvent.press(screen.getByLabelText('Phòng Gỗ'))
+  await act(async()=>{fireEvent.press(screen.getByLabelText('Mở Phòng Gỗ'))})
   fireEvent.press(screen.getByText('Lưu kỳ nghỉ'))
   expect(await screen.findByText('Đăng nhập để tiếp tục')).toBeTruthy()
   fireEvent.press(screen.getByText('Tiếp tục xem'))
+  fireEvent.press(screen.getByLabelText('Quay lại'))
   expect(screen.getByLabelText('Phòng Gỗ').props.accessibilityState.checked).toBe(true)
+  await act(async()=>{fireEvent.press(screen.getByLabelText('Mở Phòng Gỗ'))})
   fireEvent.press(screen.getByText('Lưu kỳ nghỉ'))
   fireEvent.press(await screen.findByText('Đăng nhập'))
   expect(replace).toHaveBeenCalledWith('/auth/login')
@@ -49,7 +84,7 @@ test('public shell → one selection → gate → Back → registration preserve
   expect(session.login).not.toHaveBeenCalled()
   fireEvent.changeText(screen.getByLabelText('Xác nhận mật khẩu'),value)
   fireEvent.press(screen.getByRole('button',{name:'Tạo tài khoản'}))
-  await waitFor(()=>expect(session.login).toHaveBeenCalledWith(true,'guest@example.test',expect.any(String),expect.objectContaining({guests:3})))
+  await waitFor(()=>expect(session.login).toHaveBeenCalledWith(true,'guest@example.test',expect.any(String),expect.objectContaining({guests:1})))
   expect(replace).toHaveBeenCalledWith('/(tabs)/search')
 })
 
@@ -57,8 +92,10 @@ test.each([0,1,2,3])('Back preserves %i selections across a return from account'
   const view=render(<Shell/>)
   await act(async()=>{await Promise.resolve()})
   expect(screen.queryAllByText('Đang xử lý…')).toHaveLength(0)
+  await openResults()
   const rooms=['Phòng Gỗ','Phòng Sáng','Phòng Vườn'].slice(0,count)
   for(const room of rooms)fireEvent.press(screen.getByLabelText(room))
+  fireEvent.press(screen.getByLabelText('Quay lại'))
   fireEvent.press(screen.getByText('Tài khoản'))
   expect(replace).toHaveBeenCalledWith('/account')
   view.unmount()
@@ -71,6 +108,7 @@ test.each([0,1,2,3])('Back preserves %i selections across a return from account'
   render(<Shell/>)
   await act(async()=>{await Promise.resolve()})
   expect(screen.queryAllByText('Đang xử lý…')).toHaveLength(0)
+  fireEvent.press(screen.getByText('Xem lại kết quả'))
   expect(screen.getAllByRole('checkbox').filter(x=>x.props.accessibilityState.checked)).toHaveLength(count)
   for(const room of rooms)expect(screen.getByLabelText(room).props.accessibilityState.checked).toBe(true)
 })
@@ -88,9 +126,10 @@ const publicDraft={checkIn:'2090-06-25',checkOut:'2090-06-27',guests:'4',budgetT
 test.each(['login','new'] as const)('direct %s sends the edited guest criteria',async mode=>{
   const home=render(<Shell/>)
   await act(async()=>{})
+  fireEvent.press(screen.getByText('Nhập chi tiết'))
   for(const [label,value] of Object.entries({'Nhận phòng':publicDraft.checkIn,'Trả phòng':publicDraft.checkOut,'Số khách':'4','Ngân sách toàn kỳ (₫)':'1800000'}))
     fireEvent.changeText(screen.getByLabelText(label),value)
-  await act(async()=>{fireEvent.press(screen.getByText('Lưu nhu cầu'))})
+  await act(async()=>{fireEvent.press(screen.getByText('Lưu bản nháp'))})
   const guest=jest.mocked(session.sync).mock.calls.at(-1)?.[0]
   expect(guest?.guests).toBe(4)
   fireEvent.press(screen.getByText('Tài khoản'))
@@ -124,7 +163,8 @@ test('field errors clear individually and offline save retains draft for retry',
   store.dispatch(search.actions.edit({...publicDraft,checkIn:'2000-02-01',guests:'21'}))
   render(<Shell/>)
   await act(async()=>{})
-  const save=()=>act(async()=>{fireEvent.press(screen.getByText('Lưu nhu cầu'))})
+  fireEvent.press(screen.getByText('Nhập chi tiết'))
+  const save=()=>act(async()=>{fireEvent.press(screen.getByText('Lưu bản nháp'))})
   await save()
   expect(screen.getByText(/không được trong quá khứ/)).toBeTruthy()
   fireEvent.changeText(screen.getByLabelText('Nhận phòng'),publicDraft.checkIn)
@@ -152,6 +192,179 @@ test('context outage after direct auth returns to an editable draft without a su
   expect(screen.getByText(/Nhu cầu chưa đồng bộ/)).toBeTruthy()
   expect(screen.queryAllByText(/Đã đồng bộ/)).toHaveLength(0)
   expect(screen.getByLabelText('Số khách').props.value).toBe('4')
-  await act(async()=>{fireEvent.press(screen.getByText('Lưu nhu cầu'))})
+  await act(async()=>{fireEvent.press(screen.getByText('Lưu bản nháp'))})
   expect(screen.queryByText(/Nhu cầu chưa đồng bộ/)).toBeNull()
+})
+
+test('SL02 choose up to three and open comparison for a single period',async()=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  await openResults()
+  const tap=(name:string)=>fireEvent.press(screen.getByLabelText(name))
+  expect(screen.getByTestId('room-card-'+mockRooms[0].id).props.style.borderWidth).toBe(1)
+  tap('Phòng Gỗ')
+  expect(screen.getByRole('button',{name:'So sánh · 1/3'}).props.accessibilityState.disabled).toBe(true)
+  tap('Phòng Sáng')
+  tap('Phòng Vườn')
+  tap('Phòng Đơn')
+  expect(screen.getByText(/Chọn tối đa 3 phòng/)).toBeTruthy()
+  expect(store.getState().comparison.ids).toHaveLength(3)
+  tap('So sánh · 3/3')
+  expect(screen.getByText('So sánh cùng kỳ')).toBeTruthy()
+  const matrix=screen.getByLabelText('Bảng so sánh phòng')
+  fireEvent(matrix,'layout',{nativeEvent:{layout:{width:288,height:700}}})
+  expect(screen.getByTestId('criterion-Chính sách hủy').props.style).toEqual(
+    expect.objectContaining({width:288,transform:expect.any(Array)}))
+
+  expect(screen.getAllByText(/Chưa rõ · Bàn làm việc/)).toHaveLength(3)
+  await act(async()=>{tap('Chọn Phòng Sáng')})
+  expect(screen.getByText('Xem báo giá')).toBeTruthy()
+  tap('Quay lại')
+  expect(screen.getByText('So sánh cùng kỳ')).toBeTruthy()
+})
+test('SL02 empty differs from error. Retry keeps mandatory and the same period',async()=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  await openResults()
+  fireEvent.press(screen.getByText('Bộ lọc'))
+  fireEvent.press(screen.getByLabelText('Bắt buộc Bàn làm việc'))
+  jest.mocked(session.request).mockRejectedValueOnce(Error('SERVICE_UNAVAILABLE'))
+  await act(async()=>{fireEvent.press(screen.getByText('Áp dụng'))})
+  expect(screen.getByText(/Chưa tải được dữ liệu/)).toBeTruthy()
+  const before=store.getState().search.localDraft
+  expect(before.filters?.mandatory).toEqual(['desk'])
+  jest.mocked(session.request).mockResolvedValueOnce({...mockResult(),items:[]})
+  await act(async()=>{fireEvent.press(screen.getByText('Thử lại'))})
+  expect(screen.getByText(/Chưa có phòng đáp ứng/)).toBeTruthy()
+  expect(store.getState().search.localDraft).toEqual(before)
+})
+test('SL02 cancel editing without clearing previous filters or period',async()=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  const before=store.getState().search.localDraft
+  fireEvent.press(screen.getByLabelText('Chọn ngày ở'))
+  fireEvent.press(screen.getByText('Xóa ngày'))
+  fireEvent.press(screen.getByText('Hủy'))
+  fireEvent.press(screen.getByText('Bộ lọc'))
+  fireEvent.press(screen.getByLabelText('Ưu tiên Chất liệu gỗ'))
+  fireEvent.press(screen.getByText('Hủy'))
+  expect(store.getState().search.localDraft).toEqual(before)
+})
+
+test('search CTA exposes required fields before transport',async()=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  fireEvent.press(screen.getByRole('button',{name:'Tìm phòng'}))
+  expect(screen.getByText('Chọn ngày nhận phòng.')).toBeTruthy()
+  expect(screen.getByText('Chọn ngày trả phòng.')).toBeTruthy()
+  expect(session.request).not.toHaveBeenCalled()
+})
+test.each(['NOT_FOUND','expired'])('recover %s and retain draft',async code=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  await openResults()
+  fireEvent.press(screen.getByLabelText('Quay lại'))
+  jest.mocked(session.request).mockRejectedValueOnce(Error(code))
+  await act(async()=>{fireEvent.press(screen.getByRole('button',{name:'Tìm phòng'}))})
+  expect(store.getState().browse.page).toBe('start')
+  expect(store.getState().search.localDraft.guests).toBe('1')
+  if(code==='expired')expect(session.clear).toHaveBeenCalled()
+  else expect(session.context).toBeUndefined()
+})
+test('20 + duplicate + room 21, retry, comparison and expired page',async()=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  const api=jest.mocked(session.request)
+  api.mockImplementationOnce(async()=>{
+    const first=mockResult()
+    const seed=first.items[0]
+    const rooms=Array.from({length:21},(_,i)=>({...seed,room:{...seed.room,
+      id:seed.room.id.slice(0,-2)+String(i).padStart(2,'0'),name:'Test '+(i+1)}}))
+    api.mockRejectedValueOnce(Error('network')).mockResolvedValueOnce({...first,items:rooms.slice(19),nextCursor:'b'})
+      .mockRejectedValueOnce(Error('RESULT_SET_EXPIRED'))
+    return {...first,items:rooms.slice(0,20),nextCursor:'a'}
+  })
+  await openResults(20)
+  const tap=async(label:string)=>act(async()=>{fireEvent.press(screen.getByLabelText(label))})
+  await tap('Test 1')
+  await tap('Xem thêm phòng')
+  await tap('Thử tải thêm')
+  await tap('Test 21')
+  expect(store.getState().browse.result?.items).toHaveLength(21)
+  expect(store.getState().comparison.resultSetId).toEqual(store.getState().browse.result?.resultSetId)
+  await tap('So sánh · 2/3')
+  await tap('Quay lại')
+  await tap('Xem thêm phòng')
+  expect(store.getState().browse.dirty).toBe(true)
+})
+
+test('late next page after Back cannot append',async()=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  const api=jest.mocked(session.request)
+  api.mockImplementationOnce(async()=>({...mockResult(),nextCursor:'next'}))
+  await openResults()
+  const prior=store.getState().browse.result
+  let resolve!:(v:unknown)=>void
+  api.mockImplementationOnce(()=>new Promise(done=>{resolve=done}))
+  fireEvent.press(screen.getByText('Xem thêm phòng'))
+  fireEvent.press(screen.getByLabelText('Quay lại'))
+  await act(async()=>{resolve({...mockResult(),expiresAt:prior?.expiresAt})})
+  expect(store.getState().browse.result).toBe(prior)
+  expect(store.getState().browse.page).toBe('start')
+})
+
+test('S04 comparison, S03 eligible room navigation and two aligned policies',async()=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  const policy='Hủy trước ngày nhận phòng theo điều kiện của kỳ lưu trú. '.repeat(6)
+  jest.mocked(session.request).mockImplementationOnce(async()=>{
+    const result=mockResult()
+    const first=result.items[0]
+    first.room={...first.room,policy:{...first.room.policy,summary:policy}}
+    return result
+  })
+  await openResults()
+  const tap=async(name:string)=>act(async()=>{fireEvent.press(screen.getByLabelText(name))})
+  await tap('Mở Phòng Gỗ')
+  await tap('+ So sánh')
+  expect(screen.getByLabelText('Đã chọn').props.accessibilityState.checked).toBe(true)
+  await tap('Mẫu · Đà Lạt')
+  expect(screen.getByText('Cơ sở mẫu')).toBeTruthy()
+  expect(screen.queryByLabelText('Mở Phòng Đơn')).toBeNull()
+  await tap('Mở Phòng Sáng')
+  expect(store.getState().browse.roomId).toBe(mockRooms[1].id)
+  await tap('+ So sánh')
+  expect(screen.getByLabelText('Đã chọn').props.accessibilityState.checked).toBe(true)
+  await tap('Quay lại')
+  expect(screen.getByText('Đã chọn 2 phòng · Tối đa 3')).toBeTruthy()
+  await tap('So sánh · 2/3')
+  expect(screen.getByText('Chính sách hủy')).toBeTruthy()
+  expect(screen.getByLabelText('Phòng Gỗ, Chính sách hủy, '+policy).props.numberOfLines).toBeUndefined()
+  expect(screen.getByLabelText('Phòng Sáng, Chính sách hủy, Chính sách mẫu')).toBeTruthy()
+  await tap('Bỏ Phòng Gỗ')
+  expect(screen.getByText('Chọn thêm một phòng để so sánh')).toBeTruthy()
+})
+
+test.each([['',''],['2090-06-25',''],['','2090-06-27']])('T04 save partial draft %s %s but block search',async(start,end)=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  fireEvent.press(screen.getByText('Nhập chi tiết'))
+  fireEvent.changeText(screen.getByLabelText('Nhận phòng'),start)
+  fireEvent.changeText(screen.getByLabelText('Trả phòng'),end)
+  await act(async()=>{fireEvent.press(screen.getByText('Lưu bản nháp'))})
+  expect(session.sync).toHaveBeenCalledWith(expect.objectContaining({checkIn:start||null,checkOut:end||null}))
+  expect(screen.getByText('Đã đồng bộ bản nháp.')).toBeTruthy()
+  fireEvent.press(screen.getByRole('button',{name:'Tìm phòng'}))
+  if(!start)expect(screen.getByText('Chọn ngày nhận phòng.')).toBeTruthy()
+  if(!end)expect(screen.getByText('Chọn ngày trả phòng.')).toBeTruthy()
+  expect(session.request).not.toHaveBeenCalled()
+})
+
+test('approved catalog image IDs map to their own room',()=>{
+  const {photos}=require('./src/sl02/ui')
+  const ids=require('../../packages/test-fixtures/data/Fixture_ID_Map.json')
+  for(const key of ['A','B','C','D']){
+    expect(photos[ids['IMG-'+key+'-01']].room).toBe(ids['ROOM-'+key])
+  }
 })

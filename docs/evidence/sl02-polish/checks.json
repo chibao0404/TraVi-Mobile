@@ -1,0 +1,44 @@
+{
+  "source": "063190945b7884d1b1d269a4c638f9bc9ffe213d",
+  "tree": "b73e8be754648070160e47b2f6994031896bbc9d",
+  "android": {
+    "size": [
+      720,
+      1600
+    ],
+    "density": 320,
+    "fontScale": {
+      "largeEnd": 2,
+      "default": 1
+    },
+    "bounds": {
+      "back": [
+        32,
+        113,
+        253,
+        209
+      ],
+      "firstCTA": [
+        50,
+        697,
+        344,
+        793
+      ]
+    }
+  },
+  "tsc": "PASS",
+  "node": 19,
+  "jest": 26,
+  "sha256": {
+    "S01": "3955700ef3473c99e1b28d08f1e48e0983936ade1a054ac4c8c8995a207f1db6",
+    "O04": "5c21ce2dfe94b4b4398e9fb911c4fa420806d0495d6b8c6b55f6d644849ab28e",
+    "S02": "06474bdd6aa1348636a0cf6242c8f1b9740a39270b6fbf8e3ad954cbe31c167d",
+    "S03": "471a4b3c438a74e521d330576c83ed429f63978d5747b4415800279bf5f95f68",
+    "S04": "3ff6c72ee3f929325a86471f692ea3408fd62ebc0718bde0403629e80f78d542",
+    "S05": "0734d5a9355042728e3e9b36ecb2c091402cb8c38326095e22cb7780a4fb85ed",
+    "third": "99297cbbd4f9b0d6be6d06b4b023eafbc5911d82c8f06d2c935eaaff2eccf271",
+    "compare": "c7bc71804df337d2dad4d980ff93b363ba6fe3cdcdbcab7e29e12785f4476e46",
+    "limit": "7e52bfecd2e6e7c72343130a6847684e23725f02941d113ddf9b9e4999738f19",
+    "largeEnd": "9fa2eb805e1cdffdf34020d0be343f12c97caf8c1d1fd1385632fe73627f72bd"
+  }
+}
