@@ -20,10 +20,15 @@ function matches(item: Card) {
   ].filter(Boolean).join('\n')
 }
 
-export function RoomCard({item, open, selected, toggle}: {
+export function CompareToggle({selected, toggle, label}: {selected:boolean, toggle:()=>void, label?:string}) {
+  return <Action selected={selected} label={label} title={selected?'Đã chọn':'Thêm vào so sánh'} onPress={toggle}/>
+}
+
+export function RoomCard({item, open, selected, toggle, feedback}: {
   item: Card
   open: () => void
   selected?: boolean
+  feedback?: React.ReactNode
   toggle?: () => void
 }) {
   const {room, price} = item
@@ -35,13 +40,17 @@ export function RoomCard({item, open, selected, toggle}: {
       {!!room.images.length && <Text style={styles.caption}>Ảnh danh mục mô phỏng</Text>}
       <Text style={s.name}>{room.name}</Text>
       <Text style={s.price}>{vnd(price.totalVnd)} · Toàn kỳ</Text>
-      <Text style={s.note}>{item.hotelName} · Tối đa {room.capacity} khách</Text>
+      <View style={s.row}>
+        <Text style={s.note}>{item.hotelName}</Text>
+        <Text style={styles.capacity}>Tối đa {room.capacity} khách</Text>
+      </View>
       <Text style={s.note}>{price.nights.length} đêm · Đã gồm thuế, phí</Text>
       <Text style={s.note}>{room.policy.summary}</Text>
       {!!matches(item) && <Text style={styles.match}>{matches(item)}</Text>}
     </Pressable>
-    {toggle && <View style={[styles.pill, selected && s.tint]}>
-      <Action selected={selected} label={room.name} title={selected ? '✓ Đã chọn' : '+ So sánh'} onPress={toggle}/>
+    {feedback}
+    {toggle && <View style={{alignSelf:'flex-end'}}>
+      <CompareToggle selected={!!selected} label={room.name} toggle={toggle}/>
     </View>}
   </View>
 }
@@ -76,16 +85,18 @@ export function ComparisonMatrix({items, choose, remove}: {
         <Photo room={room}/><Text style={s.name}>{room.name}</Text>
         <Action title={'Chọn ' + room.name} solid onPress={() => choose(room.id)}/>
       </View>)}</View>
-    {rows.map(([label, value], index) => <View key={label} style={styles.criterion}>
+    {rows.map(([label, value], index) => {
+      const different = new Set(items.map(value)).size > 1
+      return <View key={label} style={styles.criterion}>
       <Animated.View testID={'criterion-'+label} style={{width:viewport,transform:[{translateX:scrollX}]}}>
         <Text accessibilityRole="header" style={styles.heading}>{label}</Text>
       </Animated.View>
       <View style={styles.row}>{items.map(item =>
         <View key={item.room.id} style={[styles.cell,{width:column}]}>
           <Text accessibilityLabel={[item.room.name,label,value(item)].join(', ')}
-            style={index === 0 ? s.name : s.note}>{value(item)}</Text>
+            style={[index === 0 ? s.name : s.note,different&&{fontWeight:'700',color:c.textPrimary,backgroundColor:c.surfaceSubtle,padding:6}]}>{value(item)}</Text>
         </View>)}</View>
-    </View>)}
+    </View>})}
     <View style={styles.row}>{items.map(({room}) =>
       <View key={room.id} style={{width:column}}>
         <Action title="Bỏ lựa chọn" label={'Bỏ ' + room.name} onPress={() => remove(room.id)}/>
@@ -96,10 +107,10 @@ export function ComparisonMatrix({items, choose, remove}: {
 const styles = StyleSheet.create({
   card: {gap:12, padding:12, borderRadius:22, borderWidth:1, borderColor:c.divider},
   caption: {fontSize:font.roomCaption.size, lineHeight:font.roomCaption.lineHeight, color:c.textSecondary},
+  capacity:{backgroundColor:c.surfaceSubtle,color:c.textPrimary,paddingHorizontal:10,paddingVertical:6,borderRadius:12,fontWeight:'600'},
   match: {color:c.textPrimary, backgroundColor:c.surfaceSubtle, padding:10, borderRadius:12},
-  pill: {alignSelf:'flex-end',borderRadius:26,borderWidth:1,borderColor:c.divider},
   row: {flexDirection:'row'},
-  cell: {padding:8, gap:8, borderLeftWidth:StyleSheet.hairlineWidth,borderColor:c.divider},
+  cell: {padding:8, gap:8, borderLeftWidth:1,borderColor:c.controlBorder},
   criterion: {borderTopWidth:1,borderColor:c.divider,paddingVertical:8},
   heading: {color:c.textPrimary,fontWeight:'600',fontSize:16,paddingHorizontal:8}
 })

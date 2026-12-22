@@ -134,6 +134,7 @@ function Screen({page='home',auth}:Props){
     return ()=>reg.remove()
   },[])
   async function sync(){
+    requireSearch(false)
     await session.sync(checked())
     conflict(false);notify('home.done')
   }
@@ -190,7 +191,7 @@ function Screen({page='home',auth}:Props){
         scrollEventThrottle={32} contentContainerStyle={styles.content}>
         {page!=='home'&&page!=='account'&&<View style={styles.header}><Text style={styles.wordmark}>TraVi</Text>{button('nav.account',()=>go('account'))}</View>}
         {page!=='home'&&<Text accessibilityRole="header" style={styles.title}>{t('nav.'+page)}</Text>}
-        {dialog!=='gate'&&status}
+        {dialog!=='gate'&&message!=='home.done'&&status}
         {!online&&!busy&&button('common.retry',()=>void run(boot))}
         {message==='auth.pending'&&button('common.retry',()=>void run(async()=>{if(!await session.detach())notify('auth.pending')}))}
         {page==='home'?<>
@@ -209,6 +210,7 @@ function Screen({page='home',auth}:Props){
               set({locationId:x.locationId,filters:{sort:x.sort,mandatory:x.mandatory,preferences:x.preferences},checkIn:x.checkIn??'',checkOut:x.checkOut??'',guests:String(x.guests??''),budgetTotalVnd:String(x.budgetTotalVnd??'')})
               select([]);conflict(false);notify('')})}
           </View>}
+          {message==='home.done'&&status}
           {button(stale?'home.apply':'home.sync',()=>void run(sync),true,!online)}
           </Explore>
         </>:page==='account'?<>

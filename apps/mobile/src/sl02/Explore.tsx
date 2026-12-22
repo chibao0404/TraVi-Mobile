@@ -1,4 +1,4 @@
-import {RoomCard,ComparisonMatrix,attribute} from './Rooms'
+import {RoomCard,CompareToggle,ComparisonMatrix,attribute} from './Rooms'
 import React,{useEffect,useRef,useState} from 'react'
 import {Platform,BackHandler,Image,ScrollView,Text,View} from 'react-native'
 import {useSelector} from 'react-redux'
@@ -20,6 +20,7 @@ export function Explore({busy,children,scroll,list,showForm,account,assistant,in
   const ids=useSelector((x:State)=>x.comparison.ids)
   const [editor,open]=useState<Editor>(),[expanded,expand]=useState(showForm)
   const [status,setStatus]=useState<'idle'|'loading'|'error'|'stale'|'unavailable'>('idle')
+  const [limitRoom,setLimitRoom]=useState('')
   const [notice,note]=useState(''),[detail,setDetail]=useState<Room>(),[hotel,setHotel]=useState<Hotel>()
   const [cachedAt,rememberTime]=useState('')
   const [reload,retry]=useState(0),[now,clock]=useState(Date.now)
@@ -167,21 +168,23 @@ export function Explore({busy,children,scroll,list,showForm,account,assistant,in
     }
   }
   function select(id:string){
-    if(ids.length===3&&!ids.includes(id)){note('Chọn tối đa 3 phòng. Bỏ một phòng để chọn phòng khác.');return}
+    setLimitRoom('')
+    if(ids.length===3&&!ids.includes(id)){setLimitRoom(id);return}
     note('');choose(toggle(ids,id))
   }
+  const limit=(id:string)=>limitRoom===id&&ids.length===3?<Text accessibilityRole="alert" accessibilityLiveRegion="assertive" style={s.bad}>Chọn tối đa 3 phòng. Bỏ một phòng để chọn phòng khác.</Text>:null
   const message=notice?<Text accessibilityRole="alert" style={s.bad}>{notice}</Text>:null
   const sheet=editor?<Sheet kind={editor} value={form} close={()=>open(undefined)} apply={update}/>:null
-  const filtersButton=<Action title="Bộ lọc" icon="tune-variant" onPress={()=>open('filter')}/>
-  const datesButton=<Action title={form.checkIn?period:'Chọn ngày ở'} label="Chọn ngày ở" icon="calendar-month-outline" onPress={()=>open('dates')}/>
-  const people=<Action title={party} icon="account-multiple-outline" onPress={()=>open('people')}/>
+  const filtersButton=<Action outline title="Bộ lọc" icon="tune-variant" onPress={()=>open('filter')}/>
+  const datesButton=<Action outline={page==='results'} title={form.checkIn?period:'Chọn ngày ở'} label="Chọn ngày ở" icon="calendar-month-outline" onPress={()=>open('dates')}/>
+  const people=<Action outline={page==='results'} title={party} icon="account-multiple-outline" onPress={()=>open('people')}/>
   const inset=Platform.OS==='ios'?g.contentInset.ios:g.contentInset.android
   if(page==='start')return <>
     <View style={{gap:10}}>
       <View style={{marginHorizontal:-inset,marginTop:-inset,minHeight:260,backgroundColor:c.textPrimary}}>
-        <Image source={hero} style={{position:'absolute',width:'100%',height:'100%',opacity:.58}} accessibilityLabel="Phòng Gỗ · ảnh minh họa"/>
-        <View style={{padding:20,gap:36,paddingBottom:60}}>
-          <View style={{alignSelf:'flex-end',marginRight:__DEV__?40:0,backgroundColor:'white',borderRadius:30}}>
+        <Image source={hero} style={{position:'absolute',width:'100%',height:'100%',opacity:.42}} accessibilityLabel="Phòng Gỗ · ảnh minh họa"/>
+        <View style={{padding:inset,gap:36,paddingBottom:60}}>
+          <View style={{alignSelf:__DEV__?'flex-start':'flex-end',backgroundColor:c.canvas,borderRadius:30}}>
             <Action title={t('nav.account')} onPress={account} disabled={busy}/>
           </View>
           <Text accessibilityRole="header" style={[s.title,{color:'white',fontSize:32,lineHeight:40}]}>{t('home.title')}</Text>
@@ -191,10 +194,10 @@ export function Explore({busy,children,scroll,list,showForm,account,assistant,in
         <View style={s.line}><Action title={form.label??'Đà Lạt'} icon="map-marker-outline" onPress={()=>open('location')}/></View>
         <View style={s.line}>{datesButton}</View>
         {people}
-        <Action title="Điều kiện bắt buộc" onPress={()=>open('filter')}/>
+        <Action outline icon="tune-variant" title="Điều kiện bắt buộc" onPress={()=>open('filter')}/>
       </View>
         <Action title="Tìm phòng" solid icon="magnify" disabled={busy||syncStatus==='stale'} onPress={()=>void find(form)}/>
-        <Action title="Hỏi trợ lý" onPress={assistant}/>
+        <Action outline icon="message-outline" title="Hỏi trợ lý" onPress={assistant}/>
     </View>
     {message}
     <View style={s.row}>{filtersButton}<Action title={expanded?'Thu gọn':'Nhập chi tiết'} onPress={()=>expand(!expanded)}/></View>
@@ -205,7 +208,7 @@ export function Explore({busy,children,scroll,list,showForm,account,assistant,in
     <Action title={'Dùng kỳ mẫu '+dates(nextDay(today(),4),nextDay(today(),6))} onPress={()=>update({...form,checkIn:nextDay(today(),4),checkOut:nextDay(today(),6),guests:'2',budgetTotalVnd:'2000000'})}/>
     {sheet}
   </>
-  const header=<View style={[s.row,{paddingRight:__DEV__?42:0}]}><Action title="Quay lại" icon="chevron-left" onPress={back}/>{page==='results'&&status!=='loading'&&filtersButton}</View>
+  const header=<View style={[s.row,{justifyContent:'flex-start'}]}><Action title="Quay lại" icon="chevron-left" onPress={back}/>{page==='results'&&status!=='loading'&&filtersButton}</View>
   if(status==='loading')return <>{header}<Text accessibilityLiveRegion="polite">{page==='results'?'Đang tìm phòng…':'Đang tải thông tin…'}</Text></>
   if(status==='unavailable')return <>{header}<Text>Phòng không còn phù hợp cho kỳ này</Text><Action title="Tìm lại" onPress={()=>void find(form)}/></>
   if(status==='error')return <>{header}<Text style={s.bad}>Chưa tải được dữ liệu. Kiểm tra kết nối.</Text>
@@ -222,15 +225,15 @@ export function Explore({busy,children,scroll,list,showForm,account,assistant,in
   </>
   const info=<Text style={s.note}>{period} · {form.guests} khách</Text>
   if(page==='results')return <>{header}<Text style={s.title}>{form.label??'Đà Lạt'} · {cards.length} phòng</Text>
-    <View style={s.row}>{datesButton}{people}</View>
+    <View style={{gap:8,paddingBottom:12,borderBottomWidth:1,borderColor:c.divider}}>{datesButton}{people}</View>
 
     {message}
     {!!filter.mandatory.length&&<Text style={s.note}>Bắt buộc · {labels(filter.mandatory)}</Text>}
     {!cards.length&&<><Text style={s.name}>Chưa có phòng đáp ứng các điều kiện này</Text>
       <Text style={s.note}>Thử chỉnh ngày ở, ngân sách hoặc bộ lọc. Các điều kiện vẫn được giữ nguyên.</Text>
       <Action title="Sửa nhu cầu" onPress={()=>go('start')}/></>}
-    {cards.map(item=><RoomCard key={item.room.id} item={item} selected={ids.includes(item.room.id)}
-      open={()=>go('room',item.room.id)} toggle={()=>select(item.room.id)}/>)}
+    {cards.map(item=><View key={item.room.id}><RoomCard item={item} feedback={limit(item.room.id)} selected={ids.includes(item.room.id)}
+      open={()=>go('room',item.room.id)} toggle={()=>select(item.room.id)}/></View>)}
     {result.nextCursor&&<Action title={paging==='loading'?'Đang tải…':paging==='error'?'Thử tải thêm':'Xem thêm phòng'}
       disabled={paging==='loading'} onPress={()=>void find(form,false,true)}/>}
     {sheet}
@@ -239,7 +242,13 @@ export function Explore({busy,children,scroll,list,showForm,account,assistant,in
     {!can?<Text>Chọn thêm một phòng để so sánh</Text>:<ComparisonMatrix items={selected} choose={id=>go('room',id)} remove={select}/>}
   </>
   if(!active)return <>{header}<Text>Phòng không còn phù hợp cho kỳ này</Text></>
-  if(page==='hotel')return <>{header}{hotel?.id===active.room.hotelId&&<>
+  const heroBack=<View style={{marginHorizontal:-inset,marginTop:-inset,minHeight:80}}>
+    <Photo room={active.room}/>
+    <View style={{position:'absolute',left:inset,top:inset,backgroundColor:c.canvas,borderRadius:24}}>
+      <Action title="" label="Quay lại" icon="chevron-left" onPress={back}/>
+    </View>
+  </View>
+  if(page==='hotel')return <>{heroBack}<Text style={s.note}>Ảnh phòng minh họa · {active.room.name}</Text>{hotel?.id===active.room.hotelId&&<>
     <Text style={s.title}>{hotel.name}</Text>
     <View style={[s.line,{gap:8,paddingBottom:18}]}>
     <Text style={s.name}>Thông tin cơ sở</Text>
@@ -251,17 +260,18 @@ export function Explore({busy,children,scroll,list,showForm,account,assistant,in
     {cards.filter(item=>item.room.hotelId===hotel.id&&hotel.roomIds.includes(item.room.id)).map(item=>
       <RoomCard key={item.room.id} item={item} open={()=>change({page:'room',roomId:item.room.id,ready:false})}/>)}
   </>}</>
-  return <>{header}{detail?.id===active.room.id&&<Motion ms={motionMs.roomDetail}>
-    <View style={{marginHorizontal:-inset}}><Photo room={detail}/></View>
+  return <>{heroBack}{detail?.id===active.room.id&&<Motion ms={motionMs.roomDetail}>
+
     <View style={{backgroundColor:c.canvas,borderRadius:22,marginHorizontal:-inset,marginTop:detail.images.length?-32:0,padding:inset,gap:8}}>
       <Text style={s.title}>{detail.name}</Text>{info}
-    <Action title={active.hotelName+' · '+(form.label??'Đà Lạt')} icon="map-marker-outline" onPress={()=>go('hotel')}/>
+    <Action outline title={active.hotelName+' · '+(form.label??'Đà Lạt')} icon="chevron-right" onPress={()=>go('hotel')}/>
     </View>
     <View style={[s.line,{gap:12,paddingBottom:16}]}>
     <Text style={s.name}>Thông tin phòng</Text>
     <Text>{detail.capacity} khách · {detail.description??'Chưa có mô tả phòng'}</Text>
     {message}
-    <Action title={ids.includes(detail.id)?'Bỏ khỏi so sánh':'Thêm vào so sánh'} onPress={()=>select(detail.id)}/>
+    {limit(detail.id)}
+    <View style={{alignSelf:'flex-start'}}><CompareToggle selected={ids.includes(detail.id)} toggle={()=>select(detail.id)}/></View>
     {match(active)}
     <Text style={s.label}>Tiện nghi</Text>
     {Object.keys(attr).map(k=><View key={k} style={s.row}><Text>{attr[k]}</Text><Text style={s.note}>{attribute(detail,k)}</Text></View>)}
@@ -293,7 +303,7 @@ export function CatalogDock({gate,scroll}:Pick<Props,'gate'|'scroll'>){
     <Text style={s.price}>{vnd(card.price.totalVnd)}</Text>
     <Text style={s.note}>Toàn kỳ {card.price.nights.length} đêm · Đã gồm thuế, phí</Text>
     <View style={s.row}>
-      <Action title="Lưu kỳ nghỉ" onPress={()=>gate('save')}/>
+      <Action outline title="Lưu kỳ nghỉ" onPress={()=>gate('save')}/>
       <Action title="Xem báo giá" solid onPress={()=>gate('quote')}/>
     </View>
   </View>

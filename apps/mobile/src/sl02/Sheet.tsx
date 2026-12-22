@@ -91,11 +91,11 @@ export function Sheet({kind,value,close,apply}:{kind:Editor,value:Form,close:()=
               <Text style={s.note}>{form.budgetTotalVnd&&!validateDraft(form).errors.budgetTotalVnd?vnd(+form.budgetTotalVnd):'Để trống nếu không giới hạn ngân sách.'}</Text>
             </>}
             {kind==='filter'&&<>
-              <Text style={s.label}>Sắp xếp</Text>
+              <Text style={s.name}>Sắp xếp</Text>
               <View style={s.row}>{['RELEVANCE','PRICE_ASC'].map(sort=><Action key={sort} selected={sort===filter.sort} title={sort==='RELEVANCE'?'Phù hợp':'Tổng giá tăng dần'} onPress={()=>set({...form,filters:{...filter,sort}})}/>)}</View>
               {['mandatory','preferences'].map(group=>{
                 const hard=group==='mandatory'
-                return <View key={group} style={{gap:6}}><Text style={s.label}>{hard?'Bắt buộc · đã xác nhận':'Ưu tiên · dùng để xếp hạng'}</Text>
+                return <View key={group} style={[s.line,{gap:12,paddingBottom:16}]}><Text style={s.name}>{hard?'Bắt buộc · đã xác nhận':'Ưu tiên · dùng để xếp hạng'}</Text>
                   <View style={[s.row,{justifyContent:'flex-start'}]}>{Object.keys(attr).map(k=>{
                     const has=hard?filter.mandatory.includes(k):filter.preferences.some(p=>p.attribute===k)
                     return <Action key={k} selected={has} title={attr[k]} label={(hard?'Bắt buộc ':'Ưu tiên ')+attr[k]} onPress={()=>set({...form,filters:hard?
@@ -103,12 +103,14 @@ export function Sheet({kind,value,close,apply}:{kind:Editor,value:Form,close:()=
                       {...filter,preferences:has?filter.preferences.filter(p=>p.attribute!==k):[...filter.preferences,{attribute:k,value:true,source:'FORM',analysisId:null}]}})}/>
                   })}</View></View>
               })}
-              <Action title="Đặt lại" onPress={()=>set({...form,filters})}/>
+
             </>}
           </Motion>
         </ScrollView>
         {!!issue&&<Text accessibilityRole="alert" style={s.bad}>{issue}</Text>}
-        <Action title="Áp dụng" solid disabled={kind==='location'&&!choices?.some(x=>x.label===(form.label??'Đà Lạt'))} onPress={submit}/>
+        <View style={[s.row,{paddingTop:8,borderTopWidth:1,borderColor:c.divider}]}>
+          {kind==='filter'&&<Action outline title="Đặt lại" onPress={()=>set({...form,filters})}/>}
+          <View style={{flexGrow:1}}><Action title="Áp dụng" solid disabled={kind==='location'&&!choices?.some(x=>x.label===(form.label??'Đà Lạt'))} onPress={submit}/></View></View>
       </SafeAreaView>
     </KeyboardAvoidingView>
   </Modal>

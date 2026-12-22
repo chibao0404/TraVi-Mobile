@@ -32,18 +32,20 @@ export function Motion({children,ms}:{children:React.ReactNode,ms:number}){
   },[ms])
   return <Animated.View style={{gap:12,opacity}}>{children}</Animated.View>
 }
-export function Action({title,onPress,solid=false,disabled=false,icon,selected,label}:{title:string,onPress:()=>void,solid?:boolean,disabled?:boolean,icon?:MaterialDesignIconsIconName,selected?:boolean,label?:string}){
+export function Action({title,onPress,outline=false,solid=false,disabled=false,icon,selected,label}:{title:string,onPress:()=>void,outline?:boolean,solid?:boolean,disabled?:boolean,icon?:MaterialDesignIconsIconName,selected?:boolean,label?:string}){
   const color=solid?'white':selected?c.brand:c.textPrimary
   return <Pressable accessibilityRole={selected===undefined?'button':'checkbox'} accessibilityState={{disabled,checked:selected}}
     accessibilityLabel={label??title} disabled={disabled} onPress={onPress}
-    style={({pressed})=>[s.action,solid?s.solid:selected?s.tint:null,{opacity:disabled?0.44:pressed?0.65:1}]}>
+    style={({pressed})=>[s.action,(outline||selected!==undefined)&&s.outline,solid?s.solid:selected?s.tint:null,{opacity:disabled?0.44:pressed?0.65:1}]}>
+    {selected&&<Icon name="check" color={color} size={18}/>}
     {icon&&<Icon name={icon} color={color} size={21}/>}
-    <Text style={[s.label,{color,flexShrink:1}]}>{title}</Text>
+    {!!title&&<Text style={[s.label,{color,flexShrink:1}]}>{title}</Text>}
   </Pressable>
 }
 export const s=StyleSheet.create({
-  action:{minHeight:48,paddingHorizontal:12,paddingVertical:10,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,borderRadius:14},
-  solid:{backgroundColor:c.brand},tint:{backgroundColor:c.brandTint},
+  action:{minWidth:48,minHeight:48,paddingHorizontal:12,paddingVertical:10,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,borderRadius:14},
+  outline:{borderWidth:1,borderColor:c.controlBorder,borderRadius:24},
+  solid:{backgroundColor:c.brand},tint:{backgroundColor:c.brandTint,borderColor:c.brand},
   fill:{width:'100%',height:'100%',resizeMode:'cover'},
   photo:{width:'100%',aspectRatio:1.55,overflow:'hidden',borderRadius:20,backgroundColor:c.surfaceSubtle},
   row:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:6,justifyContent:'space-between'},
