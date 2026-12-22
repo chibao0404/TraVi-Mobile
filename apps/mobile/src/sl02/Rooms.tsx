@@ -1,5 +1,5 @@
 import React from 'react'
-import {Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions} from 'react-native'
+import {Animated, Pressable, StyleSheet, Text, View, useWindowDimensions} from 'react-native'
 import type {Result, Room} from './model'
 import {Action, Photo, attr, c, font, labels, s} from './ui'
 import {vnd} from '../sl01/vi'
@@ -27,7 +27,7 @@ export function RoomCard({item, open, selected, toggle}: {
   toggle?: () => void
 }) {
   const {room, price} = item
-  return <View style={styles.card}>
+  return <View testID={'room-card-'+room.id} style={styles.card}>
     <Pressable accessibilityRole="button" accessibilityLabel={'Mở ' + room.name}
       accessibilityHint={item.hotelName + ', ' + vnd(price.totalVnd) + ' toàn kỳ. ' + room.policy.summary}
       onPress={open} style={{gap: 5}}>
@@ -52,7 +52,9 @@ export function ComparisonMatrix({items, choose, remove}: {
   remove: (id: string) => void
 }) {
   const {width, fontScale} = useWindowDimensions()
-  const column = Math.max(156 * fontScale, (width - 36) / 2)
+  const [viewport, setViewport] = React.useState(width - 40)
+  const scrollX = React.useRef(new Animated.Value(0)).current
+  const column = Math.max(Math.min(156 * fontScale, viewport), viewport / 2)
   const rows: [string, (item: Card) => string][] = [
     ['Tổng toàn kỳ · Đã gồm thuế, phí', item => vnd(item.price.totalVnd)],
     ['Cơ sở', item => item.hotelName],
@@ -61,7 +63,13 @@ export function ComparisonMatrix({items, choose, remove}: {
   ]
   if (items.some(matches)) rows.push(['Mức độ phù hợp', item => matches(item) || 'Chưa rõ'])
   for (const key of Object.keys(attr)) rows.push([attr[key], item => attribute(item.room, key)])
-  return <ScrollView horizontal nestedScrollEnabled accessibilityLabel="Bảng so sánh phòng"
+  return <Animated.ScrollView horizontal nestedScrollEnabled accessibilityLabel="Bảng so sánh phòng"
+    onLayout={event => {
+      const measured = event.nativeEvent.layout.width
+      if (measured > 0) setViewport(measured)
+    }}
+    scrollEventThrottle={16}
+    onScroll={Animated.event([{nativeEvent:{contentOffset:{x:scrollX}}}], {useNativeDriver:true})}
     contentContainerStyle={{flexDirection:'column'}}>
     <View style={styles.row}>{items.map(({room}) =>
       <View key={room.id} style={[styles.cell,{width:column}]}>
@@ -69,7 +77,9 @@ export function ComparisonMatrix({items, choose, remove}: {
         <Action title={'Chọn ' + room.name} solid onPress={() => choose(room.id)}/>
       </View>)}</View>
     {rows.map(([label, value], index) => <View key={label} style={styles.criterion}>
-      <Text accessibilityRole="header" style={[styles.heading,{maxWidth:column*1.8,alignSelf:"center"}]}>{label}</Text>
+      <Animated.View testID={'criterion-'+label} style={{width:viewport,transform:[{translateX:scrollX}]}}>
+        <Text accessibilityRole="header" style={styles.heading}>{label}</Text>
+      </Animated.View>
       <View style={styles.row}>{items.map(item =>
         <View key={item.room.id} style={[styles.cell,{width:column}]}>
           <Text accessibilityLabel={[item.room.name,label,value(item)].join(', ')}
@@ -80,11 +90,11 @@ export function ComparisonMatrix({items, choose, remove}: {
       <View key={room.id} style={{width:column}}>
         <Action title="Bỏ lựa chọn" label={'Bỏ ' + room.name} onPress={() => remove(room.id)}/>
       </View>)}</View>
-  </ScrollView>
+  </Animated.ScrollView>
 }
 
 const styles = StyleSheet.create({
-  card: {gap:12, paddingBottom:20, borderBottomWidth:1, borderColor:c.divider},
+  card: {gap:12, padding:12, borderRadius:22, borderWidth:1, borderColor:c.divider},
   caption: {fontSize:font.roomCaption.size, lineHeight:font.roomCaption.lineHeight, color:c.textSecondary},
   match: {color:c.textPrimary, backgroundColor:c.surfaceSubtle, padding:10, borderRadius:12},
   pill: {alignSelf:'flex-end',borderRadius:26,borderWidth:1,borderColor:c.divider},

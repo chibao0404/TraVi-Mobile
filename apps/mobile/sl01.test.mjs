@@ -177,3 +177,29 @@ for(const conflict of [false,true])test('late '+(conflict?'refresh':'no-op')+' p
   await old
   assert.equal(session.context,latest)
 })
+
+for (const order of ['AB','BA']) test('concurrent PATCH '+order+' retains r2 and three guests', async()=>{
+  const {session}=fixture()
+  await session.sync(draft)
+  const initial={...session.context,scope:(await import('./src/sl01/session.ts')).blankScope}
+  session.context=initial
+  const changed={...draft,guests:3}
+  const replies={A:Promise.withResolvers(),B:Promise.withResolvers()}
+  const calls=[]
+  session.request=async(path,method,body)=>{
+    calls.push([path,method,body.expectedRevision,body.criteria.guests])
+    return replies[body.criteria.guests===2?'A':'B'].promise
+  }
+  const settle=task=>task.then(()=> 'accepted',error=>error.message)
+  const tasks={A:settle(session.sync(draft)),B:settle(session.sync(changed))}
+  const outcomes={}
+  for(const name of order){
+    replies[name].resolve(structuredClone(name==='A'?initial:{...initial,revision:2,criteria:changed}))
+    outcomes[name]=await tasks[name]
+  }
+  assert.equal(outcomes.B,'accepted')
+  assert.equal(outcomes.A,order==='AB'?'accepted':'obsolete')
+  assert.equal(session.context.revision,2)
+  assert.equal(session.context.criteria.guests,3)
+  assert.deepEqual(calls,[2,3].map(guests=>['contexts/'+initial.id,'PATCH',1,guests]))
+})

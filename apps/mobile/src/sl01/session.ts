@@ -127,7 +127,8 @@ export class Session {
       guard()
       const unchanged=previous&&next.revision===previous.revision&&sameData(next.criteria,criteria)&&sameData(next.scope,blankScope)
       if(!next.id||(!unchanged&&next.revision!==(previous?.revision??0)+1)||previous&&previous.id!==next.id)throw Error('network')
-      this.context=next
+      // A no-op must preserve the snapshot held by concurrent PATCH requests.
+      if(!unchanged)this.context=next
     }catch(e){
       guard()
       if(previous&&e instanceof Error&&e.message==='CONTEXT_STALE'){

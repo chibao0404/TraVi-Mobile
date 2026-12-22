@@ -201,6 +201,7 @@ test('SL02 choose up to three and open comparison for a single period',async()=>
   await act(async()=>{})
   await openResults()
   const tap=(name:string)=>fireEvent.press(screen.getByLabelText(name))
+  expect(screen.getByTestId('room-card-'+mockRooms[0].id).props.style.borderWidth).toBe(1)
   tap('Phòng Gỗ')
   expect(screen.getByRole('button',{name:'So sánh · 1/3'}).props.accessibilityState.disabled).toBe(true)
   tap('Phòng Sáng')
@@ -210,6 +211,11 @@ test('SL02 choose up to three and open comparison for a single period',async()=>
   expect(store.getState().comparison.ids).toHaveLength(3)
   tap('So sánh · 3/3')
   expect(screen.getByText('So sánh cùng kỳ')).toBeTruthy()
+  const matrix=screen.getByLabelText('Bảng so sánh phòng')
+  fireEvent(matrix,'layout',{nativeEvent:{layout:{width:288,height:700}}})
+  expect(screen.getByTestId('criterion-Chính sách hủy').props.style).toEqual(
+    expect.objectContaining({width:288,transform:expect.any(Array)}))
+
   expect(screen.getAllByText(/Chưa rõ · Bàn làm việc/)).toHaveLength(3)
   await act(async()=>{tap('Chọn Phòng Sáng')})
   expect(screen.getByText('Xem báo giá')).toBeTruthy()
