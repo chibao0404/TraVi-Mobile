@@ -8,14 +8,17 @@ export const photos:Record<string,{room:string,source:number}>={
  'c5380bea-ef54-50f3-9180-3ceee1303349':{room:'eba17cc8-d7f3-5907-9851-51972117b504',source:require('../../../../packages/design-tokens/assets/IMG-A-01.png')},
  'ae727205-9d44-56fa-8daf-38a768133b0d':{room:'e7b89a42-fd0d-5928-9399-a2fd10bb238d',source:require('../../../../packages/design-tokens/assets/IMG-B-01.png')},
  'd5241822-18fd-5019-b481-9b02bcec4b40':{room:'6ceedc22-a196-53c0-85f0-79df620fd0c5',source:require('../../../../packages/design-tokens/assets/IMG-C-01.png')},
- 'b369d9b0-aa2f-5a5b-a9ce-8751fc09290f':{room:'2fe5ca9a-3562-52bc-b95a-6ab1f3b9dc91',source:require('../../../../packages/design-tokens/assets/IMG-D-01.png')}
+ 'b369d9b0-aa2f-5a76-ac3d-2ca8d7c0963e':{room:'2fe5ca9a-3562-52bc-b95a-6ab1f3b9dc91',source:require('../../../../packages/design-tokens/assets/IMG-D-01.png')}
 }
 export const hero=Object.values(photos)[0].source
 export const attr:Record<string,string>={desk:'Bàn làm việc',wifi:'Wi-Fi',double_bed:'Giường đôi',single_bed:'Giường đơn',large_window:'Cửa sổ lớn',wood_material:'Chất liệu gỗ',minimalist_style:'Tối giản'}
 export const labels=(keys:string[])=>keys.map(k=>attr[k]).join(', ')
 export const dates=(a:string,b:string)=>[a,b].map(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)?localDate(x):'—').join(' → ')
+export function catalogImage(room:Room){
+  return room.images.find(i=>i.roomId===room.id&&photos[i.id]?.room===room.id)
+}
 export function Photo({room}:{room:Room}){
-  const image=room.images.find(i=>photos[i.id]?.room===room.id)
+  const image=catalogImage(room)
   return image?<View style={s.photo}><Image accessibilityLabel={image.alt} source={photos[image.id].source} style={s.fill}/></View>:<Text>Chưa có ảnh</Text>
 }
 export function Motion({children,ms}:{children:React.ReactNode,ms:number}){

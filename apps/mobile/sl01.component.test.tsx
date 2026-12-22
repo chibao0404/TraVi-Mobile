@@ -358,3 +358,11 @@ test.each([['',''],['2090-06-25',''],['','2090-06-27']])('T04 save partial draft
   if(!end)expect(screen.getByText('Chọn ngày trả phòng.')).toBeTruthy()
   expect(session.request).not.toHaveBeenCalled()
 })
+
+test('approved catalog image IDs map to their own room',()=>{
+  const {photos}=require('./src/sl02/ui')
+  const ids=require('../../packages/test-fixtures/data/Fixture_ID_Map.json')
+  for(const key of ['A','B','C','D']){
+    expect(photos[ids['IMG-'+key+'-01']].room).toBe(ids['ROOM-'+key])
+  }
+})

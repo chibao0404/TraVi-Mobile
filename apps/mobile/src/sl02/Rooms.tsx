@@ -1,7 +1,7 @@
 import React from 'react'
 import {Animated, Pressable, StyleSheet, Text, View, useWindowDimensions} from 'react-native'
 import type {Result, Room} from './model'
-import {Action, Photo, attr, c, font, labels, s} from './ui'
+import {Action, Photo, catalogImage, attr, c, font, labels, s} from './ui'
 import {vnd} from '../sl01/vi'
 
 type Card = Result['items'][number]
@@ -37,7 +37,7 @@ export function RoomCard({item, open, selected, toggle, feedback}: {
       accessibilityHint={item.hotelName + ', ' + vnd(price.totalVnd) + ' toàn kỳ. ' + room.policy.summary}
       onPress={open} style={{gap: 5}}>
       <Photo room={room}/>
-      {!!room.images.length && <Text style={styles.caption}>Ảnh danh mục mô phỏng</Text>}
+      {!!catalogImage(room) && <Text style={styles.caption}>Ảnh danh mục mô phỏng</Text>}
       <Text style={s.name}>{room.name}</Text>
       <Text style={s.price}>{vnd(price.totalVnd)} · Toàn kỳ</Text>
       <View style={s.row}>
