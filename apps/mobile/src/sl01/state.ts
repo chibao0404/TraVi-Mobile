@@ -1,3 +1,4 @@
+import {staysApi} from '../sl03/api'
 import {start,type Browse,type Filter} from '../sl02/model'
 import { configureStore,createSlice,type PayloadAction } from '@reduxjs/toolkit'
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query'
@@ -40,8 +41,12 @@ export const browse=createSlice({name:'browse',initialState:start as Browse,redu
   clear:()=>start
 }})
 export const store=configureStore({
-  reducer:{browse:browse.reducer,search:search.reducer,comparison:comparison.reducer,api:catalog.reducer},
-  middleware:get=>get().concat(catalog.middleware),
+  reducer:{stayApi:staysApi.reducer,browse:browse.reducer,search:search.reducer,comparison:comparison.reducer,api:catalog.reducer},
+  middleware:get=>get().concat(catalog.middleware,staysApi.middleware),
   devTools:false
 })
+session.onReset=()=>{
+  store.dispatch(staysApi.util.resetApiState())
+  store.dispatch(search.actions.sync({context:null,status:'idle'}))
+}
 export type State=ReturnType<typeof store.getState>

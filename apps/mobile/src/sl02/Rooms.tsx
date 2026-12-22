@@ -24,10 +24,11 @@ export function CompareToggle({selected, toggle, label, compact=false}: {compact
   return <Action selected={selected} label={label} title={selected?'Đã chọn':compact?'+ So sánh':'Thêm vào so sánh'} onPress={toggle}/>
 }
 
-export function RoomCard({item, open, selected, toggle, feedback}: {
+export function RoomCard({item, open, selected, toggle, save, feedback}: {
   item: Card
   open: () => void
   selected?: boolean
+  save?: () => void
   feedback?: React.ReactNode
   toggle?: () => void
 }) {
@@ -49,8 +50,9 @@ export function RoomCard({item, open, selected, toggle, feedback}: {
       {!!matches(item) && <Text style={styles.match}>{matches(item)}</Text>}
     </Pressable>
     {feedback}
-    {toggle && <View style={{alignSelf:'flex-end'}}>
-      <CompareToggle selected={!!selected} label={room.name} toggle={toggle}/>
+    {toggle && <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,justifyContent:'space-between'}}>
+      {save&&<Action outline title="Lưu" label={'Lưu '+room.name} icon="bookmark-outline" onPress={save}/>}
+      <CompareToggle compact selected={!!selected} label={room.name} toggle={toggle}/>
     </View>}
   </View>
 }
@@ -99,7 +101,7 @@ export function ComparisonMatrix({items, choose, remove}: {
     </View>})}
     <View style={styles.row}>{items.map(({room}) =>
       <View key={room.id} style={{width:column}}>
-        <Action title="Bỏ lựa chọn" label={'Bỏ ' + room.name} onPress={() => remove(room.id)}/>
+        <Action outline title="Bỏ chọn" label={'Bỏ ' + room.name} onPress={() => remove(room.id)}/>
       </View>)}</View>
   </Animated.ScrollView>
 }

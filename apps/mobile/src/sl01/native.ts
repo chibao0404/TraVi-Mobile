@@ -4,7 +4,7 @@ import { getAuth, connectAuthEmulator, signInAnonymously, signOut, getIdToken, s
   createUserWithEmailAndPassword, EmailAuthProvider, linkWithCredential, onAuthStateChanged } from '@react-native-firebase/auth'
 import * as Secure from 'expo-secure-store'
 import * as Speech from 'expo-speech'
-import { Session, type Port } from './session'
+import { transport,Session, type Port } from './session'
 
 const host=Platform.OS==='android'?'10.0.2.2':'127.0.0.1'
 let configured=false
@@ -50,10 +50,14 @@ export const port:Port={
     try{
       return await fetch('http://'+host+':3000/api/v1/'+path,{method,body,
         headers:{'Content-Type':'application/json',...headers},signal:control.signal})
+    }catch{
+      // fetch rejects before an HTTP response exists. HTTP auth errors are handled in Session.
+      throw Error(signal.aborted?'obsolete':'network')
     }finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
   }
 }
 export const session=new Session(port)
+let observing=false
 export async function hydrate(){
   const sdk=local()
   if(await port.load('loggedOut'))await session.logout()
@@ -61,7 +65,23 @@ export async function hydrate(){
     const timer=setTimeout(()=>{unsubscribe();reject(Error('network'))},8000)
     const unsubscribe=onAuthStateChanged(sdk,()=>{clearTimeout(timer);resolve()})
   })
-  if(sdk.currentUser)await session.identify()
-  else if(session.user)session.clear()
+  await session.bind(sdk.currentUser?.uid)
+  if(!observing){
+    observing=true
+    onAuthStateChanged(sdk,user=>{
+      if((user?.uid??null)===(sdk.currentUser?.uid??null))void session.bind(user?.uid).catch(()=>{})
+    })
+  }
+  if(sdk.currentUser){
+    const uid=sdk.currentUser.uid
+    try{await session.identify()}
+    catch(error){
+      if(sdk.currentUser?.uid!==uid||sdk.currentUser.isAnonymous||!transport(error))throw error
+      const raw=await port.load('stays.v1.'+uid)
+      if(!raw||sdk.currentUser?.uid!==uid)throw error
+      session.privateCache.set('offlineOwner.'+uid,JSON.parse(raw).owner)
+    }
+  }
+  else if(session.user)await session.clear()
   void session.detach().catch(()=>{})
 }

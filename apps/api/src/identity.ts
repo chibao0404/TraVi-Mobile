@@ -90,7 +90,7 @@ async function validate(tx:Prisma.TransactionClient,ownerId:string,b:any,update:
     new Set(c.preferences.map((p:any)=>p.attribute)).size!==c.preferences.length ||
     c.preferences.some((p:any)=>p.source!=='FORM'||p.analysisId!==null))invalid()
   if(c.locationId&&c.locationId!==fixtureLocation&&!await tx.location.count({where:{id:c.locationId}}))missing()
-  if(s.stayId&&!await tx.stay.count({where:{id:s.stayId,ownerId}}))missing()
+  if(s.stayId&&!await tx.stay.count({where:{id:s.stayId,ownerId,deletedAt:null}}))missing()
   if(s.bookingId&&!await tx.booking.count({where:{id:s.bookingId,ownerId}}))missing()
   if(s.roomId&&!await tx.roomType.count({where:{id:s.roomId}}))missing()
   if(!!s.imageId!==!!s.imageVersion||s.imageId&&!s.roomId)invalid()
@@ -152,12 +152,6 @@ export class IdentityController {
     return envelope({ok:true})
   }
 
-  // SL01 denial seams only. No stay write or booking representation before its slice.
-  @Post('stays') @UseGuards(Guard)
-  stay(@Req() {user}:Session){
-    if(user.kind!=='REGISTERED')fail(403,'REGISTERED_REQUIRED')
-    fail(503,'SERVICE_UNAVAILABLE')
-  }
   @Get('bookings/:id') @UseGuards(Guard)
   async booking(@Req() {user}:Session,@Param('id') id:string){
     if(user.kind!=='REGISTERED')fail(403,'REGISTERED_REQUIRED')

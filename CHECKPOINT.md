@@ -1,3 +1,15 @@
+[SL03 · OWNER_ACCEPTED · 2fbb1a8](docs/SL03_Closeout.md) · E03 PARTIAL · GATE 1 OPEN · SL04 DESIGN_APPROVED / NOT_STARTED. Integration receipt external. Earlier entries are historical.
+
+[SL03 Header & Account · WAITING_FOR_OWNER_REVIEW](docs/SL03_Polish.md) · GATE 1 OPEN · E03 PARTIAL · local fixture only.
+
+[SL03 Owner UX · WAITING_FOR_OWNER_REVIEW](docs/SL03_Owner_UX.md) · GATE 1 OPEN · E03 PARTIAL · Android fixture only. No publication or SL04.
+
+[SL03 Correction · WAITING_FOR_OWNER_REVIEW](docs/SL03_Correction.md) · b0671a0 · GATE 1 OPEN · E03 PARTIAL · iOS BLOCKED. Prior entries are historical. No publication or SL04.
+
+[SL03 · WAITING_FOR_OWNER_REVIEW](docs/SL03.md) · GATE 1 OPEN · E03 PARTIAL · 604883c
+
+Owner approved D01–D06 on merged SL02 base 440af2b. Local review only. Preserve E1–E6. No push, PR, CI, merge or SL04. Earlier entries below are historical.
+
 # SL02 · OWNER_ACCEPTED · GATE 1 OPEN
 
 Owner trực tiếp nghiệm thu Android tại 33488378bfbabae1cbb0576481b140ce5227a45c. E02.01–08 PARTIAL. Tích hợp có điều kiện qua PR từ main 2078100. Xem [báo cáo](docs/SL02.md). Lịch sử bên dưới theo từng mốc. E1–E6 tiếp tục theo tiêu chí gốc. Chờ quyết định riêng cho SL03.

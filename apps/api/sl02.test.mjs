@@ -15,8 +15,8 @@ test('SL02 isolated HTTP and PostgreSQL',async t=>{
   const user=await db.appUser.create({data:{id:randomUUID(),firebaseUid:randomUUID(),kind:'GUEST'}})
   const other={...user,id:randomUUID()}
   t.mock.method(app.get(identityProviders[0]),'verify',h=>h==='other'?other:user)
-  async function call(path,body,method=body?'POST':'GET',authorization='fixture'){
-    const r=await fetch(await app.getUrl()+'/api/v1/'+path,{method,headers:{'Content-Type':'application/json',authorization},body:JSON.stringify(body)})
+  async function call(path,body,method=body?'POST':'GET',authorization='fixture',requestKey='fixture-stay-key-0001'){
+    const r=await fetch(await app.getUrl()+'/api/v1/'+path,{method,headers:{'Content-Type':'application/json',authorization,'Idempotency-Key':requestKey},body:JSON.stringify(body)})
     return {status:r.status,...await r.json()}
   }
   const payload={criteria:draft,scope:blankScope}
@@ -85,6 +85,106 @@ test('SL02 isolated HTTP and PostgreSQL',async t=>{
     const page=await find({limit:1})
     await db.resultSet.update({where:{id:page.data.resultSetId},data:{expiresAt:new Date(0)}})
     assert.equal((await find({cursor:page.data.nextCursor})).error.code,'RESULT_SET_EXPIRED')
+  })
+  await t.test('SL03 registered snapshot, replay, owner, CAS and soft deletion',async()=>{
+    const criteria={...draft,checkIn,checkOut,budgetTotalVnd:2000000}
+    const ctx=(await call('contexts',{...payload,criteria})).data
+    const page=(await call('contexts/'+ctx.id+'/search',{expectedRevision:1,cursor:null,limit:3})).data
+    const body={contextId:ctx.id,contextRevision:1,resultSetId:page.resultSetId,candidateRoomIds:[page.items[0].room.id],label:'Kỳ nghỉ'}
+    assert.equal((await call('stays',body)).status,403)
+    user.kind=other.kind='REGISTERED'
+    assert.equal((await call('stays',{...body,candidateRoomIds:[]})).status,400)
+    const inventory=()=>db.inventoryDay.findMany({orderBy:[{roomId:'asc'},{date:'asc'}]})
+    const before=await inventory()
+    const all={...criteria,budgetTotalVnd:null}
+    const wide=(await call('contexts',{...payload,criteria:all})).data
+    const results=async()=> (await call('contexts/'+wide.id+'/search',{expectedRevision:1,cursor:null,limit:20})).data
+    const full=await results()
+    const candidates=full.items.slice(0,3).map(item=>item.room.id)
+    assert.equal(candidates.length,3)
+    const input={...body,contextId:wide.id,resultSetId:full.resultSetId,candidateRoomIds:candidates}
+    const create=value=>call('stays',value,'POST','fixture',randomUUID())
+    const stranger=await db.appUser.create({data:{id:randomUUID(),firebaseUid:randomUUID(),kind:'REGISTERED'}})
+    const another=await results()
+    await db.resultSet.update({where:{id:another.resultSetId},data:{ownerId:stranger.id}})
+    assert.equal((await create({...input,resultSetId:another.resultSetId})).status,409)
+    const stale=await results()
+    await db.resultSet.update({where:{id:stale.resultSetId},data:{expiresAt:new Date(0)}})
+    assert.equal((await create({...input,resultSetId:stale.resultSetId})).status,409)
+    for(const count of [2,3]){
+      const data={...input,candidateRoomIds:candidates.slice(0,count)}
+      const row=(await create(data)).data
+      assert.deepEqual(row.candidateRoomIds,data.candidateRoomIds)
+      const path='stays/'+row.id
+      assert.deepEqual((await call(path,{...data,expectedRevision:1},'PATCH')).data,row)
+      const race=await Promise.all(['one','two'].map(label=>call(path,{...data,label,expectedRevision:1},'PATCH')))
+      assert.deepEqual(race.map(x=>x.status).sort(),[200,409])
+      assert.equal((await call(path)).data.revision,2)
+      assert.equal((await call(path,{expectedRevision:2},'DELETE','fixture',randomUUID())).status,200)
+    }
+    assert.deepEqual(await inventory(),before)
+    const saved=await call('stays',body)
+    assert.equal(saved.status,201)
+    const route='stays/'+saved.data.id
+    assert.deepEqual((await call('stays',body)).data,saved.data)
+    assert.equal((await call('stays',{...body,label:'new'})).status,409)
+    assert.equal((await call(route,undefined,'GET','other')).status,404)
+    assert.deepEqual((await call(route,{...body,expectedRevision:1},'PATCH')).data,saved.data)
+    await call('contexts/'+ctx.id,{...patch,criteria:{...criteria,budgetTotalVnd:3000000}},'PATCH')
+    const update={...body,contextRevision:2,expectedRevision:1,resultSetId:null}
+    assert.equal((await call(route,update,'PATCH')).data.candidatesNeedRefresh,true)
+    assert.equal((await call(route,update,'PATCH')).status,409)
+    const stayId=saved.data.id,ownerId=user.id,roomId=body.candidateRoomIds[0]
+    const watch=await db.weatherWatch.create({data:{id:randomUUID(),ownerId,lineageId:randomUUID(),targetType:'STAY',
+      stayId,targetRevision:2,optIn:true,state:'ACTIVE',ruleVersion:'fixture',lastEvaluation:'NONE'}})
+    // Historical booking is deliberately absent from the latest-link column.
+    const room=await db.roomType.findUniqueOrThrow({where:{id:roomId}})
+    const terms={ownerId,stayId,roomId,checkIn:new Date(checkIn),checkOut:new Date(checkOut),guests:2,
+      totalVnd:1n,criteriaSnapshot:criteria,policySnapshot:{}}
+    const quote=await db.quote.create({data:{...terms,id:randomUUID(),contextRevision:2,stayRevision:2,
+      roomVersion:room.version,policyId:room.policyId,policyVersion:room.policyVersion,issuedAt:new Date(),expiresAt:new Date(Date.now()+30000)}})
+    const booking=await db.booking.create({data:{...terms,id:randomUUID(),quoteId:quote.id,priceSnapshot:{},status:'CANCELLED'}})
+    assert.equal((await call(route,{expectedRevision:2},'DELETE')).error.code,'STAY_HAS_BOOKING')
+    assert.equal((await db.weatherWatch.findUniqueOrThrow({where:{id:watch.id}})).state,'ACTIVE')
+    assert.deepEqual(await db.booking.findUnique({where:{id:booking.id}}),booking)
+    // Unlink only the synthetic history to test the independent deletion transaction.
+    const history=await db.booking.update({where:{id:booking.id},data:{stayId:null}})
+    const forecastId=randomUUID(),installationId=randomUUID()
+    await db.forecastSnapshot.create({data:{id:forecastId,locationId:criteria.locationId,source:'FIXTURE',
+      fetchedAt:new Date(),timezone:'Asia/Ho_Chi_Minh',days:[],expiresAt:new Date(Date.now()+60000)}})
+    await db.deviceBinding.create({data:{installationId,ownerId,bindingVersion:1,expoPushToken:randomUUID(),
+      detachTokenHash:randomUUID(),platform:'ANDROID',permission:'GRANTED',appBuild:'test',projectId:randomUUID(),leaseExpiresAt:new Date()}})
+    async function event(state){
+      const item=await db.notification.create({data:{id:randomUUID(),ownerId,watchId:watch.id,watchRevision:1,
+        targetRevision:2,targetType:'STAY',targetId:stayId,forecastId,fingerprint:randomUUID(),affectedDates:[],
+        title:'test',body:'test',actions:[]}})
+      await db.deliveryAttempt.create({data:{id:randomUUID(),installationId,eventId:item.id,bindingVersion:1,state}})
+      return item
+    }
+    const pending=await event('READY'),sent=await event('DELIVERED_TO_PROVIDER')
+    const inbox=id=>db.notification.findUniqueOrThrow({where:{id}})
+    const delivery=eventId=>db.deliveryAttempt.findFirstOrThrow({where:{eventId}})
+    const collision=await db.outbox.create({data:{id:randomUUID(),aggregateId:stayId,aggregateVersion:3,eventType:'STAY_DELETED',payload:{}}})
+    assert.ok((await call(route,{expectedRevision:2},'DELETE')).status>=500)
+    assert.equal((await call(route)).data.revision,2)
+    assert.equal((await db.weatherWatch.findUniqueOrThrow({where:{id:watch.id}})).state,'ACTIVE')
+    assert.equal((await delivery(pending.id)).state,'READY')
+    assert.deepEqual(await inbox(pending.id),pending)
+    await db.outbox.delete({where:{id:collision.id}})
+    assert.equal((await call(route,{expectedRevision:2},'DELETE')).data.ok,true)
+    assert.equal((await delivery(pending.id)).state,'SUPPRESSED')
+    assert.ok((await inbox(pending.id)).suppressedAt)
+    assert.deepEqual(await inbox(sent.id),sent)
+    assert.equal((await delivery(sent.id)).state,'DELIVERED_TO_PROVIDER')
+    assert.deepEqual(await db.booking.findUnique({where:{id:history.id}}),history)
+    assert.deepEqual(await inventory(),before)
+    assert.equal((await db.weatherWatch.findUniqueOrThrow({where:{id:watch.id}})).state,'STOPPED')
+    assert.equal((await call(route,{expectedRevision:2},'DELETE')).data.ok,true)
+    assert.equal((await call('stays',body)).status,404)
+    assert.equal((await call(route)).status,404)
+    assert.equal((await call('stays')).data.items.length,0)
+    assert.ok(await db.outbox.count({where:{aggregateId:saved.data.id}}))
+    user.kind=other.kind='GUEST'
   })
   await t.test('missing rate, sold out, frozen page',async()=>{
     const page=await find({limit:1})
