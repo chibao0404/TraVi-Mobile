@@ -1,7 +1,7 @@
 import React from 'react'
 import {Provider} from 'react-redux'
 import {cleanup,render,screen,fireEvent,waitFor} from '@testing-library/react-native'
-import {Transactions} from './src/sl04/Transactions'
+import {Transactions,RecoveryCard} from './src/sl04/Transactions'
 import {session} from './src/sl01/native'
 import {store} from './src/sl01/state'
 import {bookings} from './src/sl04/data'
@@ -23,7 +23,7 @@ function mount(kind:'quote'|'booking',ttl=300000){
   })
   render(<Provider store={store}><Transactions kind={kind} id={id} open={open} back={jest.fn()}/></Provider>)
 }
-afterEach(()=>{cleanup();store.dispatch(bookings.util.resetApiState())})
+afterEach(async()=>{await cleanup();store.dispatch(bookings.util.resetApiState())})
 beforeEach(()=>{store.dispatch(bookings.util.resetApiState());jest.clearAllMocks()})
 test('requires explicit policy consent and sends only snapshot references',async()=>{
   mount('quote')
@@ -50,4 +50,30 @@ test('O08 keep is side effect free and confirm uses displayed version',async()=>
   fireEvent.press(screen.getByText('Hủy đặt phòng'))
   fireEvent.press(await screen.findByText('Xác nhận hủy'))
   await waitFor(()=>expect(session.request).toHaveBeenCalledWith('bookings/'+id+'/cancel','POST',{expectedVersion:2,reason:null},expect.any(String)))
+})
+
+function unresolved(){
+  const intent={operation:'CREATE_BOOKING',key:'recover-intent-0001',body:{quoteId:id,contextRevision:7,acceptedPolicyVersion:4}}
+  jest.mocked(session.port.load).mockResolvedValue(JSON.stringify(intent))
+  jest.mocked(session.request).mockRejectedValue(Error('NOT_FOUND'))
+  return intent
+}
+test('S09 opens recovery without posting',async()=>{
+  unresolved()
+  render(<RecoveryCard open={open}/>)
+  fireEvent.press(await screen.findByText('Kiểm tra yêu cầu'))
+  expect(open).toHaveBeenCalledWith('result')
+  expect(session.request).not.toHaveBeenCalled()
+})
+test('S13 preserves replay after lookup 404',async()=>{
+  const intent=unresolved()
+  render(<Provider store={store}><Transactions kind="result" open={open} back={jest.fn()}/></Provider>)
+  const check=await screen.findByText('Kiểm tra kết quả')
+  expect(session.request).not.toHaveBeenCalled()
+  fireEvent.press(check)
+  await screen.findByText(/Chưa có kết quả chắc chắn/)
+  expect(session.request).toHaveBeenCalledWith('booking-requests/'+intent.key+'?operation=CREATE_BOOKING')
+  expect(session.request).toHaveBeenCalledTimes(1)
+  expect(screen.getByText('Gửi lại yêu cầu cũ')).toBeTruthy()
+  expect(session.savePrivate).not.toHaveBeenCalled()
 })
