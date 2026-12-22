@@ -9,3 +9,7 @@ Bổ sung 07_References/Design/Component_Contract.md của Implementation Final 
 - D04. SavedRoomItem dùng cho O06 kể cả replay và S10. Chỉ dùng ảnh catalog khi roomId và imageId khớp. Lưu tên, khách sạn và ID ảnh trong metadata riêng theo UID và generation. Không ghi binary hoặc đổi body mutation. Cache cũ có tên vẫn đọc được, dùng placeholder khi thiếu ảnh hoặc khách sạn.
 - D05. Recheck chỉ theo candidatesNeedRefresh. Dùng warning trên warningTint, chữ Cần kiểm tra lại và giải thích. Tìm lại theo kỳ này để xác minh từng phương án. Không cộng giá các phòng thay thế.
 - D06. ConfirmDialog là Modal native. Hủy quay lại dữ liệu cũ. Khóa thao tác khi chờ ACK. Lỗi xóa giữ dialog với thông báo và cho phép gửi lại cùng key. Không bỏ qua booking guard, CAS hay transaction.
+
+## SL04 · Transaction review
+
+StackHeader và SavedRoomItem dùng lại ở màn báo giá và chi tiết. Summary lấy số tiền từng đêm và tổng từ snapshot. Consent có vai trò checkbox, trạng thái checked và disabled. Action xác nhận duy nhất nằm sau chính sách trong vùng cuộn. Khi gửi giữ nguyên thẻ nền, chặn thao tác lặp. O08 dùng ConfirmDialog với version đã trình bày. Trạng thái chữ đi cùng màu và thời điểm từ máy chủ. Xem [báo cáo](SL04.md).
