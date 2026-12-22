@@ -23,7 +23,7 @@ After building, use the following commands with Firebase CLI 16.0.1 already in t
 node scripts/sl00-ci/no-live.mjs
 node scripts/sl00-ci/contracts.mjs
 node --test scripts/sl00-ci/*.test.mjs apps/api/sl00.adapters.test.mjs apps/api/sl00.push.test.mjs apps/api/sl00.firebase-native-binding.test.mjs apps/api/sl00.groq-cloud.test.mjs apps/api/sl00.groq-diagnostic.test.mjs apps/api/sl00-offline/*.test.mjs
-npm exec --offline --yes --package firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'node --test apps/api/sl00.firebase.test.mjs apps/api/sl00.ios-fixture.test.mjs'
+npm.cmd exec --offline --yes --package=firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'node --test apps/api/sl00.firebase.test.mjs apps/api/sl00.ios-fixture.test.mjs'
 pnpm smoke:db:windows
 git diff --check
 node scripts/sl00-ci/audit.mjs
@@ -33,7 +33,9 @@ The audit covers tracked files and the current HEAD ancestry. Scan each outgoing
 
 ## Mobile
 
-Use a dedicated fixture checkout. The development client requires native Firebase modules. Start Auth Emulator in a separate terminal with `npm exec --offline --yes --package firebase-tools@16.0.1 -- firebase emulators:start --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json`. Use only the synthetic project. Check for existing ignored native files before preparation.
+Windows SL01 PowerShell and Git Bash use npm.cmd for Firebase flags. See [owner preflight and demo](SL01.md). On other platforms use npm in place of npm.cmd.
+
+Use a dedicated fixture checkout. The development client requires native Firebase modules. Start Auth Emulator in a separate terminal with `npm.cmd exec --offline --yes --package=firebase-tools@16.0.1 -- firebase emulators:start --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json`. Use only the synthetic project. Check for existing ignored native files before preparation.
 
 On Windows with Android Studio, JDK and a running AVD, use a short checkout path. For an already installed fixture client run the following.
 
@@ -44,3 +46,7 @@ pnpm --filter @ie307/mobile exec expo start --dev-client --offline
 ```
 
 For a separately authorized local Android build use `pnpm --filter @ie307/mobile exec expo run:android`. On macOS use Xcode and CocoaPods, `node scripts/prepare-ios-fixture.mjs` and `export EXPO_PUBLIC_FIREBASE_EMULATOR_URL=http://127.0.0.1:9099`. Start the existing fixture client with the same Expo start command. A future iOS build requires separate slice approval. The [manual B05 workflow](../.github/workflows/sl00-b05-compatibility.yml) is historical and exhausted. Its disposable CI entry is separate from normal mobile startup.
+
+## Shared PR checks
+
+CI / Linux fixture checks runs once per eligible private internal non-draft PR event targeting main. Verify the checkout and both parents in the summary. The ten-minute job uses a fresh PostgreSQL 18.3 service, sequential migrations, DB smoke, context tests with mocked identity and then one Auth Emulator process for serial fixture and identity suites. Use Linux npm exec in CI. The iOS verifier suite only tests a local server. No device build or provider credentials. Extend this job by reviewed PR when adding slices. A skipped or unsuccessful run is not acceptance. Check cost and authorization before any new event.

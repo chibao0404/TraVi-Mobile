@@ -44,6 +44,6 @@ On Windows with PostgreSQL 18.3, run `pnpm smoke:db:windows` to create a disposa
 
 ## Review and contribute
 
-GATE 0 is open. SL01 design is approved and implementation awaits the owner's decision. Start with the [documentation index](docs/README.md), [closeout](docs/Repository_Closeout.md), [backlog](docs/Implementation_Backlog.csv), [toolchain decision](docs/ADR-001_SL00_Toolchain.md) and [release manifest](docs/Release_Manifest.json). Follow [CONTRIBUTING](CONTRIBUTING.md) for review and testing.
+GATE 0 closed with E1–E6 carry-overs. [SL01 identity, shell and context](docs/SL01.md) are under local review. Start with the [documentation index](docs/README.md), [closeout](docs/Repository_Closeout.md), [backlog](docs/Implementation_Backlog.csv), [toolchain decision](docs/ADR-001_SL00_Toolchain.md) and [release manifest](docs/Release_Manifest.json). Follow [CONTRIBUTING](CONTRIBUTING.md) for review and testing.
 
 Private IE307 coursework. Asset provenance and publication rights require separate review.

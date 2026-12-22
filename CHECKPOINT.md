@@ -1,3 +1,27 @@
+# SL01 · Identity, shell and context
+
+OWNER_ACCEPTED · INTEGRATION_PENDING / CI_PREPARED. Shared Linux PR workflow prepared on closeout 7e1f771. Verify cost, refs and actual merge-ref run before integration. No CI result implied. GATE 1 OPEN · SL02 NOT_STARTED.
+
+## Historical 7e1f771
+
+OWNER_ACCEPTED · W01–W05 · 3d0c351f7728353ba6bdaa7a3a6d449e1fb7511e · INTEGRATION_PENDING / CI_BLOCKED. Runtime fc489e53414d3f4885cc8e357df8589369b7dc33. Base main 9d9de67bfbe56731cab35056ee7df719e35beaea. Only B05 dispatch exists, restricted to sl00/b05-ios-ci with macOS after Linux. No eligible SL01 run. Budget verification pending. No push, PR, dispatch or merge. Keep demo intact. Recheck owner instructions, refs, costs and eligible current-head CI before integration. GATE 0 CLOSED_WITH_CARRY_OVERS · E1–E6 retained · GATE 1 OPEN · SL02 NOT_STARTED.
+
+[Closeout](docs/SL01.md) · [Evidence](docs/evidence/sl01.json)
+
+## Historical 3d0c351
+
+WAITING_FOR_OWNER_REVIEW · fix/sl01-owner-review from 8ef3f7e. Tested fc489e5. [F01–03 and T07](docs/SL01.md) · [evidence](docs/evidence/sl01.json). 29 targeted passes. Native retest pending after walkthrough. Original feat unchanged with owner npm.cmd delta. No publication. GATE 0 CLOSED_WITH_CARRY_OVERS · E1 BLOCKED · E01 PARTIAL · GATE 1 OPEN · SL02 NOT_STARTED.
+
+## Historical 8ef3f7e
+
+OWNER_REVIEW · correction 01 · feat/sl01-identity-context. JS b772f8e, tests a15a3ee. [Demo and verification](docs/SL01.md) · [correctionRuns](docs/evidence/sl01.json). Android fixture PASS within recorded limits, services stopped. 20 focused tests passed, 112 earlier tests reused. GATE 0 CLOSED_WITH_CARRY_OVERS, E1 BLOCKED, E01.01–06 PARTIAL, GATE 1 OPEN. Await owner before publication. SL02 NOT_STARTED.
+
+## Historical 9536176
+
+Owner accepted RC8 and closed GATE 0 with carry-overs on 2026-12-21. Base main 9d9de67. Local implementation OWNER_REVIEW on feat/sl01-identity-context. [Demo, PR draft and limits](docs/SL01.md) · [Evidence](docs/evidence/sl01.json). Runtime d423913f0c706b6881d070c36c609cec4155804c. Auth Emulator and PostgreSQL passed 8 SL01 scenarios. Mobile 9 state tests, 8 Jest tests and Android fixture smoke passed. Product acceptance remains partial. No push or PR. Stop before SL02. Source 4_TraVi_Implementation_Final_v1.1.zip, 05_Quality/GATE_0.md and 06_Delivery/Implementation_Start_Prompt.md. E1 iOS blocks E01 acceptance. E2–E6 remain assigned to SL06–10. No live calls, CI or publication.
+
+## Historical RC7 snapshot
+
 # TraVi · Repository closeout candidate
 
 **GATE 0 OPEN · SL01 DESIGN_APPROVED / NOT_STARTED.** Owner accepted B05.4 PARTIAL PASS and carry-over E1–E6. All original tests remain required. 70 UAC and 179 UI states are NOT_RUN for product acceptance.

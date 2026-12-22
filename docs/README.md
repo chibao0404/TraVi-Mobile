@@ -1,5 +1,7 @@
 # Engineering index
 
+[SL01 · setup, owner demo, acceptance and PR draft](SL01.md)
+
 | Start here | Scope |
 |---|---|
 | [Checkpoint](../CHECKPOINT.md) · [Repository closeout](Repository_Closeout.md) | Review boundary, history, backup and rollback |
@@ -13,7 +15,7 @@
 
 ## Context by task
 
-For approved product work use the owner's external 4_IE307_Implementation_Final.zip, IE307_Implementation_Spec_v1.0.md, 01_Specification/Domain_Transactions.md and 04_Mobile/Mobile_Implementation.md. Reviewed locally outside Git. Request access if unavailable. Report conflicts with contract or code before changes. v1.1 awaits consolidation.
+For approved product work use the owner's external 4_TraVi_Implementation_Final_v1.1.zip, IE307_Implementation_Spec_v1.1.md, 01_Specification/Domain_Transactions.md and 04_Mobile/Mobile_Implementation.md. Reviewed locally outside Git. Request access if unavailable. Report conflicts with contract or code before changes. v1.1 governs SL01.
 
 | When | Read alongside the index above |
 |---|---|

@@ -1,0 +1,30 @@
+import { port } from './src/sl01/native'
+const mockAuth={currentUser:{uid:'guest',isAnonymous:true}}
+const mockLink=jest.fn()
+const mockSignIn=jest.fn()
+const mockConnect=jest.fn()
+let mockProject='demo-ie307-sl00'
+jest.mock('@react-native-firebase/app',()=>({getApp:()=>({options:{projectId:mockProject}})}))
+jest.mock('@react-native-firebase/auth',()=>({
+  getAuth:()=>mockAuth,connectAuthEmulator:(...args:unknown[])=>mockConnect(...args),
+  EmailAuthProvider:{credential:()=>({providerId:'password'})},
+  linkWithCredential:()=>mockLink(),signInWithEmailAndPassword:()=>mockSignIn()
+}))
+jest.mock('expo-secure-store',()=>({}))
+jest.mock('expo-speech',()=>({stop:async()=>{}}))
+
+test('fail closed before connecting a non-fixture project',async()=>{
+  mockProject='unexpected'
+  await expect(port.auth(false,'','')).rejects.toThrow('fixture')
+  expect(mockConnect).not.toHaveBeenCalled()
+  expect(mockSignIn).not.toHaveBeenCalled()
+  mockProject='demo-ie307-sl00'
+})
+test('link requires fresh sign-in proof for the same UID',async()=>{
+  mockSignIn.mockResolvedValueOnce({user:{uid:'guest'}})
+  await port.auth(true,'','')
+  expect(mockConnect).toHaveBeenCalledTimes(1)
+  expect(mockLink.mock.invocationCallOrder[0]).toBeLessThan(mockSignIn.mock.invocationCallOrder[0])
+  mockSignIn.mockResolvedValueOnce({user:{uid:'other'}})
+  await expect(port.auth(true,'','')).rejects.toThrow('expired')
+})

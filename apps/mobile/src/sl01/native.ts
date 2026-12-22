@@ -1,0 +1,67 @@
+import { Platform } from 'react-native'
+import { getApp } from '@react-native-firebase/app'
+import { getAuth, connectAuthEmulator, signInAnonymously, signOut, getIdToken, signInWithEmailAndPassword,
+  createUserWithEmailAndPassword, EmailAuthProvider, linkWithCredential, onAuthStateChanged } from '@react-native-firebase/auth'
+import * as Secure from 'expo-secure-store'
+import * as Speech from 'expo-speech'
+import { Session, type Port } from './session'
+
+const host=Platform.OS==='android'?'10.0.2.2':'127.0.0.1'
+let configured=false
+function local(){
+  if(!__DEV__||getApp().options.projectId!=='demo-ie307-sl00'||
+     process.env.EXPO_PUBLIC_SL00_FIREBASE_MODE==='cloud')throw Error('fixture')
+  const auth=getAuth()
+  if(!configured){
+    connectAuthEmulator(auth,'http://'+host+':9099')
+    configured=true
+  }
+  return auth
+}
+export const port:Port={
+  uid:()=>local().currentUser?.uid,
+  async token(force){
+    const user=local().currentUser
+    if(!user)throw Error('expired')
+    return getIdToken(user,force)
+  },
+  async auth(register,email,password){
+    const sdk=local()
+    if(!register)await signInWithEmailAndPassword(sdk,email,password)
+    else if(sdk.currentUser?.isAnonymous){
+      const uid=sdk.currentUser.uid
+      await linkWithCredential(sdk.currentUser,EmailAuthProvider.credential(email,password))
+      // The link response can still carry the anonymous provider. Require fresh password proof.
+      const verified=await signInWithEmailAndPassword(sdk,email,password)
+      if(verified.user.uid!==uid)throw Error('expired')
+    }
+    else await createUserWithEmailAndPassword(sdk,email,password)
+  },
+  async anonymous(){await signInAnonymously(local())},
+  stop:()=>{void Speech.stop().catch(()=>{})},
+  signOut:()=>signOut(local()),
+  load:key=>Secure.getItemAsync(key),
+  save:(key,value)=>value===null?Secure.deleteItemAsync(key):Secure.setItemAsync(key,value),
+  async send(path,method,body,headers,signal){
+    const control=new AbortController()
+    const abort=()=>control.abort()
+    const timer=setTimeout(abort,8000)
+    signal.addEventListener('abort',abort)
+    try{
+      return await fetch('http://'+host+':3000/api/v1/'+path,{method,body,
+        headers:{'Content-Type':'application/json',...headers},signal:control.signal})
+    }finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
+  }
+}
+export const session=new Session(port)
+export async function hydrate(){
+  const sdk=local()
+  if(await port.load('loggedOut'))await session.logout()
+  await new Promise<void>((resolve,reject)=>{
+    const timer=setTimeout(()=>{unsubscribe();reject(Error('network'))},8000)
+    const unsubscribe=onAuthStateChanged(sdk,()=>{clearTimeout(timer);resolve()})
+  })
+  if(sdk.currentUser)await session.identify()
+  else if(session.user)session.clear()
+  void session.detach().catch(()=>{})
+}

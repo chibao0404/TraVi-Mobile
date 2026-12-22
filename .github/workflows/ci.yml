@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux fixture checks
+    if: >-
+      github.event.repository.private &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.draft == false &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      EXPO_NO_DOTENV: '1'
+      EXPO_OFFLINE: '1'
+      EXPO_NO_TELEMETRY: '1'
+      FIREBASE_CLI_DISABLE_USAGE: 'true'
+      FIREBASE_CLI_DISABLE_UPDATE_CHECK: 'true'
+      CI: 'true'
+    services:
+      db:
+        image: postgres:18.3@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db
+        env:
+          POSTGRES_DB: ie307_sl00_test
+          POSTGRES_USER: ie307
+          POSTGRES_PASSWORD: ci-disposable-fixture
+        ports:
+          - 127.0.0.1:55432:5432
+        options: >-
+          --health-cmd "pg_isready -U ie307 -d ie307_sl00_test"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: 24.18.0
+          package-manager-cache: false
+      - name: Verify PR merge parents, source history and fixture boundaries
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^1)" = "$BASE_SHA"
+          test "$(git rev-parse HEAD^2)" = "$HEAD_SHA"
+          git diff --check "$BASE_SHA" HEAD
+          git diff --cached --exit-code
+          node scripts/sl00-ci/no-live.mjs
+          node scripts/sl00-ci/audit.mjs
+          node scripts/sl00-ci/contracts.mjs
+          printf 'run=%s attempt=%s job=%s ref=%s checkout=%s base=%s head=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_JOB" "$GITHUB_REF" "$GITHUB_SHA" "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Install pinned tooling and frozen workspace
+        run: |
+          npm install --global pnpm@11.25.0
+          test "$(node -v)" = v24.18.0
+          test "$(pnpm --version)" = 11.25.0
+          pnpm install --frozen-lockfile --strict-peer-dependencies
+          git diff --exit-code HEAD -- pnpm-lock.yaml
+          echo "Node $(node -v), pnpm $(pnpm --version)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Generate Prisma client before API and worker builds
+        run: |
+          DATABASE_URL=postgresql://127.0.0.1:55432/ie307_sl00_test pnpm --dir apps/api exec prisma generate
+          pnpm build
+          pnpm check:mobile
+      - name: Offline baseline including stub transports
+        id: baseline
+        run: |
+          node --test scripts/sl00-ci/*.test.mjs apps/api/sl00.adapters.test.mjs apps/api/sl00.push.test.mjs apps/api/sl00.firebase-native-binding.test.mjs apps/api/sl00.groq-cloud.test.mjs apps/api/sl00.groq-diagnostic.test.mjs apps/api/sl00-offline/*.test.mjs
+      - name: Mobile state and component tests with native mocks
+        id: mobile
+        run: |
+          node --test apps/mobile/sl01.test.mjs
+          cd apps/mobile
+          node ../../node_modules/jest/bin/jest.js --config jest.sl01.cjs --runInBand --runTestsByPath sl01.component.test.tsx sl01.native.test.ts
+      - name: Check PostgreSQL and deploy migrations twice
+        env:
+          DATABASE_URL: postgresql://ie307:ci-disposable-fixture@127.0.0.1:55432/ie307_sl00_test
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          version="$(docker exec "$DB_CONTAINER" psql -U ie307 -d ie307_sl00_test -Atc 'show server_version_num')"
+          test "$version" = 180003
+          pnpm --dir apps/api exec prisma migrate deploy
+          pnpm --dir apps/api exec prisma migrate deploy
+          pnpm --dir apps/api exec prisma migrate status
+          node apps/worker/dist/main.js --check
+          echo "PostgreSQL $version healthy, migrations current" >> "$GITHUB_STEP_SUMMARY"
+      - name: Database smoke and search context recovery with fixture identity
+        id: database
+        env:
+          DATABASE_URL: postgresql://ie307:ci-disposable-fixture@127.0.0.1:55432/ie307_sl00_test
+        run: |
+          node --test apps/api/sl00.database.test.mjs apps/api/sl00.http.test.mjs
+          node --test apps/api/sl01.context.test.mjs
+      - name: Auth Emulator and server fixtures then identity API
+        id: auth
+        env:
+          DATABASE_URL: postgresql://ie307:ci-disposable-fixture@127.0.0.1:55432/ie307_sl00_test
+        run: |
+          npm exec --yes --package=firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'node --test --test-concurrency=1 apps/api/sl00.firebase.test.mjs apps/api/sl00.ios-fixture.test.mjs apps/api/sl01.test.mjs'
+          git diff --exit-code HEAD -- pnpm-lock.yaml
+      - name: Report fixture results
+        if: always()
+        run: |
+          echo "UTC $(date -u +%FT%TZ) · job ${{ job.status }} · fixture only · no native build" >> "$GITHUB_STEP_SUMMARY"
+          echo "Baseline ${{ steps.baseline.outcome }} · mobile ${{ steps.mobile.outcome }} · DB ${{ steps.database.outcome }} · Auth Emulator (CLI 16.0.1) ${{ steps.auth.outcome }}" >> "$GITHUB_STEP_SUMMARY"

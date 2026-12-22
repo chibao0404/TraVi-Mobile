@@ -1,3 +1,5 @@
+> Owner closed GATE 0 with E1–E6 carry-overs on 2026-12-21. See [current status](../CHECKPOINT.md). Historical measurements below remain unchanged.
+
 # SL00 · Ma trận tương thích
 
 ## Đối chiếu GATE 0 sau B05.4

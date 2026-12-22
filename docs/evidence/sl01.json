@@ -1,0 +1,239 @@
+{
+  "slice": "SL01",
+  "base": "9d9de67bfbe56731cab35056ee7df719e35beaea",
+  "source": "d423913f0c706b6881d070c36c609cec4155804c",
+  "tree": "ea281395c99b455ff8cee9a8d58eb026908d8577",
+  "gate0": "CLOSED_WITH_CARRY_OVERS",
+  "ownerAcceptance": "PENDING",
+  "verification": [
+    [
+      "node scripts/sl00-ci/no-live.mjs; node scripts/sl00-ci/contracts.mjs",
+      "PASS",
+      "10 JSON, 40 operations. No live flags."
+    ],
+    [
+      "SL00 node regression per Local_Runbook.md",
+      "PASS",
+      "100 fixtures, distinct from product tests. Reused at unchanged API and SL00 harness."
+    ],
+    [
+      "Auth Emulator: sl00.firebase and sl00.ios-fixture",
+      "PASS",
+      "4 local tests"
+    ],
+    [
+      "scripts/sl00-postgres.ps1 -Identity inside firebase emulators:exec",
+      "PASS",
+      "Disposable PostgreSQL 18, migration deployed twice, generate, pnpm build, worker check, 3 DB/health tests. Auth Emulator 127.0.0.1:9099. 8 SL01 subtests plus 1 parent, no double counting. Cluster and emulator stopped."
+    ],
+    [
+      "node --test apps/mobile/sl01.test.mjs",
+      "PASS",
+      "9 state tests with fake ports"
+    ],
+    [
+      "apps/mobile Jest --config jest.sl01.cjs --runInBand --runTestsByPath sl01.component.test.tsx sl01.native.test.ts",
+      "PASS",
+      "6 component tests with mocked router/native and 2 native adapter mocks"
+    ],
+    [
+      "tsc --noEmit -p apps/mobile/tsconfig.json",
+      "PASS",
+      "After fresh password proof fix"
+    ],
+    [
+      "Android JS export --no-bytecode",
+      "PASS",
+      "Intermediate bundling only, before final session changes"
+    ],
+    [
+      "Android debug build original workspace",
+      "FAIL",
+      "react-native-reanimated x86_64: Ninja manifest still dirty after 100 tries. Path warnings observed, root cause unconfirmed."
+    ],
+    [
+      "iOS E1",
+      "BLOCKED",
+      "Windows, no local Xcode or iOS runtime. No B05 rerun."
+    ],
+    [
+      "Full UAC acceptance, production providers and later slice journeys",
+      "NOT_RUN",
+      "SL01 only. No real account or booking, no push provider."
+    ],
+    [
+      "Short-path Android packageDebug first attempt",
+      "FAIL",
+      "Insufficient disk space during packaging."
+    ],
+    [
+      "Gradle offline incremental assembleDebug with 1 GiB Java heap, 1 worker",
+      "PASS",
+      "apksigner verify and adb install on clean ephemeral emulator"
+    ],
+    [
+      "Android product smoke",
+      "PASS",
+      "Only steps in android.steps. Local PostgreSQL, Firebase Auth Emulator and Metro. No live providers."
+    ]
+  ],
+  "history": [
+    "Initial linked sign-up token failed /me (401). Admin SDK reported auth/id-token-revoked. Fresh password sign-in returns same UID and old guest token is rejected.",
+    "Short date formatted a two-digit year. Explicit full year and timezone test passed.",
+    "Initial component timeout, module transform and ambiguous label resolved. Async rendering flushed before assertions.",
+    "First AVD boot lacked RAM. Used ephemeral 1536 MB. First UI rendered an oversized image. Fixed viewport bounds, rechecked on AVD. Ctrl+C stopped Metro and emulator harness. No test listener or PostgreSQL fixture PID left."
+  ],
+  "liveRequests": 0,
+  "ciDispatches": 0,
+  "android": {
+    "nativeCheckout": "b6847d455be6313b3d62097609982ea6fcef78c4",
+    "apkSha256": "cc2e53a6cacef7bfe8f23217ab531728e2d89864671319db75344f863af5112b",
+    "metroSource": "d423913f0c706b6881d070c36c609cec4155804c",
+    "device": "Travi_Android x86_64 read-only, 1536 MB, 1344x2992",
+    "project": "demo-ie307-sl00",
+    "steps": [
+      "APK signature verified, install and launch",
+      "Public S01 and four tabs",
+      "Save guest context and update",
+      "Select Phòng Gỗ, Save → O05 → S07 registration",
+      "Return with Phòng Gỗ checked and revalidation notice. Subsequent swipe also selected Phòng Sáng. Exact scroll offset not asserted.",
+      "Account → logout → cancel → logout → confirm → guest → login form"
+    ],
+    "notRun": [
+      "Real push binding",
+      "Physical device",
+      "Existing user password flow on AVD",
+      "Precise scroll or visual parity",
+      "Complete offline and accessibility matrix"
+    ],
+    "screenshots": [
+      "docs/evidence/sl01/home.png",
+      "docs/evidence/sl01/synced.png",
+      "docs/evidence/sl01/gate.png",
+      "docs/evidence/sl01/register.png",
+      "docs/evidence/sl01/resume.png",
+      "docs/evidence/sl01/guest.png",
+      "docs/evidence/sl01/login.png"
+    ]
+  },
+  "correctionRuns": [
+    {
+      "id": "SL01-correction-01",
+      "version": 1,
+      "commits": [
+        "da461fb6d3e65904f47a2a160f73e6046e61174a 4049205945437adc6874d9d740aaca9d35bb4af2 feat(identity): guard session contexts and versioned device detach",
+        "b6847d455be6313b3d62097609982ea6fcef78c4 065f178183ac14b0d907ef52dec194c68980057f feat(mobile): preserve search intent across emulator identity changes",
+        "eaf1f2001834090bbe121983c763dd7b9235eb20 847002980127509bd25268cde4e94bcd8b38a907 fix(identity): require fresh password proof after linking a guest",
+        "d423913f0c706b6881d070c36c609cec4155804c ea281395c99b455ff8cee9a8d58eb026908d8577 fix(mobile): bound fixture images to the viewport on Android",
+        "95361765d9a0541894451912ae09b8feb793519c 3bf26cb75eaa9c442510cbaa59b3ba199380c801 docs(sl01): record emulator evidence and owner review checklist",
+        "b772f8e465607744be2ab59bacfafccbfbbc2c63 a56074399d7fa5babc6de6c54170dc8a44e3868c fix(mobile): restore task-specific auth, confirmation and inline session controls",
+        "a15a3ee73dcb550e4b298e2900af33b572fcdd6a 49ca4dc20858a951c8e50f10bfdb12cb575271bb test(sl01): verify public context transfer and prepare isolated Android demo"
+      ],
+      "reused": {
+        "SL00": 100,
+        "auth": 4,
+        "apiDB": 8
+      },
+      "passed": {
+        "build": [
+          "api",
+          "worker",
+          "mobile --noEmit"
+        ],
+        "dbHttp": 3,
+        "jest": 8,
+        "state": 9
+      },
+      "testSource": "a15a3ee state, b772f8e Jest + Metro working source, da461fb API runtime",
+      "native": "b6847d4",
+      "apkSha256": "cc2e53a6cacef7bfe8f23217ab531728e2d89864671319db75344f863af5112b",
+      "device": "Travi_Android emulator-5554 1344x2992 480dpi fixture",
+      "checks": "docs/SL01.md",
+      "ios": "BLOCKED",
+      "physical": "NOT_RUN",
+      "screens": {
+        "docs/evidence/sl01-review/01-draft.png": "5cbd491c6bda4f1fa75c551d6eec96ca1ecc769ac8787fc33e44e3fb459ff56d",
+        "docs/evidence/sl01-review/02-created.png": "31e6b98f6b50c085ed40e4f301ce4fafb9bded875c2ff819dd66285044ec8608",
+        "docs/evidence/sl01-review/03-updated.png": "8d5445613c35fe8d2835538489d735be62d9868fd39b77b577ec4e7026b79acb",
+        "docs/evidence/sl01-review/04-restored.png": "31e6b98f6b50c085ed40e4f301ce4fafb9bded875c2ff819dd66285044ec8608",
+        "docs/evidence/sl01-review/05-selected.png": "3206e51e6ab5f403b690648cb9e0147d6f3133563d5d317d760cc985e8fb49db",
+        "docs/evidence/sl01-review/06-back.png": "130e73ca88359c11083b261403bded5ea6e361913fdce12dbd7be29f57ddddca",
+        "docs/evidence/sl01-review/07-two.png": "e5d619f727b7fa3fbf39238d56fead3a469f6f166a2593274c4f02ca9b2d426f",
+        "docs/evidence/sl01-review/08-gate.png": "6bff4e28186bb56d204f16c4dde2f172150f62d541e38c8afa3bbdefdcd567a3",
+        "docs/evidence/sl01-review/09-login.png": "8cf16855c304cccf2af44f69eb93bbafde1d6a33de6c39794bc076aece13289a",
+        "docs/evidence/sl01-review/10-register.png": "2ecd073f45dd56b0a2057e5ab08890eff101d98d8252e7f307fabe312ea2ca99",
+        "docs/evidence/sl01-review/11-registered.png": "a82b7d52962d2bdc661666bf6dbcb1a7436f18f330138a2bcd80ebad6edd442a",
+        "docs/evidence/sl01-review/12-return.png": "8ff73aa736a62051c9176e1309b680a7cfe2564566937cf099fd3ca7579b100d",
+        "docs/evidence/sl01-review/14-purged.png": "128f8bf581cef08db5b1dd9a6c8e701915e4eb187095f91d40fc74773c63ac28",
+        "docs/evidence/sl01-review/15-guest.png": "4643508e87d9362b6366ddd2efe630672787d63d2a6ef35eac627fc712f08681",
+        "docs/evidence/sl01-review/16-logout.png": "128f8bf581cef08db5b1dd9a6c8e701915e4eb187095f91d40fc74773c63ac28",
+        "docs/evidence/sl01-review/17-disconnected.png": "78b957044a0fc395e9c7d1eb5f283e2fc0ff09167caccd22f40c491a472e9f96",
+        "docs/evidence/sl01-review/18-offline.png": "f665821c4c39c1cfd7850cd7a33321680749db061f160b25b9f351ee60f5b974",
+        "docs/evidence/sl01-review/19-reconnected.png": "e8f4c61557dc9f8e8dd20876d92122fadff0b80adeaa3d6a480d046495b20077",
+        "docs/evidence/sl01-review/20-keyboard.png": "52b00fd06496c5fbdcbed766fb8d3d87a37f038316ba54f8f27b53cb8fa109d4",
+        "docs/evidence/sl01-review/21-large.png": "664f439f60aeb54edfc01374b2f4f9e4ac8c8dd74862b2feba1235f0e12b2952",
+        "docs/evidence/sl01-review/22-large-login.png": "1ced0d6ab59630d639832a0adef046d76394d0d7a4b8994e11edc1536abe8102",
+        "docs/evidence/sl01-review/23-large-register.png": "c1eb95250c5313879a707a68e7a06c7e8ad58d0c51f1fed8f3e64ccdfe1bdc7b",
+        "docs/evidence/sl01-review/24-large-bottom.png": "c1eb95250c5313879a707a68e7a06c7e8ad58d0c51f1fed8f3e64ccdfe1bdc7b"
+      }
+    },
+    {
+      "id": "SL01-owner-02",
+      "version": 2,
+      "base": "8ef3f7e73b61fb5819498fe481b047ba67e2a6f1",
+      "source": "fc489e53414d3f4885cc8e357df8589369b7dc33",
+      "tree": "f192014dc3ae333a4fbe1ccb8a9866c4247377ff",
+      "before": {
+        "Jest": "FAIL 4, PASS 8. Direct login and registration sent defaults. Invalid draft sent defaults. Missing inline past date error.",
+        "DB": "FAIL POST yesterday returned 201 expected 400, 3 other scenarios passed",
+        "windows": "Owner reported EUNKNOWNCONFIG then startup success with npm.cmd"
+      },
+      "checks": [
+        [
+          "node --test apps/mobile/sl01.test.mjs",
+          "PASS",
+          11
+        ],
+        [
+          "apps/mobile: node ../../node_modules/jest/bin/jest.js --config jest.sl01.cjs --runInBand --runTestsByPath sl01.component.test.tsx sl01.native.test.ts",
+          "PASS",
+          13
+        ],
+        [
+          "node --test apps/api/sl01.context.test.mjs",
+          "PASS",
+          5,
+          "Disposable PG port 53546, random HTTP port, mock Identity.verify. Temporary copy of scripts/sl00-postgres.ps1 skipped shared Prisma generate and substituted context test for SL00 test pair. 5 children plus parent. DB stopped."
+        ],
+        [
+          "pnpm build, worker --check, migrate deploy twice",
+          "PASS"
+        ],
+        [
+          "node node_modules/typescript/bin/tsc --noEmit -p apps/mobile/tsconfig.json",
+          "PASS"
+        ],
+        [
+          "pwsh -NoProfile -File scripts/sl01-demo.ps1 -Mode <Api|Metro|Device> -CheckOnly",
+          "PASS",
+          "Parser clean. Missing pnpm.cmd negative exit 1."
+        ],
+        [
+          "node scripts/sl00-ci/no-live.mjs and node scripts/sl00-ci/contracts.mjs",
+          "PASS",
+          "10 JSON 40 operations"
+        ],
+        [
+          "T02 T05b T07 Android owner retest",
+          "NOT_RUN"
+        ],
+        [
+          "E1 iOS",
+          "BLOCKED"
+        ]
+      ],
+      "reused": "Earlier 112+20 and separate 9 state review retained as historical only. No Firebase rerun.",
+      "details": "docs/SL01.md"
+    }
+  ]
+}
