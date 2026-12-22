@@ -1,4 +1,4 @@
-import {StackHeader} from '../sl01/Headers'
+import {AppHeader,StackHeader} from '../sl01/Headers'
 import {RoomCard,CompareToggle,ComparisonMatrix,attribute} from './Rooms'
 import React,{useEffect,useRef,useState} from 'react'
 import {Platform,BackHandler,Image,ScrollView,Text,View} from 'react-native'
@@ -13,9 +13,9 @@ import {Sheet,type Editor,type Form} from './Sheet'
 
 const change=(data:Partial<Browse>)=>store.dispatch(browse.actions.change(data))
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(Date.now())
-type Props={restored?:()=>void,gate:(a:'save'|'quote',selected?:string[])=>void,busy:boolean,children:React.ReactNode,scroll:React.MutableRefObject<number>,
+type Props={account:()=>void,restored?:()=>void,gate:(a:'save'|'quote',selected?:string[])=>void,busy:boolean,children:React.ReactNode,scroll:React.MutableRefObject<number>,
   list:React.RefObject<ScrollView|null>,showForm:boolean,assistant:()=>void,invalid:(field:string)=>void,recover:(error:unknown)=>void}
-export function Explore({restored,gate,busy,children,scroll,list,showForm,assistant,invalid,recover}:Props){
+export function Explore({account,restored,gate,busy,children,scroll,list,showForm,assistant,invalid,recover}:Props){
   const {page,result,roomId,key,dirty,origin,contextId}=useSelector((x:State)=>x.browse)
   const {localDraft:form,syncStatus}=useSelector((x:State)=>x.search)
   const ids=useSelector((x:State)=>x.comparison.ids)
@@ -187,9 +187,10 @@ export function Explore({restored,gate,busy,children,scroll,list,showForm,assist
   const inset=Platform.OS==='ios'?g.contentInset.ios:g.contentInset.android
   if(page==='start')return <>
     <View style={{gap:10}}>
-      <View style={{marginHorizontal:-inset,minHeight:260,backgroundColor:c.textPrimary}}>
+      <View style={{marginHorizontal:-inset,marginTop:-inset,minHeight:260,backgroundColor:c.textPrimary}}>
         <Image source={hero} style={{position:'absolute',width:'100%',height:'100%',opacity:.42}} accessibilityLabel="Phòng Gỗ · ảnh minh họa"/>
-        <View style={{padding:inset,paddingBottom:60}}>
+        <View style={{padding:inset,paddingBottom:60,gap:24}}>
+          <AppHeader hero busy={busy} account={account}/>
           <Text accessibilityRole="header" style={[s.title,{color:'white',fontSize:32,lineHeight:40}]}>{t('home.title')}</Text>
         </View>
       </View>
@@ -267,7 +268,7 @@ export function Explore({restored,gate,busy,children,scroll,list,showForm,assist
     </View>
     <Text style={s.name}>Phòng phù hợp đã tải cho kỳ này</Text>
     {cards.filter(item=>item.room.hotelId===hotel.id&&hotel.roomIds.includes(item.room.id)).map(item=>
-      <RoomCard key={item.room.id} item={item} selected={ids.includes(item.room.id)} toggle={()=>select(item.room.id)} save={busy||stale?undefined:()=>gate('save',[item.room.id])} open={()=>change({page:'room',roomId:item.room.id,ready:false})}/>)}
+      <RoomCard key={item.room.id} item={item} feedback={limit(item.room.id)} selected={ids.includes(item.room.id)} toggle={()=>select(item.room.id)} save={busy||stale?undefined:()=>gate('save',[item.room.id])} open={()=>change({page:'room',roomId:item.room.id,ready:false})}/>)}
   </>}</>
   return <>{heroBack}{detail?.id===active.room.id&&<Motion ms={motionMs.roomDetail}>
 

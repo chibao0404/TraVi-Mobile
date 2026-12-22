@@ -1,3 +1,5 @@
+[SL03 Header & Account · WAITING_FOR_OWNER_REVIEW](docs/SL03_Polish.md) · GATE 1 OPEN · E03 PARTIAL · local fixture only.
+
 [SL03 Owner UX · WAITING_FOR_OWNER_REVIEW](docs/SL03_Owner_UX.md) · GATE 1 OPEN · E03 PARTIAL · Android fixture only. No publication or SL04.
 
 [SL03 Correction · WAITING_FOR_OWNER_REVIEW](docs/SL03_Correction.md) · b0671a0 · GATE 1 OPEN · E03 PARTIAL · iOS BLOCKED. Prior entries are historical. No publication or SL04.

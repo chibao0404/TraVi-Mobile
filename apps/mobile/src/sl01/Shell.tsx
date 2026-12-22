@@ -1,3 +1,4 @@
+import {Account} from './Account'
 import {AppHeader,StackHeader} from './Headers'
 import {Stays,Review,ChatContext} from '../sl03/Stays'
 import {Explore,CatalogDock} from '../sl02/Explore'
@@ -231,16 +232,16 @@ function Screen({page='home',auth,stayId,editing}:Props){
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS==='ios'?'padding':undefined}>
       <ScrollView ref={list} onContentSizeChange={restoreScroll} onScrollBeginDrag={()=>{resumePosition.current=undefined}} keyboardShouldPersistTaps="handled" onScroll={e=>scroll.current=e.nativeEvent.contentOffset.y}
         scrollEventThrottle={32} contentContainerStyle={styles.content}>
-        {!inner&&!stayId&&page!=='account'&&<AppHeader account={()=>go('account')} busy={busy}/>}
+        {page!=='home'&&!stayId&&page!=='account'&&<AppHeader account={()=>go('account')} busy={busy}/>}
         {page==='account'&&<StackHeader title={t('nav.account')} back={()=>go(position.from??'home')} busy={busy}/>}
         {stayId&&!canReadStays&&<StackHeader title={t('nav.stays')} back={()=>go('stays')}/>}
         {!stayId&&page!=='home'&&page!=='account'&&(page!=='stays'||!canReadStays)&&<Text accessibilityRole="header" style={styles.title}>{t('nav.'+page)}</Text>}
-        {!stayOffline&&dialog!=='gate'&&message!=='home.done'&&status}
+        {!stayOffline&&dialog!=='gate'&&message!=='home.done'&&message!=='auth.simulated'&&status}
         {!stayOffline&&!online&&!busy&&button('common.retry',()=>void run(boot))}
         {message==='auth.pending'&&button('common.retry',()=>void run(async()=>{if(!await session.detach())notify('auth.pending')}))}
         {page==='home'?<>
           {syncStatus==='unsynced'&&<Text accessibilityRole="alert">{t('home.unsynced')}</Text>}
-          <Explore restored={()=>{detailReady.current=true;restoreScroll(0,Infinity)}} assistant={()=>go('chat')}
+          <Explore account={()=>go('account')} restored={()=>{detailReady.current=true;restoreScroll(0,Infinity)}} assistant={()=>go('chat')}
             invalid={field=>{validate(true);requireSearch(true);requestAnimationFrame(()=>inputs.current[field]?.focus())}}
             recover={error=>void run(async()=>{throw error})}
             busy={busy} gate={gate} list={list} scroll={scroll} showForm={stale||showErrors||syncStatus==='invalid'||syncStatus==='unsynced'}>
@@ -257,21 +258,10 @@ function Screen({page='home',auth,stayId,editing}:Props){
           {message==='home.done'&&status}
           {button(stale?'home.apply':'home.sync',()=>void run(sync),true,!online)}
           </Explore>
-        </>:page==='account'?<>
-          <Text style={styles.label}>{registered?session.user?.email:t('auth.guest')}</Text>
-          {registered?<View style={{gap:12}}>
-            {button('nav.stays',()=>go('stays'),true)}
-            <Text style={styles.place}>{t('nav.notifications')}</Text>
-            <Text style={styles.note}>{t(permission)}</Text>
-            {button('auth.settings',()=>notify('auth.simulated'))}
-            <Text style={styles.note}>{t('auth.help')}</Text>
-            {dialog==='logout'?<View style={styles.summary}>
-              <Text style={styles.place}>{t('auth.confirm')}</Text>
-              {button('auth.logout',()=>void run(logout),true)}
-              {button('auth.stay',close)}
-            </View>:button('auth.logout',()=>open('logout'))}
-          </View>:button('auth.login',()=>open('login'),true)}
-        </>:page==='stays'?busy?null:canReadStays?<Stays loaded={()=>{stayReady.current=true;restoreScroll(0,Infinity)}} position={position} retry={()=>void run(boot)} key={(stayId??'list')+String(editing)+session.generation} top={()=>list.current?.scrollTo({y:0,animated:false})} stayId={stayId} editing={editing} route={route} recover={()=>setReview([])} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
+        </>:page==='account'?<Account registered={registered} email={registered?session.user?.email:null}
+          busy={busy} permission={permission} stays={()=>go('stays')} settings={()=>notify('auth.simulated')}
+          simulated={message==='auth.simulated'} login={()=>open('login')} requestLogout={()=>open('logout')}
+          confirming={dialog==='logout'} cancel={close} logout={()=>void run(logout)}/>:page==='stays'?busy?null:canReadStays?<Stays loaded={()=>{stayReady.current=true;restoreScroll(0,Infinity)}} position={position} retry={()=>void run(boot)} key={(stayId??'list')+String(editing)+session.generation} top={()=>list.current?.scrollTo({y:0,animated:false})} stayId={stayId} editing={editing} route={route} recover={()=>setReview([])} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
       </ScrollView>
       {review&&registered&&<Review ids={review} close={()=>setReview(undefined)} open={row=>{setReview(undefined);route(row.id)}}/>}
       {inner&&!busy&&<CatalogDock gate={gate} scroll={scroll}/>}
@@ -299,18 +289,15 @@ function Screen({page='home',auth,stayId,editing}:Props){
   </SafeAreaView>
 }
 const styles=StyleSheet.create({
-  summary:{padding:16,borderRadius:16,backgroundColor:c.surfaceSubtle,gap:10},
   scrim:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,0.42)'},
   sheet:{backgroundColor:c.canvas,borderTopLeftRadius:24,borderTopRightRadius:24,maxHeight:'90%'},
   end:{alignItems:'flex-end'},label:{fontWeight:'600',fontSize:16,lineHeight:23,color:c.textPrimary},
   root:{flex:1,backgroundColor:c.canvas},
   content:{padding:Platform.OS==='ios'?g.contentInset.ios:g.contentInset.android,gap:14,paddingBottom:32},
   title:{fontWeight:'700',fontSize:font.screenTitle.size,lineHeight:font.screenTitle.lineHeight,color:c.textPrimary},
-  place:{fontSize:font.roomTitle.size,fontWeight:'700',color:c.textPrimary,marginTop:8},
   note:{color:c.textSecondary,fontSize:15,lineHeight:22},
   row:{flexDirection:'row',gap:12,flexWrap:'wrap'},
   input:{borderWidth:1,borderColor:c.controlBorder,borderRadius:12,minHeight:g.minimumTouchHeight,padding:10,fontSize:16,color:c.textPrimary},
-  image:{width:'100%',borderRadius:18,backgroundColor:c.surfaceSubtle},
   button:{minHeight:g.minimumTouchHeight,padding:12,borderRadius:14,justifyContent:'center'},
   tabs:{flexDirection:'row',borderTopWidth:1,borderColor:c.divider},
   tab:{flex:1,justifyContent:'center',minHeight:56,paddingVertical:10}

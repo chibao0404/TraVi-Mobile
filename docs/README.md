@@ -1,3 +1,5 @@
+[SL03 Header & Account · Owner retest](SL03_Polish.md) · [Component Contract](Component_Contract.md)
+
 [SL03 Owner UX · WAITING_FOR_OWNER_REVIEW](SL03_Owner_UX.md) · GATE 1 OPEN · E03 PARTIAL · Android fixture only. No publication or SL04.
 
 [SL03 Owner UX · Component Contract](Component_Contract.md) · [Navigation](Navigation.md) · D01–D06 approved delta
