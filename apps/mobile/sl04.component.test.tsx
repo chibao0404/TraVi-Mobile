@@ -1,6 +1,6 @@
 import React from 'react'
 import {Provider} from 'react-redux'
-import {cleanup,render,screen,fireEvent,waitFor} from '@testing-library/react-native'
+import {act,cleanup,render,screen,fireEvent,waitFor} from '@testing-library/react-native'
 import {Transactions,RecoveryCard} from './src/sl04/Transactions'
 import {session} from './src/sl01/native'
 import {store} from './src/sl01/state'
@@ -8,8 +8,9 @@ import {bookings} from './src/sl04/data'
 
 jest.mock('@react-native-vector-icons/material-design-icons',()=>({MaterialDesignIcons:()=>null}))
 jest.mock('react-native-safe-area-context',()=>({SafeAreaView:require('react-native').View}))
-jest.mock('socket.io-client',()=>({io:()=>({on(){return this},disconnect(){}})}))
-jest.mock('./src/sl01/native',()=>({session:{generation:1,savePrivate:jest.fn(),port:{uid:()=> 'A',load:jest.fn(async()=>null)},request:jest.fn()}}))
+const mockEvents:Record<string,()=>void>={}
+jest.mock('socket.io-client',()=>({io:()=>({on(event:string,fn:()=>void){mockEvents[event]=fn;return this},disconnect(){}})}))
+jest.mock('./src/sl01/native',()=>({session:{verifiedBookingUid:'A',generation:1,savePrivate:jest.fn(),port:{uid:()=> 'A',load:jest.fn(async()=>null)},request:jest.fn()}}))
 const id='a'.repeat(36)
 const row={id,roomId:'r',criteria:{checkIn:'2090-01-01',checkOut:'2090-01-02',guests:1},
   price:{totalVnd:123,nights:[{date:'2090-01-01',baseVnd:120,taxVnd:2,feeVnd:1,totalVnd:123}]},
@@ -24,7 +25,7 @@ function mount(kind:'quote'|'booking',ttl=300000){
   render(<Provider store={store}><Transactions kind={kind} id={id} open={open} back={jest.fn()}/></Provider>)
 }
 afterEach(async()=>{await cleanup();store.dispatch(bookings.util.resetApiState())})
-beforeEach(()=>{store.dispatch(bookings.util.resetApiState());jest.clearAllMocks()})
+beforeEach(()=>{jest.mocked(session.port.load).mockResolvedValue(null);store.dispatch(bookings.util.resetApiState());jest.clearAllMocks()})
 test('requires explicit policy consent and sends only snapshot references',async()=>{
   mount('quote')
   const button=await screen.findByText('Xác nhận đặt phòng')
@@ -76,4 +77,61 @@ test('S13 preserves replay after lookup 404',async()=>{
   expect(session.request).toHaveBeenCalledTimes(1)
   expect(screen.getByText('Gửi lại yêu cầu cũ')).toBeTruthy()
   expect(session.savePrivate).not.toHaveBeenCalled()
+})
+
+test('list refresh without socket replaces status and reconnect restores missing room metadata',async()=>{
+  let state='CONFIRMED',online=false,reads=0
+  ;(session.request as jest.Mock).mockImplementation(async(path:string)=>{
+    if(path.startsWith('bookings?')){reads++;return {items:[{...row,status:state}],nextCursor:null}}
+    if(!online)throw Error('network')
+    if(path==='rooms/r')return {id:'r',name:'Phòng vừa tải',hotelId:'h',images:[],capacity:2}
+    if(path==='hotels/h')return {id:'h',name:'Khách sạn vừa tải'}
+    throw Error('unexpected')
+  })
+  render(<Provider store={store}><Transactions kind="list" open={open} back={jest.fn()}/></Provider>)
+  await screen.findByText(/Đã xác nhận/)
+  state='CANCELLED'
+  fireEvent.press(screen.getByText('Tải lại'))
+  await screen.findByText(/Đã hủy/)
+  expect(reads).toBe(2)
+  expect(screen.getAllByText('Xem chi tiết')).toHaveLength(1)
+  online=true
+  await act(async()=>mockEvents.connect())
+  await screen.findByText('Phòng vừa tải')
+  expect(reads).toBe(3)
+  await act(async()=>mockEvents['booking.changed']())
+  await waitFor(()=>expect(reads).toBe(4))
+})
+test('expired server quote uses explicit new intent after catalog validation',async()=>{
+  mount('quote',-1000)
+  await screen.findByText('Báo giá đã hết hạn')
+  expect(screen.getByText('Lấy báo giá mới')).toBeTruthy()
+  fireEvent.press(screen.getByText('Lấy báo giá mới'))
+  await screen.findByText('Nhu cầu đã thay đổi.')
+  expect(session.savePrivate).not.toHaveBeenCalled()
+})
+test.each(['QUOTE_CHANGED','AVAILABILITY_CHANGED'])('stale POST %s blocks reuse',async code=>{
+  mount('quote')
+  fireEvent.press(await screen.findByRole('checkbox'))
+  const original=(session.request as jest.Mock).getMockImplementation()!
+  ;(session.request as jest.Mock).mockImplementation(async(...args)=>{
+    if(args[0]==='bookings')throw Error(code)
+    return original(...args)
+  })
+  fireEvent.press(screen.getByText('Xác nhận đặt phòng'))
+  await screen.findByText('Tìm phòng khác')
+  expect(!!screen.queryByText('Lấy báo giá mới')).toBe(code==='QUOTE_CHANGED')
+  expect(screen.queryByRole('checkbox')).toBeNull()
+})
+test('replacement quote displays old and new, no inherited consent',async()=>{
+  const old='b'.repeat(36)
+  ;(session.request as jest.Mock).mockImplementation(async(path,method,_body,_key,clock)=>{
+    if(path.startsWith('rooms/'))throw Error('network')
+    clock?.(new Date().toISOString())
+    return {...row,...(path.endsWith(old)?{id:old,policy:{version:2,summary:'Điều kiện trước'},price:{...row.price,totalVnd:110}}:{}),expiresAt:new Date(Date.now()+300000).toISOString()}
+  })
+  render(<Provider store={store}><Transactions kind="quote" id={id} previous={old} open={open} back={jest.fn()}/></Provider>)
+  await screen.findByText('Báo giá cũ → mới')
+  expect(screen.getByText(/Điều kiện trước/)).toBeTruthy()
+  expect(screen.getByRole('checkbox').props.accessibilityState.checked).toBe(false)
 })

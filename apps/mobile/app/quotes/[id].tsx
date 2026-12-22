@@ -1,6 +1,6 @@
 import {useLocalSearchParams} from 'expo-router'
 import Shell from '../../src/sl01/Shell'
 export default function Route(){
-  const {id}=useLocalSearchParams<{id?:string}>()
-  return <Shell page="stays" flow="quote" resource={typeof id==='string'?id:undefined}/>
+  const {id,previous}=useLocalSearchParams<{id?:string,previous?:string}>()
+  return <Shell page="stays" flow="quote" previous={typeof previous==='string'?previous:undefined} resource={typeof id==='string'?id:undefined}/>
 }

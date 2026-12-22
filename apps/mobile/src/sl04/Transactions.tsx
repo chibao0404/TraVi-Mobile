@@ -1,3 +1,5 @@
+import {selectedPage} from '../sl02/selectedPage'
+import {issueQuote} from './data'
 import React,{useEffect,useState,useRef} from 'react'
 import {AppState,BackHandler,Modal,Platform,Pressable,Text,View} from 'react-native'
 import {session} from '../sl01/native'
@@ -18,9 +20,10 @@ const errors:Record<string,string>={
   VERSION_STALE:'Dữ liệu đã thay đổi. Hãy kiểm tra phiên bản mới.',CONTEXT_STALE:'Nhu cầu đã thay đổi.',
   CANCEL_NOT_ALLOWED:'Không thể hủy theo chính sách hiện tại.',NOT_FOUND:'Không tìm thấy dữ liệu của bạn.'
 }
-function Summary({row,compact=false}:{row:Booking|Quote,compact?:boolean}){
+function Summary({row,compact=false,retry=0}:{retry?:number,row:Booking|Quote,compact?:boolean}){
   const [room,set]=useState<{name:string,hotel:string,imageId?:string,capacity:number}>()
   useEffect(()=>{
+    if(room)return
     let active=true
     void (async()=>{
       const r=await session.request<Room>('rooms/'+row.roomId)
@@ -28,10 +31,10 @@ function Summary({row,compact=false}:{row:Booking|Quote,compact?:boolean}){
       if(active&&r.id===row.roomId&&h.id===r.hotelId)set({name:r.name,hotel:h.name,imageId:catalogImage(r)?.id,capacity:r.capacity})
     })().catch(()=>{})
     return ()=>{active=false}
-  },[row.roomId])
+  },[row.roomId,retry])
   const {criteria:x,price}=row
   return <>
-    <View style={s.panel}>
+    <View style={compact?{gap:6}:s.panel}>
       <SavedRoomItem id={row.roomId} room={room??'Phòng '+row.roomId.slice(0,8)}/>
       <Text style={s.label}>{dates(x.checkIn!,x.checkOut!)}</Text>
       <Text style={s.note}>{price.nights.length} đêm · 1 phòng · {x.guests} khách{room?' · Tối đa '+room.capacity:''}</Text>
@@ -52,15 +55,15 @@ function Summary({row,compact=false}:{row:Booking|Quote,compact?:boolean}){
     </>}
   </>
 }
-function Consent({quote:q,offset,send,blocked,back}:{quote:Quote,offset:number,send:()=>void,blocked:boolean,back:()=>void}){
+function Consent({quote:q,offset,send,blocked,back,retry}:{retry?:number,quote:Quote,offset:number,send:()=>void,blocked:boolean,back:()=>void}){
   const [accepted,accept]=useState(false)
   const [now,tick]=useState(Date.now)
   useEffect(()=>{const t=setInterval(()=>tick(Date.now()),500);return ()=>clearInterval(t)},[])
   const left=Math.max(0,Math.ceil((Date.parse(q.expiresAt)-now-offset)/1000))
   return <>
-    <Summary row={q}/>
+    <Summary row={q} retry={retry}/>
     <View style={{backgroundColor:c.brandTint,padding:14,borderRadius:16,gap:6}}>
-      <Text style={left?s.label:s.bad}>{left?'Báo giá còn '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Báo giá đã hết hạn'}</Text>
+      <Text style={left>60?s.label:s.bad}>{left?'Báo giá còn '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Báo giá đã hết hạn'}</Text>
       <Text style={s.note}>Báo giá chưa giữ phòng. Đây là bản mô phỏng, không thu tiền.</Text>
     </View>
     <Pressable accessibilityRole="checkbox" accessibilityState={{checked:accepted,disabled:blocked||!left}} disabled={blocked||!left}
@@ -71,7 +74,7 @@ function Consent({quote:q,offset,send,blocked,back}:{quote:Quote,offset:number,s
       <Text style={[s.label,{flex:1}]}>Tôi đồng ý với giá và chính sách hủy trên.</Text>
     </Pressable>
     <Action solid disabled={!accepted||blocked||!left} title="Xác nhận đặt phòng" onPress={send}/>
-    {!left&&<Action outline title="Quay lại phòng" onPress={back}/>}
+    {!left&&<Action outline title="Lấy báo giá mới" disabled={blocked} onPress={back}/>}
   </>
 }
 export function RecoveryCard({open}:{open:OpenFlow}){
@@ -83,12 +86,22 @@ export function RecoveryCard({open}:{open:OpenFlow}){
   return pending?<View style={s.panel}><Text style={s.name}>Chưa rõ kết quả yêu cầu</Text>
     <Action outline title="Kiểm tra yêu cầu" onPress={()=>open('result')}/></View>:null
 }
-type Props={kind:Flow|'list',id?:string,open:OpenFlow,back:()=>void}
-export function Transactions({kind,id,open,back}:Props){
+export function BookingCard({item,retry,open}:{item:Booking,retry?:number,open:OpenFlow}){
+  const tone={PENDING:c.warning,CONFIRMED:c.success,CANCELLED:c.textSecondary,REJECTED:c.danger}
+  return <View style={s.panel}>
+    <Text style={[s.label,{color:tone[item.status]}]} accessibilityLiveRegion="polite">{status[item.status]} · #{item.id.slice(0,8).toUpperCase()}</Text>
+    <Summary row={item} compact retry={retry}/>
+    <Text style={s.note}>Cập nhật {new Date(item.updatedAt).toLocaleString('vi-VN')}</Text>
+    <Action outline title="Xem chi tiết" onPress={()=>open('booking',item.id)}/>
+  </View>
+}
+type Props={previous?:string,search?:()=>void,kind:Flow|'list',id?:string,open:OpenFlow,back:()=>void}
+export function Transactions({kind,id,open,back,search=back,previous}:Props){
   const [journal]=useState(()=>new Journal(session))
   const [intent,setIntent]=useState<RequestIntent|null>()
   const [error,report]=useState('')
-  const [rejected,reject]=useState(false)
+  const [rejected,reject]=useState('')
+  const [refreshing,renew]=useState(false)
   const [sending,wait]=useState(false)
   const [cancel,ask]=useState<Booking>()
   const [active,focus]=useState(AppState.currentState!=='background')
@@ -98,6 +111,7 @@ export function Transactions({kind,id,open,back}:Props){
   const skip=kind==='result'&&!id
   const {currentData:data,isError,error:failure,fulfilledTimeStamp,isFetching,refetch}=bookings.useRecordsQuery({kind,id,uid,generation},
     {skip,refetchOnMountOrArgChange:true,pollingInterval:active&&poll?10000:0})
+  const prior=bookings.useRecordsQuery({kind:'quote',id:previous,uid,generation},{skip:!previous||kind!=='quote'}).currentData?.quote
   useEffect(()=>{setPoll(!!data?.items.some(x=>x.status==='PENDING'))},[data])
   const valid=()=>alive.current&&generation===session.generation&&session.port.uid()===uid
   useEffect(()=>{
@@ -116,12 +130,12 @@ export function Transactions({kind,id,open,back}:Props){
     const socket=io('http://'+(Platform.OS==='android'?'10.0.2.2':'127.0.0.1')+':3000',{
       forceNew:true,transports:['websocket'],auth:cb=>{void session.port.token(false).then(token=>{if(valid())cb({token})}).catch(()=>cb({}))}
     })
-    const refresh=()=>{if(valid()&&!locked.current){if(kind==='quote')report('');void refetch()}}
+    const refresh=()=>{if(valid()&&!locked.current){if(kind==='quote'&&!rejected)report('');void refetch()}}
     socket.on('disconnect',reason=>{if(valid()&&!locked.current&&reason!=='io client disconnect')void refetch();if(reason==='io server disconnect'&&valid())socket.connect()})
     socket.on('connect',refresh)
     if(kind!=='quote')socket.on('booking.changed',refresh)
     return ()=>{socket.disconnect()}
-  },[active,skip,kind])
+  },[active,skip,kind,rejected])
   async function submit(next?:RequestIntent,replay=false){
     if(locked.current)return
     locked.current=true;wait(true);report('')
@@ -140,7 +154,7 @@ export function Transactions({kind,id,open,back}:Props){
       if(!valid())return
       setIntent(pending)
       if(pending&&!skip)return open('result')
-      if(pending===null&&next?.operation==='CREATE_BOOKING'&&errors[(e as Error).message])reject(true)
+      if(pending===null&&next?.operation==='CREATE_BOOKING'&&errors[(e as Error).message])reject((e as Error).message)
       report(pending?'Chưa có kết quả chắc chắn. Bạn có thể kiểm tra lại.':errors[(e as Error).message]??'Chưa thể thực hiện. Kiểm tra kết nối rồi thử lại.')
       if(!skip)void refetch()
     }finally{locked.current=false;if(valid())wait(false)}
@@ -156,16 +170,35 @@ export function Transactions({kind,id,open,back}:Props){
     <Action outline title="Tải lại" onPress={refetch}/>
     <Action title="Quay lại" onPress={back}/>
   </View>
-  if(kind==='quote'&&rejected)return <View style={{gap:14}}>
-    <StackHeader title="Kết quả yêu cầu" busy={sending} back={back}/>
-    <View style={s.panel}>
-      <Text accessibilityLiveRegion="polite" style={s.name}>{sending?'Đang gửi yêu cầu đặt phòng…':'Yêu cầu chưa được ghi nhận'}</Text>
-      <Text style={s.note}>{sending?'Đang kiểm tra lại giá và tình trạng phòng.':error+' Hãy xem lại báo giá trước khi xác nhận.'}</Text>
-    </View>
-    {!sending&&<Action solid title="Quay lại phòng" onPress={back}/>}
-  </View>
   const row=data?.items[0],q=data?.quote
-  const blocked=!!intent||intent===undefined||sending||isError||!active
+  const blocked=!!intent||intent===undefined||sending||isError||!active||refreshing
+  async function requote(){
+    if(!q||blocked||locked.current)return
+    locked.current=true;renew(true);report('')
+    try{
+      const ctx=session.context
+      if(!ctx||ctx.id!==q.contextId||ctx.revision!==q.contextRevision||ctx.scope.stayId!==q.stayId)throw Error('CONTEXT_STALE')
+      await selectedPage(ctx,[q.roomId],valid)
+      if(valid())await issueQuote(q.roomId,open,q)
+    }catch(e){
+      if(!valid())return
+      const code=(e as Error).message
+      const reason=code==='ROOM_NOT_IN_RESULTS'?'AVAILABILITY_CHANGED':code==='RESULT_SET_EXPIRED'?'CONTEXT_STALE':code
+      if(errors[reason])reject(reason)
+      else reject(rejected||'QUOTE_EXPIRED')
+      report(errors[reason]??'Không thể lấy báo giá mới. Kiểm tra kết nối và thử lại.')
+    }finally{locked.current=false;if(valid())renew(false)}
+  }
+  const renewable=['QUOTE_CHANGED','QUOTE_EXPIRED'].includes(rejected)
+  if(kind==='quote'&&rejected)return <View style={{gap:14}}>
+    <StackHeader title="Báo giá" busy={refreshing} back={back}/>
+    <View style={s.panel}>
+      <Text accessibilityLiveRegion="polite" style={s.name}>{errors[rejected]}</Text>
+      <Text style={s.note}>{error&&error!==errors[rejected]?error:renewable?'Kiểm tra giá và điều kiện mới trước khi đồng ý lại.':'Bạn có thể tìm lại với các điều kiện đã chọn.'}</Text>
+    </View>
+    {renewable&&<Action solid title={refreshing?'Đang kiểm tra…':'Lấy báo giá mới'} disabled={blocked} onPress={requote}/>}
+    <Action outline title="Tìm phòng khác" disabled={refreshing} onPress={search}/>
+  </View>
   return <View style={{gap:14}}>
     {kind!=='list'&&<StackHeader busy={sending} title={kind==='quote'?'Báo giá':kind==='result'?'Kết quả yêu cầu':'Chi tiết đặt phòng'} back={back}/>}
     {sending&&kind==='quote'&&<Modal visible transparent onRequestClose={()=>{}}>
@@ -190,16 +223,28 @@ export function Transactions({kind,id,open,back}:Props){
     {skip&&intent===null&&<Text style={s.note}>Không còn yêu cầu cần kiểm tra.</Text>}
     {skip&&<Action disabled={sending} title="Về danh sách đặt phòng" onPress={back}/>}
     {q&&!!error&&!isError&&<Action outline title="Kiểm tra lại báo giá" disabled={isFetching} onPress={()=>{report('');void refetch()}}/>}
-    {q&&<Consent key={q.id} quote={q} offset={data.offset!} blocked={blocked||!!error||isFetching} back={back}
+    {prior&&q&&prior.roomId===q.roomId&&prior.contextId===q.contextId&&prior.id!==q.id&&<View style={s.panel}>
+      <Text style={s.name}>Báo giá cũ → mới</Text>
+      <Text style={s.price}>{vnd(prior.price.totalVnd)} → {vnd(q.price.totalVnd)}</Text>
+      {q.price.nights.map(n=>{
+        const before=prior.price.nights.find(x=>x.date===n.date)
+        return before&&<Text key={n.date} style={s.note}>{localDate(n.date)} · {vnd(before.totalVnd)} → {vnd(n.totalVnd)}</Text>
+      })}
+      <Text style={s.note}>{prior.policy.version===q.policy.version&&prior.policy.summary===q.policy.summary?'Chính sách không đổi':'Chính sách cũ: '+prior.policy.summary+' · Mới: '+q.policy.summary}</Text>
+    </View>}
+    {q&&<Consent retry={fulfilledTimeStamp} key={q.id} quote={q} offset={data.offset!} blocked={blocked||!!error||isFetching} back={requote}
       send={()=>void submit({operation:'CREATE_BOOKING',key:requestId(),body:{quoteId:q.id,contextRevision:q.contextRevision,acceptedPolicyVersion:q.policy.version}})}/>}
     {kind==='list'&&data&&!data.items.length&&<Text style={s.note}>Bạn chưa đặt phòng nào.</Text>}
-    {data?.items.map(item=><View key={item.id} style={{gap:10}}>
+    {kind==='list'&&!isError&&<Action outline title="Tải lại" disabled={isFetching} onPress={()=>void refetch()}/>}
+    {data?.items.map(item=>kind==='list'?<BookingCard item={item} key={item.id} retry={fulfilledTimeStamp} open={open}/>:<View key={item.id} style={{gap:10}}>
       {kind==='result'&&<Text style={s.name}>Đã ghi nhận yêu cầu</Text>}
       <Text style={[s.label,{color:item.status==='REJECTED'?c.danger:c.brand}]} accessibilityLiveRegion="polite">{status[item.status]} · #{item.id.slice(0,8).toUpperCase()}</Text>
-      <Summary row={item} compact={kind!=='booking'}/>
+      <Summary row={item} retry={fulfilledTimeStamp} compact={kind!=='booking'}/>
       <Text style={s.note}>Cập nhật {new Date(item.updatedAt).toLocaleString('vi-VN')} · Mô phỏng, không thu tiền</Text>
       {item.status==='PENDING'&&item.pendingExpiresAt&&<Text style={s.note}>Chờ xử lý đến {new Date(item.pendingExpiresAt).toLocaleTimeString('vi-VN')}. Trạng thái do máy chủ cập nhật.</Text>}
       {kind!=='booking'?<Action outline title="Xem chi tiết" onPress={()=>open('booking',item.id)}/>:<>
+        {item.status==='REJECTED'&&<Action solid title="Tìm phòng khác" onPress={search}/>}
+        {item.status==='CONFIRMED'&&item.criteria.checkOut&&new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(data.asOf??Date.now()))>=item.criteria.checkOut&&<Text style={s.note}>Kỳ lưu trú đã kết thúc</Text>}
         <Action outline title="Cập nhật trạng thái" disabled={isFetching||sending} onPress={()=>{report('');void refetch()}}/>
         {item.cancelAllowed?<Action outline title="Hủy đặt phòng" disabled={blocked||isFetching} onPress={()=>ask(item)}/>:<Text style={s.note}>{item.cancelDeniedReason}</Text>}
       </>}

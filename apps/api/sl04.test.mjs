@@ -66,14 +66,27 @@ test('SL04 independent HTTP servers and database pools',async t=>{
    await db.rateDay.updateMany({where:{roomId},data:{version:{increment:1}}})
    assert.equal((await call('bookings',order(first.data))).error.code,'QUOTE_CHANGED')
    const q=await offer()
-   await db.$executeRaw`UPDATE quote SET issued_at=now()-interval '299 seconds',expires_at=now()+interval '0.6 seconds' WHERE id=${q.id}::uuid`
+   await db.$executeRaw`UPDATE quote SET issued_at=now()-interval '298 seconds',expires_at=now()+interval '2 seconds' WHERE id=${q.id}::uuid`
    let pending
    await other.$transaction(async tx=>{
      await tx.$queryRaw`SELECT date FROM inventory_day WHERE room_id=${roomId}::uuid ORDER BY date FOR UPDATE`
      pending=call('bookings',order(q))
-     await new Promise(resolve=>setTimeout(resolve,950))
+     let waiter
+     for(let i=0;i<80;i++){
+       await tx.$queryRaw`SELECT pg_stat_clear_snapshot()::text`
+       ;[waiter]=await tx.$queryRaw`SELECT pid FROM pg_stat_activity WHERE pg_backend_pid()=ANY(pg_blocking_pids(pid))
+         AND wait_event_type='Lock' AND query LIKE '%inventory_day%' AND query LIKE '%FOR UPDATE%'
+         AND clock_timestamp()<(SELECT expires_at FROM quote WHERE id=${q.id}::uuid)`
+       if(waiter)break
+       await new Promise(r=>setTimeout(r,15))
+     }
+     assert.ok(waiter,'writer blocked before expiry')
+     await tx.$queryRaw`SELECT pg_sleep(GREATEST(0,extract(epoch FROM expires_at-clock_timestamp()))::float8+0.05)::text FROM quote WHERE id=${q.id}::uuid`
+     const [still]=await tx.$queryRaw`SELECT pg_backend_pid()=ANY(pg_blocking_pids(${waiter.pid}::int)) AS waiting`
+     assert.equal(still.waiting,true)
    })
    assert.equal((await pending).error.code,'QUOTE_EXPIRED')
+   assert.equal(await db.booking.count({where:{quoteId:q.id}}),0)
    await stock(0)
  })
  await t.test('DB05 unavailable last night rolls back first night and key',async()=>{
@@ -242,6 +255,71 @@ test('SL04 independent HTTP servers and database pools',async t=>{
      await stock(0,1)
      assert.ok((await db.outbox.findFirstOrThrow({where})).dispatchedAt)
      await cancel(id,2)
+     await stock(0)
+   }finally{stop();await boss.stop()}
+ })
+ await t.test('lost committed HTTP responses: journal, lookup and exact replay on both operations',async()=>{
+   const {Session}=await import('../mobile/src/sl01/session.ts')
+   const {Journal}=await import('../mobile/src/sl04/journal.ts')
+   const vault=new Map(),posts=[]
+   const port={uid:()=>users[0].firebaseUid,token:async()=>'',stop(){},
+     load:async k=>vault.get(k),save:async(k,v)=>v?vault.set(k,v):vault.delete(k),
+     send:async(path,method,body,h)=>{
+       const response=await fetch(await apps[0].getUrl()+'/api/v1/'+path,{method,body,headers:{authorization:'0','Content-Type':'application/json','Idempotency-Key':h['Idempotency-Key']??''}})
+       if(method==='POST'){
+         assert.ok(response.ok)
+         posts.push(path)
+         // Discard HTTP acknowledgement before it reaches Session, only after commit.
+         await response.body.cancel()
+         throw Error('network')
+       }
+       return response
+     }}
+   const session=new Session(port)
+   await session.identify()
+   const j=new Journal(session),q=await offer()
+   const lost=async(intent,path)=>{
+     const before=posts.length
+     await assert.rejects(j.send(intent),/network/)
+     assert.deepEqual(await j.read(),intent)
+     const id=await j.lookup()
+     assert.equal(posts.length,before+1)
+     assert.equal(await j.read(),null)
+     const replay=await call(path,intent.body,intent.key)
+     assert.equal(replay.data.id,id)
+     return id
+   }
+   const id=await lost({operation:'CREATE_BOOKING',key:randomUUID(),body:order(q)},'bookings')
+   assert.equal(await db.booking.count({where:{quoteId:q.id}}),1)
+   await stock(1)
+   await lost({operation:'CANCEL_BOOKING',key:randomUUID(),id,body:{expectedVersion:1,reason:null}},'bookings/'+id+'/cancel')
+   await stock(0)
+   assert.equal(await db.bookingNight.count({where:{bookingId:id,allocation:'RELEASED'}}),2)
+   assert.equal((await db.booking.findUnique({where:{id}})).version,2)
+ })
+ for(const mode of ['AUTO_REJECT','MANUAL_TIMEOUT'])await t.test('real pg-boss '+mode,async()=>{
+   const {startJobs}=await import('./dist/booking-jobs.js')
+   const {PgBoss}=await import('pg-boss')
+   const boss=new PgBoss({connectionString:url.href})
+   await boss.start()
+   const stop=await startJobs(db,boss,mode)
+   try{
+     const id=(await call('bookings',order(await offer()))).data.id
+     const event=await db.outbox.findFirstOrThrow({where:{aggregateId:id}})
+     async function until(check){
+       for(let i=0;i<100;i++){if(await check())return;await new Promise(r=>setTimeout(r,250))}
+       assert.fail('worker deadline '+mode)
+     }
+     const read=()=>db.booking.findUniqueOrThrow({where:{id}})
+     if(mode==='MANUAL_TIMEOUT'){
+       await until(async()=>!!(await db.$queryRaw`SELECT 1 FROM pgboss.job WHERE name='booking.resolve' AND data->>'eventId'=${event.id} AND state='completed'`).length)
+       assert.equal((await read()).status,'PENDING')
+       await stock(1)
+       await db.booking.update({where:{id},data:{pendingExpiresAt:new Date(0)}})
+       await boss.send('booking.expire',{})
+     }
+     await until(async()=>(await read()).status==='REJECTED')
+     assert.equal((await read()).version,2)
      await stock(0)
    }finally{stop();await boss.stop()}
  })

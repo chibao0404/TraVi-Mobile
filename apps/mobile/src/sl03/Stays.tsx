@@ -1,3 +1,5 @@
+import {selectedPage} from '../sl02/selectedPage'
+export {selectedPage}
 import {Transactions,RecoveryCard} from '../sl04/Transactions'
 import type {OpenFlow} from '../sl04/data'
 import {StackHeader} from '../sl01/Headers'
@@ -31,24 +33,7 @@ async function queryDetail(scope:Scope,id:string){
   if(!response.data||response.error)throw Error((response.error as {code?:string})?.code??'invalid')
   return response.data
 }
-export async function selectedPage(ctx:Context,ids:string[],live:()=>boolean){
-  let cursor:string|null=null,first:Result|undefined
-  const seen=new Set<string>()
-  do{
-    if(!live()||session.context!==ctx)throw Error('obsolete')
-    const raw:unknown=await session.request('contexts/'+ctx.id+'/search','POST',{expectedRevision:ctx.revision,cursor,limit:20})
-    const page:Result=resultSchema.parse(raw)
-    if(session.context!==ctx||page.contextRevision!==ctx.revision||Date.parse(page.expiresAt)<=Date.now()||
-       (first&&page.resultSetId!==first.resultSetId))throw Error('RESULT_SET_EXPIRED')
-    if(!first)first=page
-    else first.items.push(...page.items)
-    if(ids.every(id=>first!.items.some(item=>item.room.id===id)))return first
-    cursor=page.nextCursor
-    if(cursor&&seen.has(cursor))break
-    if(cursor)seen.add(cursor)
-  }while(cursor)
-  throw Error('RESULT_SET_EXPIRED')
-}
+
 
 type Props={close:()=>void,open:(stay:Stay)=>void}
 const key=()=>Date.now().toString(36)+'_'+Math.random().toString(36).slice(2).padEnd(12,'0')
@@ -57,7 +42,7 @@ const message=(e:unknown)=>{
   switch((e as Error)?.message){
     case 'STAY_HAS_BOOKING':return 'Kỳ này có lịch sử đặt phòng nên không thể xóa.'
     case 'VERSION_STALE':case 'CONTEXT_STALE':return 'Dữ liệu đã thay đổi. Hãy tải lại trước khi sửa.'
-    case 'RESULT_SET_EXPIRED':return 'Kết quả đã hết hạn. Hãy tìm lại phòng.'
+    case 'ROOM_NOT_IN_RESULTS':case 'RESULT_SET_EXPIRED':return 'Kết quả đã hết hạn. Hãy tìm lại phòng.'
     case 'FORBIDDEN':case 'NOT_FOUND':return 'Kỳ lưu trú không còn khả dụng.'
     default:return 'Chưa nhận được xác nhận. Kiểm tra kết nối và thử lại.'
   }
@@ -455,7 +440,7 @@ export function Stays({transaction,loaded,position,stayId,editing,route,recover,
         {row.candidatesNeedRefresh&&<Recheck/>}
         <Action outline title="Xem chi tiết" disabled={busy} onPress={()=>void detail(row)}/></View>)}
       </>}
-      <Action title="Tải lại" disabled={busy} onPress={()=>offline&&retry?retry():void load()}/>
+      {!booked&&<Action title="Tải lại" disabled={busy} onPress={()=>offline&&retry?retry():void load()}/>}
     </>}
   </View>
 }

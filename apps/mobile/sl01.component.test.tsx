@@ -456,3 +456,26 @@ test('S08 guest cannot see identity or private actions',async()=>{
     expect(replace).toHaveBeenCalledWith('/auth/login')
   }finally{session.user=old}
 })
+
+test.each(['S04','S05'])('%s guest returns to requested room without auto-booking',async origin=>{
+  session.user=undefined
+  const view=render(<Shell/>)
+  await act(async()=>{await Promise.resolve()})
+  await openResults()
+  fireEvent.press(screen.getByLabelText('Phòng Gỗ'))
+  fireEvent.press(screen.getByLabelText('Phòng Sáng'))
+  if(origin==='S04')await act(async()=>{fireEvent.press(screen.getByLabelText('Mở Phòng Gỗ'))})
+  else fireEvent.press(screen.getByText('So sánh · 2/3'))
+  await act(async()=>{fireEvent.press(screen.getByText(origin==='S04'?'Xem báo giá':'Báo giá · Phòng Gỗ'))})
+  fireEvent.press(await screen.findByText('Đăng nhập'))
+  expect(store.getState().comparison.pending?.selectedRoomIds).toEqual([mockRooms[0].id])
+  view.unmount()
+  const issue=jest.spyOn(require('./src/sl04/data'),'issueQuote').mockResolvedValue(undefined)
+  try{
+    session.user={id:'owner',kind:'REGISTERED',email:null}
+    render(<Shell/>)
+    await waitFor(()=>expect(issue).toHaveBeenCalledWith(mockRooms[0].id,expect.any(Function)))
+    expect(store.getState().comparison.ids).toHaveLength(2)
+    expect(store.getState().comparison.pending).toBeNull()
+  }finally{issue.mockRestore();session.user=undefined}
+})

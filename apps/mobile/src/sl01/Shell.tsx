@@ -23,17 +23,17 @@ const paths={home:'/(tabs)/search',stays:'/(tabs)/stays',notifications:'/(tabs)/
 // Only route position lives here. Private destinations expire with the session.
 let position:{generation:number,stay?:string,from?:Page,booked?:boolean,offsets?:Partial<Record<Page,{key:string,y:number}>>}={generation:-1}
 type Dialog='gate'|'login'|'new'|'logout'|null
-type Props={flow?:Flow,resource?:string,stayId?:string,editing?:boolean,page?:Page,auth?:'login'|'new'}
+type Props={previous?:string,flow?:Flow,resource?:string,stayId?:string,editing?:boolean,page?:Page,auth?:'login'|'new'}
 export default function Shell(props:Props){
   return <Provider store={store}><Screen {...props}/></Provider>
 }
-function Screen({page='home',auth,stayId,editing,flow,resource}:Props){
+function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
   const router=useRouter()
   if(position.generation!==session.generation)position={generation:session.generation}
-  const transaction:OpenFlow=(next,id)=>{
+  const transaction:OpenFlow=(next,id,prior)=>{
     position.booked=true
     if(next==='result')router.replace({pathname:'/booking-result',params:id?{id}:{}})
-    else if(id)router.replace({pathname:next==='booking'?'/bookings/[id]':'/quotes/[id]',params:{id}})
+    else if(id)router.replace({pathname:next==='booking'?'/bookings/[id]':'/quotes/[id]',params:prior?{id,previous:prior}:{id}})
   }
   const leave=()=>go(flow==='quote'?'home':'stays')
   function go(tab:Page){
@@ -138,7 +138,7 @@ function Screen({page='home',auth,stayId,editing,flow,resource}:Props){
       const code=e?.code||e?.message
       if(code==='obsolete'||code==='fields')return
       if(code==='expired'){
-        await session.clear()
+        await session.clear(true)
         conflict(false)
         open('gate')
         notify('auth.expired')
@@ -271,7 +271,7 @@ function Screen({page='home',auth,stayId,editing,flow,resource}:Props){
         </>:page==='account'?<Account registered={registered} email={registered?session.user?.email:null}
           busy={busy} permission={permission} stays={()=>go('stays')} settings={()=>notify('auth.simulated')}
           simulated={message==='auth.simulated'} login={()=>open('login')} requestLogout={()=>open('logout')}
-          confirming={dialog==='logout'} cancel={close} logout={()=>void run(logout)}/>:page==='stays'?busy?null:canReadStays?flow?<Transactions key={flow+resource+session.generation} kind={flow} id={resource} open={transaction} back={leave}/>:<Stays transaction={transaction} loaded={()=>{stayReady.current=true;restoreScroll(0,Infinity)}} position={position} retry={()=>void run(boot)} key={(stayId??'list')+String(editing)+session.generation} top={()=>list.current?.scrollTo({y:0,animated:false})} stayId={stayId} editing={editing} route={route} recover={()=>setReview([])} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
+          confirming={dialog==='logout'} cancel={close} logout={()=>void run(logout)}/>:page==='stays'?busy?null:canReadStays?flow?<Transactions key={flow+resource+session.generation} kind={flow} id={resource} previous={previous} search={()=>{store.dispatch(browse.actions.clear());go('home')}} open={transaction} back={leave}/>:<Stays transaction={transaction} loaded={()=>{stayReady.current=true;restoreScroll(0,Infinity)}} position={position} retry={()=>void run(boot)} key={(stayId??'list')+String(editing)+session.generation} top={()=>list.current?.scrollTo({y:0,animated:false})} stayId={stayId} editing={editing} route={route} recover={()=>setReview([])} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<ChatContext home={()=>go('home')}/>:<Text>{t('home.future')}</Text>}
       </ScrollView>
       {review&&registered&&<Review ids={review} close={()=>setReview(undefined)} open={row=>{setReview(undefined);route(row.id)}}/>}
       {inner&&!busy&&<CatalogDock gate={gate} scroll={scroll}/>}

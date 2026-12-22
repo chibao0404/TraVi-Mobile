@@ -26,7 +26,7 @@ export class Journal{
   }
   private session:Session
   private check(){
-    if(!this.uid||this.session.port.uid()!==this.uid||this.session.generation!==this.generation)throw Error('obsolete')
+    if(!this.uid||this.session.verifiedBookingUid!==this.uid||this.session.port.uid()!==this.uid||this.session.generation!==this.generation)throw Error('obsolete')
   }
   async read():Promise<RequestIntent|null>{
     this.check()

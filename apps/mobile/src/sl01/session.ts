@@ -78,10 +78,12 @@ export class Session {
     this.storage=task.then(()=>{},()=>{})
     return task
   }
-  private purge(uid:string){
+  private purge(uid:string,retain=false){
     return this.serial(async()=>{
       const cache='stays.v1.'+uid,index='drafts.'+uid
-      const keys=new Set([cache,index,'recovery.'+uid,'booking.'+uid])
+      const keys=new Set([cache,index,'recovery.'+uid])
+      const pending=retain&&await this.port.load('booking.'+uid)
+      if(!pending)keys.add('booking.'+uid)
       const stored=await this.port.load(cache)
       const drafts=await this.port.load(index)
       try{
@@ -92,15 +94,15 @@ export class Session {
       }catch{}
       const removed=await Promise.allSettled([...keys].map(k=>this.port.save(k,null)))
       if(removed.some(item=>item.status==='rejected'))throw Error('storage')
-      if(await this.port.load('stayOwner')===uid)await this.port.save('stayOwner',null)
+      if(!pending&&await this.port.load('stayOwner')===uid)await this.port.save('stayOwner',null)
     })
   }
   async bind(uid:string|undefined){
     if(uid!==this.port.uid())throw Error('obsolete')
-    if(this.activeUid&&this.activeUid!==uid)await this.clear()
+    if(this.activeUid&&this.activeUid!==uid)await this.clear(!uid)
     const old=await this.port.load('stayOwner')
     if(uid!==this.port.uid())throw Error('obsolete')
-    if(old&&old!==uid)await this.purge(old)
+    if(old&&old!==uid)await this.purge(old,!uid)
     if(uid!==this.port.uid())throw Error('obsolete')
     this.activeUid=uid
   }
@@ -152,7 +154,8 @@ export class Session {
       }
     }finally{this.submitting=false}
   }
-  clear(){
+  get verifiedBookingUid(){return this.user?.kind==='REGISTERED'?this.activeUid:undefined}
+  clear(retain=false){
     const uid=this.activeUid??this.port.uid()
     this.generation++
     this.activeUid=undefined
@@ -164,7 +167,7 @@ export class Session {
     this.port.stop()
     this.onReset?.()
     for(const fn of this.listeners)fn()
-    return uid?this.purge(uid):Promise.resolve()
+    return uid?this.purge(uid,retain):Promise.resolve()
   }
   async request<T>(path:string,method='GET',body?:unknown,key?:string,clock?:(time:string)=>void):Promise<T>{
     const uid=this.port.uid(),generation=this.generation
@@ -172,7 +175,7 @@ export class Session {
     const check=()=>{
       if(generation!==this.generation)throw Error('obsolete')
       if(!uid||uid!==this.port.uid()){
-        void this.clear().catch(()=>{})
+        void this.clear(!this.port.uid()).catch(()=>{})
         throw Error('obsolete')
       }
     }
@@ -182,7 +185,7 @@ export class Session {
       const token=await this.port.token(force).catch(async e=>{
         check()
         if(transport(e))throw Error('network')
-        await this.clear()
+        await this.clear(true)
         throw Error('expired')
       })
       check()
@@ -203,16 +206,20 @@ export class Session {
       }finally{this.requests.delete(controller)}
     }
     check()
-    await this.clear()
+    await this.clear(true)
     throw Error('expired')
   }
   startNew(){
     this.context=undefined
   }
   async identify(){
+    const owner=this.port.uid()
+    await this.bind(owner)
+    const generation=this.generation
     const u=await this.request<Principal>('me')
+    if(owner!==this.port.uid()||generation!==this.generation)throw Error('obsolete')
     if(!u.id||!['GUEST','REGISTERED'].includes(u.kind)){await this.clear();throw Error('expired')}
-    if(this.user&&this.user.id!==u.id)await this.clear()
+    if(this.user&&this.user.id!==u.id){await this.clear();throw Error('expired')}
     this.privateCache.delete('offlineOwner.'+this.port.uid())
     this.activeUid=this.port.uid()
     this.user=u
@@ -254,12 +261,12 @@ export class Session {
     }
   }
   async login(register:boolean,email:string,password:string,criteria:Criteria|null){
-    await this.clear()
+    await this.clear(true)
     try{
       await this.port.auth(register,email,password)
       if((await this.identify()).kind!=='REGISTERED')throw Error('expired')
     }catch(e){
-      await this.clear()
+      await this.clear(true)
       if(this.port.uid())await this.port.signOut()
       throw e
     }
@@ -269,7 +276,7 @@ export class Session {
     catch(error){
       if(error instanceof Error&&error.message==='obsolete')throw error
       if(error instanceof Error&&error.message==='expired'){
-        await this.clear()
+        await this.clear(true)
         if(this.port.uid())await this.port.signOut()
         throw error
       }
@@ -294,6 +301,8 @@ export class Session {
     const purge=this.clear()
     try{
       await purge
+      const previous=await this.port.load('stayOwner')
+      if(previous)await this.purge(previous)
       await this.port.save('loggedOut','1')
       const raw=await this.port.load('deviceBinding')
       if(raw){

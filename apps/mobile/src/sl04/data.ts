@@ -5,11 +5,11 @@ import type {Stay} from '../sl03/Stays'
 import {Journal,requestId,type Quote,type Booking} from './journal'
 
 export type Flow='quote'|'result'|'booking'
-export type OpenFlow=(flow:Flow,id?:string)=>void
+export type OpenFlow=(flow:Flow,id?:string,previous?:string)=>void
 type Query={kind:Flow|'list',id?:string,uid:string,generation:number}
 export const bookings=staysApi.enhanceEndpoints({addTagTypes:['Booking','Quote']}).injectEndpoints({
   endpoints:build=>({
-    records:build.query<{items:Booking[],quote?:Quote,offset?:number},Query>({
+    records:build.query<{items:Booking[],quote?:Quote,offset?:number,asOf?:string},Query>({
       async queryFn({kind,id,uid,generation}){
         function guard(){
           if(!uid||session.port.uid()!==uid||generation!==session.generation)throw Error('obsolete')
@@ -36,17 +36,18 @@ export const bookings=staysApi.enhanceEndpoints({addTagTypes:['Booking','Quote']
             if(!Number.isFinite(offset)||quote.id!==id)throw Error('invalid')
             return {data:{quote,offset,items:[]}}
           }
-          const row=await session.request<Booking>('bookings/'+id)
+          let asOf:string|undefined
+          const row=await session.request<Booking>('bookings/'+id,'GET',undefined,undefined,t=>{asOf=t})
           guard()
           if(row.id!==id)throw Error('NOT_FOUND')
-          return {data:{items:[row]}}
+          return {data:{items:[row],asOf}}
         }catch(e){return {error:{code:transport(e)?'network':(e as Error).message}}}
       },
       providesTags:(_,__,arg)=>[arg.kind==='quote'?'Quote':'Booking']
     })
   })
 })
-export async function issueQuote(roomId:string,open:OpenFlow){
+export async function issueQuote(roomId:string,open:OpenFlow,old?:Quote){
   const ctx=session.context
   if(!ctx||!roomId)throw Error('CONTEXT_STALE')
   const journal=new Journal(session)
@@ -54,9 +55,11 @@ export async function issueQuote(roomId:string,open:OpenFlow){
   try{
     if(await journal.read())return open('result')
     const expectedStayRevision=stayId?(await session.request<Stay>('stays/'+stayId)).revision:null
+    if(ctx!==session.context)throw Error('CONTEXT_STALE')
+    if(old&&old.stayRevision!==expectedStayRevision)throw Error('VERSION_STALE')
     const q=await journal.send({operation:'CREATE_QUOTE',key:requestId(),body:{
       roomId,contextId:ctx.id,contextRevision:ctx.revision,stayId,expectedStayRevision}})
-    open('quote',q.id)
+    open('quote',q.id,old?.id)
   }catch(e){
     if(await journal.read())return open('result')
     throw e
