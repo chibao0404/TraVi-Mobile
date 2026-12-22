@@ -1,0 +1,206 @@
+{
+  "source": "b0671a024503b7bc6d8099a2b1895f2c61321417",
+  "tree": "4116268ba06309bbdae4cd5acff746022a795ab7",
+  "base": "bfaf40a1721baee7ed8af664acf48e2280897601",
+  "scope": "SL03 D01-D06 correction",
+  "status": "WAITING_FOR_OWNER_REVIEW",
+  "android": {
+    "api": 36,
+    "viewport": "360x800 dp",
+    "fontScale": 1,
+    "density": 480,
+    "apk": "tv01 fixture",
+    "apkSha256": "cc2e53a6cacef7bfe8f23217ab531728e2d89864671319db75344f863af5112b",
+    "compiledStaysSha256": "b3150e0cf8a7485313e8843b334816bdbf608e5b2cdf0c6ac486aa4554aa0372",
+    "apiHead": "990b41426c9c5fa8e054135de73aad36489905f9",
+    "apiUnchanged": true
+  },
+  "red": [
+    "✖ F01 logout purges persisted stays, legacy draft and recovery even after late write (4.2174ms)",
+    "✖ F01 auth failure invalidates private state, transport preserves it (1.0996ms)",
+    "✖ F02 uncertain create survives remount, cannot be replaced, explicit replay only (0.3496ms)",
+    "✖ F03 ordinary sync retains stay scope until explicit new search (0.7201ms)",
+    "F06 sent inbox unexpectedly suppressed",
+    "AVD S09 network fallback initially failed"
+  ],
+  "checks": [
+    {
+      "cmd": "node --test apps/mobile/sl01.test.mjs apps/mobile/sl02.test.mjs",
+      "passed": 26
+    },
+    {
+      "cmd": "node node_modules/jest/bin/jest.js --config apps/mobile/jest.sl01.cjs --runInBand",
+      "passed": 35
+    },
+    {
+      "cmd": "npm.cmd exec --offline --yes --package=firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'pwsh -NoProfile -File scripts/sl00-postgres.ps1 -CatalogTests -Identity'",
+      "passed": [
+        3,
+        15,
+        9
+      ]
+    },
+    {
+      "cmd": "node_modules/.bin/tsc.cmd -p apps/mobile --noEmit",
+      "result": "PASS"
+    },
+    {
+      "cmd": "node scripts/sl00-ci/audit.mjs",
+      "trackedFiles": 345,
+      "uniqueHistoricalBlobs": 578,
+      "findings": 0
+    }
+  ],
+  "captures": [
+    {
+      "name": "budget-final.png",
+      "sha256": "e096f4c9612d41a95bccbb8d6491313017191d91361635e039915dd2665135e2",
+      "source": "d7561fd60b7147f4378b03263be1c4fb4878e9d9"
+    },
+    {
+      "name": "final-chat.png",
+      "sha256": "93d2bed9af28aa01c5195b78b57d42a1ce4e708ce79cbf8232a991eceec2cdc7",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-context.png",
+      "sha256": "ed52c87f23be4b641ea1b53235c2dc0c7a4662d7a5c1888f02f1d66f7c6ffd81",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-draft.png",
+      "sha256": "b2874dd9162151c4c7c8a618c1243d65a89b34890910d0bf4a0c5943ccf3d386",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-empty.png",
+      "sha256": "b7114b9b1e78fd08be0a8058def57970f162d2e22436fe0ca3c170a898a1e201",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-invalid-link.png",
+      "sha256": "731a8b9af93da2c60319c72ed28838fbef47e0abfda7ec81dafee18fd8515f60",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-kept.png",
+      "sha256": "b30519651be63a56e3accac3f2de7f3be36f81937da1c16a782058a235527e92",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-logout.png",
+      "sha256": "4ae7e0dd2223987268bbab6b5cc86e6e90c18e25fcafff671b5ade8dadeaf075",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-no-ack.png",
+      "sha256": "0db4cd54be8d65ab65774825640091e4d687311b9871bafb635b3f96dad8d904",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-O01.png",
+      "sha256": "18d957e85936e391c3d9dc157612149438d2f1ae76b88f23585e2eb5415d44d2",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-O06.png",
+      "sha256": "a493068eee113971454943420936f8b102e0cf4b84b4058bc9775ee7b21b7e64",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-O07.png",
+      "sha256": "2aea8b17b17956ef063fc730ceaba7a392437f633025a7a1203981a47de0502a",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-recheck.png",
+      "sha256": "8d70e702db92e07ccc804107df2ab6391dda659c8d3df4ffea3ca0f91644fed0",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-reconnect.png",
+      "sha256": "e3112e36d8c84704df7e5c4bb5236f780b8114bad5ea4b1b2bd23401793e1056",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-replay.png",
+      "sha256": "d3d5de4da05d031c1016fe8b93cf72c81d3ca70c14d59d8101300304debafda0",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-results.png",
+      "sha256": "bab9820b3e6773956ea194827afcb0826ef25f56e0c34a85189c06efca7d6117",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-S05.png",
+      "sha256": "23b1dfe1f5856974682e46936e046b9bbdbdf47a9a6c9710ea93ea8c032e3cea",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-S09-offline.png",
+      "sha256": "8b5f266ce373f1d191b10aee77f60e2ed7276ee318a3e224b8953fb1ef6f5913",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-S09.png",
+      "sha256": "28a449eab2c818545a70c80358cd3372d598cd97834960e8cfbeb72a8060f759",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-S10-offline.png",
+      "sha256": "b30519651be63a56e3accac3f2de7f3be36f81937da1c16a782058a235527e92",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-S10.png",
+      "sha256": "00b5f299fd500951c5fbf91ccc95fcf42e8b00bb0d6683b334ad88a2082898bc",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-S11-offline.png",
+      "sha256": "c72ca0394b6191f960d0cd27ed011fa0e5521603b75d3a9a4634abf55a40216e",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "final-S11.png",
+      "sha256": "8d7d0c3ce65a27360611e910186b9c7c1bda84dac1c3b286472751b383db579e",
+      "source": "b0671a024503b7bc6d8099a2b1895f2c61321417"
+    },
+    {
+      "name": "guest.png",
+      "sha256": "f1b1253c14a7437f673e4130f54aef0838c0dd7859db6e5c8d37f54f35a75510",
+      "source": "990b41426c9c5fa8e054135de73aad36489905f9"
+    },
+    {
+      "name": "link-missing.png",
+      "sha256": "731a8b9af93da2c60319c72ed28838fbef47e0abfda7ec81dafee18fd8515f60",
+      "source": "d7561fd60b7147f4378b03263be1c4fb4878e9d9"
+    },
+    {
+      "name": "O06-reopen.png",
+      "sha256": "4baaae58dabb0af2f48b3936be7bce275954fc6bc637109d2bc92734bcfb9d27",
+      "source": "990b41426c9c5fa8e054135de73aad36489905f9"
+    },
+    {
+      "name": "O06.png",
+      "sha256": "f62a48c7011853610e84ac0c50aa2357d61bc6fbff81725a7ce69230507266ec",
+      "source": "990b41426c9c5fa8e054135de73aad36489905f9"
+    },
+    {
+      "name": "S09-offline-before.png",
+      "sha256": "f18ea6626484ec3ed3ca5892607d09b73dc30493b0cbdb85aa85304f94aaa74b",
+      "source": "990b41426c9c5fa8e054135de73aad36489905f9"
+    },
+    {
+      "name": "S10-offline.png",
+      "sha256": "9c4f8ba8c4cb7b42dda498296a93f606abe465b5e1db26834440e83417177542",
+      "source": "d7561fd60b7147f4378b03263be1c4fb4878e9d9"
+    },
+    {
+      "name": "S11-error.png",
+      "sha256": "749bd5878d9d4d31f7b02b2d9328e8ff40bd28b58cdf88ed973033fc0fb7cfc7",
+      "source": "990b41426c9c5fa8e054135de73aad36489905f9"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+[SL03 Correction · WAITING_FOR_OWNER_REVIEW](SL03_Correction.md) · b0671a0 · GATE 1 OPEN · E03 PARTIAL · iOS BLOCKED. Prior entries are historical. No publication or SL04.
+
 [SL03 · WAITING_FOR_OWNER_REVIEW](SL03.md) · GATE 1 OPEN · E03 PARTIAL · 604883c
 
 Owner approved D01–D06 on merged SL02 base 440af2b. Local review only. Preserve E1–E6. No push, PR, CI, merge or SL04. Earlier entries below are historical.
