@@ -86,24 +86,29 @@ test('SL04 independent HTTP servers and database pools',async t=>{
    await db.inventoryDay.updateMany({where,data:{held:0}})
    await stock(0)
  })
- await t.test('DB01 independent owners contend for capacity one',async()=>{
-   await db.inventoryDay.updateMany({where:{roomId},data:{capacity:1}})
-   const quotes=await Promise.all([offer(),offer(1)])
+ const overlap=async(hold,launch)=>{
    let concurrent
    await db.$transaction(async tx=>{
-     await tx.$queryRaw`SELECT id FROM room_type WHERE id=${roomId}::uuid FOR UPDATE`
-     concurrent=Promise.all(quotes.map((q,u)=>call('bookings',order(q),randomUUID(),u)))
+     await hold(tx)
+     concurrent=launch()
      // Both HTTP writers must have reached PostgreSQL before releasing the barrier.
      for(let i=0;i<100;i++){
        const blocked=await tx.$queryRaw`SELECT pid FROM pg_stat_activity WHERE datname=current_database()
-         AND wait_event_type='Lock' AND query LIKE '%room_type%' AND pid<>pg_backend_pid()`
+         AND wait_event_type='Lock' AND pid<>pg_backend_pid()`
        if(blocked.length===2)return
        await tx.$queryRaw`SELECT pg_stat_clear_snapshot()::text`
        await new Promise(r=>setTimeout(r,25))
      }
      assert.fail('writers did not overlap')
    })
-   const race=await concurrent
+   return concurrent
+ }
+ const stockBarrier=tx=>tx.$queryRaw`SELECT id FROM room_type WHERE id=${roomId}::uuid FOR UPDATE`
+ const bookingBarrier=id=>tx=>tx.$queryRaw`SELECT id FROM booking WHERE id=${id}::uuid FOR UPDATE`
+ await t.test('DB01 independent owners contend for capacity one',async()=>{
+   await db.inventoryDay.updateMany({where:{roomId},data:{capacity:1}})
+   const quotes=await Promise.all([offer(),offer(1)])
+   const race=await overlap(stockBarrier,()=>Promise.all(quotes.map((q,u)=>call('bookings',order(q),randomUUID(),u))))
    assert.deepEqual(race.map(r=>r.status).sort(),[201,409],JSON.stringify(race))
    assert.equal(race.find(r=>r.status===409).error.code,'AVAILABILITY_CHANGED')
    const result=race.find(r=>r.status===201)
@@ -113,7 +118,7 @@ test('SL04 independent HTTP servers and database pools',async t=>{
  })
  await t.test('DB02–03 concurrent duplicate, lookup, distinct key, replay after confirm, cancel twice',async()=>{
    const q=await offer(),k=randomUUID(),body=order(q)
-   const [one,two]=await Promise.all([call('bookings',body,k),call('bookings',body,k,0,1)])
+   const [one,two]=await overlap(stockBarrier,()=>Promise.all([call('bookings',body,k),call('bookings',body,k,0,1)]))
    assert.equal(one.status,201,JSON.stringify(one))
    assert.deepEqual(one,two)
    const {id}=one.data
@@ -140,7 +145,7 @@ test('SL04 independent HTTP servers and database pools',async t=>{
  await t.test('DB06 and DB07 cancel/confirm and confirm/sweep races',async()=>{
    const create=async()=> (await call('bookings',order(await offer()))).data.id
    const id=await create()
-   await Promise.all([cancel(id),worker(id)])
+   await overlap(bookingBarrier(id),()=>Promise.all([cancel(id),worker(id)]))
    const row=(await call('bookings/'+id)).data
    assert.equal(row.version,2)
    if(row.status==='CONFIRMED')assert.equal((await cancel(id,2)).status,200)
@@ -150,7 +155,7 @@ test('SL04 independent HTTP servers and database pools',async t=>{
    await worker(late,'MANUAL_TIMEOUT')
    await stock(1)
    await db.booking.update({where:{id:late},data:{pendingExpiresAt:new Date(0)}})
-   await Promise.all([worker(late),worker(late,'MANUAL_TIMEOUT',db)])
+   await overlap(bookingBarrier(late),()=>Promise.all([worker(late),worker(late,'MANUAL_TIMEOUT',db)]))
    assert.equal((await call('bookings/'+late)).data.status,'REJECTED')
    await stock(0)
  })
@@ -210,7 +215,18 @@ test('SL04 independent HTTP servers and database pools',async t=>{
    const id=(await call('bookings',order(await offer()))).data.id
    const where={aggregateId:id,eventType:'booking.created'}
    const e=await db.outbox.findFirstOrThrow({where})
-   await assert.rejects(dispatch(db,async()=>{throw Error('crash')}))
+   const sender=new PgBoss({connectionString:url.href})
+   await sender.start()
+   try{
+     await sender.createQueue('booking.resolve')
+     await sender.createQueue('booking.changed')
+     await assert.rejects(dispatch(db,async(name,data)=>{
+       const queued=await sender.send(name,data)
+       assert.ok(queued)
+       if(data.eventId===e.id)throw Error('crash after enqueue')
+       return queued
+     }),/crash after enqueue/)
+   }finally{await sender.stop()}
    assert.equal((await db.outbox.findFirstOrThrow({where})).dispatchedAt,null)
    await db.outbox.updateMany({where:{dispatchedAt:null},data:{leaseUntil:new Date(0)}})
    const boss=new PgBoss({connectionString:url.href})
