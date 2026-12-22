@@ -105,7 +105,23 @@ test('SL02 isolated HTTP and PostgreSQL',async t=>{
     const update={...body,contextRevision:2,expectedRevision:1,resultSetId:null}
     assert.equal((await call(route,update,'PATCH')).data.candidatesNeedRefresh,true)
     assert.equal((await call(route,update,'PATCH')).status,409)
+    const stayId=saved.data.id,ownerId=user.id,roomId=body.candidateRoomIds[0]
+    const watch=await db.weatherWatch.create({data:{id:randomUUID(),ownerId,lineageId:randomUUID(),targetType:'STAY',
+      stayId,targetRevision:2,optIn:true,state:'ACTIVE',ruleVersion:'fixture',lastEvaluation:'NONE'}})
+    // Historical booking is deliberately absent from the latest-link column.
+    const room=await db.roomType.findUniqueOrThrow({where:{id:roomId}})
+    const terms={ownerId,stayId,roomId,checkIn:new Date(checkIn),checkOut:new Date(checkOut),guests:2,
+      totalVnd:1n,criteriaSnapshot:criteria,policySnapshot:{}}
+    const quote=await db.quote.create({data:{...terms,id:randomUUID(),contextRevision:2,stayRevision:2,
+      roomVersion:room.version,policyId:room.policyId,policyVersion:room.policyVersion,issuedAt:new Date(),expiresAt:new Date(Date.now()+30000)}})
+    const booking=await db.booking.create({data:{...terms,id:randomUUID(),quoteId:quote.id,priceSnapshot:{},status:'CANCELLED'}})
+    assert.equal((await call(route,{expectedRevision:2},'DELETE')).error.code,'STAY_HAS_BOOKING')
+    assert.equal((await db.weatherWatch.findUniqueOrThrow({where:{id:watch.id}})).state,'ACTIVE')
+    await db.booking.delete({where:{id:booking.id}})
     assert.equal((await call(route,{expectedRevision:2},'DELETE')).data.ok,true)
+    assert.equal((await db.weatherWatch.findUniqueOrThrow({where:{id:watch.id}})).state,'STOPPED')
+    assert.equal((await call(route,{expectedRevision:2},'DELETE')).data.ok,true)
+    assert.equal((await call('stays',body)).status,404)
     assert.equal((await call(route)).status,404)
     assert.equal((await call('stays')).data.items.length,0)
     assert.ok(await db.outbox.count({where:{aggregateId:saved.data.id}}))

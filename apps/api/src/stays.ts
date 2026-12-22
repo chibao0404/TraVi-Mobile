@@ -8,12 +8,12 @@ import {rank,validate} from './catalog.js'
 type Tx=Prisma.TransactionClient
 type Request={user:{id:string,kind:string}}
 type Write={contextId:string,contextRevision:number,expectedRevision?:number,resultSetId:string|null,label:string,candidateRoomIds:string[]}
-const include={stayCandidate:{orderBy:{position:'asc'}},weatherWatch:{select:{id:true}}} as const
+const include={stayCandidate:{orderBy:{position:'asc'}},weatherWatch:{select:{id:true,targetType:true}}} as const
 type Row=Prisma.StayGetPayload<{include:typeof include}>
 function snapshot(row:Row){
   const {id,label,criteria,revision,candidatesNeedRefresh,linkedBookingId,updatedAt}=row
   return {id,label,criteria,revision,candidatesNeedRefresh,linkedBookingId,updatedAt:updatedAt.toISOString(),
-    candidateRoomIds:row.stayCandidate.map(x=>x.roomId),watchId:row.weatherWatch?.id??null}
+    candidateRoomIds:row.stayCandidate.map(x=>x.roomId),watchId:row.weatherWatch?.targetType==='STAY'?row.weatherWatch.id:null}
 }
 function owner({user}:Request){
   if(user.kind!=='REGISTERED')fail(403,'REGISTERED_REQUIRED')
@@ -39,9 +39,9 @@ async function locked(tx:Tx,ownerId:string,id:string,revision:number){
 }
 async function invalidateWatch(tx:Tx,row:Row,remove:boolean){
   const revision=row.revision+1
-  const watchId=row.weatherWatch?.id
+  const watchId=snapshot(row).watchId
   if(watchId){
-    await tx.weatherWatch.updateMany({where:{id:watchId,stayId:row.id,ownerId:row.ownerId},
+    await tx.weatherWatch.updateMany({where:{id:watchId,targetType:'STAY',stayId:row.id,ownerId:row.ownerId},
       data:{revision:{increment:1},targetRevision:revision,...(remove?{state:'STOPPED',optIn:false}:{lastEvaluatedAt:null})}})
     await tx.notification.updateMany({where:{watchId,suppressedAt:null},data:{suppressedAt:new Date()}})
     await tx.deliveryAttempt.updateMany({where:{notification:{watchId},state:'READY'},data:{state:'SUPPRESSED'}})
@@ -95,9 +95,12 @@ export class Stays {
       const where={ownerId_operation_key:scope}
       const record=await tx.requestKey.findUniqueOrThrow({where})
       if(record.requestHash!==requestHash)fail(409,'IDEMPOTENCY_CONFLICT')
-      if(record.responseJson)return record.responseJson
+      if(record.responseJson){
+        if(operation==='createStay'&&record.resourceId&&!await tx.stay.count({where:{ownerId,id:record.resourceId,deletedAt:null}}))fail(404,'NOT_FOUND')
+        return record.responseJson
+      }
       const result=await run(tx)
-      await tx.requestKey.update({where,data:{state:'SUCCEEDED',responseJson:result as Prisma.InputJsonValue}})
+      await tx.requestKey.update({where,data:{state:'SUCCEEDED',resourceId:(result.data as {id?:string}).id,responseJson:result as Prisma.InputJsonValue}})
       return result
     })
   }
