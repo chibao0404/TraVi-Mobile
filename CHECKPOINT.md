@@ -1,4 +1,9 @@
-# SL02 · IN_PROGRESS · GATE 1 OPEN
+# SL02 · PARTIAL · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
+
+a815431cfc39353ac196869bd5ddca83832c4d69 tree 0c4f04526d2021821ee76c2cd4c542bda5ebf965 based on 20781003b00bc5012a8bb3490b96db7da7f3e16d. See [handover](docs/SL02.md) and [evidence](docs/evidence/sl02.json). Android second run verified filter, one-item tray and price dock. AVD and fixture services stopped. Reserve disk before another run. Remaining device and state checks listed in handover. No push or SL03.
+
+## Historical mobile milestone
+
 
 Base origin/main 2078100 verified PR #1 and Linux 50999113931. Canonical seed, catalog, search and owner-approved no-op CAS. First PostgreSQL run reproduced no-op conflict, seven focused scenarios passed after fix. Backend 9601fc0. Mobile milestone S01–S05, O01–04 and isolated demo seed. Android 360×800 walkthrough observed S01–05 and O01–03, including Back with two selections. Emulator stopped when temporary disk filled during O04. Follow-up dock and filter spacing require new runtime check. No publication.
 

@@ -1,5 +1,5 @@
 {
-  "status": "SL01_INTEGRATION_PENDING",
+  "status": "SL02_PARTIAL_OWNER_REVIEW",
   "baseline": "Implementation Final v1.1",
   "phase3FigmaVersion": "2434218251336150015",
   "commit": "3658735019b82f2b84ea159b6f6cf1ffc4a4c363",
@@ -411,5 +411,14 @@
       "javascriptBundleSha256": "bbf7060d872220afe4ecc0a2213068cef6fcd4669801042f334cfc67c2a4f542"
     }
   },
-  "commitScope": "Original toolchain setup. Use iosCiB05.sourceCommit for B05.4."
+  "commitScope": "Original toolchain setup. Use iosCiB05.sourceCommit for B05.4.",
+  "previousStatus": "SL01_INTEGRATION_PENDING",
+  "sl02": {
+    "base": "20781003b00bc5012a8bb3490b96db7da7f3e16d",
+    "source": "a815431cfc39353ac196869bd5ddca83832c4d69",
+    "tree": "0c4f04526d2021821ee76c2cd4c542bda5ebf965",
+    "ev": "docs/evidence/sl02.json",
+    "gate1": "OPEN",
+    "published": false
+  }
 }

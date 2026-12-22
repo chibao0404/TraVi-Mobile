@@ -1,3 +1,5 @@
+[SL02 · Bản thử và bằng chứng Android](SL02.md) · GATE 1 OPEN
+
 # Engineering index
 
 [SL01 · setup, owner demo, acceptance and PR draft](SL01.md)
