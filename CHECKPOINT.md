@@ -1,3 +1,5 @@
+[SL04 · Correction F01–F04](docs/SL04_Correction.md) · WAITING_FOR_OWNER_REVIEW · E04.01–08 PARTIAL · GATE 1 OPEN · SL05 NOT_STARTED. Previous entries are historical.
+
 [SL04 · WAITING_FOR_OWNER_REVIEW](docs/SL04.md) · E04.01–08 PARTIAL · GATE 1 OPEN · SL03 MERGED_VERIFIED 0a4a41f · SL05 NOT_STARTED. Previous records are historical.
 
 [SL03 · OWNER_ACCEPTED · 2fbb1a8](docs/SL03_Closeout.md) · E03 PARTIAL · GATE 1 OPEN · SL04 DESIGN_APPROVED / NOT_STARTED. Integration receipt external. Earlier entries are historical.
