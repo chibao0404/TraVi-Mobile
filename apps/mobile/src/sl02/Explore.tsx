@@ -255,6 +255,7 @@ export function Explore({account,restored,gate,busy,children,scroll,list,showFor
   if(page==='compare')return <>{header}{info}
     {can&&<Action outline title={'Lưu '+ids.length+' phương án'} disabled={busy||stale} onPress={()=>gate('save',ids)}/>}
     {!can?<Text>Chọn thêm một phòng để so sánh</Text>:<ComparisonMatrix items={selected} choose={id=>go('room',id)} remove={select}/>}
+    {can&&selected.map(item=><Action key={item.room.id} outline title={'Báo giá · '+item.room.name} disabled={busy||stale} onPress={()=>gate('quote',[item.room.id])}/>)}
   </>
   if(!active)return <>{header}<Text>Phòng không còn phù hợp cho kỳ này</Text></>
   const heroBack=<>{header}<Photo room={active.room}/></>

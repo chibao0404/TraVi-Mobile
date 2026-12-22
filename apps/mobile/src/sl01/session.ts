@@ -81,7 +81,7 @@ export class Session {
   private purge(uid:string){
     return this.serial(async()=>{
       const cache='stays.v1.'+uid,index='drafts.'+uid
-      const keys=new Set([cache,index,'recovery.'+uid])
+      const keys=new Set([cache,index,'recovery.'+uid,'booking.'+uid])
       const stored=await this.port.load(cache)
       const drafts=await this.port.load(index)
       try{
@@ -166,7 +166,7 @@ export class Session {
     for(const fn of this.listeners)fn()
     return uid?this.purge(uid):Promise.resolve()
   }
-  async request<T>(path:string,method='GET',body?:unknown,key?:string):Promise<T>{
+  async request<T>(path:string,method='GET',body?:unknown,key?:string,clock?:(time:string)=>void):Promise<T>{
     const uid=this.port.uid(),generation=this.generation
     if(this.activeUid&&this.activeUid!==uid){await this.clear();throw Error('expired')}
     const check=()=>{
@@ -198,6 +198,7 @@ export class Session {
         check()
         if(!r.ok)throw Error(reply.error?.code??'protocol')
         if(!reply.data||!reply.requestId)throw Error('protocol')
+        if(reply.sourceTime)clock?.(reply.sourceTime)
         return reply.data
       }finally{this.requests.delete(controller)}
     }

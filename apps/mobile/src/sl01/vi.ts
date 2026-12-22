@@ -16,6 +16,7 @@ const vi:Record<string,string>={
  'account.permission':'Quyền trên thiết bị','account.preview':'Mô phỏng trong bản thử nghiệm',
  'account.help':'Trợ giúp','auth.help':'Bản thử nghiệm lưu nhu cầu và phương án lưu trú. Chưa có đặt phòng thật.',
  'account.logoutHint':'Sau khi đăng xuất, bạn cần đăng nhập lại để xem các kỳ đã lưu.',
+ 'home.unavailable':'Phòng hoặc kỳ đã thay đổi, hoặc đã có đặt phòng. Kiểm tra lại trước khi tiếp tục.',
  'home.quoteResume':'Đã quay lại báo giá mẫu. Cần kiểm tra lại giá và tình trạng phòng.',
  'nav.notifications':'Thông báo','nav.home':'Tìm phòng','nav.stays':'Kỳ lưu trú','nav.chat':'Trợ lý','nav.account':'Tài khoản',
  'home.title':'Bạn muốn nghỉ ở đâu?','home.place':'Đà Lạt','home.in':'Nhận phòng','home.out':'Trả phòng',

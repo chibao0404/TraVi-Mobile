@@ -1,0 +1,183 @@
+import React,{useEffect,useState,useRef} from 'react'
+import {AppState,Platform,Pressable,Text,View} from 'react-native'
+import {session} from '../sl01/native'
+import {StackHeader} from '../sl01/Headers'
+import {store,browse} from '../sl01/state'
+import {vnd,localDate} from '../sl01/vi'
+import {Action,c,s,catalogImage,dates} from '../sl02/ui'
+import type {Room} from '../sl02/model'
+import {SavedRoomItem,ConfirmDialog} from '../sl03/StayUI'
+import {Journal,requestId,type Booking,type Quote,type RequestIntent} from './journal'
+import {bookings,type Flow,type OpenFlow} from './data'
+
+const status={PENDING:'Chờ xác nhận',CONFIRMED:'Đã xác nhận',REJECTED:'Bị từ chối',CANCELLED:'Đã hủy'}
+const errors:Record<string,string>={
+  QUOTE_EXPIRED:'Báo giá đã hết hạn.',QUOTE_CHANGED:'Giá hoặc chính sách đã thay đổi.',
+  QUOTE_USED:'Báo giá đã được sử dụng.',AVAILABILITY_CHANGED:'Phòng không còn trống cho toàn bộ kỳ này.',
+  ACTIVE_BOOKING_EXISTS:'Kỳ này đã có đặt phòng đang hoạt động.',
+  VERSION_STALE:'Dữ liệu đã thay đổi. Hãy kiểm tra phiên bản mới.',CONTEXT_STALE:'Nhu cầu đã thay đổi.',
+  CANCEL_NOT_ALLOWED:'Không thể hủy theo chính sách hiện tại.',NOT_FOUND:'Không tìm thấy dữ liệu của bạn.'
+}
+function Summary({row,compact=false}:{row:Booking|Quote,compact?:boolean}){
+  const [room,set]=useState<{name:string,hotel:string,imageId?:string,capacity:number}>()
+  useEffect(()=>{
+    let active=true
+    void (async()=>{
+      const r=await session.request<Room>('rooms/'+row.roomId)
+      const h=await session.request<{id:string,name:string}>('hotels/'+r.hotelId)
+      if(active&&r.id===row.roomId&&h.id===r.hotelId)set({name:r.name,hotel:h.name,imageId:catalogImage(r)?.id,capacity:r.capacity})
+    })().catch(()=>{})
+    return ()=>{active=false}
+  },[row.roomId])
+  const {criteria:x,price}=row
+  return <>
+    <View style={s.panel}>
+      <SavedRoomItem id={row.roomId} room={room??'Phòng '+row.roomId.slice(0,8)}/>
+      <Text style={s.label}>{dates(x.checkIn!,x.checkOut!)}</Text>
+      <Text style={s.note}>{price.nights.length} đêm · 1 phòng · {x.guests} khách{room?' · Tối đa '+room.capacity:''}</Text>
+      {row.stayId&&<Text style={s.note}>Liên kết với kỳ đã lưu</Text>}
+      {compact&&<Text style={s.price}>{vnd(price.totalVnd)}</Text>}
+    </View>
+    {!compact&&<>
+      <View style={s.panel}>
+        <Text style={s.name}>Chi tiết giá</Text>
+        {price.nights.map(n=><View style={s.line} key={n.date}>
+          <View style={s.row}><Text style={s.label}>Đêm {localDate(n.date)}</Text><Text style={s.label}>{vnd(n.totalVnd)}</Text></View>
+          <Text style={s.note}>Giá phòng {vnd(n.baseVnd)} · Thuế {vnd(n.taxVnd)} · Phí {vnd(n.feeVnd)}</Text>
+        </View>)}
+        <View style={s.row}><Text style={s.name}>Tổng cộng</Text><Text style={s.price}>{vnd(price.totalVnd)}</Text></View>
+        <Text style={s.note}>Đã gồm thuế và phí cho toàn bộ kỳ</Text>
+      </View>
+      <View style={s.panel}><Text style={s.name}>Chính sách hủy</Text><Text style={s.note}>{row.policy.summary}</Text></View>
+    </>}
+  </>
+}
+function Consent({quote:q,offset,send,blocked,back}:{quote:Quote,offset:number,send:()=>void,blocked:boolean,back:()=>void}){
+  const [accepted,accept]=useState(false)
+  const [now,tick]=useState(Date.now)
+  useEffect(()=>{const t=setInterval(()=>tick(Date.now()),500);return ()=>clearInterval(t)},[])
+  const left=Math.max(0,Math.ceil((Date.parse(q.expiresAt)-now-offset)/1000))
+  return <>
+    <Summary row={q}/>
+    <View style={{backgroundColor:c.brandTint,padding:14,borderRadius:16,gap:6}}>
+      <Text style={left?s.label:s.bad}>{left?'Báo giá còn '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Báo giá đã hết hạn'}</Text>
+      <Text style={s.note}>Báo giá chưa giữ phòng. Đây là bản mô phỏng, không thu tiền.</Text>
+    </View>
+    <Pressable accessibilityRole="checkbox" accessibilityState={{checked:accepted,disabled:blocked||!left}} disabled={blocked||!left}
+      onPress={()=>accept(!accepted)} style={[s.row,{minHeight:48,flexWrap:'nowrap'}]}>
+      <View style={{borderWidth:2,borderColor:c.brand,borderRadius:6,width:26,height:26,alignItems:'center',justifyContent:'center',backgroundColor:accepted?c.brand:c.canvas}}>
+        <Text allowFontScaling={false} style={{color:c.canvas,fontWeight:'bold'}}>✓</Text>
+      </View>
+      <Text style={[s.label,{flex:1}]}>Tôi đồng ý với giá và chính sách hủy trên.</Text>
+    </Pressable>
+    <Action solid disabled={!accepted||blocked||!left} title="Xác nhận đặt phòng" onPress={send}/>
+    {(!left||blocked)&&<Action outline title="Quay lại phòng" onPress={back}/>}
+  </>
+}
+export function RecoveryCard({open}:{open:OpenFlow}){
+  const [pending,set]=useState(false)
+  useEffect(()=>{let active=true
+    void new Journal(session).read().then(v=>{if(active)set(!!v)}).catch(()=>{})
+    return ()=>{active=false}
+  },[])
+  return pending?<View style={s.panel}><Text style={s.name}>Chưa rõ kết quả yêu cầu</Text>
+    <Action outline title="Kiểm tra yêu cầu" onPress={()=>open('result')}/></View>:null
+}
+type Props={kind:Flow|'list',id?:string,open:OpenFlow,back:()=>void}
+export function Transactions({kind,id,open,back}:Props){
+  const [journal]=useState(()=>new Journal(session))
+  const [intent,setIntent]=useState<RequestIntent|null>()
+  const [error,report]=useState('')
+  const [sending,wait]=useState(false)
+  const [cancel,ask]=useState<Booking>()
+  const [active,focus]=useState(AppState.currentState!=='background')
+  const [poll,setPoll]=useState(false)
+  const locked=useRef(false),alive=useRef(true)
+  const {uid,generation}=journal
+  const skip=kind==='result'&&!id
+  const {currentData:data,isError,isFetching,refetch}=bookings.useRecordsQuery({kind,id,uid,generation},
+    {skip,refetchOnMountOrArgChange:true,pollingInterval:active&&poll?10000:0})
+  useEffect(()=>{setPoll(!!data?.items.some(x=>x.status==='PENDING'))},[data])
+  const valid=()=>alive.current&&generation===session.generation&&session.port.uid()===uid
+  useEffect(()=>{
+    alive.current=true
+    const read=()=>void journal.read().then(x=>{if(valid())setIntent(x)}).catch(()=>report('Không thể đọc yêu cầu đã lưu.'))
+    read()
+    const listener=AppState.addEventListener('change',state=>{
+      focus(state==='active')
+      if(state==='active'){read();if(!skip)void refetch()}
+    })
+    return ()=>{alive.current=false;listener.remove()}
+  },[])
+  useEffect(()=>{
+    if(!active||skip||kind==='quote')return
+    const {io}=require('socket.io-client') as typeof import('socket.io-client')
+    const socket=io('http://'+(Platform.OS==='android'?'10.0.2.2':'127.0.0.1')+':3000',{
+      forceNew:true,transports:['websocket'],auth:cb=>{void session.port.token(false).then(token=>{if(valid())cb({token})}).catch(()=>cb({}))}
+    })
+    const refresh=()=>{if(valid())void refetch()}
+    socket.on('connect',refresh).on('booking.changed',refresh)
+    return ()=>{socket.disconnect()}
+  },[active,skip,kind])
+  async function submit(next?:RequestIntent,replay=false){
+    if(locked.current)return
+    locked.current=true;wait(true);report('')
+    try{
+      const reply=next?await journal.send(next,replay):await journal.lookup()
+      if(!valid())return
+      const resource=typeof reply==='string'?reply:reply.id
+      setIntent(null);ask(undefined)
+      if(next?.operation==='CREATE_QUOTE')return open('quote',resource)
+      store.dispatch(bookings.util.invalidateTags(['Booking','Stay','Quote']))
+      store.dispatch(browse.actions.change({dirty:true}))
+      open((next??intent)?.operation==='CANCEL_BOOKING'?'booking':'result',resource)
+    }catch(e){
+      if(!valid())return
+      const pending=await journal.read().catch(()=>undefined)
+      if(!valid())return
+      setIntent(pending)
+      if(pending&&!skip)return open('result')
+      report(pending?'Chưa có kết quả chắc chắn. Bạn có thể kiểm tra lại.':errors[(e as Error).message]??'Chưa thể thực hiện. Kiểm tra kết nối rồi thử lại.')
+      if(!skip)void refetch()
+    }finally{locked.current=false;if(valid())wait(false)}
+  }
+  const row=data?.items[0],q=data?.quote
+  const blocked=!!intent||intent===undefined||sending||isError||!active
+  return <View style={{gap:14}}>
+    {kind!=='list'&&<StackHeader busy={sending} title={kind==='quote'?'Báo giá':kind==='result'?'Kết quả yêu cầu':'Chi tiết đặt phòng'} back={back}/>}
+    {sending&&<Text accessibilityLiveRegion="polite" style={s.name}>Đang gửi yêu cầu…</Text>}
+    {!!error&&<Text accessibilityRole="alert" style={s.bad}>{error}</Text>}
+    {isError?<View style={s.panel}><Text style={s.bad}>Không thể tải dữ liệu mới nhất. Kiểm tra kết nối và quyền truy cập.</Text>
+      <Action outline title="Tải lại" onPress={refetch}/></View>:!skip&&!data?<Text style={s.note}>Đang tải…</Text>:null}
+    {intent&&!skip&&<Action title="Kiểm tra yêu cầu trước" outline onPress={()=>open('result')}/>}
+    {skip&&intent&&<>
+      <Text style={s.name}>Chưa rõ kết quả</Text>
+      <Text style={s.note}>Yêu cầu {intent.operation==='CANCEL_BOOKING'?'hủy phòng':intent.operation==='CREATE_QUOTE'?'báo giá':'đặt phòng'} có thể đã được nhận. Gửi lại sẽ dùng đúng mã và nội dung ban đầu.</Text>
+      {intent.operation!=='CREATE_QUOTE'&&<Action disabled={sending} solid title="Kiểm tra kết quả" onPress={()=>void submit()}/>}
+      <Action disabled={sending} outline title="Gửi lại yêu cầu cũ" onPress={()=>void submit(intent,true)}/>
+    </>}
+    {skip&&intent===null&&<Text style={s.note}>Không còn yêu cầu cần kiểm tra.</Text>}
+    {skip&&<Action disabled={sending} title="Về danh sách đặt phòng" onPress={back}/>}
+    {q&&<Consent key={q.id} quote={q} offset={data.offset!} blocked={blocked||!!error||isFetching} back={back}
+      send={()=>void submit({operation:'CREATE_BOOKING',key:requestId(),body:{quoteId:q.id,contextRevision:q.contextRevision,acceptedPolicyVersion:q.policy.version}})}/>}
+    {kind==='list'&&data&&!data.items.length&&<Text style={s.note}>Bạn chưa đặt phòng nào.</Text>}
+    {data?.items.map(item=><View key={item.id} style={{gap:10}}>
+      {kind==='result'&&<Text style={s.name}>Đã ghi nhận yêu cầu</Text>}
+      <Text style={[s.label,{color:item.status==='REJECTED'?c.danger:c.brand}]} accessibilityLiveRegion="polite">{status[item.status]} · #{item.id.slice(0,8).toUpperCase()}</Text>
+      <Summary row={item} compact={kind!=='booking'}/>
+      <Text style={s.note}>Cập nhật {new Date(item.updatedAt).toLocaleString('vi-VN')} · Mô phỏng, không thu tiền</Text>
+      {kind!=='booking'?<Action outline title="Xem chi tiết" onPress={()=>open('booking',item.id)}/>:<>
+        <Action outline title="Cập nhật trạng thái" disabled={isFetching||sending} onPress={()=>{report('');void refetch()}}/>
+        {item.cancelAllowed?<Action outline title="Hủy đặt phòng" disabled={blocked||isFetching} onPress={()=>ask(item)}/>:<Text style={s.note}>{item.cancelDeniedReason}</Text>}
+      </>}
+    </View>)}
+    {cancel&&<ConfirmDialog title="Hủy đặt phòng?" action="Xác nhận hủy" keep="Giữ đặt phòng"
+      error={error} busy={sending} cancel={()=>{ask(undefined);report('')}} confirm={()=>{
+        if(blocked||row?.version!==cancel.version||!row.cancelAllowed)return report('Trạng thái đã thay đổi. Đóng để kiểm tra lại.')
+        void submit({operation:'CANCEL_BOOKING',id:cancel.id,key:requestId(),body:{expectedVersion:cancel.version,reason:null}})
+      }}>
+      <Text style={s.label}>#{cancel.id.slice(0,8).toUpperCase()} · {dates(cancel.criteria.checkIn!,cancel.criteria.checkOut!)}</Text>
+      <Text style={s.note}>Phòng sẽ được trả lại kho. Bạn không thể hoàn tác thao tác này.</Text>
+    </ConfirmDialog>}
+  </View>
+}

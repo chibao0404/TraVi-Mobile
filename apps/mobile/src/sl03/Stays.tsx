@@ -1,3 +1,5 @@
+import {Transactions,RecoveryCard} from '../sl04/Transactions'
+import type {OpenFlow} from '../sl04/data'
 import {StackHeader} from '../sl01/Headers'
 import {ConfirmDialog,Recheck,SavedRoomItem} from './StayUI'
 import type {SavedRoom} from '../sl01/session'
@@ -166,7 +168,7 @@ function syncForm(criteria:Criteria){
   store.dispatch(search.actions.sync({context:session.context??null,status:'ready'}))
   store.dispatch(browse.actions.change({dirty:true}))
 }
-export function Stays({loaded,position,stayId,editing,route,recover,retry,home,chat,top}:{loaded?:()=>void,position?:{booked?:boolean},retry?:()=>void,stayId?:string,editing?:boolean,route?:(id?:string,edit?:boolean)=>void,recover?:()=>void,top?:()=>void,home:()=>void,chat:()=>void}){
+export function Stays({transaction,loaded,position,stayId,editing,route,recover,retry,home,chat,top}:{transaction?:OpenFlow,loaded?:()=>void,position?:{booked?:boolean},retry?:()=>void,stayId?:string,editing?:boolean,route?:(id?:string,edit?:boolean)=>void,recover?:()=>void,top?:()=>void,home:()=>void,chat:()=>void}){
   const uid=session.port.uid()!,owner=session.user?.id??session.privateCache.get('offlineOwner.'+uid)
   const generation=session.generation
   const [booked,segment]=useState(position?.booked??false)
@@ -435,7 +437,7 @@ export function Stays({loaded,position,stayId,editing,route,recover,retry,home,c
         <Action solid title="Sửa kỳ lưu trú" disabled={busy} onPress={()=>route?route(current.id,true):void startEdit(current)}/>
         <Action outline title="Tìm lại theo kỳ này" disabled={busy||!!offline} onPress={()=>void mutate('search')}/>
         <Action outline title="Tiếp tục với trợ lý" disabled={busy||!!offline} onPress={()=>void mutate('chat')}/>
-        {current.linkedBookingId?<Text>Kỳ đã liên kết đặt phòng nên không thể xóa.</Text>:
+        {current.linkedBookingId?<><Text>Kỳ đã liên kết đặt phòng nên không thể xóa.</Text><Action outline title="Xem đặt phòng" onPress={()=>transaction?.('booking',current.linkedBookingId!)}/></>:
           <Pressable accessibilityRole="button" accessibilityState={{disabled:busy||!!offline}} style={s.action}
             disabled={busy||!!offline} onPress={()=>{warn('');setMode('delete')}}><Text style={[s.bad,{opacity:offline||busy?0.44:1}]}>Xóa kỳ lưu trú</Text></Pressable>}
       </>}
@@ -444,7 +446,8 @@ export function Stays({loaded,position,stayId,editing,route,recover,retry,home,c
         <Pressable key={name} accessibilityRole="tab" accessibilityState={{selected:booked===!!i}}
           style={[s.action,{flex:1,backgroundColor:booked===!!i?c.brandTint:c.canvas}]}
           onPress={()=>{segment(!!i);if(position)position.booked=!!i}}><Text style={[s.label,{color:booked===!!i?c.brand:c.textSecondary}]}>{name}</Text></Pressable>)}</View>
-      {booked?<Text style={s.note}>Danh sách đặt phòng chưa được hỗ trợ trong bản này.</Text>:<>
+      {transaction&&<RecoveryCard open={transaction}/>}
+      {booked?transaction&&<Transactions kind="list" open={transaction} back={home}/>:<>
       {!busy&&!error&&!rows.length&&!offline&&<><Text style={s.name}>Chưa có kỳ lưu trú đã lưu</Text><Action solid title="Tìm phòng" onPress={home}/></>}
       {rows.map(row=><View key={row.id} style={s.panel}><Text style={s.label}>{row.label}</Text>
         <Summary criteria={row.criteria}/>
