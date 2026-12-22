@@ -23,7 +23,7 @@ After building, use the following commands with Firebase CLI 16.0.1 already in t
 node scripts/sl00-ci/no-live.mjs
 node scripts/sl00-ci/contracts.mjs
 node --test scripts/sl00-ci/*.test.mjs apps/api/sl00.adapters.test.mjs apps/api/sl00.push.test.mjs apps/api/sl00.firebase-native-binding.test.mjs apps/api/sl00.groq-cloud.test.mjs apps/api/sl00.groq-diagnostic.test.mjs apps/api/sl00-offline/*.test.mjs
-npm exec --offline --yes --package firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'node --test apps/api/sl00.firebase.test.mjs apps/api/sl00.ios-fixture.test.mjs'
+npm.cmd exec --offline --yes --package=firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'node --test apps/api/sl00.firebase.test.mjs apps/api/sl00.ios-fixture.test.mjs'
 pnpm smoke:db:windows
 git diff --check
 node scripts/sl00-ci/audit.mjs
@@ -33,7 +33,9 @@ The audit covers tracked files and the current HEAD ancestry. Scan each outgoing
 
 ## Mobile
 
-Use a dedicated fixture checkout. The development client requires native Firebase modules. Start Auth Emulator in a separate terminal with `npm exec --offline --yes --package firebase-tools@16.0.1 -- firebase emulators:start --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json`. Use only the synthetic project. Check for existing ignored native files before preparation.
+Windows SL01 PowerShell and Git Bash use npm.cmd for Firebase flags. See [owner preflight and demo](SL01.md). On other platforms use npm in place of npm.cmd.
+
+Use a dedicated fixture checkout. The development client requires native Firebase modules. Start Auth Emulator in a separate terminal with `npm.cmd exec --offline --yes --package=firebase-tools@16.0.1 -- firebase emulators:start --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json`. Use only the synthetic project. Check for existing ignored native files before preparation.
 
 On Windows with Android Studio, JDK and a running AVD, use a short checkout path. For an already installed fixture client run the following.
 

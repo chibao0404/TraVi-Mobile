@@ -1,5 +1,9 @@
 # SL01 · Identity, shell and context
 
+WAITING_FOR_OWNER_REVIEW · fix/sl01-owner-review from 8ef3f7e. Tested fc489e5. [F01–03 and T07](docs/SL01.md) · [evidence](docs/evidence/sl01.json). 29 targeted passes. Native retest pending after walkthrough. Original feat unchanged with owner npm.cmd delta. No publication. GATE 0 CLOSED_WITH_CARRY_OVERS · E1 BLOCKED · E01 PARTIAL · GATE 1 OPEN · SL02 NOT_STARTED.
+
+## Historical 8ef3f7e
+
 OWNER_REVIEW · correction 01 · feat/sl01-identity-context. JS b772f8e, tests a15a3ee. [Demo and verification](docs/SL01.md) · [correctionRuns](docs/evidence/sl01.json). Android fixture PASS within recorded limits, services stopped. 20 focused tests passed, 112 earlier tests reused. GATE 0 CLOSED_WITH_CARRY_OVERS, E1 BLOCKED, E01.01–06 PARTIAL, GATE 1 OPEN. Await owner before publication. SL02 NOT_STARTED.
 
 ## Historical 9536176

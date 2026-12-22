@@ -176,6 +176,64 @@
         "docs/evidence/sl01-review/23-large-register.png": "c1eb95250c5313879a707a68e7a06c7e8ad58d0c51f1fed8f3e64ccdfe1bdc7b",
         "docs/evidence/sl01-review/24-large-bottom.png": "c1eb95250c5313879a707a68e7a06c7e8ad58d0c51f1fed8f3e64ccdfe1bdc7b"
       }
+    },
+    {
+      "id": "SL01-owner-02",
+      "version": 2,
+      "base": "8ef3f7e73b61fb5819498fe481b047ba67e2a6f1",
+      "source": "fc489e53414d3f4885cc8e357df8589369b7dc33",
+      "tree": "f192014dc3ae333a4fbe1ccb8a9866c4247377ff",
+      "before": {
+        "Jest": "FAIL 4, PASS 8. Direct login and registration sent defaults. Invalid draft sent defaults. Missing inline past date error.",
+        "DB": "FAIL POST yesterday returned 201 expected 400, 3 other scenarios passed",
+        "windows": "Owner reported EUNKNOWNCONFIG then startup success with npm.cmd"
+      },
+      "checks": [
+        [
+          "node --test apps/mobile/sl01.test.mjs",
+          "PASS",
+          11
+        ],
+        [
+          "apps/mobile: node ../../node_modules/jest/bin/jest.js --config jest.sl01.cjs --runInBand --runTestsByPath sl01.component.test.tsx sl01.native.test.ts",
+          "PASS",
+          13
+        ],
+        [
+          "node --test apps/api/sl01.context.test.mjs",
+          "PASS",
+          5,
+          "Disposable PG port 53546, random HTTP port, mock Identity.verify. Temporary copy of scripts/sl00-postgres.ps1 skipped shared Prisma generate and substituted context test for SL00 test pair. 5 children plus parent. DB stopped."
+        ],
+        [
+          "pnpm build, worker --check, migrate deploy twice",
+          "PASS"
+        ],
+        [
+          "node node_modules/typescript/bin/tsc --noEmit -p apps/mobile/tsconfig.json",
+          "PASS"
+        ],
+        [
+          "pwsh -NoProfile -File scripts/sl01-demo.ps1 -Mode <Api|Metro|Device> -CheckOnly",
+          "PASS",
+          "Parser clean. Missing pnpm.cmd negative exit 1."
+        ],
+        [
+          "node scripts/sl00-ci/no-live.mjs and node scripts/sl00-ci/contracts.mjs",
+          "PASS",
+          "10 JSON 40 operations"
+        ],
+        [
+          "T02 T05b T07 Android owner retest",
+          "NOT_RUN"
+        ],
+        [
+          "E1 iOS",
+          "BLOCKED"
+        ]
+      ],
+      "reused": "Earlier 112+20 and separate 9 state review retained as historical only. No Firebase rerun.",
+      "details": "docs/SL01.md"
     }
   ]
 }

@@ -352,7 +352,7 @@
   "sl01": {
     "design": "DESIGN_APPROVED",
     "implementation": "LOCAL_OWNER_REVIEW",
-    "source": "b772f8e465607744be2ab59bacfafccbfbbc2c63",
+    "source": "fc489e53414d3f4885cc8e357df8589369b7dc33",
     "report": "docs/SL01.md",
     "evidence": "docs/evidence/sl01.json",
     "E1": "BLOCKED"
