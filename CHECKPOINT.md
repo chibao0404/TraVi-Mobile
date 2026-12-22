@@ -1,3 +1,7 @@
+# SL02 · OWNER_ACCEPTED · GATE 1 OPEN
+
+Owner trực tiếp nghiệm thu Android tại 33488378bfbabae1cbb0576481b140ce5227a45c. E02.01–08 PARTIAL. Tích hợp có điều kiện qua PR từ main 2078100. Xem [báo cáo](docs/SL02.md). Lịch sử bên dưới theo từng mốc. E1–E6 tiếp tục theo tiêu chí gốc. Chờ quyết định riêng cho SL03.
+
 # SL02 · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN
 
 Correction on 6bd656a. [S04 and S05 evidence](docs/SL02.md). Android 360×800, tsc PASS, Node 19/19, Jest 26/26. Owner retest pending.

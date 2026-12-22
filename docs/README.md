@@ -1,4 +1,4 @@
-[SL02 · Bản thử và bằng chứng Android](SL02.md) · GATE 1 OPEN
+[SL02 · OWNER_ACCEPTED và bằng chứng Android](SL02.md) · GATE 1 OPEN
 
 # Engineering index
 

@@ -1,5 +1,5 @@
 {
-  "status": "SL02_PARTIAL_OWNER_REVIEW",
+  "status": "SL02_OWNER_ACCEPTED_INTEGRATION_PENDING",
   "baseline": "Implementation Final v1.1",
   "phase3FigmaVersion": "2434218251336150015",
   "commit": "3658735019b82f2b84ea159b6f6cf1ffc4a4c363",
@@ -429,6 +429,14 @@
       "source": "063190945b7884d1b1d269a4c638f9bc9ffe213d",
       "evidence": "docs/evidence/sl02-polish/checks.json",
       "status": "WAITING_FOR_OWNER_REVIEW"
+    },
+    "acceptance": {
+      "status": "OWNER_ACCEPTED",
+      "approved": "33488378bfbabae1cbb0576481b140ce5227a45c",
+      "tooling": "bc279b09980107d23ac194506e1369396bb667e8",
+      "evidence": "docs/evidence/sl02-final/",
+      "E02": "PARTIAL",
+      "gate1": "OPEN"
     }
   }
 }
