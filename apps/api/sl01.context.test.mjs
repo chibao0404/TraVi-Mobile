@@ -46,7 +46,7 @@ test('SL01 HTTP + disposable PostgreSQL, fixture identity only',async t=>{
   })
   await t.test('T07 failed transport then one retry and stale writer',async()=>{
     let offline=false
-    const session=new Session({uid:()=>existing,token:async()=>existing,stop(){},send(...a){
+    const session=new Session({load:async()=>null,uid:()=>existing,token:async()=>existing,stop(){},send(...a){
       if(offline)throw Error('network')
       return send(...a)
     }})
@@ -68,7 +68,7 @@ test('SL01 HTTP + disposable PostgreSQL, fixture identity only',async t=>{
   })
   await t.test('T07 lost PATCH acknowledgement refetches without double write',async()=>{
     let lose=false
-    const session=new Session({uid:()=>existing,token:async()=>existing,stop(){},async send(...args){
+    const session=new Session({load:async()=>null,uid:()=>existing,token:async()=>existing,stop(){},async send(...args){
       const response=await send(...args)
       if(lose&&args[1]==='PATCH'){
         lose=false

@@ -93,3 +93,25 @@ test('late successful ACK after UID change cannot clear another journal',async()
   assert.equal(vault.has('booking.a'),false)
   assert.equal(vault.get('booking.b'),'newer')
 })
+test('expired journal survives signed-out hydration but is purged on another UID',async()=>{
+  const {port,vault,swap}=fixture()
+  const session=new Session(port)
+  await session.identify()
+  const j=new Journal(session)
+  await assert.rejects(j.send(create),/network/)
+  const uid=port.uid
+  const send=port.send
+  port.send=async()=>Response.json({},{status:401})
+  await assert.rejects(j.lookup(),/expired/)
+  port.uid=()=>undefined
+  const fresh=new Session(port)
+  await fresh.bind(undefined)
+  assert.equal(vault.has('booking.a'),true)
+  await assert.rejects(new Journal(fresh).read(),/obsolete/)
+  swap()
+  port.uid=uid
+  port.send=send
+  await fresh.login(false,'','',null)
+  assert.equal(vault.has('booking.a'),false)
+  assert.equal(await new Journal(fresh).read(),null)
+})
