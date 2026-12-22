@@ -39,7 +39,10 @@ jest.mock('expo-router',()=>({useRouter:()=>({replace:mockRoute})}))
 function mockRoute(url:string){replace(url)}
 jest.mock('./src/sl01/native',()=>({
   hydrate:jest.fn(async()=>{}),
-  session:{generation:0,clear:jest.fn(),request:jest.fn(async()=>mockResult()),port:{uid:()=> 'fixture',signOut:async()=>{},send:async(path:string)=>({ok:true,json:async()=>({data:path.startsWith('rooms/')?mockRooms.find(r=>path.endsWith(r.id)):{items:[{id:'139b691a-1e30-5734-83cf-32e30503cf14'}]}})})},
+  session:{generation:0,clear:jest.fn(),request:jest.fn(async()=>mockResult()),port:{uid:()=> 'fixture',signOut:async()=>{},send:async(path:string)=>({ok:true,json:async()=>({data:path.startsWith('rooms/')?mockRooms.find(r=>path.endsWith(r.id)):path.startsWith('hotels/')?{
+    id:mockRooms[0].hotelId,name:'Cơ sở mẫu',description:null,address:'Đà Lạt',location:{label:'Đà Lạt'},
+    checkInTime:'14:00',checkOutTime:'12:00',roomIds:mockRooms.slice(0,2).map(room=>room.id)
+  }:{items:[{id:'139b691a-1e30-5734-83cf-32e30503cf14'}]}})})},
     sync:jest.fn(async()=>{}),login:jest.fn(async()=>{}),detach:jest.fn(async()=>true)}
 }))
 jest.mock('expo-notifications',()=>({getPermissionsAsync:async()=>({granted:false,status:'undetermined'})}))
@@ -303,4 +306,34 @@ test('late next page after Back cannot append',async()=>{
   await act(async()=>{resolve({...mockResult(),expiresAt:prior?.expiresAt})})
   expect(store.getState().browse.result).toBe(prior)
   expect(store.getState().browse.page).toBe('start')
+})
+
+test('S04 comparison, S03 eligible room navigation and two aligned policies',async()=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  const policy='Hủy trước ngày nhận phòng theo điều kiện của kỳ lưu trú. '.repeat(6)
+  jest.mocked(session.request).mockImplementationOnce(async()=>{
+    const result=mockResult()
+    const first=result.items[0]
+    first.room={...first.room,policy:{...first.room.policy,summary:policy}}
+    return result
+  })
+  await openResults()
+  const tap=async(name:string)=>act(async()=>{fireEvent.press(screen.getByLabelText(name))})
+  await tap('Mở Phòng Gỗ')
+  await tap('Thêm vào so sánh')
+  await tap('Mẫu · Đà Lạt')
+  expect(screen.getByText('Cơ sở mẫu')).toBeTruthy()
+  expect(screen.queryByLabelText('Mở Phòng Đơn')).toBeNull()
+  await tap('Mở Phòng Sáng')
+  expect(store.getState().browse.roomId).toBe(mockRooms[1].id)
+  await tap('Thêm vào so sánh')
+  await tap('Quay lại')
+  expect(screen.getByText('Đã chọn 2 phòng · Tối đa 3')).toBeTruthy()
+  await tap('So sánh · 2/3')
+  expect(screen.getByText('Chính sách hủy')).toBeTruthy()
+  expect(screen.getByLabelText('Phòng Gỗ, Chính sách hủy, '+policy).props.numberOfLines).toBeUndefined()
+  expect(screen.getByLabelText('Phòng Sáng, Chính sách hủy, Chính sách mẫu')).toBeTruthy()
+  await tap('Bỏ Phòng Gỗ')
+  expect(screen.getByText('Chọn thêm một phòng để so sánh')).toBeTruthy()
 })

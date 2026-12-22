@@ -1,5 +1,6 @@
+import {RoomCard,ComparisonMatrix,attribute} from './Rooms'
 import React,{useEffect,useRef,useState} from 'react'
-import {Platform,BackHandler,Image,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native'
+import {Platform,BackHandler,Image,ScrollView,Text,View} from 'react-native'
 import {useSelector} from 'react-redux'
 import {browse,comparison,search,store,type State} from '../sl01/state'
 import {session} from '../sl01/native'
@@ -24,7 +25,6 @@ export function Explore({busy,children,scroll,list,showForm,account,assistant,in
   const [reload,retry]=useState(0),[now,clock]=useState(Date.now)
   const [paging,setPaging]=useState<'idle'|'loading'|'error'>('idle')
   const seq=useRef(0),detailSeq=useRef(0)
-  const {width,fontScale}=useWindowDimensions()
   const {criteria,errors}=validateDraft(form)
   const stale=dirty||status==='stale'||syncStatus==='stale'||!!result&&(!criteria||signature(criteria)!==key||
     Date.parse(result.expiresAt)<=now||contextId!==session.context?.id||result.contextRevision!==session.context?.revision)
@@ -214,8 +214,6 @@ export function Explore({busy,children,scroll,list,showForm,account,assistant,in
   if(stale||!result)return <>{header}<Text style={s.name}>Cần kiểm tra lại ngày, giá và phòng đã chọn.</Text>
     <Action title="Sửa nhu cầu" onPress={()=>go('start')}/>
     {syncStatus!=='stale'&&<Action title="Tìm lại" solid onPress={()=>void find(form)}/>}{sheet}</>
-  const price=(x:typeof cards[number])=><View style={{gap:4}}><Text style={s.price}>{vnd(x.price.totalVnd)}</Text>
-    <Text style={s.note}>Toàn kỳ · {nights} đêm · Đã gồm thuế, phí</Text></View>
   const match=(x:typeof cards[number])=><>
     {!!x.matched.length&&<Text style={s.label}>Khớp · {labels(x.matched)}</Text>}
     {!!x.unmatched.length&&<Text style={s.note}>Không khớp · {labels(x.unmatched)}</Text>}
@@ -231,58 +229,49 @@ export function Explore({busy,children,scroll,list,showForm,account,assistant,in
     {!cards.length&&<><Text style={s.name}>Chưa có phòng đáp ứng các điều kiện này</Text>
       <Text style={s.note}>Thử chỉnh ngày ở, ngân sách hoặc bộ lọc. Các điều kiện vẫn được giữ nguyên.</Text>
       <Action title="Sửa nhu cầu" onPress={()=>go('start')}/></>}
-    {cards.map(x=><View key={x.room.id} style={{gap:8,marginBottom:18}}>
-      <Pressable accessibilityRole="button" accessibilityLabel={'Mở '+x.room.name} onPress={()=>go('room',x.room.id)} style={{gap:8}}>
-        <Photo room={x.room}/><Text style={s.name}>{x.room.name}</Text>
-        <Text style={s.note}>{x.hotelName} · Tối đa {x.room.capacity} khách</Text>{price(x)}
-        <Text style={s.note}>{x.room.policy.summary}</Text>{match(x)}
-      </Pressable>
-      <Action selected={ids.includes(x.room.id)} label={x.room.name} title={ids.includes(x.room.id)?'✓ Đã chọn':'Thêm vào so sánh'} onPress={()=>select(x.room.id)}/>
-    </View>)}
+    {cards.map(item=><RoomCard key={item.room.id} item={item} selected={ids.includes(item.room.id)}
+      open={()=>go('room',item.room.id)} toggle={()=>select(item.room.id)}/>)}
     {result.nextCursor&&<Action title={paging==='loading'?'Đang tải…':paging==='error'?'Thử tải thêm':'Xem thêm phòng'}
       disabled={paging==='loading'} onPress={()=>void find(form,false,true)}/>}
     {sheet}
   </>
   if(page==='compare')return <>{header}<Text style={s.title}>So sánh cùng kỳ</Text>{info}
-    {!can?<Text>Chọn thêm một phòng để so sánh</Text>:<ScrollView horizontal contentContainerStyle={{gap:12}}>
-      {selected.map(x=><View key={x.room.id} style={{gap:10,width:Math.max(210,(width-48)/2,180*fontScale)}}>
-        <Photo room={x.room}/><Text style={s.name}>{x.room.name}</Text>{price(x)}
-        <Action title={'Chọn '+x.room.name} solid onPress={()=>go('room',x.room.id)}/>
-        <Text>{x.hotelName} · {x.room.capacity} khách</Text>{match(x)}
-        {Object.keys(attr).map(k=><Text key={k}>{attr[k]} · {attribute(x.room,k)}</Text>)}
-        <Text style={s.note}>{x.room.policy.summary}</Text>
-        <Action title="Bỏ lựa chọn" onPress={()=>select(x.room.id)}/>
-      </View>)}
-    </ScrollView>}
+    {!can?<Text>Chọn thêm một phòng để so sánh</Text>:<ComparisonMatrix items={selected} choose={id=>go('room',id)} remove={select}/>}
   </>
   if(!active)return <>{header}<Text>Phòng không còn phù hợp cho kỳ này</Text></>
   if(page==='hotel')return <>{header}{hotel?.id===active.room.hotelId&&<>
-    <Photo room={active.room}/><Text style={s.title}>{hotel.name}</Text>
+    <Text style={s.title}>{hotel.name}</Text>
+    <View style={[s.line,{gap:8,paddingBottom:18}]}>
+    <Text style={s.name}>Thông tin cơ sở</Text>
     <Text>{hotel.location.label} · {hotel.address}</Text>
     <Text style={s.note}>{hotel.description??'Chưa có mô tả cơ sở'}</Text>
     <Text>Nhận phòng {hotel.checkInTime} · Trả phòng {hotel.checkOutTime}</Text>
+    </View>
     <Text style={s.name}>Phòng phù hợp đã tải cho kỳ này</Text>
-    {cards.filter(item=>item.room.hotelId===hotel.id).map(item=>
-      <Action key={item.room.id} title={item.room.name+' · '+vnd(item.price.totalVnd)}
-        onPress={()=>change({page:'room',roomId:item.room.id,ready:false})}/>)}
+    {cards.filter(item=>item.room.hotelId===hotel.id&&hotel.roomIds.includes(item.room.id)).map(item=>
+      <RoomCard key={item.room.id} item={item} open={()=>change({page:'room',roomId:item.room.id,ready:false})}/>)}
   </>}</>
   return <>{header}{detail?.id===active.room.id&&<Motion ms={motionMs.roomDetail}>
-    <Photo room={detail}/><Text style={s.title}>{detail.name}</Text>{info}
+    <View style={{marginHorizontal:-inset}}><Photo room={detail}/></View>
+    <View style={{backgroundColor:c.canvas,borderRadius:22,marginHorizontal:-inset,marginTop:detail.images.length?-32:0,padding:inset,gap:8}}>
+      <Text style={s.title}>{detail.name}</Text>{info}
     <Action title={active.hotelName+' · '+(form.label??'Đà Lạt')} icon="map-marker-outline" onPress={()=>go('hotel')}/>
+    </View>
+    <View style={[s.line,{gap:12,paddingBottom:16}]}>
+    <Text style={s.name}>Thông tin phòng</Text>
     <Text>{detail.capacity} khách · {detail.description??'Chưa có mô tả phòng'}</Text>
     {message}
     <Action title={ids.includes(detail.id)?'Bỏ khỏi so sánh':'Thêm vào so sánh'} onPress={()=>select(detail.id)}/>
     {match(active)}
+    <Text style={s.label}>Tiện nghi</Text>
     {Object.keys(attr).map(k=><View key={k} style={s.row}><Text>{attr[k]}</Text><Text style={s.note}>{attribute(detail,k)}</Text></View>)}
+    </View>
+    <View style={{gap:8,backgroundColor:c.surfaceSubtle,padding:16,borderRadius:16}}>
     <Text style={s.name}>Chính sách · v{detail.policy.version}</Text>
     <Text>{detail.policy.summary}</Text>
     <Text style={s.note}>Dữ liệu mẫu · Giá tham khảo, chưa giữ chỗ</Text>
-    {price(active)}
+    </View>
   </Motion>}</>
-}
-function attribute(r:Room,k:string){
-  const a=r.attributes.find(i=>i.attribute===k)
-  return !a||a.value===null?'Chưa rõ':(a.value?'Có':'Không')+(a.provenance==='CURATED_VISUAL'?' · Theo ảnh':' · Danh mục')
 }
 export function CatalogDock({gate,scroll}:Pick<Props,'gate'|'scroll'>){
   const view=useSelector((x:State)=>x.browse)
@@ -292,6 +281,7 @@ export function CatalogDock({gate,scroll}:Pick<Props,'gate'|'scroll'>){
   if(page==='results'&&ids.length){
     const eligible=canCompare(ids,result.items.map(x=>x.room.id),false)
     return <View style={s.dock}><Motion ms={motionMs.comparisonOrDraft} key={ids.length}>
+      <Text style={s.label}>Đã chọn {ids.length} phòng · Tối đa 3</Text>
       <Action title={'So sánh · '+ids.length+'/3'} solid disabled={!eligible} onPress={()=>{
         if(eligible&&Date.parse(result.expiresAt)>Date.now())change({scroll:scroll.current,page:'compare',ready:false})
       }}/>
@@ -300,7 +290,8 @@ export function CatalogDock({gate,scroll}:Pick<Props,'gate'|'scroll'>){
   const card=result.items.find(x=>x.room.id===view.roomId)
   if(page!=='room'||!card)return null
   return <View style={s.dock}>
-    <Text style={s.label}>{vnd(card.price.totalVnd)} · Toàn kỳ {card.price.nights.length} đêm</Text>
+    <Text style={s.price}>{vnd(card.price.totalVnd)}</Text>
+    <Text style={s.note}>Toàn kỳ {card.price.nights.length} đêm · Đã gồm thuế, phí</Text>
     <View style={s.row}>
       <Action title="Lưu kỳ nghỉ" onPress={()=>gate('save')}/>
       <Action title="Xem báo giá" solid onPress={()=>gate('quote')}/>
