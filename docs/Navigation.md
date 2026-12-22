@@ -18,3 +18,5 @@ Giữ Expo Router và Redux hiện tại. Đổi tab giữ nhánh tìm kiếm, b
 S04 và S05 mở báo giá theo một phòng. Khách qua đăng nhập, quay lại theo intent còn hợp lệ. S12 /quotes/[id] và S13 /booking-result ẩn tab. S12 Back về tìm phòng, S13 về S09 Đã đặt. S09 có thẻ khôi phục khi journal chưa rõ kết quả. S10 mở booking liên kết. S14 /bookings/[id] giữ tab Kỳ lưu trú. O08 dùng ConfirmDialog trên S14. Chỉ truyền ID khi đổi route. Không đưa khóa hoặc nội dung giao dịch vào URL.
 
 SL04 F02 · Khi lấy lại báo giá, S12 có thể mang thêm ID previous để đọc đối chiếu cùng UID. Chỉ quote mới cho phép xác nhận lại. Hết phòng hoặc bị từ chối có đường về tìm phòng giữ tiêu chí. S09 Đã đặt tự tải lại danh sách booking độc lập.
+
+§78 · Khi S12 báo hết phòng, Tìm phòng khác mở thẳng S02 với các tiêu chí đang có. Bỏ kết quả cũ và tải trang đầu. Không tự nới điều kiện. Nếu lỗi mạng, Thử lại dùng cùng nhu cầu.
