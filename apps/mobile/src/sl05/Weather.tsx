@@ -19,7 +19,9 @@ const w=StyleSheet.create({
   line:{borderColor:c.divider,paddingVertical:12,gap:6},
   bar:{flex:1,height:5,borderRadius:3}
 })
-const keyOf=(o:Origin)=>identity(o,session.generation,session.port.uid(),o.mode)
+// Metro inlines the public profile at bundle time. Routes never supply it.
+const expected=(o:Origin)=>o.mode??(__DEV__&&process.env.EXPO_PUBLIC_WEATHER_SOURCE==='OPEN_METEO'?'OPEN_METEO':'FIXTURE')
+const keyOf=(o:Origin)=>identity(o,session.generation,session.port.uid(),expected(o))
 const label=(o:Origin)=>o.locationId===draft.locationId?'Đà Lạt':'Điểm đến'
 const time=(value:string,zone:string)=>new Intl.DateTimeFormat('vi-VN',{
   timeZone:zone,hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'
@@ -33,7 +35,7 @@ function period(o:Origin,compact=false){
   if(a.slice(0,4)!==b.slice(0,4))return dates(a,b)
   return (a.slice(0,7)===b.slice(0,7)?a.slice(8):short(a))+' – '+short(b)+(compact?'':'/'+b.slice(0,4))
 }
-const matches=(o:Origin,f:Forecast)=>!!f&&belongs(o,f)&&f.source===(o.mode??'FIXTURE')
+const matches=(o:Origin,f:Forecast)=>!!f&&belongs(o,f)&&f.source===expected(o)
 function valid(o:Origin,f:Forecast){
   if(!matches(o,f)||!o.checkIn||!o.checkOut||!f.fetchedAt||!Number.isFinite(Date.parse(f.fetchedAt))||
     f.timezone!=='Asia/Ho_Chi_Minh'||!Array.isArray(f.days)||!Array.isArray(f.missingDates))return false
@@ -49,7 +51,10 @@ function valid(o:Origin,f:Forecast){
 }
 function cached(o:Origin,key:string){
   const f=session.privateCache.get('forecast:'+key) as Forecast|undefined
-  return f&&valid(o,f)?f:undefined
+  if(!f||!valid(o,f))return undefined
+  if(f.source==='OPEN_METEO'&&f.fetchedAt&&Date.now()-Date.parse(f.fetchedAt)>=3600000)
+    return {...f,status:'STALE' as const,freshness:'STALE' as const}
+  return f
 }
 function coverage(f:Forecast){
   return f.days.length?'Có dự báo '+f.days.length+'/'+(f.days.length+f.missingDates.length)+' ngày':'Chưa có dự báo cho kỳ này'
@@ -151,6 +156,14 @@ export function WeatherScreen({origin:o,back,choose,context}:Props&{back:()=>voi
   const data=view?.key===key?view:undefined
   const f=data?.forecast
   const busy=!data||!!data.busy
+  useEffect(()=>{
+    if(f?.source!=='OPEN_METEO'||!f.fetchedAt||f.freshness!=='FRESH')return
+    const timer=setTimeout(()=>{
+      if(keyOf(o)!==key)return
+      show(previous=>previous?.forecast===f?{...previous,forecast:{...f,status:'STALE',freshness:'STALE'}}:previous)
+    },Math.max(0,Date.parse(f.fetchedAt)+3600000-Date.now()))
+    return ()=>clearTimeout(timer)
+  },[key,f])
   const dated=!!o.checkIn&&!!o.checkOut
   useEffect(()=>{
     const subscription=AppState.addEventListener('change',state=>{if(state==='active')reload(i=>i+1)})
