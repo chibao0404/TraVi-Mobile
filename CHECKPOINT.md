@@ -1,3 +1,5 @@
+[GATE 1 · §84 A–D](docs/GATE1_84.md) · fd7048a → e505c21 runtime · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN · SL05 NOT_STARTED. UAC and technical gate pending. Earlier entries historical.
+
 [SL04 · UX Correction §80–81](docs/SL04_UX.md) · WAITING_FOR_OWNER_REVIEW · E04.01–08 PARTIAL · GATE 1 OPEN · SL05 NOT_STARTED. Previous entries are historical.
 
 [SL04 · Final Correction §78](docs/SL04_Final.md) · F01.1 / F02.1 · WAITING_FOR_OWNER_REVIEW · E04.01–08 PARTIAL · GATE 1 OPEN · SL05 NOT_STARTED. Earlier entries are historical.
