@@ -1,3 +1,22 @@
+# §98 · F01 · Local operator runbook
+
+Supersedes only the §97 admission procedure below. The historical v1 folder, STOP, sibling tombstone and actual receipts remain read-only. The completed UUID is denied unconditionally, including if copied into v2 or v1 files disappear. No v1 fallback. The observed 1/3 was a spent 1/1 ticket. The two unused requests confer no authority. F01 authorizes zero real requests.
+
+## Precedence and trust
+Missing or false WEATHER_LIVE_ENABLED selects FIXTURE. Otherwise the existing strict development, loopback, emulator, test DB and CI guards apply before disk access. Only a trusted local operator on the same account and persistent HOME may provision a future approval, after a separate explicit Owner decision and free-use checks. No approval exists for that now. No public endpoint, mobile input, timer, process restart or server-generated ID grants permission. A digest binds exact bytes, not a signature against a malicious local administrator.
+
+For a future authorized task only, use the existing academic-local profile and privately provision HOME/.travi-weather-v2/<id>/ticket.json outside Git. Exact fields only: id (new lowercase UUIDv4), activated, expires, deadline (approved task deadline, all UTC epoch milliseconds), limit (integer 1–3 within Owner cap). Require activated <= now < expires <= deadline and at most 30 minutes from activation to expiry. Pin WEATHER_ADMISSION_ID and WEATHER_APPROVAL_SHA256 (lowercase SHA-256 of UTF-8 file without BOM) in the operator environment. Never change a descriptor or issue another ID to recover attempts. Unknown ID, mismatch, STOP, expired or missing state denies admission.
+
+## Closure
+One local service, one account, one catalog location. Exclusive ACTIVE in the v2 root blocks all IDs, even after crash or expiry. A permanent sibling <id>.consumed and the session's claimed file bind the owner before any reservation. Each miss checks authority and records an exclusive attempt before dispatch. Failure consumes the attempt and closes the adapter. No retry. Files are private. Preserve them and back up the root. This is local filesystem coordination only.
+
+Operator creates STOP inside the active ID directory, stops the API, verifies process exit and no in-flight work, restores fixture and removes approval variables from the launch environment. Only after verifying matching ID, PID, consumed marker, claim and history, archive ACTIVE by renaming it into that session as retired without overwriting anything. Never delete consumed markers. No automatic unlock. After crash or loss, do not recreate, clear, or retry. Keep blocked pending operator reconciliation from trusted backups. Loss of the entire trusted store cannot be detected on a replacement machine. A subsequent independent task needs fresh Owner authorization even after verified closure.
+
+## Evidence ledger
+Runtime 024e8c5. LVA01–02 PASS_FRESH offline profile, exclusive admission, durable cap and denial. LVA03 real provider and LVA06 Android INHERITED only from 330220f. LVA04–05 PASS_FRESH mock service and local PG fixture, real mapping INHERITED. LVA07 historical STOP and receipt hashes rechecked, no live launch. See correction ZIP for command logs. No fresh AVD attached. S10/S14/public live component only. Physical/TalkBack NOT_RUN, iOS BLOCKED. E05.01–06 and 28 G1 UAC PARTIAL. GATE 2 OPEN, SL06 NOT_STARTED.
+
+## Historical record only · do not execute
+
 # Weather Live Admission v1.0 · §97
 
 Delta từ e61b7e5c2cde232c168a9f8b00615ce9ccf5590a sau nghiệm thu SL05. Không đổi schema, hợp đồng getWeather, giá, đặt phòng hay layout. GATE 1 CLOSED_WITH_CARRY_OVERS / ANDROID_CORE_ACCEPTED. Giữ nguyên 28 UAC GATE 1 và 6 E05 PARTIAL, E1–E6. GATE 2 OPEN, SL06 NOT_STARTED.

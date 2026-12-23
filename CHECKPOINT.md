@@ -1,3 +1,5 @@
+[Weather Live §98 F01](docs/Weather_Live_Admission.md) · runtime 024e8c5 · mock only, 0 new provider calls · §97 closed · WAITING_FOR_OWNER_REVIEW · integration held · GATE 2 OPEN · SL06 NOT_STARTED.
+
 [Weather Live Admission §97](docs/Weather_Live_Admission.md) · runtime fc0b471 · 1/3 attempts, closed, fixture restored · WAITING_FOR_OWNER_REVIEW · GATE 2 OPEN · SL06 NOT_STARTED. Historical SL05 merged e61b7e5.
 
 [SL05 · §92](docs/SL05_Owner_Correction.md) · runtime 24a1183 · GATE 2 OPEN · WAITING_FOR_OWNER_REVIEW · E05.01–06 PARTIAL · SL06 NOT_STARTED. Owner retest next. Earlier entries historical.
