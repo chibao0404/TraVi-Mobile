@@ -35,9 +35,9 @@ export function Motion({children,ms}:{children:React.ReactNode,ms:number}){
   },[ms])
   return <Animated.View style={{gap:12,opacity}}>{children}</Animated.View>
 }
-export function Action({title,onPress,outline=false,solid=false,disabled=false,icon,selected,label}:{title:string,onPress:()=>void,outline?:boolean,solid?:boolean,disabled?:boolean,icon?:MaterialDesignIconsIconName,selected?:boolean,label?:string}){
+export function Action({title,onPress,outline=false,solid=false,disabled=false,icon,selected,label,expanded}:{title:string,onPress:()=>void,outline?:boolean,solid?:boolean,disabled?:boolean,icon?:MaterialDesignIconsIconName,selected?:boolean,label?:string,expanded?:boolean}){
   const color=solid?'white':selected?c.brand:c.textPrimary
-  return <Pressable accessibilityRole={selected===undefined?'button':'checkbox'} accessibilityState={{disabled,checked:selected}}
+  return <Pressable accessibilityRole={selected===undefined?'button':'checkbox'} accessibilityState={{disabled,checked:selected,expanded}}
     accessibilityLabel={label??title} disabled={disabled} onPress={onPress}
     style={({pressed})=>[s.action,(outline||selected!==undefined)&&s.outline,solid?s.solid:selected?s.tint:null,{opacity:disabled?0.44:pressed?0.65:1}]}>
     {selected&&<Icon name="check" color={color} size={18}/>}

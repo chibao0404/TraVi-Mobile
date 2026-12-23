@@ -1,3 +1,6 @@
+import {ActiveBooking} from '../sl03/Scope'
+import type {Stay} from '../sl03/Stays'
+import type {Criteria} from '../sl01/session'
 import {selectedPage} from '../sl02/selectedPage'
 import {issueQuote} from './data'
 import React,{useEffect,useState,useRef} from 'react'
@@ -95,8 +98,10 @@ export function BookingCard({item,retry,open}:{item:Booking,retry?:number,open:O
     <Action outline title="Xem chi tiết" onPress={()=>open('booking',item.id)}/>
   </View>
 }
-type Props={previous?:string,search?:(soldOut?:boolean)=>void,kind:Flow|'list',id?:string,open:OpenFlow,back:()=>void}
-export function Transactions({kind,id,open,back,search=back,previous}:Props){
+type Props={separate?:(criteria:Criteria)=>void,latest?:(id:string)=>void,previous?:string,search?:(soldOut?:boolean)=>void,kind:Flow|'list',id?:string,open:OpenFlow,back:()=>void}
+export function Transactions({kind,id,open,separate,latest,back,search=back,previous}:Props){
+  const [reviewed,setReviewed]=useState<Stay>()
+  const [sheet,showSheet]=useState(false)
   const [journal]=useState(()=>new Journal(session))
   const [intent,setIntent]=useState<RequestIntent|null>()
   const [error,report]=useState('')
@@ -140,6 +145,12 @@ export function Transactions({kind,id,open,back,search=back,previous}:Props){
     if(locked.current)return
     locked.current=true;wait(true);report('')
     try{
+      if(next?.operation==='CREATE_BOOKING'&&!replay&&data?.quote?.stayId){
+        const q=data.quote
+        const latestStay=await session.request<Stay>('stays/'+q.stayId)
+        if(!valid())return
+        if(q.stayId!==latestStay.id||q.stayRevision!==latestStay.revision)throw Error('VERSION_STALE')
+      }
       const reply=next?await journal.send(next,replay):await journal.lookup()
       if(!valid())return
       const resource=typeof reply==='string'?reply:reply.id
@@ -154,6 +165,7 @@ export function Transactions({kind,id,open,back,search=back,previous}:Props){
       if(!valid())return
       setIntent(pending)
       if(pending&&!skip)return open('result')
+      if((e as Error).message==='ACTIVE_BOOKING_EXISTS')showSheet(true)
       if(pending===null&&next?.operation==='CREATE_BOOKING'&&errors[(e as Error).message])reject((e as Error).message)
       report(pending?'Chưa có kết quả chắc chắn. Bạn có thể kiểm tra lại.':errors[(e as Error).message]??'Chưa thể thực hiện. Kiểm tra kết nối rồi thử lại.')
       if(!skip)void refetch()
@@ -165,6 +177,17 @@ export function Transactions({kind,id,open,back,search=back,previous}:Props){
     return ()=>reg.remove()
   },[sending])
   const offline=isError&&failure&&'code' in failure&&failure.code==='network'
+  const quoted=data?.quote
+  useEffect(()=>{
+    if(!quoted?.stayId)return
+    let live=true
+    void session.request<Stay>('stays/'+quoted.stayId).then(stay=>{
+      if(!live||!valid())return
+      if(stay.id!==quoted.stayId||stay.revision!==quoted.stayRevision){reject('VERSION_STALE');return}
+      setReviewed(stay)
+    }).catch(()=>{if(live&&valid())report('Không thể kiểm tra kỳ lưu trú. Vui lòng tải lại.')})
+    return ()=>{live=false}
+  },[quoted,fulfilledTimeStamp])
   if(isError&&!offline)return <View style={s.panel}>
     <Text style={s.bad}>Không thể mở dữ liệu này. Kiểm tra tài khoản và quyền truy cập.</Text>
     <Action outline title="Tải lại" onPress={refetch}/>
@@ -186,6 +209,7 @@ export function Transactions({kind,id,open,back,search=back,previous}:Props){
       if(!valid())return
       const code=(e as Error).message
       const reason=code==='ROOM_NOT_IN_RESULTS'?'AVAILABILITY_CHANGED':code==='RESULT_SET_EXPIRED'?'CONTEXT_STALE':code
+      if(reason==='ACTIVE_BOOKING_EXISTS')showSheet(true)
       if(errors[reason])reject(reason)
       else reject(rejected||'QUOTE_EXPIRED')
       report(errors[reason]??'Không thể lấy báo giá mới. Kiểm tra kết nối và thử lại.')
@@ -198,6 +222,18 @@ export function Transactions({kind,id,open,back,search=back,previous}:Props){
       <Text accessibilityLiveRegion="polite" style={s.name}>{errors[rejected]}</Text>
       <Text style={s.note}>{error&&error!==errors[rejected]?error:renewable?'Kiểm tra giá và điều kiện mới trước khi đồng ý lại.':'Bạn có thể tìm lại với các điều kiện đã chọn.'}</Text>
     </View>
+    {q&&rejected==='ACTIVE_BOOKING_EXISTS'&&<>
+      <Action solid title="Đặt thêm phòng" onPress={()=>showSheet(true)}/>
+      {sheet&&<ActiveBooking criteria={q.criteria} close={()=>showSheet(false)}
+        add={()=>separate?.(q.criteria)} view={()=>void session.request<Stay>('stays/'+q.stayId).then(stay=>{
+          if(valid()&&stay.linkedBookingId)open('booking',stay.linkedBookingId)
+          else if(valid()){showSheet(false);reject('VERSION_STALE')}
+        }).catch(()=>{showSheet(false);report('Không thể tải đặt phòng. Hãy kiểm tra kết nối.')})}/>}
+    </>}
+    {q?.stayId&&['VERSION_STALE','CONTEXT_STALE'].includes(rejected)&&<>
+      <Action solid title="Xem kỳ mới nhất" onPress={()=>latest?.(q.stayId!)}/>
+      <Action outline title="Tìm riêng" onPress={()=>separate?.(q.criteria)}/>
+    </>}
     {renewable&&<Action solid title={refreshing?'Đang kiểm tra…':'Lấy báo giá mới'} disabled={blocked} onPress={requote}/>}
     <Action outline title="Tìm phòng khác" disabled={refreshing} onPress={()=>search(rejected==='AVAILABILITY_CHANGED')}/>
   </View>
@@ -234,7 +270,11 @@ export function Transactions({kind,id,open,back,search=back,previous}:Props){
       })}
       <Text style={s.note}>{prior.policy.version===q.policy.version&&prior.policy.summary===q.policy.summary?'Chính sách không đổi':'Chính sách cũ: '+prior.policy.summary+' · Mới: '+q.policy.summary}</Text>
     </View>}
-    {q&&<Consent retry={fulfilledTimeStamp} key={q.id} quote={q} offset={data.offset!} blocked={blocked||!!error||isFetching} back={requote}
+    {q?.stayId&&<View style={s.panel}>
+      <Text style={s.label}>{reviewed?'Đang tìm theo kỳ · '+reviewed.label:'Đang kiểm tra kỳ liên kết…'}</Text>
+      <Action outline title="Tìm riêng" disabled={sending||!!intent} onPress={()=>separate?.(q.criteria)}/>
+    </View>}
+    {q&&<Consent retry={fulfilledTimeStamp} key={q.id} quote={q} offset={data.offset!} blocked={blocked||!!error||isFetching||!!q.stayId&&reviewed?.revision!==q.stayRevision} back={requote}
       send={()=>void submit({operation:'CREATE_BOOKING',key:requestId(),body:{quoteId:q.id,contextRevision:q.contextRevision,acceptedPolicyVersion:q.policy.version}})}/>}
     {kind==='list'&&data&&!data.items.length&&<Text style={s.note}>Bạn chưa đặt phòng nào.</Text>}
     {kind==='list'&&!isError&&<Action outline title="Tải lại" disabled={isFetching} onPress={()=>void refetch()}/>}

@@ -4,7 +4,7 @@ import {act,cleanup,render,screen,fireEvent,waitFor} from '@testing-library/reac
 import {Transactions,RecoveryCard} from './src/sl04/Transactions'
 import {session} from './src/sl01/native'
 import {store} from './src/sl01/state'
-import {bookings} from './src/sl04/data'
+import {bookings,issueQuote} from './src/sl04/data'
 
 jest.mock('@react-native-vector-icons/material-design-icons',()=>({MaterialDesignIcons:()=>null}))
 jest.mock('react-native-safe-area-context',()=>({SafeAreaView:require('react-native').View}))
@@ -189,4 +189,24 @@ test.each(['CONFIRMED','CANCELLED','REJECTED'])('S14 policy and terminal CTA %s'
     expect(screen.getByText('STRICT fixture')).toBeTruthy()
   }else expect(entry).toBeNull()
   if(status==='REJECTED')expect(screen.getByText('Tìm phòng khác')).toBeTruthy()
+})
+
+test('reviewed scope determines quote pair even with identical criteria and late reads',async()=>{
+  const set=(stayId:string|null)=>Object.assign(session,{origin:stayId?{id:stayId,revision:3}:undefined,context:{id:'ctx',scope:{stayId},revision:7}})
+  const request=session.request as jest.Mock
+  try{
+    request.mockImplementation(async(path)=>path.startsWith('stays/')?{id:path.slice(6),revision:3}:{id,expiresAt:'later'})
+    for(const stayId of ['X','Y',null]){
+      set(stayId)
+      await issueQuote('r',open)
+      expect(request).toHaveBeenLastCalledWith('quotes','POST',{contextId:'ctx',contextRevision:7,roomId:'r',stayId,expectedStayRevision:stayId?3:null},expect.any(String))
+    }
+    request.mockClear()
+    set('X')
+    request.mockResolvedValueOnce({id:'X',revision:4})
+    await expect(issueQuote('r',open)).rejects.toThrow('VERSION_STALE')
+    request.mockImplementationOnce(async()=>{set('Y');return {id:'X',revision:3}})
+    await expect(issueQuote('r',open)).rejects.toThrow('CONTEXT_STALE')
+    expect(request.mock.calls.map(c=>c[0])).toEqual(['stays/X','stays/X'])
+  }finally{Object.assign(session,{context:undefined,origin:undefined})}
 })

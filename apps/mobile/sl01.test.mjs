@@ -241,14 +241,17 @@ test('F02 uncertain create survives remount, cannot be replaced, explicit replay
   assert.deepEqual(calls[1].slice(0,4),calls[2].slice(0,4))
   assert.equal(await next.pendingStay(),null)
 })
-test('F03 ordinary sync retains stay scope until explicit new search',async()=>{
+test('G1 explicit linked sync retains scope and independent sync starts a distinct context',async()=>{
   const {session,port}=fixture()
   await session.identify()
+  session.startNew({id:'A',revision:1,label:'X',criteria:draft})
   session.context={id:'c',revision:1,criteria:draft,scope:{stayId:'A'}}
   const scopes=[]
-  port.send=async(p,m,b)=>{const input=JSON.parse(b);scopes.push(input.scope.stayId);return ok({...input,id:'c',revision:input.expectedRevision+1})}
+  port.send=async(p,m,b)=>{const input=JSON.parse(b);scopes.push(input.scope.stayId);return ok({...input,id:m==='POST'?'new':'c',revision:(input.expectedRevision??0)+1})}
   await session.sync({...draft,guests:3})
-  await session.sync(draft,null)
+  session.startNew()
+  await session.sync(draft)
+  assert.equal(session.context.id,'new')
   assert.deepEqual(scopes,['A',null])
 })
 test('F01 generation fence purges a write that finishes during logout',async()=>{
@@ -291,4 +294,22 @@ test('F01 token network failure preserves session and 403 does not',async()=>{
   await assert.rejects(session.request('stays'),/FORBIDDEN/)
   assert.equal(session.user,undefined)
   assert.ok(!vault.get('stays.v1.A'))
+})
+
+test('G1 scope epoch rejects late context A even after A → B → A with equal criteria',async()=>{
+  const {session,port}=fixture()
+  await session.identify()
+  const x={id:'X',label:'X',revision:2,criteria:draft}
+  let finish
+  port.send=()=>new Promise(done=>{finish=done})
+  session.startNew(x)
+  const old=session.sync(draft)
+  while(!finish)await new Promise(resolve=>setTimeout(resolve,1))
+  session.startNew({...x,id:'Y'})
+  session.startNew(x)
+  finish(ok({id:'first',revision:1,criteria:draft,scope:{stayId:'X'}}))
+  await assert.rejects(old,/obsolete/)
+  assert.equal(session.context,undefined)
+  await session.clear()
+  assert.equal(session.origin,undefined)
 })

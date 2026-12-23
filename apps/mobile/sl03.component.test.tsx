@@ -7,7 +7,7 @@ import {store} from './src/sl01/state'
 
 jest.mock('@react-native-vector-icons/material-design-icons',()=>({MaterialDesignIcons:()=>null}))
 jest.mock('react-native-safe-area-context',()=>({SafeAreaView:require('react-native').View}))
-jest.mock('./src/sl01/native',()=>({session:{pendingStay:async()=>null,async savePrivate(_u:string,_g:number,k:string,v:string){return this.port.save(k,v)},generation:1,user:{id:'A'},privateCache:new Map(),
+jest.mock('./src/sl01/native',()=>({session:{stayContext:jest.fn(async(criteria,stayId)=>({criteria,scope:{stayId},id:'edit-context',revision:1})),pendingStay:async()=>null,async savePrivate(_u:string,_g:number,k:string,v:string){return this.port.save(k,v)},generation:1,user:{id:'A'},privateCache:new Map(),
   port:{uid:()=> 'uidA',load:jest.fn(),save:jest.fn(async()=>{})},request:jest.fn(),sync:jest.fn()}}))
 const criteria={...draft,checkIn:'2090-06-25',checkOut:'2090-06-27'}
 const row={id:'fixture',criteria,label:'Kỳ mẫu',revision:2,candidateRoomIds:['r'],updatedAt:new Date().toISOString()}
@@ -84,6 +84,8 @@ test('F03 S11 stale write compares latest, preserves draft, never auto-overwrite
   fireEvent.changeText(await screen.findByLabelText('Ngân sách toàn kỳ (₫)'),'3000000')
   fireEvent.press(screen.getByText('Lưu thay đổi'))
   await screen.findByText('Bản mới trên máy chủ')
+  expect(session.context?.id).toBe('ctx')
+  expect(session.stayContext).toHaveBeenCalledWith(expect.objectContaining({budgetTotalVnd:3000000}),item.id)
   expect(screen.getByDisplayValue('3000000')).toBeTruthy()
   expect(jest.mocked(session.request).mock.calls.filter(x=>x[1]==='PATCH')).toHaveLength(1)
   fireEvent.press(screen.getByText('Bỏ nháp, dùng bản máy chủ'))

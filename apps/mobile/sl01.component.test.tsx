@@ -372,11 +372,13 @@ test('approved catalog image IDs map to their own room',()=>{
   }
 })
 
-test('S02 → assistant → search retains result and comparison',async()=>{
+test('S02 → Back → assistant → search retains result and comparison',async()=>{
   const home=render(<Shell/>)
   await act(async()=>{await Promise.resolve()})
   await openResults()
   fireEvent.press(screen.getByLabelText('Phòng Gỗ'))
+  expect(screen.queryByRole('tab')).toBeNull()
+  fireEvent.press(screen.getByLabelText('Quay lại'))
   expect(screen.getByRole('tab',{name:'Tìm phòng'}).props.accessibilityState.selected).toBe(true)
   fireEvent.press(screen.getByRole('tab',{name:'Trợ lý'}))
   expect(replace).toHaveBeenCalledWith('/(tabs)/assistant')
@@ -388,6 +390,7 @@ test('S02 → assistant → search retains result and comparison',async()=>{
   chat.unmount()
   render(<Shell/>)
   await act(async()=>{await Promise.resolve()})
+  await act(async()=>fireEvent.press(screen.getByRole('button',{name:'Tìm phòng'})))
   expect(screen.getByLabelText('Phòng Gỗ').props.accessibilityState.checked).toBe(true)
   expect(screen.getByLabelText('Lưu Phòng Gỗ')).toBeTruthy()
 })
@@ -557,4 +560,24 @@ test.each(['Đã lưu','Đã đặt'])('S08 opens S09 via %s',async name=>{
     fireEvent.press(screen.getByText(name))
     expect(replace).toHaveBeenLastCalledWith('/(tabs)/stays')
   }finally{session.user=old}
+})
+
+test('G1-F01 collapse after ACK unmounts inputs and preserves draft',async()=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  fireEvent.press(screen.getByText('Nhập chi tiết'))
+  fireEvent.changeText(screen.getByLabelText('Số khách'),'3')
+  await act(async()=>{fireEvent.press(screen.getByText('Lưu bản nháp'))})
+  fireEvent.press(screen.getByText('Thu gọn'))
+  expect(screen.queryByLabelText('Số khách')).toBeNull()
+  fireEvent.press(screen.getByText('Nhập chi tiết'))
+  expect(screen.getByLabelText('Số khách').props.value).toBe('3')
+})
+
+test('account tab returns to S01 after a transaction left an old detail underneath',async()=>{
+  store.dispatch(browse.actions.change({page:'room',dirty:true}))
+  render(<Shell page="account"/>)
+  await act(async()=>{await Promise.resolve()})
+  fireEvent.press(screen.getByRole('tab',{name:'Tìm phòng'}))
+  expect(store.getState().browse.page).toBe('start')
 })

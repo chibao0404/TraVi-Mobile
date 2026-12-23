@@ -51,11 +51,17 @@ export async function issueQuote(roomId:string,open:OpenFlow,old?:Quote){
   const ctx=session.context
   if(!ctx||!roomId)throw Error('CONTEXT_STALE')
   const journal=new Journal(session)
-  const stayId=ctx.scope.stayId
+  const origin=session.origin
+  const stayId=origin&&!origin.update?origin.id:null
   try{
     if(await journal.read())return open('result')
-    const expectedStayRevision=stayId?(await session.request<Stay>('stays/'+stayId)).revision:null
-    if(ctx!==session.context)throw Error('CONTEXT_STALE')
+    if(ctx.scope.stayId!==stayId)throw Error('CONTEXT_STALE')
+    const expectedStayRevision=stayId?origin!.revision:null
+    if(stayId){
+      const latest=await session.request<Stay>('stays/'+stayId)
+      if(latest.id!==stayId||latest.revision!==expectedStayRevision)throw Error('VERSION_STALE')
+    }
+    if(ctx!==session.context||origin!==session.origin)throw Error('CONTEXT_STALE')
     if(old&&old.stayRevision!==expectedStayRevision)throw Error('VERSION_STALE')
     const q=await journal.send({operation:'CREATE_QUOTE',key:requestId(),body:{
       roomId,contextId:ctx.id,contextRevision:ctx.revision,stayId,expectedStayRevision}})

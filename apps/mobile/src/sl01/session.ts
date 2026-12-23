@@ -58,7 +58,16 @@ function sameData(a:unknown,b:unknown):boolean{
 export type SavedRoom={name:string,hotel:string,imageId?:string}
 export type StayIntent={rooms?:SavedRoom[],key?:string,method:'POST'|'PATCH',path:string,body:{label:string,candidateRoomIds:string[],[field:string]:unknown},criteria:Criteria,names:string[]}
 export const transport=(e:unknown)=>e instanceof Error&&(['network','Aborted','Network request failed','offline'].includes(e.message)||e.name==='AbortError'||(e as {code?:string}).code==='auth/network-request-failed')
+export type SearchOrigin={id:string,revision:number,label:string,criteria:Criteria,roomId?:string,update?:boolean}
 export class Session {
+  origin?:SearchOrigin
+  private scopeEpoch=0
+  // S11 and removal need their own context without changing the current search.
+  async stayContext(criteria:Criteria,stayId:string){
+    const ctx=await this.request<Context>('contexts','POST',{criteria,scope:{...blankScope,stayId}})
+    if(ctx.scope.stayId!==stayId||!sameData(ctx.criteria,criteria))throw Error('CONTEXT_STALE')
+    return ctx
+  }
   generation=0
   private activeUid?:string
   user?:Principal
@@ -69,7 +78,7 @@ export class Session {
   constructor(port:Port){this.port=port}
   private storage=Promise.resolve()
   private submitting=false
-  onReset?:()=>void
+  onReset?:(privateSession:boolean)=>void
   private listeners=new Set<()=>void>()
   subscribe=(fn:()=>void)=>{this.listeners.add(fn);return ()=>{this.listeners.delete(fn)}}
   snapshot=()=>this.generation
@@ -157,7 +166,10 @@ export class Session {
   get verifiedBookingUid(){return this.user?.kind==='REGISTERED'?this.activeUid:undefined}
   clear(retain=false){
     const uid=this.activeUid??this.port.uid()
+    const privateSession=this.user?.kind==='REGISTERED'||!!this.origin
     this.generation++
+    this.scopeEpoch++
+    this.origin=undefined
     this.activeUid=undefined
     this.user=undefined
     this.context=undefined
@@ -165,7 +177,7 @@ export class Session {
     for(const c of this.requests)c.abort()
     this.requests.clear()
     this.port.stop()
-    this.onReset?.()
+    this.onReset?.(privateSession)
     for(const fn of this.listeners)fn()
     return uid?this.purge(uid,retain):Promise.resolve()
   }
@@ -209,7 +221,9 @@ export class Session {
     await this.clear(true)
     throw Error('expired')
   }
-  startNew(){
+  startNew(origin?:SearchOrigin){
+    this.scopeEpoch++
+    this.origin=origin
     this.context=undefined
   }
   async identify(){
@@ -226,16 +240,19 @@ export class Session {
     this.privateCache.set(u.id,u)
     return u
   }
-  async sync(criteria:Criteria,stayId:string|null=this.context?.scope?.stayId??null){
+  async sync(criteria:Criteria,stayId:string|null=this.origin&&!this.origin.update?this.origin.id:null){
+    const epoch=this.scopeEpoch
+    if(this.context&&(this.context.scope?.stayId??null)!==stayId)this.context=undefined
     if(!this.port.uid()){
       if(this.user)await this.clear()
       await this.port.anonymous()
     }
     if(!this.user)await this.identify()
+    if(epoch!==this.scopeEpoch)throw Error('obsolete')
     const previous=this.context
     const uid=this.port.uid(),generation=this.generation,revision=previous?.revision
     const guard=()=>{
-      if(this.generation!==generation||this.port.uid()!==uid||this.context!==previous||
+      if(epoch!==this.scopeEpoch||this.generation!==generation||this.port.uid()!==uid||this.context!==previous||
         this.context?.revision!==revision)throw Error('obsolete')
     }
     const path=previous?'contexts/'+previous.id:'contexts'
@@ -245,6 +262,7 @@ export class Session {
         {...data,source:'FORM',proposalId:null,expectedRevision:previous.revision}:data)
       guard()
       const unchanged=previous&&next.revision===previous.revision&&sameData(next.criteria,criteria)&&sameData(next.scope,data.scope)
+      if((next.scope?.stayId??null)!==stayId)throw Error('CONTEXT_STALE')
       if(!next.id||(!unchanged&&next.revision!==(previous?.revision??0)+1)||previous&&previous.id!==next.id)throw Error('network')
       // A no-op must preserve the snapshot held by concurrent PATCH requests.
       if(!unchanged)this.context=next

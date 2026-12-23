@@ -25,7 +25,7 @@ test('offline before sending does not queue',async()=>{
  await assert.rejects(journal.send(create),/network/)
  assert.equal(vault.size,0)
 })
-for(const intent of [create,{operation:'CANCEL_BOOKING',key:'request-for-cancel-0001',id:'id',body:{reason:null,expectedVersion:1}}]){
+for(const intent of [create,{operation:'CREATE_QUOTE',key:'request-for-quote-0001',body:{roomId:'r',contextId:'c',contextRevision:1,stayId:null,expectedStayRevision:null}},{operation:'CANCEL_BOOKING',key:'request-for-cancel-0001',id:'id',body:{reason:null,expectedVersion:1}}]){
  test(intent.operation+' SDK loses UID before observer, same verified owner recovers without replay',async()=>{
    const {port,calls,vault}=fixture()
    const s=new Session(port)
@@ -73,7 +73,7 @@ for(const intent of [create,{operation:'CANCEL_BOOKING',key:'request-for-cancel-
    const original=port.send
    let attempts=0
    port.send=async()=>{attempts++;return Response.json({},{status:401})}
-   await assert.rejects(journal.lookup(),/expired/)
+   await assert.rejects(intent.operation==='CREATE_QUOTE'?session.request('me'):journal.lookup(),/expired/)
    assert.equal(attempts,2)
    assert.equal(vault.has('stays.v1.a'),false)
    await assert.rejects(journal.read(),/obsolete/)
@@ -87,6 +87,23 @@ for(const intent of [create,{operation:'CANCEL_BOOKING',key:'request-for-cancel-
    await fresh.logout()
    assert.equal(vault.has('booking.a'),false)
  })
+ if(intent.operation==='CREATE_QUOTE'){
+   test('CREATE_QUOTE restart requires explicit exact resend, not booking lookup',async()=>{
+     const {port,calls,vault}=fixture()
+     await assert.rejects((await verified(port)).send(intent),/network/)
+     const recovery=await verified(port)
+     await assert.rejects(recovery.lookup(),/pending/)
+     await assert.rejects(recovery.send({...intent,key:'different'},true),/pending/)
+     await assert.rejects(recovery.send({...intent,body:{}},true),/pending/)
+     assert.equal(calls.length,1)
+     await assert.rejects(recovery.send(await recovery.read(),true),/network/)
+     assert.deepEqual(calls[0],calls[1])
+     port.send=async path=>ok(path==='me'?{id:'owner',kind:'REGISTERED'}:{id:'q',expiresAt:'later'})
+     assert.equal((await recovery.send(intent,true)).id,'q')
+     assert.equal(vault.has('booking.a'),false)
+   })
+   continue
+ }
  test(intent.operation+' restart, lookup 404, explicit exact resend and ACK',async()=>{
    const {port,calls,vault}=fixture()
    await assert.rejects((await verified(port)).send(intent),/network/)
