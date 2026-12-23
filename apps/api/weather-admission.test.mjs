@@ -13,13 +13,15 @@ const payload=()=>({timezone:location.timezone,daily_units:{time:'iso8601',weath
  daily:{time:Array.from({length:16},(_,i)=>new Date(start+i*86400000).toISOString().slice(0,10)),weather_code:Array(16).fill(3),
  precipitation_probability_max:Array(16).fill(0),temperature_2m_min:Array(16).fill(null),temperature_2m_max:Array(16).fill(21)}})
 function setup(send=async()=>Response.json(payload()),limit=3){
- const dir=mkdtempSync(join(tmpdir(),'weather-test-'))
- const ticket={id:randomUUID(),activated:start,expires:start+60000,limit}
+ const root=mkdtempSync(join(tmpdir(),'weather-test-'))
+ const ticket={id:randomUUID(),activated:start,deadline:start+60000,expires:start+60000,limit}
+ const dir=join(root,ticket.id)
+ mkdirSync(dir)
  const file=join(dir,'ticket.json')
  writeFileSync(file,JSON.stringify(ticket))
  let now=start,calls=0
  const clock=()=>now
- const open=()=>admit(dir,clock,async(url,init)=>{
+ const open=()=>admit(root,clock,async(url,init)=>{
    calls++
    assert.equal(JSON.parse(readFileSync(join(dir,'attempt-'+calls+'.json'))).seq,calls)
    const u=new URL(url)
@@ -27,8 +29,8 @@ function setup(send=async()=>Response.json(payload()),limit=3){
    assert.deepEqual([...u.searchParams.keys()],['latitude','longitude','timezone','forecast_days','temperature_unit','daily'])
    assert.equal(init.redirect,'error')
    return send()
- })
- return {dir,file,open,clock,advance:ms=>now+=ms,count:()=>calls}
+ },ticket.id,hash(JSON.stringify(ticket)))
+ return {root,ticket,dir,file,open,clock,advance:ms=>now+=ms,count:()=>calls}
 }
 test('LVA01 fixture defaults, bad profile and legacy smoke closed',()=>{
  assert.equal(profile({}).source,'FIXTURE')
@@ -88,4 +90,133 @@ test('LVA04/05 real service boundaries with injected provider and store',async()
  assert.equal(stale.fetchedAt,first.fetchedAt);assert.equal(stale.status,'STALE')
  row=null;t.advance(6000);assert.equal((await s.get(query)).status,'ERROR')
  assert.equal(t.count(),1)
+})
+import {mkdirSync,renameSync,existsSync} from 'node:fs'
+import {spawnSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
+import {fileURLToPath} from 'node:url'
+
+const legacy='ebb2aea4-8f05-4de9-abc7-16e9ad361c33'
+const hash=raw=>createHash('sha256').update(raw).digest('hex')
+function provision(root,activated,id=randomUUID(),extra={}){
+ const dir=join(root,id)
+ mkdirSync(dir,{recursive:true})
+ const raw=JSON.stringify({id,activated,expires:activated+60000,deadline:activated+90000,limit:1,...extra})
+ writeFileSync(join(dir,'ticket.json'),raw)
+ return {dir,id,raw}
+}
+// Exercise the deployment selector in a separate process with a disposable HOME.
+// No inherited live config, no network transport, no access to actual approval files.
+function launch(home,t,now,env={}){
+ const code=`
+ import os from 'node:os'
+ import {syncBuiltinESMExports} from 'node:module'
+ os.homedir=()=>process.env.MOCK_HOME
+ syncBuiltinESMExports()
+ Date.now=()=>${now}
+ globalThis.fetch=()=>process.exit(88)
+ const {profile}=await import('./dist/weather-admission.js')
+ try{
+ const a=profile({WEATHER_LIVE_ENABLED:'true',WEATHER_PROFILE:'academic-local',
+ NODE_ENV:'development',BIND_HOST:'127.0.0.1',PORT:'3000',FIREBASE_AUTH_EMULATOR_HOST:'127.0.0.1:9099',
+ DATABASE_URL:'postgresql://127.0.0.1:5444/ie307_sl00_test',
+ WEATHER_ADMISSION_ID:'${t.id}',WEATHER_APPROVAL_SHA256:'${hash(t.raw)}',...${JSON.stringify(env)}})
+ console.log(a.source)
+ }catch(e){console.log('DENIED',e.message)}
+ `
+ const r=spawnSync(process.execPath,['--input-type=module','-e',code],{cwd:fileURLToPath(new URL('.',import.meta.url)),env:{MOCK_HOME:home,SystemRoot:process.env.SystemRoot||''},encoding:'utf8'})
+ assert.equal(r.status,0,r.stderr)
+ return r.stdout.trim()
+}
+for(const later of [true,false])test('F01 profile '+(later?'independent next day':'distinct ID after historical closure'),()=>{
+ const home=mkdtempSync(join(tmpdir(),'f01-')),root=join(home,'.travi-weather-v2')
+ const now=start+(later?86400000:0),a=provision(root,now)
+ const old=join(home,'.travi-weather-v1')
+ mkdirSync(old)
+ writeFileSync(join(old,'ticket.json'),a.raw)
+ const marker=join(home,'.travi-weather-v1-consumed')
+ if(!later)writeFileSync(marker,'closed')
+ assert.equal(launch(home,a,now),'OPEN_METEO')
+ if(!later)assert.equal(readFileSync(marker,'utf8'),'closed')
+ const b=provision(root,now)
+ assert.match(launch(home,b,now),/^DENIED/)
+ assert.equal(existsSync(join(root,b.id+'.consumed')),false)
+ writeFileSync(join(a.dir,'STOP'),'')
+ assert.match(launch(home,b,now),/^DENIED/)
+ renameSync(join(root,'ACTIVE'),join(a.dir,'retired'))
+ assert.match(launch(home,a,now),/^DENIED/)
+ assert.equal(launch(home,b,now),'OPEN_METEO')
+})
+test('F01 legacy, unknown, mutated or invalid approval cannot take the lock',()=>{
+ const root=mkdtempSync(join(tmpdir(),'deny-'))
+ let calls=0
+ const open=(id,digest)=>admit(root,()=>start,async()=>{calls++},id,digest)
+ for(const extra of [{id:legacy},{id:randomUUID()},{activated:start+1},{expires:start},
+   {deadline:start+59999},{deadline:null},{deadline:undefined},{deadline:start+2000000,expires:start+1800001},
+   {limit:0},{limit:4},{limit:1.1},{limit:'2'},{closed:true},{unexpected:1}]){
+   const t=provision(root,start,extra.id===legacy?legacy:randomUUID(),extra)
+   assert.throws(()=>open(t.id,hash(t.raw)))
+ }
+ const t=provision(root,start)
+ assert.throws(()=>open(randomUUID(),hash(t.raw)))
+ assert.throws(()=>open(t.id,''))
+ writeFileSync(join(t.dir,'ticket.json'),t.raw+' ')
+ assert.throws(()=>open(t.id,hash(t.raw)))
+ writeFileSync(join(t.dir,'STOP'),'')
+ assert.throws(()=>open(t.id,hash(t.raw+' ')))
+ assert.equal(existsSync(join(root,'ACTIVE')),false)
+ assert.equal(calls,0)
+})
+test('F01 same ID stays consumed after ledger loss and explicit retirement',async()=>{
+ const t=setup(),a=t.open()
+ await a.read(location,new Date(start))
+ renameSync(t.dir,t.dir+'.lost')
+ renameSync(join(t.root,'ACTIVE'),join(t.root,'retired'))
+ mkdirSync(t.dir)
+ writeFileSync(t.file,JSON.stringify(t.ticket))
+ assert.throws(t.open)
+ await assert.rejects(a.read(location,new Date(start)))
+ assert.equal(t.count(),1)
+})
+test('F01 missing claim, missing lock or changed approval latches closed',async()=>{
+ for(const file of [t=>join(t.root,t.ticket.id+'.consumed'),t=>join(t.root,'ACTIVE'),t=>t.file]){
+   const t=setup(),a=t.open(),path=file(t),raw=readFileSync(path)
+   unlinkSync(path)
+   if(path===t.file)writeFileSync(path,JSON.stringify({...t.ticket,limit:2}))
+   await assert.rejects(a.read(location,new Date(start)))
+   writeFileSync(path,raw)
+   await assert.rejects(a.read(location,new Date(start)))
+   assert.equal(t.count(),0)
+ }
+})
+test('F01 CI and unknown configured ID fail before claim with otherwise valid profile',()=>{
+ const home=mkdtempSync(join(tmpdir(),'ci-')),root=join(home,'.travi-weather-v2')
+ const t=provision(root,start)
+ for(const env of [{CI:'true'},{GITHUB_ACTIONS:'true'},{NODE_TEST_CONTEXT:'child-v8'},{WEATHER_ADMISSION_ID:randomUUID()}])
+   assert.match(launch(home,t,start,env),/^DENIED/)
+ assert.equal(existsSync(join(root,'ACTIVE')),false)
+})
+test('F01 active parent excludes child, next day mock works without resetting history',async()=>{
+ const home=mkdtempSync(join(tmpdir(),'exclusive-')),root=join(home,'.travi-weather-v2')
+ const a=provision(root,start),b=provision(root,start),next=start+86400000
+ const first=admit(root,()=>start,async()=>Response.json(payload()),a.id,hash(a.raw))
+ assert.match(launch(home,b,start),/^DENIED EEXIST/)
+ await first.read(location,new Date(start))
+ await assert.rejects(first.read(location,new Date(start)))
+ const original=readFileSync(join(a.dir,'result-1.json'))
+ writeFileSync(join(a.dir,'STOP'),'')
+ renameSync(join(root,'ACTIVE'),join(a.dir,'retired'))
+ const c=provision(root,next)
+ let calls=0
+ const second=admit(root,()=>next,async()=>{
+   calls++
+   const p=payload()
+   p.daily.time=p.daily.time.map(d=>new Date(Date.parse(d)+86400000).toISOString().slice(0,10))
+   return Response.json(p)
+ },c.id,hash(c.raw))
+ await second.read(location,new Date(next))
+ assert.equal(calls,1)
+ assert.deepEqual(readFileSync(join(a.dir,'result-1.json')),original)
+ assert.ok(existsSync(join(a.dir,'STOP')))
+ assert.ok(existsSync(join(root,a.id+'.consumed')))
 })
