@@ -1,3 +1,4 @@
+import {bookings} from './src/sl04/data'
 import React from 'react'
 import {act,render,fireEvent,screen,waitFor,within} from '@testing-library/react-native'
 import {store,catalog,comparison,search,browse} from './src/sl01/state'
@@ -34,6 +35,7 @@ async function openResults(count=4){
   await act(async()=>{fireEvent.press(screen.getByRole('button',{name:'Tìm phòng'}))})
   expect(screen.getByText(new RegExp(count+" phòng"))).toBeTruthy()
 }
+jest.mock('socket.io-client',()=>({io:()=>({on(){return this},disconnect(){}})}))
 const replace=jest.fn()
 jest.mock('expo-router',()=>({useRouter:()=>({replace:mockRoute})}))
 function mockRoute(url:string){replace(url)}
@@ -102,8 +104,8 @@ test.each([0,1,2,3])('Back preserves %i selections across a return from account'
   const account=render(<Shell page="account"/>)
   await act(async()=>{await Promise.resolve()})
   expect(screen.queryAllByText('Đang xử lý…')).toHaveLength(0)
-  expect(screen.queryByRole('tab')).toBeNull()
-  fireEvent.press(screen.getByLabelText('Quay lại'))
+  expect(screen.getByRole('tab',{name:'Tài khoản',selected:true})).toBeTruthy()
+  fireEvent.press(screen.getByRole('tab',{name:'Tìm phòng'}))
   expect(replace).toHaveBeenCalledWith('/(tabs)/search')
   account.unmount()
   render(<Shell/>)
@@ -370,11 +372,13 @@ test('approved catalog image IDs map to their own room',()=>{
   }
 })
 
-test('S02 → assistant → search retains result and comparison',async()=>{
+test('S02 → Back → assistant → search retains result and comparison',async()=>{
   const home=render(<Shell/>)
   await act(async()=>{await Promise.resolve()})
   await openResults()
   fireEvent.press(screen.getByLabelText('Phòng Gỗ'))
+  expect(screen.queryByRole('tab')).toBeNull()
+  fireEvent.press(screen.getByLabelText('Quay lại'))
   expect(screen.getByRole('tab',{name:'Tìm phòng'}).props.accessibilityState.selected).toBe(true)
   fireEvent.press(screen.getByRole('tab',{name:'Trợ lý'}))
   expect(replace).toHaveBeenCalledWith('/(tabs)/assistant')
@@ -386,6 +390,7 @@ test('S02 → assistant → search retains result and comparison',async()=>{
   chat.unmount()
   render(<Shell/>)
   await act(async()=>{await Promise.resolve()})
+  await act(async()=>fireEvent.press(screen.getByRole('button',{name:'Tìm phòng'})))
   expect(screen.getByLabelText('Phòng Gỗ').props.accessibilityState.checked).toBe(true)
   expect(screen.getByLabelText('Lưu Phòng Gỗ')).toBeTruthy()
 })
@@ -434,11 +439,13 @@ test('S08 registered identity, simulated settings and logout cancel then confirm
   }finally{session.user=old}
 })
 
-test.each(['home','chat','stays','notifications'] as const)('one AppHeader on %s',async page=>{
+test.each(['home','chat','notifications','account'] as const)('one AppHeader on %s',async page=>{
   render(<Shell page={page}/>)
   await act(async()=>{await Promise.resolve()})
   expect(screen.getAllByText('TraVi')).toHaveLength(1)
-  expect(screen.getAllByRole('button',{name:'Tài khoản'})).toHaveLength(1)
+  expect(screen.queryByRole('button',{name:'Tài khoản'})).toBeNull()
+  expect(screen.getAllByRole('tab').map(x=>x.props.accessibilityLabel)).toEqual(['Tìm phòng','Trợ lý','Thông báo','Tài khoản'])
+  if(page==='account')return
   fireEvent.press(screen.getByText('Tài khoản'))
   expect(replace).toHaveBeenCalledWith('/account')
 })
@@ -451,8 +458,126 @@ test('S08 guest cannot see identity or private actions',async()=>{
     await act(async()=>{await Promise.resolve()})
     expect(screen.queryByText('hidden@example.test')).toBeNull()
     expect(screen.queryByText('Đăng xuất')).toBeNull()
-    expect(screen.queryByText('Kỳ lưu trú của tôi')).toBeNull()
+    expect(screen.queryByText('Đã lưu')).toBeNull()
+    expect(screen.queryByText('Đã đặt')).toBeNull()
     fireEvent.press(screen.getByText('Đăng nhập'))
     expect(replace).toHaveBeenCalledWith('/auth/login')
   }finally{session.user=old}
+})
+
+test.each(['S04','S05'])('%s guest returns to requested room without auto-booking',async origin=>{
+  session.user=undefined
+  const view=render(<Shell/>)
+  await act(async()=>{await Promise.resolve()})
+  await openResults()
+  fireEvent.press(screen.getByLabelText('Phòng Gỗ'))
+  fireEvent.press(screen.getByLabelText('Phòng Sáng'))
+  if(origin==='S04')await act(async()=>{fireEvent.press(screen.getByLabelText('Mở Phòng Gỗ'))})
+  else fireEvent.press(screen.getByText('So sánh · 2/3'))
+  await act(async()=>{fireEvent.press(screen.getByText(origin==='S04'?'Xem báo giá':'Báo giá · Phòng Gỗ'))})
+  fireEvent.press(await screen.findByText('Đăng nhập'))
+  expect(store.getState().comparison.pending?.selectedRoomIds).toEqual([mockRooms[0].id])
+  view.unmount()
+  const issue=jest.spyOn(require('./src/sl04/data'),'issueQuote').mockResolvedValue(undefined)
+  try{
+    session.user={id:'owner',kind:'REGISTERED',email:null}
+    render(<Shell/>)
+    await waitFor(()=>expect(issue).toHaveBeenCalledWith(mockRooms[0].id,expect.any(Function)))
+    expect(store.getState().comparison.ids).toHaveLength(2)
+    expect(store.getState().comparison.pending).toBeNull()
+  }finally{issue.mockRestore();session.user=undefined}
+})
+
+test.each(['ready','empty','retry'])('S12 sold out returns to fresh S02 %s with unchanged draft',async mode=>{
+  const id='a'.repeat(36)
+  const entry=render(<Shell/>)
+  await act(async()=>{})
+  await openResults()
+  const draft=store.getState().search.localDraft
+  entry.unmount()
+  store.dispatch(browse.actions.change({page:'room',roomId:mockRooms[0].id}))
+  const fixture=session as any
+  fixture.user={id:'owner',kind:'REGISTERED',email:null}
+  fixture.verifiedBookingUid='fixture'
+  fixture.port.load=async()=>null
+  fixture.savePrivate=jest.fn()
+  const original=(session.request as jest.Mock).getMockImplementation()
+  let results:ReturnType<typeof render>|undefined
+  let searches=0,posts=0
+  ;(session.request as jest.Mock).mockImplementation(async(path,method,body,_key,clock)=>{
+    if(path==='quotes/'+id){
+      clock(new Date().toISOString())
+      return {id,roomId:mockRooms[0].id,contextRevision:1,criteria:session.context!.criteria,
+        price:{totalVnd:2,nights:[]},policy:{version:1,summary:'Mẫu'},expiresAt:new Date(Date.now()+300000).toISOString()}
+    }
+    if(path==='me')return fixture.user
+    if(path==='bookings'){posts++;throw Error('AVAILABILITY_CHANGED')}
+    if(path==='contexts/context/search'){
+      searches++
+      if(mode==='retry'&&searches===1)throw Error('network')
+      const fresh=mockResult()
+      return {...fresh,items:mode==='empty'?[]:fresh.items.slice(1)}
+    }
+    throw Error('unexpected '+path)
+  })
+  try{
+    const review=render(<Shell page="stays" flow="quote" resource={id}/>)
+    fireEvent.press(await screen.findByRole('checkbox'))
+    fireEvent.press(screen.getByText('Xác nhận đặt phòng'))
+    fireEvent.press(await screen.findByText('Tìm phòng khác'))
+    expect(store.getState().browse.page).toBe('results')
+    expect(store.getState().browse.result).toBeUndefined()
+    review.unmount()
+    results=render(<Shell/>)
+    if(mode==='retry'){
+      await screen.findByText(/Chưa tải được dữ liệu/)
+      expect(screen.queryByText('Phòng Gỗ')).toBeNull()
+      fireEvent.press(screen.getByText('Thử lại'))
+    }
+    await screen.findByText(mode==='empty'?/Chưa có phòng đáp ứng/:/3 phòng/)
+    expect(screen.queryByText('Phòng Gỗ')).toBeNull()
+    expect(store.getState().search.localDraft).toEqual(draft)
+    expect(searches).toBe(mode==='retry'?2:1)
+    expect(posts).toBe(1)
+  }finally{
+    results?.unmount()
+    store.dispatch(bookings.util.resetApiState())
+    await act(async()=>{await new Promise(resolve=>setTimeout(resolve,50))})
+    ;(session.request as jest.Mock).mockImplementation(original!)
+    delete fixture.verifiedBookingUid
+    delete fixture.savePrivate
+    delete fixture.port.load
+    session.user=undefined
+  }
+})
+
+test.each(['Đã lưu','Đã đặt'])('S08 opens S09 via %s',async name=>{
+  const old=session.user
+  session.user={id:'owner',kind:'REGISTERED',email:'demo@example.test'}
+  try{
+    render(<Shell page="account"/>)
+    await act(async()=>{})
+    fireEvent.press(screen.getByText(name))
+    expect(replace).toHaveBeenLastCalledWith('/(tabs)/stays')
+  }finally{session.user=old}
+})
+
+test('G1-F01 collapse after ACK unmounts inputs and preserves draft',async()=>{
+  render(<Shell/>)
+  await act(async()=>{})
+  fireEvent.press(screen.getByText('Nhập chi tiết'))
+  fireEvent.changeText(screen.getByLabelText('Số khách'),'3')
+  await act(async()=>{fireEvent.press(screen.getByText('Lưu bản nháp'))})
+  fireEvent.press(screen.getByText('Thu gọn'))
+  expect(screen.queryByLabelText('Số khách')).toBeNull()
+  fireEvent.press(screen.getByText('Nhập chi tiết'))
+  expect(screen.getByLabelText('Số khách').props.value).toBe('3')
+})
+
+test('account tab returns to S01 after a transaction left an old detail underneath',async()=>{
+  store.dispatch(browse.actions.change({page:'room',dirty:true}))
+  render(<Shell page="account"/>)
+  await act(async()=>{await Promise.resolve()})
+  fireEvent.press(screen.getByRole('tab',{name:'Tìm phòng'}))
+  expect(store.getState().browse.page).toBe('start')
 })

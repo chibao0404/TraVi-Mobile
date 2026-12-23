@@ -42,5 +42,5 @@ export function validResult(value:unknown,criteria:Criteria){
   }catch{return false}
 }
 export type Page='start'|'results'|'compare'|'room'|'hotel'
-export type Browse={ready?:boolean,page:Page,origin:'results'|'compare',result?:Result,roomId?:string,scroll:number,key?:string,dirty:boolean,contextId?:string}
+export type Browse={refreshResults?:boolean,ready?:boolean,page:Page,origin:'results'|'compare',result?:Result,roomId?:string,scroll:number,key?:string,dirty:boolean,contextId?:string}
 export const start:Browse={page:'start',origin:'results',scroll:0,dirty:false}

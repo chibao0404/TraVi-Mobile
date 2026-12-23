@@ -1,3 +1,4 @@
+import {ScopeLabel,Decision} from '../sl03/Scope'
 import {AppHeader,StackHeader} from '../sl01/Headers'
 import {RoomCard,CompareToggle,ComparisonMatrix,attribute} from './Rooms'
 import React,{useEffect,useRef,useState} from 'react'
@@ -13,13 +14,22 @@ import {Sheet,type Editor,type Form} from './Sheet'
 
 const change=(data:Partial<Browse>)=>store.dispatch(browse.actions.change(data))
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(Date.now())
-type Props={account:()=>void,restored?:()=>void,gate:(a:'save'|'quote',selected?:string[])=>void,busy:boolean,children:React.ReactNode,scroll:React.MutableRefObject<number>,
-  list:React.RefObject<ScrollView|null>,showForm:boolean,assistant:()=>void,invalid:(field:string)=>void,recover:(error:unknown)=>void}
-export function Explore({account,restored,gate,busy,children,scroll,list,showForm,assistant,invalid,recover}:Props){
-  const {page,result,roomId,key,dirty,origin,contextId}=useSelector((x:State)=>x.browse)
+type Props={restored?:()=>void,gate:(a:'save'|'quote',selected?:string[])=>void,busy:boolean,children:React.ReactNode,scroll:React.MutableRefObject<number>,
+  list:React.RefObject<ScrollView|null>,showForm:boolean,feedback:React.ReactNode,separate:(form:Form,update?:boolean)=>void,stay:()=>void,assistant:()=>void,invalid:(field:string)=>void,recover:(error:unknown)=>void}
+export function Explore({restored,gate,busy,children,scroll,list,showForm,feedback,separate,stay,assistant,invalid,recover}:Props){
+  const {page,result,roomId,key,dirty,origin,contextId,refreshResults}=useSelector((x:State)=>x.browse)
   const {localDraft:form,syncStatus}=useSelector((x:State)=>x.search)
   const ids=useSelector((x:State)=>x.comparison.ids)
   const [editor,open]=useState<Editor>(),[expanded,expand]=useState(showForm)
+  const [decision,decide]=useState<Form>()
+  const originStay=session.origin
+  const badge=<ScopeLabel separate={()=>separate(form)} stay={stay}/>
+  const choice=decision&&<Decision title="Nhu cầu khác với kỳ đã lưu" close={()=>decide(undefined)}>
+    <Text style={s.note}>Tìm riêng để giữ nguyên {originStay?.label}. Nếu cập nhật kỳ, bạn sẽ chọn lại phương án và xác nhận trước khi lưu.</Text>
+    <Action solid title="Tìm riêng" onPress={()=>{decide(undefined);separate(decision)}}/>
+    <Action outline title="Cập nhật kỳ" onPress={()=>{decide(undefined);separate(decision,true)}}/>
+  </Decision>
+  useEffect(()=>{if(showForm)expand(true)},[showForm])
   const [status,setStatus]=useState<'idle'|'loading'|'error'|'stale'|'unavailable'>('idle')
   const [limitRoom,setLimitRoom]=useState('')
   const [notice,note]=useState(''),[detail,setDetail]=useState<Room>(),[hotel,setHotel]=useState<Hotel>()
@@ -47,19 +57,20 @@ export function Explore({account,restored,gate,busy,children,scroll,list,showFor
     change({ready:false,page:next,...(id?{roomId:id,origin:page==='compare'?'compare':'results'}:{})})
   }
   function back(){
+    if(page==='room'&&originStay?.roomId===roomId){stay();return}
     seq.current++
     setStatus('idle')
     go(page==='hotel'?'room':page==='room'?origin:page==='compare'?'results':'start')
   }
   useEffect(()=>{
     const h=BackHandler.addEventListener('hardwareBackPress',()=>{
-      if(page==='start')return false
+      if(page==='start'){if(originStay){stay();return true}return false}
       back();return true
     })
     const y=page==='results'?store.getState().browse.scroll:0
     const frame=requestAnimationFrame(()=>list.current?.scrollTo({y,animated:false}))
     return ()=>{h.remove();cancelAnimationFrame(frame)}
-  },[page,origin])
+  },[page,origin,originStay])
   useEffect(()=>()=>{seq.current++},[])
   useEffect(()=>{
     if(!result)return
@@ -102,14 +113,15 @@ export function Explore({account,restored,gate,busy,children,scroll,list,showFor
       note(!q?t(Object.values(issues)[0]!):!q.guests?'Hãy nhập số khách.':'Chọn đủ ngày nhận và trả phòng.')
       return
     }
+    if(originStay&&!originStay.update&&signature(q)!==signature(originStay.criteria)){decide(value);return}
     const request=++seq.current,stamp=signature(q)
     note('')
     setPaging(append?'loading':'idle')
     if(!append)setStatus('loading')
     if(!restore&&!append)change({page:'results',scroll:0,ready:false})
     try{
-      if(!append)await session.sync(q)
-      if(request!==seq.current)return
+      if(!append)await session.sync(q,originStay&&!originStay.update?originStay.id:null)
+      if(request!==seq.current||session.origin!==originStay)return
       const ctx=session.context
       if(!ctx||signature(ctx.criteria)!==stamp)throw Error('CONTEXT_STALE')
       store.dispatch(search.actions.sync({context:ctx,status:'ready'}))
@@ -160,11 +172,20 @@ export function Explore({account,restored,gate,busy,children,scroll,list,showFor
     }
   }
   useEffect(()=>{
+    if(!refreshResults||busy||page!=='results')return
+    change({refreshResults:false})
+    if(syncStatus!=='stale')void find(form)
+  },[refreshResults,busy,page])
+  useEffect(()=>{
     if(result&&page!=='start'&&session.context&&contextId!==session.context.id&&!dirty)void find(form,true)
   },[])
   function update(value:Form){
     open(undefined);note('')
     if(JSON.stringify(value)===JSON.stringify(form))return
+    const changed=validateDraft(value).criteria
+    if(page==='results'&&originStay&&!originStay.update&&changed&&signature(changed)!==signature(originStay.criteria)){
+      decide(value);return
+    }
     if(form.locationId!==value.locationId&&value.locationId!==criteria?.locationId)choose([])
     store.dispatch(search.actions.edit(value))
     if(result)change({dirty:true})
@@ -190,7 +211,7 @@ export function Explore({account,restored,gate,busy,children,scroll,list,showFor
       <View style={{marginHorizontal:-inset,marginTop:-inset,minHeight:260,backgroundColor:c.textPrimary}}>
         <Image source={hero} style={{position:'absolute',width:'100%',height:'100%',opacity:.42}} accessibilityLabel="Phòng Gỗ · ảnh minh họa"/>
         <View style={{padding:inset,paddingBottom:60,gap:24}}>
-          <AppHeader hero busy={busy} account={account}/>
+          <AppHeader hero/>
           <Text accessibilityRole="header" style={[s.title,{color:'white',fontSize:32,lineHeight:40}]}>{t('home.title')}</Text>
         </View>
       </View>
@@ -202,18 +223,12 @@ export function Explore({account,restored,gate,busy,children,scroll,list,showFor
       </View>
         <Action title="Tìm phòng" solid icon="magnify" disabled={busy||syncStatus==='stale'} onPress={()=>void find(form)}/>
         <Action outline icon="message-outline" title="Hỏi trợ lý" onPress={assistant}/>
-        {!!session.context?.scope?.stayId&&<Action title="Bắt đầu nhu cầu mới" disabled={busy} onPress={()=>{
-          seq.current++
-          session.startNew()
-          store.dispatch(search.actions.reset())
-          store.dispatch(browse.actions.clear())
-          store.dispatch(comparison.actions.choose({ids:[],fingerprint:''}))
-        }}/>}
+        {badge}{choice}
     </View>
-    {message}
-    <View style={s.row}>{filtersButton}<Action title={expanded?'Thu gọn':'Nhập chi tiết'} onPress={()=>expand(!expanded)}/></View>
+    {message}{feedback}
+    <View style={s.row}>{filtersButton}<Action expanded={expanded} title={expanded?'Thu gọn':'Nhập chi tiết'} onPress={()=>expand(!expanded)}/></View>
     {!!(filter.mandatory.length+filter.preferences.length)&&<Text style={s.note}>{labels(filter.mandatory)} · {labels(filter.preferences.map(p=>p.attribute))}</Text>}
-    {expanded||showForm?children:null}
+    {expanded?children:showForm?<Action title="Kiểm tra lại bản nháp" onPress={()=>expand(true)}/>:null}
     {result&&<Action title={stale?'Kết quả cũ · Kiểm tra lại':'Xem lại kết quả'} onPress={()=>go('results')}/>}
     <Text style={s.note}>Danh mục minh họa · Giá và tồn phòng mô phỏng.</Text>
     <Action title={'Dùng kỳ mẫu '+dates(nextDay(today(),4),nextDay(today(),6))} onPress={()=>update({...form,checkIn:nextDay(today(),4),checkOut:nextDay(today(),6),guests:'2',budgetTotalVnd:'2000000'})}/>
@@ -221,9 +236,10 @@ export function Explore({account,restored,gate,busy,children,scroll,list,showFor
   </>
   const header=<>
     <StackHeader title={page==='results'?'Kết quả':page==='compare'?'So sánh cùng kỳ':page==='hotel'?'Khách sạn':'Chi tiết phòng'} back={back}/>
+    {badge}{choice}{feedback}
     {page==='results'&&status!=='loading'&&filtersButton}
   </>
-  if(status==='loading')return <>{header}<Text accessibilityLiveRegion="polite">{page==='results'?'Đang tìm phòng…':'Đang tải thông tin…'}</Text></>
+  if(status==='loading'||refreshResults&&page==='results')return <>{header}<Text accessibilityLiveRegion="polite">{page==='results'?'Đang tìm phòng…':'Đang tải thông tin…'}</Text></>
   if(status==='unavailable')return <>{header}<Text>Phòng không còn phù hợp cho kỳ này</Text><Action title="Tìm lại" onPress={()=>void find(form)}/></>
   if(status==='error')return <>{header}<Text style={s.bad}>Chưa tải được dữ liệu. Kiểm tra kết nối.</Text>
     {page==='hotel'&&hotel?.id===active?.room.hotelId&&hotel&&<Text>{hotel.name} · {hotel.address} · Dữ liệu đã lưu lúc {cachedAt}</Text>}
@@ -255,6 +271,7 @@ export function Explore({account,restored,gate,busy,children,scroll,list,showFor
   if(page==='compare')return <>{header}{info}
     {can&&<Action outline title={'Lưu '+ids.length+' phương án'} disabled={busy||stale} onPress={()=>gate('save',ids)}/>}
     {!can?<Text>Chọn thêm một phòng để so sánh</Text>:<ComparisonMatrix items={selected} choose={id=>go('room',id)} remove={select}/>}
+    {can&&selected.map(item=><Action key={item.room.id} outline title={'Báo giá · '+item.room.name} disabled={busy||stale} onPress={()=>gate('quote',[item.room.id])}/>)}
   </>
   if(!active)return <>{header}<Text>Phòng không còn phù hợp cho kỳ này</Text></>
   const heroBack=<>{header}<Photo room={active.room}/></>

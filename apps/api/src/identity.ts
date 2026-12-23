@@ -44,9 +44,9 @@ export function matches(rule:any, value:any):boolean {
 type User={id:string,kind:string,email:string|null}
 type Session={user:User}
 @Injectable()
-class Identity {
+export class Identity {
   constructor(private readonly db:PrismaClient){}
-  async verify(header?:string):Promise<User>{
+  async verify(header?:string):Promise<User & {expiresAt:number}>{
     const token=header?.match(/^Bearer (\S+)$/i)?.[1]
     if(!token) return fail(401,'AUTH_REQUIRED')
     if(process.env.FIREBASE_AUTH_EMULATOR_HOST!=='127.0.0.1:9099')return fail(503,'SERVICE_UNAVAILABLE')
@@ -58,8 +58,9 @@ class Identity {
     const provider=claims.firebase.sign_in_provider
     if(record.disabled || !(provider==='password'&&password || provider==='anonymous'&&!password))return fail(401,'AUTH_REQUIRED')
     const profile={kind:password?'REGISTERED':'GUEST',email:password?record.email??null:null}
-    return this.db.appUser.upsert({where:{firebaseUid:claims.uid},update:profile,
+    const principal=await this.db.appUser.upsert({where:{firebaseUid:claims.uid},update:profile,
       create:{...profile,id:randomUUID(),firebaseUid:claims.uid},select:{id:true,kind:true,email:true}})
+    return {...principal,expiresAt:claims.exp*1000}
   }
 }
 @Injectable()
@@ -67,7 +68,8 @@ export class Guard implements CanActivate {
   constructor(private readonly identity:Identity){}
   async canActivate(context:ExecutionContext){
     const req=context.switchToHttp().getRequest()
-    req.user=await this.identity.verify(req.headers.authorization)
+    const {expiresAt,...user}=await this.identity.verify(req.headers.authorization)
+    req.user=user
     return true
   }
 }
@@ -150,13 +152,5 @@ export class IdentityController {
       fail(409,'VERSION_STALE')
     }
     return envelope({ok:true})
-  }
-
-  @Get('bookings/:id') @UseGuards(Guard)
-  async booking(@Req() {user}:Session,@Param('id') id:string){
-    if(user.kind!=='REGISTERED')fail(403,'REGISTERED_REQUIRED')
-    if(!uuid.test(id))invalid()
-    if(!await this.db.booking.count({where:{id,ownerId:user.id}}))missing()
-    fail(503,'SERVICE_UNAVAILABLE')
   }
 }

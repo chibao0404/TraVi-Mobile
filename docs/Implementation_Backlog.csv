@@ -3,7 +3,7 @@ SL00,GATE 0,Spike và khóa toolchain,None,Devbuild iOS/Android; Firebase; Postg
 SL01,GATE 1,"Auth, shell và context",SL00,Tabs/tokens; authgate; guest/registered; contextCAS; private cache/device detach,E01.01–06; no private leak; returnTo/back0–3 selections | E1 + localization NFR02,OWNER_ACCEPTED_INTEGRATION_PENDING
 SL02,GATE 1,Catalog/search/detail/compare,SL01,Seed/metadata; query/rank; D01 calendar/date range; D02 S01 hero/card/CTA and results/detail/compare S01–05; empty/error/offline/stale,"E02.01–08; A/B eligible, C/D excluded; responsive screenshots",OWNER_ACCEPTED_INTEGRATION_PENDING
 SL03,GATE 1,Savedstay và context đồng bộ,SL02,Save/update/delete/revision; stay snapshot/watch placeholders,E03.01–06; linkedstaydeleteblocked; no holds,OWNER_ACCEPTED
-SL04,GATE 1,Quote/booking/cancel/recovery,SL03,Transactions; allocations; outbox; workerresolve; UNKNOWNlookup; socket/poll,E04.01–08; PostgreSQL race/crash tests; core works AIoff,NOT_STARTED
+SL04,GATE 1,Quote/booking/cancel/recovery,SL03,Transactions; allocations; outbox; workerresolve; UNKNOWNlookup; socket/poll,E04.01–08; PostgreSQL race/crash tests; core works AIoff,WAITING_FOR_OWNER_REVIEW
 SL05,GATE 2,Weather adapter và coverage,SL04,Timezone/dates/source/cache/stale; S20,E05.01–06 with chat-dependent checks finalized SL06,NOT_STARTED
 SL06,GATE 2,Chat và policy/media gates,SL05,Orchestrator; tools; strict compose; evidence; budgets; scope/schema/media infrastructure,E06.01–13; media gate/schema/retention infrastructure verified before full image UI; regression again at SL08; no write tools,NOT_STARTED
 SL07,GATE 3,Voice workflow,SL06,Foregroundaudio/STT/transcript/TTS; permissions/background/recovery,E07.01–07 on real iOS/Android; speech evaluation,NOT_STARTED

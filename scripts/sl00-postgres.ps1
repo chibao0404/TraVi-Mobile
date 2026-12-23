@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$CatalogTests,[switch]$Identity,[switch]$ServeIdentity,[string]$PostgresBin = 'C:/Program Files/PostgreSQL/18/bin')
+param([switch]$BookingTests,[switch]$CatalogTests,[switch]$Identity,[switch]$ServeIdentity,[string]$PostgresBin = 'C:/Program Files/PostgreSQL/18/bin')
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
@@ -49,6 +49,7 @@ try {
   } finally { Pop-Location }
   Invoke-Native 'pnpm' @('build')
   Invoke-Native 'node' @('apps/worker/dist/main.js','--check')
+  if ($BookingTests) { Invoke-Native 'node' @('--test','apps/api/sl04.test.mjs') }
   # Smoke inserts inventory fixtures. Keep those out of the interactive catalog.
   if (!$ServeIdentity) { Invoke-Native 'node' @('--test','apps/api/sl00.database.test.mjs','apps/api/sl00.http.test.mjs') }
   if ($ServeIdentity) {
@@ -56,7 +57,11 @@ try {
     Invoke-Native 'node' @('apps/api/seed-demo.mjs')
     $env:PORT='3000'
     $env:BIND_HOST='127.0.0.1'
-    Invoke-Native 'node' @('apps/api/dist/main.js')
+    $env:SL04_FIXTURE='1'
+    if ($env:SL04_RESOLUTION -and $env:SL04_RESOLUTION -cnotin 'AUTO_CONFIRM','AUTO_REJECT','MANUAL_TIMEOUT') { throw 'Invalid resolution fixture' }
+    $worker = Start-Process -WindowStyle Hidden -FilePath node -ArgumentList 'apps/worker/dist/main.js','--bookings' -PassThru
+    try { Invoke-Native 'node' @('apps/api/dist/main.js') }
+    finally { if (!$worker.HasExited) { $worker.Kill() } }
   }
   if ($CatalogTests) { Invoke-Native 'node' @('--test','--test-concurrency=1','apps/api/sl01.context.test.mjs','apps/api/sl02.test.mjs') }
   if ($Identity) { Invoke-Native 'node' @('--test','apps/api/sl01.test.mjs') }

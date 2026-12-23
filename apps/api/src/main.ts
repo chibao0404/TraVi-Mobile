@@ -1,3 +1,4 @@
+import {relay} from './booking-relay.js'
 import { createApp, openDatabase } from "./app.js";
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -9,6 +10,7 @@ const database = openDatabase(databaseUrl);
 const app = await createApp(database);
 app.enableShutdownHooks();
 try {
+  if(process.env.SL04_FIXTURE==='1')await relay(app,database,databaseUrl)
   await app.listen(port, process.env.BIND_HOST ?? "127.0.0.1");
 } catch (error) {
   await database.$disconnect();

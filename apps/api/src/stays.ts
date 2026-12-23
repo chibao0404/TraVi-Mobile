@@ -67,7 +67,21 @@ async function write(tx:Tx,ownerId:string,b:Write,id?:string){
     const rooms=await rank(tx,criteria)
     if(ids.some(x=>!Array.isArray(set.roomIds)||!set.roomIds.includes(x)||!rooms.some(r=>r.room.id===x)))fail(422,'INVALID_INPUT')
   }else{
-    if(!old||!equal(ids,snapshot(old).candidateRoomIds))fail(400,'INVALID_INPUT')
+    if(!old)fail(400,'INVALID_INPUT')
+    const previous=snapshot(old).candidateRoomIds
+    if(!equal(ids,previous)){
+      // Only a strict ordered subset. Keep checkedAt at database precision.
+      if(changed||old.label!==b.label||!ids.length||ids.length>=previous.length||
+        !equal(previous.filter(room=>ids.includes(room)),ids))fail(400,'INVALID_INPUT')
+      await tx.stayCandidate.deleteMany({where:{stayId:old.id,roomId:{notIn:ids}}})
+      // Move left in ascending order to avoid transient position collisions.
+      for(const [i,roomId] of ids.entries()){
+        await tx.stayCandidate.update({where:{stayId_roomId:{stayId:old.id,roomId}},data:{position:i+1}})
+      }
+      const updated=await tx.stay.update({where:{id:old.id},data:{revision:{increment:1},updatedAt:new Date()},include})
+      await invalidateWatch(tx,old,false)
+      return envelope(snapshot(updated),updated.revision)
+    }
     const {checkIn,checkOut,budgetTotalVnd,...fixed}=criteria
     if(!equal({...old.criteria as object,checkIn,checkOut,budgetTotalVnd},{...fixed,checkIn,checkOut,budgetTotalVnd}))fail(400,'INVALID_INPUT')
     refresh=!!changed||old.candidatesNeedRefresh

@@ -45,7 +45,32 @@ export const store=configureStore({
   middleware:get=>get().concat(catalog.middleware,staysApi.middleware),
   devTools:false
 })
-session.onReset=()=>{
+// In-memory only, scoped to this authenticated generation.
+const drafts=new Map<string,{form:typeof initial,revision?:number}>()
+export function changeScope(origin?:import('./session').SearchOrigin,copy?:typeof initial){
+  const current=store.getState().search.localDraft
+  const key=session.origin?.id??''
+  if(!session.origin?.roomId)drafts.set(key,{form:current,revision:session.origin?.revision})
+  session.startNew(origin)
+  const next=copy??scopeDraft(origin?.id??'',origin?.revision)??initial
+  store.dispatch(search.actions.reset())
+  store.dispatch(search.actions.edit(next))
+  store.dispatch(browse.actions.clear())
+  store.dispatch(comparison.actions.choose({ids:[],fingerprint:''}))
+  store.dispatch(comparison.actions.remember(null))
+}
+export function scopeDraft(id:string,revision?:number){
+  const saved=drafts.get(id)
+  return saved?.revision===revision?saved?.form:undefined
+}
+session.onReset=privateSession=>{
+  if(privateSession){
+    store.dispatch(search.actions.reset())
+    store.dispatch(browse.actions.clear())
+    store.dispatch(comparison.actions.choose({ids:[],fingerprint:''}))
+    store.dispatch(comparison.actions.remember(null))
+  }
+  drafts.clear()
   store.dispatch(staysApi.util.resetApiState())
   store.dispatch(search.actions.sync({context:null,status:'idle'}))
 }

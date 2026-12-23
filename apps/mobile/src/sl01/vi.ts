@@ -1,4 +1,8 @@
 const vi:Record<string,string>={
+ 'account.guest':'Bạn đang là khách','account.signInHint':'Đăng nhập để quản lý kỳ lưu trú.',
+ 'account.savedTab':'Đã lưu','account.bookedTab':'Đã đặt','booking.refresh':'Cập nhật trạng thái',
+ 'booking.cancel':'Hủy đặt phòng','booking.sync':'Đồng bộ lúc','booking.loading':'Đang đồng bộ…',
+ 'booking.simulated':'Mô phỏng, không thu tiền','booking.ended':'Kỳ lưu trú đã kết thúc',
  'auth.badEmail':'Kiểm tra email. Hãy nhập đúng địa chỉ email.','auth.minimum':'Mật khẩu cần ít nhất 6 ký tự.',
  'auth.required':'Hãy nhập mật khẩu.','auth.confirmField':'Xác nhận mật khẩu','auth.show':'Hiện','auth.hide':'Ẩn',
  'auth.mismatch':'Mật khẩu xác nhận chưa khớp.','auth.existing':'Đã có tài khoản? Đăng nhập',
@@ -16,6 +20,7 @@ const vi:Record<string,string>={
  'account.permission':'Quyền trên thiết bị','account.preview':'Mô phỏng trong bản thử nghiệm',
  'account.help':'Trợ giúp','auth.help':'Bản thử nghiệm lưu nhu cầu và phương án lưu trú. Chưa có đặt phòng thật.',
  'account.logoutHint':'Sau khi đăng xuất, bạn cần đăng nhập lại để xem các kỳ đã lưu.',
+ 'home.unavailable':'Phòng hoặc kỳ đã thay đổi, hoặc đã có đặt phòng. Kiểm tra lại trước khi tiếp tục.',
  'home.quoteResume':'Đã quay lại báo giá mẫu. Cần kiểm tra lại giá và tình trạng phòng.',
  'nav.notifications':'Thông báo','nav.home':'Tìm phòng','nav.stays':'Kỳ lưu trú','nav.chat':'Trợ lý','nav.account':'Tài khoản',
  'home.title':'Bạn muốn nghỉ ở đâu?','home.place':'Đà Lạt','home.in':'Nhận phòng','home.out':'Trả phòng',

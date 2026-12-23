@@ -1,3 +1,13 @@
+[GATE 1 · §84 A–D](docs/GATE1_84.md) · fd7048a → e505c21 runtime · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN · SL05 NOT_STARTED. UAC and technical gate pending. Earlier entries historical.
+
+[SL04 · UX Correction §80–81](docs/SL04_UX.md) · WAITING_FOR_OWNER_REVIEW · E04.01–08 PARTIAL · GATE 1 OPEN · SL05 NOT_STARTED. Previous entries are historical.
+
+[SL04 · Final Correction §78](docs/SL04_Final.md) · F01.1 / F02.1 · WAITING_FOR_OWNER_REVIEW · E04.01–08 PARTIAL · GATE 1 OPEN · SL05 NOT_STARTED. Earlier entries are historical.
+
+[SL04 · Correction F01–F04](docs/SL04_Correction.md) · WAITING_FOR_OWNER_REVIEW · E04.01–08 PARTIAL · GATE 1 OPEN · SL05 NOT_STARTED. Previous entries are historical.
+
+[SL04 · WAITING_FOR_OWNER_REVIEW](docs/SL04.md) · E04.01–08 PARTIAL · GATE 1 OPEN · SL03 MERGED_VERIFIED 0a4a41f · SL05 NOT_STARTED. Previous records are historical.
+
 [SL03 · OWNER_ACCEPTED · 2fbb1a8](docs/SL03_Closeout.md) · E03 PARTIAL · GATE 1 OPEN · SL04 DESIGN_APPROVED / NOT_STARTED. Integration receipt external. Earlier entries are historical.
 
 [SL03 Header & Account · WAITING_FOR_OWNER_REVIEW](docs/SL03_Polish.md) · GATE 1 OPEN · E03 PARTIAL · local fixture only.
