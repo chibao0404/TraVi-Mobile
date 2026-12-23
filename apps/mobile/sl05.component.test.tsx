@@ -122,3 +122,33 @@ test('fresh forecast becomes stale only after service error, retry restores fres
   await screen.findByText('60%')
   expect(screen.queryByText(/Dự báo cũ/)).toBeNull()
 })
+test('LVA06 paired profile rejects late fixture and isolates live on return to fixture',async()=>{
+  const old=process.env.EXPO_PUBLIC_WEATHER_SOURCE
+  const live=async(n:number)=>({ok:true,json:async()=>({data:{...(await reply(n).json()).data,source:'OPEN_METEO'}})})
+  let finish!:(r:unknown)=>void
+  try{
+    process.env.EXPO_PUBLIC_WEATHER_SOURCE='FIXTURE'
+    send.mockImplementationOnce(()=>new Promise(r=>{finish=r})).mockResolvedValueOnce(await live(66)).mockResolvedValueOnce(await live(80))
+    const ui=render(<WeatherScreen origin={x} back={back}/>)
+    process.env.EXPO_PUBLIC_WEATHER_SOURCE='OPEN_METEO'
+    ui.rerender(<WeatherScreen origin={x} back={back}/>)
+    await screen.findByText('66%')
+    expect(screen.getByText('Open-Meteo')).toBeTruthy()
+    await act(async()=>finish(reply(45)))
+    expect(screen.queryByText('45%')).toBeNull()
+    process.env.EXPO_PUBLIC_WEATHER_SOURCE='FIXTURE'
+    ui.rerender(<WeatherScreen origin={x} back={back}/>)
+    await screen.findByText('Thử lại')
+    expect(screen.queryByText('66%')).toBeNull()
+    expect(screen.queryByText('80%')).toBeNull()
+  }finally{
+    if(old===undefined)delete process.env.EXPO_PUBLIC_WEATHER_SOURCE
+    else process.env.EXPO_PUBLIC_WEATHER_SOURCE=old
+  }
+})
+test.each(['room','hotel','stay','booking','public'] as const)('LVA06 profile never accepts a fixture for live %s',async kind=>{
+  send.mockResolvedValueOnce(reply(31))
+  render(<WeatherScreen origin={{...x,kind,mode:'OPEN_METEO'}} back={back}/>)
+  await screen.findByText('Thử lại')
+  expect(screen.queryByText('31%')).toBeNull()
+})

@@ -4,7 +4,7 @@ const blocked = [
   "EXPO_TOKEN", "EXPO_ACCESS_TOKEN", "SL00_PUSH_ACCESS_TOKEN", "EXPO_PUBLIC_SL00_FIREBASE_VERIFY_URL",
 ];
 const present = blocked.filter(key => Boolean(process.env[key]));
-if (present.length || process.env.FIREBASE_AUTH_MODE === "cloud" || process.env.EXPO_PUBLIC_SL00_FIREBASE_MODE === "cloud") {
+if ((process.env.WEATHER_LIVE_ENABLED ?? "false") !== "false" || process.env.WEATHER_PROFILE || (process.env.EXPO_PUBLIC_WEATHER_SOURCE ?? "FIXTURE") !== "FIXTURE" || present.length || process.env.FIREBASE_AUTH_MODE === "cloud" || process.env.EXPO_PUBLIC_SL00_FIREBASE_MODE === "cloud") {
   throw new Error("Live configuration is forbidden in B05: " + present.join(", "));
 }
 console.log("B05 fixture environment guard passed");
