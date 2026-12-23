@@ -22,3 +22,7 @@ S04 và S05 mở báo giá theo một phòng. Khách qua đăng nhập, quay l�
 SL04 F02 · Khi lấy lại báo giá, S12 có thể mang thêm ID previous để đọc đối chiếu cùng UID. Chỉ quote mới cho phép xác nhận lại. Hết phòng hoặc bị từ chối có đường về tìm phòng giữ tiêu chí. S09 Đã đặt tự tải lại danh sách booking độc lập.
 
 §78 · Khi S12 báo hết phòng, Tìm phòng khác mở thẳng S02 với các tiêu chí đang có. Bỏ kết quả cũ và tải trang đầu. Không tự nới điều kiện. Nếu lỗi mạng, Thử lại dùng cùng nhu cầu.
+
+## SL05 · S20
+
+Mở [S20](SL05.md) toàn màn hình từ S03, S04, S10, S14. Back đóng modal về đúng nguồn. Link /weather mở cùng nội dung chỉ đọc, thiếu stack về S01. Không thêm tab.

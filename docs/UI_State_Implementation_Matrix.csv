@@ -112,13 +112,13 @@ S19--loading,S19,loading,Đang tải ảnh…,"Skeleton, không bịa nội dung
 S19--image_error,S19,image_error,Ảnh chưa tải được,Thử lại / xem thông tin phòng,getRoom;analyzeImage;getAnalysis;createTurn,UI-S19--image_error,4:2239,96:5627,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,NOT_IMPLEMENTED,NOT_RUN,
 S19--mismatch,S19,mismatch,Ảnh này không còn thuộc ngữ cảnh phòng hiện tại,Chọn lại ảnh của phòng,getRoom;analyzeImage;getAnalysis;createTurn,UI-S19--mismatch,4:2250,96:5655,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,NOT_IMPLEMENTED,NOT_RUN,
 S19--updated,S19,updated,Ảnh đã được cập nhật,Tải lại và hỏi lại nếu cần,getRoom;analyzeImage;getAnalysis;createTurn,UI-S19--updated,4:2261,96:5686,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,NOT_IMPLEMENTED,NOT_RUN,
-S20--covered,S20,covered,Dự báo cho 20–22/12/2026,Hiện ba ngày gồm checkout,getWeather,UI-S20--covered,4:790,4:3113,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,NOT_IMPLEMENTED,NOT_RUN,
-S20--partial,S20,partial,Chưa có dự báo cho một số ngày,Hiện từng ngày có/thiếu,getWeather,UI-S20--partial,4:1280,96:5717,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,NOT_IMPLEMENTED,NOT_RUN,
-S20--out_of_range,S20,out_of_range,Chưa có dự báo cho kỳ lưu trú này,Theo dõi nếu đủ điều kiện,getWeather,UI-S20--out_of_range,4:2272,96:5771,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,NOT_IMPLEMENTED,NOT_RUN,
-S20--no_date,S20,no_date,Chọn ngày để xem dự báo phù hợp,Chọn ngày,getWeather,UI-S20--no_date,4:2283,96:5799,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,NOT_IMPLEMENTED,NOT_RUN,
-S20--stale,S20,stale,"Dữ liệu lúc 09:00, chưa cập nhật được",Tải lại; không gọi là mới,getWeather,UI-S20--stale,4:2294,96:5827,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,NOT_IMPLEMENTED,NOT_RUN,
-S20--error,S20,error,Chưa có dữ liệu thời tiết,Thử lại; không icon bịa,getWeather,UI-S20--error,4:2305,96:5855,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,NOT_IMPLEMENTED,NOT_RUN,
-S20--loading,S20,loading,Đang tải dự báo…,Không dùng snapshot kỳ cũ,getWeather,UI-S20--loading,4:2316,96:5883,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,NOT_IMPLEMENTED,NOT_RUN,
+S20--covered,S20,covered,Dự báo cho 20–22/12/2026,Hiện ba ngày gồm checkout,getWeather,UI-S20--covered,4:790,4:3113,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,PARTIAL,PARTIAL,docs/SL05.md
+S20--partial,S20,partial,Chưa có dự báo cho một số ngày,Hiện từng ngày có/thiếu,getWeather,UI-S20--partial,4:1280,96:5717,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,PARTIAL,PARTIAL,docs/SL05.md
+S20--out_of_range,S20,out_of_range,Chưa có dự báo cho kỳ lưu trú này,Theo dõi nếu đủ điều kiện,getWeather,UI-S20--out_of_range,4:2272,96:5771,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,PARTIAL,PARTIAL,docs/SL05.md
+S20--no_date,S20,no_date,Chọn ngày để xem dự báo phù hợp,Chọn ngày,getWeather,UI-S20--no_date,4:2283,96:5799,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,PARTIAL,PARTIAL,docs/SL05.md
+S20--stale,S20,stale,"Dữ liệu lúc 09:00, chưa cập nhật được",Tải lại; không gọi là mới,getWeather,UI-S20--stale,4:2294,96:5827,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,PARTIAL,PARTIAL,docs/SL05.md
+S20--error,S20,error,Chưa có dữ liệu thời tiết,Thử lại; không icon bịa,getWeather,UI-S20--error,4:2305,96:5855,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,PARTIAL,PARTIAL,docs/SL05.md
+S20--loading,S20,loading,Đang tải dự báo…,Không dùng snapshot kỳ cũ,getWeather,UI-S20--loading,4:2316,96:5883,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,PARTIAL,PARTIAL,docs/SL05.md
 S21--off,S21,off,Chưa bật theo dõi,Bật theo dõi,getWatch;putWatch;bindDevice,UI-S21--off,4:815,4:3138,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,NOT_IMPLEMENTED,NOT_RUN,
 S21--active,S21,active,Đang theo dõi kỳ lưu trú này,Tắt; xem inbox,getWatch;putWatch;bindDevice,UI-S21--active,4:834,96:2650,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,NOT_IMPLEMENTED,NOT_RUN,
 S21--waiting,S21,waiting,"Đã bật, chờ có dữ liệu phù hợp gần ngày ở",Có thể tắt,getWatch;putWatch;bindDevice,UI-S21--waiting,4:2327,96:5910,Đọc cấu trúc ở mốc chuẩn hóa 2433980580745993829.,NOT_IMPLEMENTED,NOT_RUN,
