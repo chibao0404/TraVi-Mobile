@@ -24,7 +24,7 @@ function validate(rows:Day[]){
   const days=rows.map(({date,weatherCode:w,rainProbabilityPct:r,temperatureMinC:l,temperatureMaxC:h})=>{
     if(!valid(date)||seen.has(date)||[w,r,l,h].some(x=>x!==null&&!Number.isFinite(x))||
       w!==null&&(!Number.isInteger(w)||w<0||w>99)||r!==null&&(!Number.isInteger(r)||r<0||r>100)||
-      l!==null&&h!==null&&l>h)throw Error('day')
+      [l,h].some(t=>t!==null&&(t< -100||t>70))||l!==null&&h!==null&&l>h)throw Error('day')
     seen.add(date)
     return {date,weatherCode:w,rainProbabilityPct:r,temperatureMinC:l,temperatureMaxC:h}
   }).filter(d=>Object.values(d).slice(1).some(x=>x!==null))
@@ -53,12 +53,8 @@ export function openMeteo(send:typeof fetch):Adapter{
       rainProbabilityPct:d.precipitation_probability_max[i],temperatureMinC:d.temperature_2m_min[i],temperatureMaxC:d.temperature_2m_max[i]})))
   }}
 }
-// Only the explicit smoke harness opts in. Nest and CI always use the fixture.
-export function smokeAdapter(){
-  if(process.env.WEATHER_LIVE_ENABLED!=='true'||process.env.CI)throw Error('live disabled')
-  let left=1
-  return openMeteo((url,init)=>{if(left--<=0)throw Error('request limit');return fetch(url,init)})
-}
+// Legacy smoke has no separate network allowance.
+export function smokeAdapter():Adapter{throw Error('live disabled')}
 type Snapshot={days:Day[],fetchedAt:Date,sourceTime:Date|null,stale:boolean}
 export class WeatherService {
   private flights=new Map<string,Promise<Snapshot|null>>()
