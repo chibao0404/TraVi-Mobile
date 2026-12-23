@@ -10,7 +10,7 @@ jest.mock('@react-native-vector-icons/material-design-icons',()=>({MaterialDesig
 jest.mock('react-native-safe-area-context',()=>({SafeAreaView:require('react-native').View}))
 const mockEvents:Record<string,()=>void>={}
 jest.mock('socket.io-client',()=>({io:()=>({on(event:string,fn:()=>void){mockEvents[event]=fn;return this},disconnect(){}})}))
-jest.mock('./src/sl01/native',()=>({session:{verifiedBookingUid:'A',generation:1,savePrivate:jest.fn(),port:{uid:()=> 'A',load:jest.fn(async()=>null)},request:jest.fn()}}))
+jest.mock('./src/sl01/native',()=>({session:{privateCache:new Map(),verifiedBookingUid:'A',generation:1,savePrivate:jest.fn(),port:{uid:()=> 'A',load:jest.fn(async()=>null)},request:jest.fn()}}))
 const id='a'.repeat(36)
 const row={id,roomId:'r',criteria:{checkIn:'2090-01-01',checkOut:'2090-01-02',guests:1},
   price:{totalVnd:123,nights:[{date:'2090-01-01',baseVnd:120,taxVnd:2,feeVnd:1,totalVnd:123}]},

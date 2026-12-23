@@ -41,7 +41,7 @@ jest.mock('expo-router',()=>({useRouter:()=>({replace:mockRoute})}))
 function mockRoute(url:string){replace(url)}
 jest.mock('./src/sl01/native',()=>({
   hydrate:jest.fn(async()=>{}),
-  session:{generation:0,clear:jest.fn(),request:jest.fn(async()=>mockResult()),port:{uid:()=> 'fixture',signOut:async()=>{},send:async(path:string)=>({ok:true,json:async()=>({data:path.startsWith('rooms/')?mockRooms.find(r=>path.endsWith(r.id)):path.startsWith('hotels/')?{
+  session:{privateCache:new Map(),generation:0,clear:jest.fn(),request:jest.fn(async()=>mockResult()),port:{uid:()=> 'fixture',signOut:async()=>{},send:async(path:string)=>({ok:true,json:async()=>({data:path.startsWith('rooms/')?mockRooms.find(r=>path.endsWith(r.id)):path.startsWith('hotels/')?{
     id:mockRooms[0].hotelId,name:'Cơ sở mẫu',description:null,address:'Đà Lạt',location:{label:'Đà Lạt'},
     checkInTime:'14:00',checkOutTime:'12:00',roomIds:mockRooms.slice(0,2).map(room=>room.id)
   }:{items:[{id:'139b691a-1e30-5734-83cf-32e30503cf14'}]}})})},

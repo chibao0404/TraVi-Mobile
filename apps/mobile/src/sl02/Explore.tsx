@@ -306,11 +306,11 @@ export function Explore({restored,gate,busy,children,scroll,list,showForm,feedba
     <Action outline title={active.hotelName+' · '+(form.label??'Đà Lạt')} icon="chevron-right" onPress={()=>go('hotel')}/>
     </View>
     <View style={[s.line,{gap:12,paddingBottom:16}]}>
-    {weather('room',detail.id)}
     <Text style={s.name}>Thông tin phòng</Text>
     <Text>{detail.capacity} khách · {detail.description??'Chưa có mô tả phòng'}</Text>
     {message}
     {match(active)}
+    {weather('room',detail.id)}
     <Text style={s.label}>Tiện nghi</Text>
     {Object.keys(attr).map(k=><View key={k} style={s.row}><Text>{attr[k]}</Text><Text style={s.note}>{attribute(detail,k)}</Text></View>)}
     </View>

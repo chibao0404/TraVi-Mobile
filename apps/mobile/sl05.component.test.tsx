@@ -60,3 +60,65 @@ test('booking dates remain immutable, stay editing is explicit',async()=>{
   fireEvent.press(await screen.findByText('Sửa ngày của kỳ lưu trú'))
   expect(choose).toHaveBeenCalledTimes(1)
 })
+
+const unavailable=async()=>({ok:true,json:async()=>({data:{
+  ...(await reply(42).json()).data,status:'ERROR',coverage:'NONE',freshness:'UNAVAILABLE',
+  days:[],missingDates:[x.checkIn,x.checkOut],fetchedAt:null,sourceTime:null
+}})})
+test.each([429,503,'ERROR'])('transient %s keeps exact forecast and time without claiming offline',async fault=>{
+  send.mockResolvedValueOnce(reply(42)).mockResolvedValueOnce(fault==='ERROR'?await unavailable():{ok:false,status:fault})
+  render(<WeatherScreen origin={x} back={back}/>)
+  await screen.findByText('42%')
+  const stamp=screen.getByText(/Lấy lúc/).props.children
+  fireEvent.press(screen.getByText('Tải lại'))
+  await screen.findByText('42%')
+  expect(screen.getByText(/Lấy lúc/).props.children).toEqual(stamp)
+  expect(screen.queryByText(/Mất kết nối/)).toBeNull()
+  expect(screen.getByText(/1\/2 ngày/)).toBeTruthy()
+})
+test.each([401,403,400,'source','identity','json'])('no cache on invalid response %s',async fault=>{
+  const bad=await unavailable()
+  const value=(await bad.json()).data
+  send.mockResolvedValueOnce(reply(42)).mockResolvedValueOnce(typeof fault==='number'?{ok:false,status:fault}:
+    {ok:true,json:async()=>{if(fault==='json')throw SyntaxError()
+      return {data:{...value,...(fault==='source'?{source:'OPEN_METEO'}:{locationId:'other'})}}}})
+  render(<WeatherScreen origin={x} back={back}/>)
+  await screen.findByText('42%')
+  fireEvent.press(screen.getByText('Tải lại'))
+  await screen.findByText('Thử lại')
+  expect(screen.queryByText('42%')).toBeNull()
+})
+test.each([y,{...x,version:2},{...x,mode:'OPEN_METEO' as const},{...x,checkOut:'2026-12-22'}])('503 never borrows other key %j',async other=>{
+  send.mockResolvedValueOnce(reply(65)).mockResolvedValueOnce({ok:false,status:503})
+  const ui=render(<WeatherScreen origin={x} back={back}/>)
+  await screen.findByText('65%')
+  ui.rerender(<WeatherScreen origin={other} back={back}/>)
+  await screen.findByText('Thử lại')
+  expect(screen.queryByText('65%')).toBeNull()
+})
+test('entry reads exact result on dismissal without background requests',async()=>{
+  send.mockResolvedValueOnce(reply(33))
+  const ui=render(<WeatherEntry origin={x}/>)
+  expect(screen.getByText('Xem dự báo')).toBeTruthy()
+  expect(send).not.toHaveBeenCalled()
+  fireEvent.press(screen.getByLabelText(/Xem thời tiết/))
+  await screen.findByText('33%')
+  fireEvent.press(screen.getByLabelText('Quay lại'))
+  expect(screen.getByText(/1\/2 ngày/)).toBeTruthy()
+  ui.rerender(<WeatherEntry origin={y}/>)
+  expect(screen.getByText('Xem dự báo')).toBeTruthy()
+  expect(send).toHaveBeenCalledTimes(1)
+})
+test('fresh forecast becomes stale only after service error, retry restores fresh data',async()=>{
+  const fresh=async(n:number)=>({ok:true,json:async()=>({data:{...(await reply(n).json()).data,status:'PARTIAL',freshness:'FRESH'}})})
+  send.mockResolvedValueOnce(await fresh(55)).mockResolvedValueOnce(await unavailable()).mockResolvedValueOnce(await fresh(60))
+  render(<WeatherScreen origin={x} back={back}/>)
+  await screen.findByText('55%')
+  expect(screen.queryByText(/Dự báo cũ/)).toBeNull()
+  fireEvent.press(screen.getByText('Tải lại'))
+  await screen.findByText(/Dự báo cũ/)
+  expect(screen.getByText('55%')).toBeTruthy()
+  fireEvent.press(screen.getByText('Tải lại'))
+  await screen.findByText('60%')
+  expect(screen.queryByText(/Dự báo cũ/)).toBeNull()
+})
