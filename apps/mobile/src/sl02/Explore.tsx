@@ -1,3 +1,4 @@
+import {WeatherEntry} from '../sl05/Weather'
 import {ScopeLabel,Decision} from '../sl03/Scope'
 import {AppHeader,StackHeader} from '../sl01/Headers'
 import {RoomCard,CompareToggle,ComparisonMatrix,attribute} from './Rooms'
@@ -253,6 +254,9 @@ export function Explore({restored,gate,busy,children,scroll,list,showForm,feedba
     {!!x.unknown.length&&<Text style={s.note}>Chưa rõ · {labels(x.unknown)}</Text>}
     {!!(x.unknown.length+x.unmatched.length)&&<Text style={s.note}>{x.matched.length?'Khớp một phần':'Chưa có ưu tiên khớp'}</Text>}
   </>
+  const weather=(kind:'hotel'|'room',id:string)=>criteria&&contextId&&result&&!stale?
+    <WeatherEntry origin={{kind,id,contextId,version:result.contextRevision,locationId:criteria.locationId,
+      checkIn:criteria.checkIn,checkOut:criteria.checkOut}} choose={()=>{go('start');open('dates')}}/>:null
   const info=<Text style={s.note}>{period} · {form.guests} khách</Text>
   if(page==='results')return <>{header}<Text style={s.title}>{form.label??'Đà Lạt'} · {cards.length} phòng</Text>
     <View style={{gap:8,paddingBottom:12,borderBottomWidth:1,borderColor:c.divider}}>{datesButton}{people}</View>
@@ -283,6 +287,7 @@ export function Explore({restored,gate,busy,children,scroll,list,showForm,feedba
     <Text style={s.note}>{hotel.description??'Chưa có mô tả cơ sở'}</Text>
     <Text>Nhận phòng {hotel.checkInTime} · Trả phòng {hotel.checkOutTime}</Text>
     </View>
+    {weather('hotel',hotel.id)}
     <Text style={s.name}>Phòng phù hợp đã tải cho kỳ này</Text>
     {cards.filter(item=>item.room.hotelId===hotel.id&&hotel.roomIds.includes(item.room.id)).map(item=>
       <RoomCard key={item.room.id} item={item} feedback={limit(item.room.id)} selected={ids.includes(item.room.id)} toggle={()=>select(item.room.id)} save={busy||stale?undefined:()=>gate('save',[item.room.id])} open={()=>change({page:'room',roomId:item.room.id,ready:false})}/>)}
@@ -305,6 +310,7 @@ export function Explore({restored,gate,busy,children,scroll,list,showForm,feedba
     <Text>{detail.capacity} khách · {detail.description??'Chưa có mô tả phòng'}</Text>
     {message}
     {match(active)}
+    {weather('room',detail.id)}
     <Text style={s.label}>Tiện nghi</Text>
     {Object.keys(attr).map(k=><View key={k} style={s.row}><Text>{attr[k]}</Text><Text style={s.note}>{attribute(detail,k)}</Text></View>)}
     </View>

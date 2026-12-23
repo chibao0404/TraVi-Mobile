@@ -1,3 +1,7 @@
+[SL05 · §92](docs/SL05_Owner_Correction.md) · runtime 24a1183 · GATE 2 OPEN · WAITING_FOR_OWNER_REVIEW · E05.01–06 PARTIAL · SL06 NOT_STARTED. Owner retest next. Earlier entries historical.
+
+[SL05 · Weather](docs/SL05.md) · GATE 1 CLOSED_WITH_CARRY_OVERS / ANDROID_CORE_ACCEPTED · SL01–04 MERGED_VERIFIED · GATE 2 OPEN · WAITING_FOR_OWNER_REVIEW · SL06 NOT_STARTED. Earlier entries historical.
+
 [GATE 1 · §84 A–D](docs/GATE1_84.md) · fd7048a → e505c21 runtime · WAITING_FOR_OWNER_REVIEW · GATE 1 OPEN · SL05 NOT_STARTED. UAC and technical gate pending. Earlier entries historical.
 
 [SL04 · UX Correction §80–81](docs/SL04_UX.md) · WAITING_FOR_OWNER_REVIEW · E04.01–08 PARTIAL · GATE 1 OPEN · SL05 NOT_STARTED. Previous entries are historical.

@@ -1,3 +1,4 @@
+import {WeatherEntry} from '../sl05/Weather'
 import {ActiveBooking,Decision,formOf} from './Scope'
 import {issueQuote} from '../sl04/data'
 import {Journal,type Booking} from '../sl04/journal'
@@ -503,6 +504,7 @@ export function Stays({transaction,loaded,position,stayId,editing,route,recover,
         <Action solid title={offline?'Giữ bản nháp':'Lưu thay đổi'} disabled={busy||!!conflict} onPress={()=>void saveEdit()}/>
       </>:<>
         <Summary criteria={current.criteria}/>
+        <WeatherEntry context={"Theo kỳ "+current.label} origin={{kind:"stay",id:current.id,version:current.revision,locationId:current.criteria.locationId,checkIn:current.criteria.checkIn,checkOut:current.criteria.checkOut}} choose={()=>route?route(current.id,true):void startEdit(current)}/>
         {current.linkedBookingId&&<View style={s.panel}>
           <Text style={s.name}>Đặt phòng liên kết</Text>
           <Text style={s.note}>{linked?({PENDING:'Chờ xác nhận',CONFIRMED:'Đã xác nhận',CANCELLED:'Đã hủy',REJECTED:'Bị từ chối'})[linked.status]:'Chưa xác minh trạng thái'}</Text>

@@ -1,3 +1,4 @@
+import {WeatherEntry} from '../sl05/Weather'
 import {ActiveBooking} from '../sl03/Scope'
 import type {Stay} from '../sl03/Stays'
 import type {Criteria} from '../sl01/session'
@@ -282,6 +283,7 @@ export function Transactions({kind,id,open,separate,latest,back,search=back,prev
       {kind==='result'&&<Text style={s.name}>Đã ghi nhận yêu cầu</Text>}
       <Text style={[s.label,{color:item.status==='REJECTED'?c.danger:c.brand}]} accessibilityLiveRegion="polite">{status[item.status]} · #{item.id.slice(0,8).toUpperCase()}</Text>
       <Summary row={item} retry={fulfilledTimeStamp} compact={kind!=='booking'}/>
+      {kind==='booking'&&<WeatherEntry origin={{kind:'booking',id:item.id,version:item.version,locationId:item.criteria.locationId,checkIn:item.criteria.checkIn,checkOut:item.criteria.checkOut}}/>}
       {kind==='booking'?<View style={{flexDirection:'row',alignItems:'center',gap:8}}>
         <View style={{flex:1}}>
           <Text accessibilityLiveRegion="polite" style={s.note}>{isFetching?t('booking.loading'):

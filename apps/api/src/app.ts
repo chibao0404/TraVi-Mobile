@@ -1,3 +1,4 @@
+import {WeatherController,WeatherService} from './weather.js'
 import {Reservations} from './reservations.js'
 import {Stays} from './stays.js'
 import {CatalogController} from './catalog.js'
@@ -40,10 +41,10 @@ class HealthController {
 @Module({})
 class AppModule {}
 
-export async function createApp(database: PrismaClient) {
+export async function createApp(database: PrismaClient,weather=new WeatherService(database)) {
   return NestFactory.create({
     module: AppModule,
-    controllers: [Reservations, Stays, CatalogController, HealthController, IdentityController],
-    providers: [...identityProviders, { provide: PrismaClient, useValue: database }],
+    controllers: [WeatherController, Reservations, Stays, CatalogController, HealthController, IdentityController],
+    providers: [{provide:WeatherService,useValue:weather}, ...identityProviders, { provide: PrismaClient, useValue: database }],
   }, { logger: false });
 }
