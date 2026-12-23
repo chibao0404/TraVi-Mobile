@@ -1,4 +1,8 @@
 const vi:Record<string,string>={
+ 'account.guest':'Bạn đang là khách','account.signInHint':'Đăng nhập để quản lý kỳ lưu trú.',
+ 'account.savedTab':'Đã lưu','account.bookedTab':'Đã đặt','booking.refresh':'Cập nhật trạng thái',
+ 'booking.cancel':'Hủy đặt phòng','booking.sync':'Đồng bộ lúc','booking.loading':'Đang đồng bộ…',
+ 'booking.simulated':'Mô phỏng, không thu tiền','booking.ended':'Kỳ lưu trú đã kết thúc',
  'auth.badEmail':'Kiểm tra email. Hãy nhập đúng địa chỉ email.','auth.minimum':'Mật khẩu cần ít nhất 6 ký tự.',
  'auth.required':'Hãy nhập mật khẩu.','auth.confirmField':'Xác nhận mật khẩu','auth.show':'Hiện','auth.hide':'Ẩn',
  'auth.mismatch':'Mật khẩu xác nhận chưa khớp.','auth.existing':'Đã có tài khoản? Đăng nhập',

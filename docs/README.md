@@ -1,3 +1,5 @@
+[SL04 · UX Correction §80–81](SL04_UX.md) · WAITING_FOR_OWNER_REVIEW · E04.01–08 PARTIAL · GATE 1 OPEN · SL05 NOT_STARTED. Previous entries are historical.
+
 [SL04 · Correction F01–F04](SL04_Correction.md) · WAITING_FOR_OWNER_REVIEW · E04.01–08 PARTIAL · GATE 1 OPEN · SL05 NOT_STARTED. Previous entries are historical.
 
 [SL04 · WAITING_FOR_OWNER_REVIEW](SL04.md) · E04.01–08 PARTIAL · GATE 1 OPEN · SL03 MERGED_VERIFIED 0a4a41f · SL05 NOT_STARTED. Previous records are historical.

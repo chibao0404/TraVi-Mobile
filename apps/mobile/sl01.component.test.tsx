@@ -104,8 +104,8 @@ test.each([0,1,2,3])('Back preserves %i selections across a return from account'
   const account=render(<Shell page="account"/>)
   await act(async()=>{await Promise.resolve()})
   expect(screen.queryAllByText('Đang xử lý…')).toHaveLength(0)
-  expect(screen.queryByRole('tab')).toBeNull()
-  fireEvent.press(screen.getByLabelText('Quay lại'))
+  expect(screen.getByRole('tab',{name:'Tài khoản',selected:true})).toBeTruthy()
+  fireEvent.press(screen.getByRole('tab',{name:'Tìm phòng'}))
   expect(replace).toHaveBeenCalledWith('/(tabs)/search')
   account.unmount()
   render(<Shell/>)
@@ -436,11 +436,13 @@ test('S08 registered identity, simulated settings and logout cancel then confirm
   }finally{session.user=old}
 })
 
-test.each(['home','chat','stays','notifications'] as const)('one AppHeader on %s',async page=>{
+test.each(['home','chat','notifications','account'] as const)('one AppHeader on %s',async page=>{
   render(<Shell page={page}/>)
   await act(async()=>{await Promise.resolve()})
   expect(screen.getAllByText('TraVi')).toHaveLength(1)
-  expect(screen.getAllByRole('button',{name:'Tài khoản'})).toHaveLength(1)
+  expect(screen.queryByRole('button',{name:'Tài khoản'})).toBeNull()
+  expect(screen.getAllByRole('tab').map(x=>x.props.accessibilityLabel)).toEqual(['Tìm phòng','Trợ lý','Thông báo','Tài khoản'])
+  if(page==='account')return
   fireEvent.press(screen.getByText('Tài khoản'))
   expect(replace).toHaveBeenCalledWith('/account')
 })
@@ -453,7 +455,8 @@ test('S08 guest cannot see identity or private actions',async()=>{
     await act(async()=>{await Promise.resolve()})
     expect(screen.queryByText('hidden@example.test')).toBeNull()
     expect(screen.queryByText('Đăng xuất')).toBeNull()
-    expect(screen.queryByText('Kỳ lưu trú của tôi')).toBeNull()
+    expect(screen.queryByText('Đã lưu')).toBeNull()
+    expect(screen.queryByText('Đã đặt')).toBeNull()
     fireEvent.press(screen.getByText('Đăng nhập'))
     expect(replace).toHaveBeenCalledWith('/auth/login')
   }finally{session.user=old}
@@ -543,4 +546,15 @@ test.each(['ready','empty','retry'])('S12 sold out returns to fresh S02 %s with 
     delete fixture.port.load
     session.user=undefined
   }
+})
+
+test.each(['Đã lưu','Đã đặt'])('S08 opens S09 via %s',async name=>{
+  const old=session.user
+  session.user={id:'owner',kind:'REGISTERED',email:'demo@example.test'}
+  try{
+    render(<Shell page="account"/>)
+    await act(async()=>{})
+    fireEvent.press(screen.getByText(name))
+    expect(replace).toHaveBeenLastCalledWith('/(tabs)/stays')
+  }finally{session.user=old}
 })

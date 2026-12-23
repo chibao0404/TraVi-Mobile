@@ -6,8 +6,8 @@ import {ConfirmDialog} from '../sl03/StayUI'
 import {t} from './vi'
 
 type Props={
-  registered:boolean,email?:string|null,busy:boolean,permission:string,simulated:boolean,confirming:boolean,
-  stays:()=>void,settings:()=>void,login:()=>void,requestLogout:()=>void,cancel:()=>void,logout:()=>void
+  offlineOwner?:boolean,registered:boolean,email?:string|null,busy:boolean,permission:string,simulated:boolean,confirming:boolean,
+  stays:(booked:boolean)=>void,settings:()=>void,login:()=>void,requestLogout:()=>void,cancel:()=>void,logout:()=>void
 }
 
 function MenuRow({icon,title,detail,busy,onPress}:{
@@ -28,10 +28,17 @@ function MenuRow({icon,title,detail,busy,onPress}:{
 }
 
 export function Account(p:Props){
-  if(!p.registered)return <>
-    <Text style={s.label}>{t('auth.guest')}</Text>
+  if(!p.registered)return <View style={[styles.group,{padding:16,gap:12}]}>
+    <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
+      <View style={styles.avatar}><Icon name="account-outline" size={24} color={c.brand}/></View>
+      <View style={styles.info}>
+        <Text style={s.name}>{t(p.offlineOwner?'common.offline':'account.guest')}</Text>
+        {!p.offlineOwner&&<Text style={s.note}>{t('account.signInHint')}</Text>}
+      </View>
+    </View>
+    {p.offlineOwner&&<Action outline title={t('account.savedTab')} onPress={()=>p.stays(false)} disabled={p.busy}/>}
     <Action solid title={t('auth.login')} onPress={p.login} disabled={p.busy}/>
-  </>
+  </View>
   const initial=Array.from(p.email?.trim()??'')[0]?.toLocaleUpperCase('vi-VN')
   return <>
     <View style={[styles.group,styles.profile]}>
@@ -43,10 +50,18 @@ export function Account(p:Props){
         <Text style={[s.note,{color:c.success}]}>{t('account.active')}</Text>
       </View>
     </View>
-    <View style={styles.section}>
-      <Text accessibilityRole="header" style={styles.heading}>{t('nav.stays')}</Text>
-      <View style={styles.group}>
-        <MenuRow icon="bed-outline" title="account.stays" detail="account.saved" busy={p.busy} onPress={p.stays}/>
+    <View style={[styles.section,styles.group,{padding:14}]}>
+      <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+        <Icon name="bed-outline" color={c.brand} size={22}/>
+        <Text accessibilityRole="header" style={s.name}>{t('nav.stays')}</Text>
+      </View>
+      <View style={{flexDirection:'row',gap:10}}>
+        {(['bookmark-outline','calendar-check-outline'] as const).map((icon,i)=>
+          <Pressable key={icon} accessibilityRole="button" disabled={p.busy} accessibilityState={{disabled:p.busy}}
+            onPress={()=>p.stays(i===1)} style={({pressed})=>[s.action,styles.group,{flex:1},pressed&&styles.pressed]}>
+            <Icon name={icon} size={21} color={c.brand}/>
+            <Text style={[s.label,{flexShrink:1}]}>{t(i?'account.bookedTab':'account.savedTab')}</Text>
+          </Pressable>)}
       </View>
     </View>
     <View style={styles.section}>

@@ -170,3 +170,23 @@ test('expired quote refresh validates room, creates a different quote and never 
     expect((session.request as jest.Mock).mock.calls.filter(([p])=>p==='bookings')).toHaveLength(0)
   }finally{lookup.mockRestore();session.context=undefined}
 })
+
+test('S14 refresh is labeled without a second text CTA',async()=>{
+  mount('booking')
+  await screen.findByLabelText('Cập nhật trạng thái')
+  expect(screen.queryByText('Cập nhật trạng thái')).toBeNull()
+  expect(screen.getByRole('button',{name:'Hủy đặt phòng'})).toBeTruthy()
+})
+
+test.each(['CONFIRMED','CANCELLED','REJECTED'])('S14 policy and terminal CTA %s',async status=>{
+  const snapshot={...row,status,cancelAllowed:false,cancelDeniedReason:'STRICT fixture'}
+  jest.mocked(session.request).mockResolvedValue(snapshot as never)
+  render(<Provider store={store}><Transactions kind="booking" id={id} open={open} back={jest.fn()}/></Provider>)
+  await screen.findByLabelText('Cập nhật trạng thái')
+  const entry=screen.queryByRole('button',{name:'Hủy đặt phòng'})
+  if(status==='CONFIRMED'){
+    expect(entry?.props.accessibilityState.disabled).toBe(true)
+    expect(screen.getByText('STRICT fixture')).toBeTruthy()
+  }else expect(entry).toBeNull()
+  if(status==='REJECTED')expect(screen.getByText('Tìm phòng khác')).toBeTruthy()
+})

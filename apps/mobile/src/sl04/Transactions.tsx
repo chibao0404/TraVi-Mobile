@@ -5,7 +5,7 @@ import {AppState,BackHandler,Modal,Platform,Pressable,Text,View} from 'react-nat
 import {session} from '../sl01/native'
 import {StackHeader} from '../sl01/Headers'
 import {store,browse} from '../sl01/state'
-import {vnd,localDate} from '../sl01/vi'
+import {vnd,localDate,t} from '../sl01/vi'
 import {Action,c,s,catalogImage,dates} from '../sl02/ui'
 import type {Room} from '../sl02/model'
 import {SavedRoomItem,ConfirmDialog} from '../sl03/StayUI'
@@ -171,6 +171,8 @@ export function Transactions({kind,id,open,back,search=back,previous}:Props){
     <Action title="Quay lại" onPress={back}/>
   </View>
   const row=data?.items[0],q=data?.quote
+  const ended=kind==='booking'&&row?.status==='CONFIRMED'&&!!row.criteria.checkOut&&
+    new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(data?.asOf??Date.now()))>=row.criteria.checkOut
   const blocked=!!intent||intent===undefined||sending||isError||!active||refreshing
   async function requote(){
     if(!q||blocked||locked.current)return
@@ -240,13 +242,28 @@ export function Transactions({kind,id,open,back,search=back,previous}:Props){
       {kind==='result'&&<Text style={s.name}>Đã ghi nhận yêu cầu</Text>}
       <Text style={[s.label,{color:item.status==='REJECTED'?c.danger:c.brand}]} accessibilityLiveRegion="polite">{status[item.status]} · #{item.id.slice(0,8).toUpperCase()}</Text>
       <Summary row={item} retry={fulfilledTimeStamp} compact={kind!=='booking'}/>
-      <Text style={s.note}>Cập nhật {new Date(item.updatedAt).toLocaleString('vi-VN')} · Mô phỏng, không thu tiền</Text>
+      {kind==='booking'?<View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+        <View style={{flex:1}}>
+          <Text accessibilityLiveRegion="polite" style={s.note}>{isFetching?t('booking.loading'):
+            t('booking.sync')+' '+new Date(fulfilledTimeStamp!).toLocaleString('vi-VN')}</Text>
+          <Text style={s.note}>{t('booking.simulated')}</Text>
+        </View>
+        <Action icon="refresh" title="" label={t('booking.refresh')} disabled={isFetching||sending}
+          onPress={()=>{report('');void refetch()}}/>
+      </View>:<Text style={s.note}>Cập nhật {new Date(item.updatedAt).toLocaleString('vi-VN')} · Mô phỏng, không thu tiền</Text>}
       {item.status==='PENDING'&&item.pendingExpiresAt&&<Text style={s.note}>Chờ xử lý đến {new Date(item.pendingExpiresAt).toLocaleTimeString('vi-VN')}. Trạng thái do máy chủ cập nhật.</Text>}
       {kind!=='booking'?<Action outline title="Xem chi tiết" onPress={()=>open('booking',item.id)}/>:<>
         {item.status==='REJECTED'&&<Action solid title="Tìm phòng khác" onPress={()=>search()}/>}
-        {item.status==='CONFIRMED'&&item.criteria.checkOut&&new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(data.asOf??Date.now()))>=item.criteria.checkOut&&<Text style={s.note}>Kỳ lưu trú đã kết thúc</Text>}
-        <Action outline title="Cập nhật trạng thái" disabled={isFetching||sending} onPress={()=>{report('');void refetch()}}/>
-        {item.cancelAllowed?<Action outline title="Hủy đặt phòng" disabled={blocked||isFetching} onPress={()=>ask(item)}/>:<Text style={s.note}>{item.cancelDeniedReason}</Text>}
+        {ended&&<Text style={s.note}>{t('booking.ended')}</Text>}
+        {!ended&&(item.status==='PENDING'||item.status==='CONFIRMED')&&<>
+          {item.cancelAllowed&&!blocked&&!isFetching
+            ?<Action solid title={t('booking.cancel')} onPress={()=>ask(item)}/>
+            :<Pressable accessibilityRole="button" accessibilityState={{disabled:true}} disabled
+              style={[s.action,{backgroundColor:c.contextAndDisabledSurface}]}>
+              <Text style={[s.label,{color:c.textSecondary}]}>{t('booking.cancel')}</Text>
+            </Pressable>}
+          {!item.cancelAllowed&&!!item.cancelDeniedReason&&<Text style={s.note}>{item.cancelDeniedReason}</Text>}
+        </>}
       </>}
     </View>)}
     {cancel&&<ConfirmDialog title="Hủy đặt phòng?" action="Xác nhận hủy" keep="Giữ đặt phòng"

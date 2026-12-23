@@ -381,7 +381,6 @@ export function Stays({transaction,loaded,position,stayId,editing,route,recover,
       <Text style={s.note}>Thao tác này sẽ dừng theo dõi kỳ lưu trú và không thể hoàn tác.</Text>
     </ConfirmDialog>}
     {recovery&&!offline&&<Action outline title="Kiểm tra lần lưu chưa xác nhận" onPress={()=>recover?.()}/>}
-    {!current&&<Text accessibilityRole="header" style={s.title}>Kỳ lưu trú</Text>}
     {!!offline&&<Text style={s.note}>Ngoại tuyến · {offline}. Chỉ sửa nháp trên thiết bị.</Text>}
     {!!error&&mode!=='delete'&&<Text accessibilityRole="alert" style={s.bad}>{error}</Text>}
     {busy&&<Text accessibilityLiveRegion="polite">Đang cập nhật…</Text>}

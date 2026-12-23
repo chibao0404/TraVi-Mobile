@@ -13,9 +13,9 @@ import {Sheet,type Editor,type Form} from './Sheet'
 
 const change=(data:Partial<Browse>)=>store.dispatch(browse.actions.change(data))
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(Date.now())
-type Props={account:()=>void,restored?:()=>void,gate:(a:'save'|'quote',selected?:string[])=>void,busy:boolean,children:React.ReactNode,scroll:React.MutableRefObject<number>,
+type Props={restored?:()=>void,gate:(a:'save'|'quote',selected?:string[])=>void,busy:boolean,children:React.ReactNode,scroll:React.MutableRefObject<number>,
   list:React.RefObject<ScrollView|null>,showForm:boolean,assistant:()=>void,invalid:(field:string)=>void,recover:(error:unknown)=>void}
-export function Explore({account,restored,gate,busy,children,scroll,list,showForm,assistant,invalid,recover}:Props){
+export function Explore({restored,gate,busy,children,scroll,list,showForm,assistant,invalid,recover}:Props){
   const {page,result,roomId,key,dirty,origin,contextId,refreshResults}=useSelector((x:State)=>x.browse)
   const {localDraft:form,syncStatus}=useSelector((x:State)=>x.search)
   const ids=useSelector((x:State)=>x.comparison.ids)
@@ -195,7 +195,7 @@ export function Explore({account,restored,gate,busy,children,scroll,list,showFor
       <View style={{marginHorizontal:-inset,marginTop:-inset,minHeight:260,backgroundColor:c.textPrimary}}>
         <Image source={hero} style={{position:'absolute',width:'100%',height:'100%',opacity:.42}} accessibilityLabel="Phòng Gỗ · ảnh minh họa"/>
         <View style={{padding:inset,paddingBottom:60,gap:24}}>
-          <AppHeader hero busy={busy} account={account}/>
+          <AppHeader hero/>
           <Text accessibilityRole="header" style={[s.title,{color:'white',fontSize:32,lineHeight:40}]}>{t('home.title')}</Text>
         </View>
       </View>
