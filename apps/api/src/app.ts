@@ -1,3 +1,6 @@
+import {MediaGate} from './media-gate.js'
+import {FixtureModel} from './fixture-model.js'
+import {Assistant} from './assistant.js'
 import {WeatherController,WeatherService} from './weather.js'
 import {Reservations} from './reservations.js'
 import {Stays} from './stays.js'
@@ -44,7 +47,7 @@ class AppModule {}
 export async function createApp(database: PrismaClient,weather=new WeatherService(database)) {
   return NestFactory.create({
     module: AppModule,
-    controllers: [WeatherController, Reservations, Stays, CatalogController, HealthController, IdentityController],
-    providers: [{provide:WeatherService,useValue:weather}, ...identityProviders, { provide: PrismaClient, useValue: database }],
+    controllers: [MediaGate,Assistant,WeatherController, Reservations, Stays, CatalogController, HealthController, IdentityController],
+    providers: [FixtureModel,{provide:WeatherService,useValue:weather}, ...identityProviders, { provide: PrismaClient, useValue: database }],
   }, { logger: false });
 }

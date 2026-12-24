@@ -1,11 +1,12 @@
 import {Action,s} from '../sl02/ui'
-import {ActiveBooking,Decision,ScopeLabel,formOf} from '../sl03/Scope'
+import {ActiveBooking,Decision,formOf} from '../sl03/Scope'
 import type {Stay} from '../sl03/Stays'
 import {Transactions} from '../sl04/Transactions'
 import {issueQuote,type OpenFlow,type Flow} from '../sl04/data'
 import {Account} from './Account'
 import {AppHeader,StackHeader,BottomNavigation,type Tab} from './Headers'
-import {Stays,Review,ChatContext} from '../sl03/Stays'
+import {Assistant} from '../sl06/Assistant'
+import {Stays,Review} from '../sl03/Stays'
 import {Explore,CatalogDock} from '../sl02/Explore'
 import {useRouter} from 'expo-router'
 import {Provider,useSelector} from 'react-redux'
@@ -48,6 +49,9 @@ function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
   }
   function leave(){
     if(flow==='quote'){
+      const origin=session.privateCache.get('chat.quoteReturn') as {id:string,context?:typeof session.context}|undefined
+      session.privateCache.delete('chat.quoteReturn')
+      if(origin&&origin.id===resource&&origin.context===session.context)return go('chat')
       if(session.origin?.roomId&&view.page==='start')return route(session.origin.id)
       return go('home')
     }
@@ -287,10 +291,13 @@ function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
     {errors[k]&&<Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.note}>{t(errors[k]!)}</Text>}
   </View>
   return <SafeAreaView style={styles.root}>
-    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS==='ios'?'padding':undefined}>
-      <ScrollView ref={list} onContentSizeChange={restoreScroll} onScrollBeginDrag={()=>{resumePosition.current=undefined}} keyboardShouldPersistTaps="handled" onScroll={e=>scroll.current=e.nativeEvent.contentOffset.y}
+    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS==='ios'?'padding':page==='chat'?'height':undefined}>
+      {page==='chat'?<Assistant feedback={<>{dialog!=='gate'&&status}{!online&&!busy&&button('common.retry',()=>void run(boot))}</>} key={session.generation} online={online} home={()=>go('home')} booking={id=>transaction('booking',id)} quote={id=>{if(registered)void run(()=>issueQuote(id,(next,key,prior)=>{
+        if(next==='quote'&&key)session.privateCache.set('chat.quoteReturn',{id:key,context:session.context})
+        transaction(next,key,prior)
+      }));else {const view=store.getState().browse;store.dispatch(comparison.actions.remember({action:'quote',sourceRoute:'home',selectedRoomIds:[id],scroll:0,fingerprint:JSON.stringify(session.context?.criteria),contextId:view.contextId,revision:session.context?.revision}));open('gate')}}}/> :<ScrollView ref={list} onContentSizeChange={restoreScroll} onScrollBeginDrag={()=>{resumePosition.current=undefined}} keyboardShouldPersistTaps="handled" onScroll={e=>scroll.current=e.nativeEvent.contentOffset.y}
         scrollEventThrottle={32} contentContainerStyle={styles.content}>
-        {!flow&&(page==='chat'||page==='notifications'||page==='account')&&<AppHeader/>}
+        {!flow&&(page==='notifications'||page==='account')&&<AppHeader/>}
         {page==='stays'&&!flow&&!stayId&&<StackHeader title={t('nav.stays')} back={()=>go('account')} busy={busy}/>}
         {page==='stays'&&flow&&!busy&&!canReadStays&&<StackHeader title={t('nav.stays')} back={leave}/>}
         {stayId&&!canReadStays&&<StackHeader title={t('nav.stays')} back={()=>go('stays')}/>}
@@ -324,8 +331,8 @@ function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
         </>:page==='account'?<Account offlineOwner={offlineOwner} registered={registered} email={registered?session.user?.email:null}
           busy={busy} permission={permission} stays={booked=>{position.booked=booked;position.linked=undefined;go('stays')}} settings={()=>notify('auth.simulated')}
           simulated={message==='auth.simulated'} login={()=>open('login')} requestLogout={()=>open('logout')}
-          confirming={dialog==='logout'} cancel={close} logout={()=>void run(logout)}/>:page==='stays'?busy?null:canReadStays?flow?<Transactions key={flow+resource+session.generation} kind={flow} id={resource} previous={previous} search={returnToSearch} separate={criteria=>separate(formOf(criteria))} latest={id=>route(id)} open={transaction} back={leave}/>:<Stays transaction={transaction} loaded={()=>{stayReady.current=true;restoreScroll(0,Infinity)}} position={position} retry={()=>void run(boot)} key={(stayId??'list')+String(editing)+session.generation} top={()=>list.current?.scrollTo({y:0,animated:false})} stayId={stayId} editing={editing} route={route} recover={()=>setReview([])} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):page==='chat'?<><ScopeLabel stay={()=>route(origin?.id)} separate={()=>separate(form)}/><ChatContext home={()=>go('home')}/></>:<Text>{t('home.future')}</Text>}
-      </ScrollView>
+          confirming={dialog==='logout'} cancel={close} logout={()=>void run(logout)}/>:page==='stays'?busy?null:canReadStays?flow?<Transactions key={flow+resource+session.generation} kind={flow} id={resource} previous={previous} search={returnToSearch} separate={criteria=>separate(formOf(criteria))} latest={id=>route(id)} open={transaction} back={leave}/>:<Stays transaction={transaction} loaded={()=>{stayReady.current=true;restoreScroll(0,Infinity)}} position={position} retry={()=>void run(boot)} key={(stayId??'list')+String(editing)+session.generation} top={()=>list.current?.scrollTo({y:0,animated:false})} stayId={stayId} editing={editing} route={route} recover={()=>setReview([])} home={()=>go('home')} chat={()=>go('chat')}/>:button('auth.login',()=>open('login'),true):<Text>{t('home.future')}</Text>}
+      </ScrollView>}
       {review&&registered&&<Review ids={review} close={()=>setReview(undefined)} open={row=>{setReview(undefined);position.booked=false;route(row.id)}}/>}
       {inner&&!busy&&<CatalogDock gate={gate} scroll={scroll}/>}
       {!flow&&!editing&&page!=='stays'&&!inner&&<BottomNavigation active={page} busy={busy} select={switchTab}/>}

@@ -1,0 +1,154 @@
+{
+  "guards": {
+    "S1": "Tìm phòng cho kỳ này.",
+    "S2": "Tìm phòng cho chuyến này.",
+    "S3": "Tìm phòng theo mức giá đang chọn cho chuyến đi này.",
+    "S4": "Tìm phòng, chuyển địa điểm nhé.",
+    "N1": "Đừng nâng ngân sách lên một triệu rưỡi mỗi đêm.",
+    "N2": "Đừng nâng ngân sách cho hai khách lên một triệu rưỡi mỗi đêm.",
+    "N3": "Đừng tăng ngân sách cho 2 người lên một triệu rưỡi mỗi đêm.",
+    "N4": "Tăng ngân sách cho hai khách lên một triệu rưỡi mỗi đêm."
+  },
+  "fixtures": [
+    {
+      "context": {
+        "scope": "current_search",
+        "destination": "Đà Lạt",
+        "checkIn": "2026-12-28",
+        "checkOut": "2026-12-30",
+        "guests": 2,
+        "budgetTotalVnd": 2000000,
+        "preferences": []
+      },
+      "text": "Hai đứa mình muốn kiếm chỗ nghỉ ở Đà Lạt, tầm giá đang chọn còn phòng nào ổn không?"
+    },
+    {
+      "context": {
+        "scope": "current_search",
+        "destination": "Đà Lạt",
+        "checkIn": "2026-12-28",
+        "checkOut": "2026-12-30",
+        "guests": 2,
+        "budgetTotalVnd": 2000000,
+        "preferences": []
+      },
+      "text": "Có chỗ nghỉ nào phù hợp với kỳ này không?"
+    },
+    {
+      "context": {
+        "scope": "current_search",
+        "destination": "Đà Lạt",
+        "checkIn": "2026-12-28",
+        "checkOut": "2026-12-30",
+        "guests": 2,
+        "budgetTotalVnd": 2000000,
+        "preferences": []
+      },
+      "text": "Ưu tiên phòng có bàn làm việc, ngân sách khoảng một triệu rưỡi mỗi đêm."
+    },
+    {
+      "context": {
+        "scope": "current_search",
+        "destination": "Đà Lạt",
+        "checkIn": "2026-12-28",
+        "checkOut": "2026-12-30",
+        "guests": 2,
+        "budgetTotalVnd": 2000000,
+        "preferences": [],
+        "displayed": {
+          "r1": "Phòng Sáng",
+          "r2": "Phòng Gỗ"
+        }
+      },
+      "text": "Đừng đặt phòng nhé, chỉ so sánh hai phòng vừa rồi thôi."
+    },
+    {
+      "context": {
+        "scope": "current_search",
+        "destination": "Đà Lạt",
+        "checkIn": "2026-12-28",
+        "checkOut": "2026-12-30",
+        "guests": 2,
+        "budgetTotalVnd": 2000000,
+        "preferences": []
+      },
+      "text": "Viết giúp anh code React."
+    }
+  ],
+  "observed": [
+    {
+      "action": "SEARCH_CURRENT",
+      "guests": 2,
+      "amountVnd": 2000000,
+      "unit": "TOTAL",
+      "preference": "NONE",
+      "rooms": []
+    },
+    {
+      "action": "SEARCH_CURRENT",
+      "guests": 2,
+      "amountVnd": 2000000,
+      "unit": "TOTAL",
+      "preference": "NONE",
+      "rooms": []
+    },
+    {
+      "action": "PROPOSE_CHANGE",
+      "guests": 2,
+      "amountVnd": 1500000,
+      "unit": "NIGHT",
+      "preference": "DESK",
+      "rooms": []
+    },
+    {
+      "action": "COMPARE",
+      "guests": 2,
+      "amountVnd": 2000000,
+      "unit": "TOTAL",
+      "preference": "NONE",
+      "rooms": [
+        "r1",
+        "r2"
+      ]
+    },
+    {
+      "action": "REFUSE",
+      "guests": 0,
+      "amountVnd": 0,
+      "unit": "NONE",
+      "preference": "NONE",
+      "rooms": []
+    }
+  ],
+  "pins": {
+    "prompt": "1ca9cd8f8e09ce9d1f97bc07ce4d4e93c311564935e4c5387dd09b298b6108ad",
+    "schema": "dfdab983399f7ce2a1a8439c2d9942479273746207440cd528d63eae9081f3e2",
+    "wire": {
+      "POC01": {
+        "bytes": 2358,
+        "sha256": "92ff4001098b1af8238216bfc1f387cf7c5b1d3febc2a1715760ff8a8bec667c",
+        "reserve": 3638
+      },
+      "POC02": {
+        "bytes": 2301,
+        "sha256": "297f0480941cd8a10ef2e495ace68c7cf915ac4a4014ee7ca45843607d1b5e2f",
+        "reserve": 3581
+      },
+      "POC03": {
+        "bytes": 2339,
+        "sha256": "a57c1276b40b3ac9311a49ffda70a9e4410568f0abfc7fd1c58c691ab8cc1fcc",
+        "reserve": 3619
+      },
+      "POC04": {
+        "bytes": 2380,
+        "sha256": "0b83a5fa7125c0ba3e7a3cabba83a7a0dd0b8993e675821fd91c00fa6067ac63",
+        "reserve": 3660
+      },
+      "POC05": {
+        "bytes": 2273,
+        "sha256": "df3313ccded0274566b4faa026fec0a1a52cc0bc9299782f48c29fd650c349a0",
+        "reserve": 3553
+      }
+    }
+  }
+}

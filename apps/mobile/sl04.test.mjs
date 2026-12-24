@@ -169,3 +169,22 @@ test('expired journal survives signed-out hydration but is purged on another UID
   assert.equal(vault.has('booking.a'),false)
   assert.equal(await new Journal(fresh).read(),null)
 })
+
+for(const other of [true,false])test('B05 expired chat retains only opaque lookup until logout or UID switch '+other,async()=>{
+ const {port,vault,calls,swap}=fixture()
+ const s=new Session(port)
+ await s.identify()
+ const key='draft.a.chatPending',uid=port.uid
+ const turnId='00000000-0000-4000-8000-000000000001',contextId='00000000-0000-4000-8000-000000000002'
+ await s.savePrivate('a',s.generation,key,JSON.stringify({turnId,contextId,text:'PRIVATE'}))
+ await assert.rejects(s.savePrivate('a',s.generation,key,null,'other'),/obsolete/)
+ port.uid=()=>undefined
+ await assert.rejects(s.request('me'),/expired/)
+ await s.bind(undefined)
+ assert.deepEqual(JSON.parse(vault.get(key)),{turnId,contextId,lookupOnly:true})
+ port.uid=uid
+ if(other){swap();await s.bind(port.uid())}
+ else{await s.bind('a');assert.equal(JSON.parse(vault.get(key)).lookupOnly,true);await s.logout()}
+ assert.equal(vault.has(key),false)
+ assert.equal(calls.length,0)
+})

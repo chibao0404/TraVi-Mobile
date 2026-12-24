@@ -1,3 +1,4 @@
+import {fixturePort} from '../sl01/native'
 import {WeatherEntry} from '../sl05/Weather'
 import {ActiveBooking} from '../sl03/Scope'
 import type {Stay} from '../sl03/Stays'
@@ -133,7 +134,7 @@ export function Transactions({kind,id,open,separate,latest,back,search=back,prev
   useEffect(()=>{
     if(!active||skip)return
     const {io}=require('socket.io-client') as typeof import('socket.io-client')
-    const socket=io('http://'+(Platform.OS==='android'?'10.0.2.2':'127.0.0.1')+':3000',{
+    const socket=io('http://'+(Platform.OS==='android'?'10.0.2.2':'127.0.0.1')+':'+fixturePort,{
       forceNew:true,transports:['websocket'],auth:cb=>{void session.port.token(false).then(token=>{if(valid())cb({token})}).catch(()=>cb({}))}
     })
     const refresh=()=>{if(valid()&&!locked.current){if(kind==='quote'&&!rejected)report('');void refetch()}}

@@ -1,0 +1,132 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "intent",
+    "read",
+    "guests",
+    "arrival",
+    "departure",
+    "amount",
+    "unit",
+    "preferences",
+    "missing",
+    "uncertain"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "enum": [
+        "lodging-v2"
+      ]
+    },
+    "intent": {
+      "type": "string",
+      "enum": [
+        "SEARCH",
+        "CLARIFY",
+        "REFUSE"
+      ]
+    },
+    "read": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "SEARCH_AFTER_CONFIRMATION"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "guests": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "arrival": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "departure": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "amount": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "unit": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "NIGHT",
+            "TOTAL"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "preferences": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "desk",
+          "wifi"
+        ]
+      },
+      "maxItems": 2
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "DATES",
+          "UNIT",
+          "GUESTS"
+        ]
+      },
+      "maxItems": 3
+    },
+    "uncertain": {
+      "type": "boolean"
+    }
+  }
+}

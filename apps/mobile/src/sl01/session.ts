@@ -24,7 +24,7 @@ export function validateDraft(form:Form,now=Date.now()){
   }
   return {errors,criteria}
 }
-export type Context={id:string,revision:number,criteria:Criteria,scope:typeof blankScope}
+export type Context={expiresAt?:string,id:string,revision:number,criteria:Criteria,scope:typeof blankScope}
 export type Principal={id:string,kind:'GUEST'|'REGISTERED',email:string|null}
 export type Binding={installationId:string,bindingVersion:number,token:string}
 export interface Port {
@@ -68,6 +68,7 @@ export class Session {
     if(ctx.scope.stayId!==stayId||!sameData(ctx.criteria,criteria))throw Error('CONTEXT_STALE')
     return ctx
   }
+  assistantDraft=''
   generation=0
   private activeUid?:string
   user?:Principal
@@ -91,6 +92,19 @@ export class Session {
     return this.serial(async()=>{
       const cache='stays.v1.'+uid,index='drafts.'+uid
       const keys=new Set([cache,index,'recovery.'+uid])
+      const pointer='draft.'+uid+'.chatPending'
+      // After auth expiry retain only the two opaque identifiers for owner-scoped GET.
+      let lookup:string|null=null
+      if(retain){
+        const raw=await this.port.load(pointer)
+        if(raw)try{
+          const {turnId,contextId}=JSON.parse(raw)
+          const identifier=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
+          if(typeof turnId==='string'&&identifier.test(turnId)&&typeof contextId==='string'&&identifier.test(contextId))
+            lookup=JSON.stringify({turnId,contextId,lookupOnly:true})
+        }catch{}
+      }
+      keys.add(pointer)
       const pending=retain&&await this.port.load('booking.'+uid)
       if(!pending)keys.add('booking.'+uid)
       const stored=await this.port.load(cache)
@@ -103,7 +117,8 @@ export class Session {
       }catch{}
       const removed=await Promise.allSettled([...keys].map(k=>this.port.save(k,null)))
       if(removed.some(item=>item.status==='rejected'))throw Error('storage')
-      if(!pending&&await this.port.load('stayOwner')===uid)await this.port.save('stayOwner',null)
+      if(lookup)await this.port.save(pointer,lookup)
+      if(!pending&&!lookup&&await this.port.load('stayOwner')===uid)await this.port.save('stayOwner',null)
     })
   }
   async bind(uid:string|undefined){
@@ -115,10 +130,15 @@ export class Session {
     if(uid!==this.port.uid())throw Error('obsolete')
     this.activeUid=uid
   }
-  savePrivate(uid:string,generation:number,key:string,value:string|null){
+  savePrivate(uid:string,generation:number,key:string,value:string|null,expectedTurn?:string){
     const check=()=>{if(this.port.uid()!==uid||generation!==this.generation)throw Error('obsolete')}
     return this.serial(async()=>{
       check()
+      if(expectedTurn){
+        const raw=await this.port.load(key)
+        check()
+        if(raw&&JSON.parse(raw).turnId!==expectedTurn)throw Error('obsolete')
+      }
       await this.port.save('stayOwner',uid)
       const prefix='draft.'+uid+'.'
       if(key.startsWith(prefix)&&value){
@@ -167,6 +187,7 @@ export class Session {
   clear(retain=false){
     const uid=this.activeUid??this.port.uid()
     const privateSession=this.user?.kind==='REGISTERED'||!!this.origin
+    this.assistantDraft=''
     this.generation++
     this.scopeEpoch++
     this.origin=undefined
@@ -223,6 +244,7 @@ export class Session {
   }
   startNew(origin?:SearchOrigin){
     this.scopeEpoch++
+    this.assistantDraft=''
     this.origin=origin
     this.context=undefined
   }
@@ -316,6 +338,8 @@ export class Session {
     return ack
   }
   async logout(){
+    const workflow=this.privateCache.get('chat.workflow')
+    if(typeof workflow==='string')await this.request('assistant/turns/'+workflow,'DELETE').catch(()=>{})
     const purge=this.clear()
     try{
       await purge

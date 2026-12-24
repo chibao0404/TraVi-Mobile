@@ -1,12 +1,12 @@
 import {session} from '../sl01/native'
 import type {Context} from '../sl01/session'
 import {resultSchema,type Result} from './model'
-export async function selectedPage(ctx:Context,ids:string[],live:()=>boolean){
+export async function selectedPage(ctx:Context,ids:string[],live:()=>boolean,continuationTurnId?:string){
   let cursor:string|null=null,first:Result|undefined
   const seen=new Set<string>()
   do{
     if(!live()||session.context!==ctx)throw Error('obsolete')
-    const raw:unknown=await session.request('contexts/'+ctx.id+'/search','POST',{expectedRevision:ctx.revision,cursor,limit:20})
+    const raw:unknown=await session.request('contexts/'+ctx.id+'/search','POST',{expectedRevision:ctx.revision,cursor,limit:20,...(continuationTurnId&&!cursor?{continuationTurnId}:{})})
     const page:Result=resultSchema.parse(raw)
     if(session.context!==ctx||page.contextRevision!==ctx.revision||Date.parse(page.expiresAt)<=Date.now()||
        (first&&page.resultSetId!==first.resultSetId))throw Error('RESULT_SET_EXPIRED')

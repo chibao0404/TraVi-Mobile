@@ -1,3 +1,13 @@
+> SL06 · SC01–07 · intent-v4 · base 9295595 · GATE 2 OPEN · FINAL_ACCEPTANCE_HELD · AI Live OFF. Typed Planner, grounded aliases and confirmation tested offline. Lead review before Live retest.
+
+> SL06 · [S15 owner trace](docs/SL06_Owner_Trace.md) · base 238d19f · offline correction · Live STOP · WAITING_FOR_OWNER_REVIEW · GATE 2 OPEN.
+
+> SL06 §104–105 · [Final correction](docs/SL06_Final.md) · [Owner retest](docs/SL06_Final_Retest.md). Runtime 6682e58. Fixture only. GATE 2 OPEN. Group C OWNER_NOT_RUN.
+
+> SL06 §101–102 · fixture only · runtime be1e08d · GATE 2 OPEN. [Correction và R01–13](docs/SL06_Correction.md) · [UI_PARITY](docs/UI_PARITY.md). Thay mapping R01–08 trước đây. AI và Weather Live OFF. Chờ Owner review.
+
+[SL06 §100](docs/SL06.md) · fixture runtime e74c32a · WAITING_FOR_OWNER_REVIEW · E06 PARTIAL · AI Live BLOCKED · Weather OFF · GATE 2 OPEN · SL07 NOT_STARTED. Main 365a1e2 includes Weather Live Admission. Prior entries below are historical.
+
 [Weather Live §98 F01](docs/Weather_Live_Admission.md) · runtime 024e8c5 · mock only, 0 new provider calls · §97 closed · WAITING_FOR_OWNER_REVIEW · integration held · GATE 2 OPEN · SL06 NOT_STARTED.
 
 [Weather Live Admission §97](docs/Weather_Live_Admission.md) · runtime fc0b471 · 1/3 attempts, closed, fixture restored · WAITING_FOR_OWNER_REVIEW · GATE 2 OPEN · SL06 NOT_STARTED. Historical SL05 merged e61b7e5.

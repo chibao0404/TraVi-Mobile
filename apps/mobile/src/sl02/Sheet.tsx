@@ -42,7 +42,7 @@ function Calendar({form,set}:{form:Form,set:(v:Form)=>void}){
     <Action title="Xóa ngày" onPress={()=>set({...form,checkIn:'',checkOut:''})}/>
   </>
 }
-export function Sheet({kind,value,close,apply}:{kind:Editor,value:Form,close:()=>void,apply:(v:Form)=>void}){
+export function Sheet({kind,value,close,apply,continueSearch}:{continueSearch?:boolean,kind:Editor,value:Form,close:()=>void,apply:(v:Form)=>void}){
   const [form,set]=useState(value),[query,type]=useState(''),[retry,reload]=useState(0)
   const [places,load]=useState<{id:string,label:string}[]|null>(),[issue,warn]=useState('')
   const filter=form.filters??filters
@@ -61,6 +61,7 @@ export function Sheet({kind,value,close,apply}:{kind:Editor,value:Form,close:()=
   function submit(){
     const {errors}=validateDraft(form)
     if(kind==='dates'){
+      if(continueSearch&&(!form.checkIn||!form.checkOut))return warn('Chọn đủ ngày nhận và trả phòng.')
       if(errors.checkIn||errors.checkOut)return warn(t(errors.checkIn??errors.checkOut!))
       if(!!form.checkIn!==!!form.checkOut)return warn('Chọn đủ ngày nhận và trả phòng.')
     }
@@ -110,7 +111,7 @@ export function Sheet({kind,value,close,apply}:{kind:Editor,value:Form,close:()=
         {!!issue&&<Text accessibilityRole="alert" style={s.bad}>{issue}</Text>}
         <View style={[s.row,{paddingTop:8,borderTopWidth:1,borderColor:c.divider}]}>
           {kind==='filter'&&<Action outline title="Đặt lại" onPress={()=>set({...form,filters})}/>}
-          <View style={{flexGrow:1}}><Action title="Áp dụng" solid disabled={kind==='location'&&!choices?.some(x=>x.label===(form.label??'Đà Lạt'))} onPress={submit}/></View></View>
+          <View style={{flexGrow:1}}><Action title={continueSearch?"Xác nhận và tiếp tục":"Áp dụng"} solid disabled={kind==='location'&&!choices?.some(x=>x.label===(form.label??'Đà Lạt'))} onPress={submit}/></View></View>
       </SafeAreaView>
     </KeyboardAvoidingView>
   </Modal>

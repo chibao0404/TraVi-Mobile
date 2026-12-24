@@ -6,6 +6,8 @@ import * as Secure from 'expo-secure-store'
 import * as Speech from 'expo-speech'
 import { transport,Session, type Port } from './session'
 
+export const fixturePort=__DEV__&&process.env.EXPO_PUBLIC_SL06_FIXTURE==='1'?
+  (process.env.EXPO_PUBLIC_SL06_ISOLATED==='2'?'3062':process.env.EXPO_PUBLIC_SL06_ISOLATED==='1'?'3061':'3060'):'3000'
 const host=Platform.OS==='android'?'10.0.2.2':'127.0.0.1'
 let configured=false
 function local(){
@@ -48,7 +50,7 @@ export const port:Port={
     const timer=setTimeout(abort,8000)
     signal.addEventListener('abort',abort)
     try{
-      return await fetch('http://'+host+':3000/api/v1/'+path,{method,body,
+      return await fetch('http://'+host+':'+fixturePort+'/api/v1/'+path,{method,body,
         headers:{'Content-Type':'application/json',...headers},signal:control.signal})
     }catch{
       // fetch rejects before an HTTP response exists. HTTP auth errors are handled in Session.

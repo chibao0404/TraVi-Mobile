@@ -6999,6 +6999,10 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 20
+          },
+          "continuationTurnId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
@@ -7043,6 +7047,17 @@
                 "type": "null"
               }
             ]
+          },
+          "continuationTurnId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "budgetUnit": {
+            "type": "string",
+            "enum": [
+              "NIGHT",
+              "TOTAL"
+            ]
           }
         }
       },
@@ -7071,6 +7086,10 @@
           },
           "scope": {
             "$ref": "#/components/schemas/Scope"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
           },
           "updatedAt": {
             "type": "string",
@@ -8534,6 +8553,14 @@
           "requiresConfirmation"
         ],
         "properties": {
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "appliedRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
           "proposalId": {
             "type": "string",
             "format": "uuid"
@@ -8627,7 +8654,7 @@
             "items": {
               "$ref": "#/components/schemas/Action"
             },
-            "maxItems": 4
+            "maxItems": 6
           },
           "warnings": {
             "type": "array",
@@ -8643,6 +8670,17 @@
               "$ref": "#/components/schemas/Evidence"
             },
             "maxItems": 12
+          },
+          "resultSetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -8704,6 +8742,10 @@
                 "type": "null"
               }
             ]
+          },
+          "parentTurnId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
@@ -8779,6 +8821,132 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "userText": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "displayV1": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "criteria",
+              "resume"
+            ],
+            "properties": {
+              "criteria": {
+                "$ref": "#/components/schemas/Criteria"
+              },
+              "guests": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "resume": {
+                "type": "boolean"
+              },
+              "ackRevision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "confirmedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "result": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "resultSetId",
+                  "expiresAt",
+                  "items"
+                ],
+                "properties": {
+                  "resultSetId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/RoomCard"
+                    },
+                    "maxItems": 3
+                  }
+                }
+              },
+              "slots": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "until"
+                ],
+                "properties": {
+                  "until": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "guests": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "arrival": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "departure": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "needsDates": {
+                    "type": "boolean"
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "NIGHT",
+                      "TOTAL"
+                    ]
+                  },
+                  "preferences": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "desk",
+                        "wifi"
+                      ]
+                    },
+                    "maxItems": 2
+                  }
+                }
+              }
+            }
           }
         }
       },

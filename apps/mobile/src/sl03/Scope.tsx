@@ -22,15 +22,16 @@ export function ScopeLabel({separate,stay}:{separate:()=>void,stay?:()=>void}){
     </View>
   </View>
 }
-export function Decision({title,close,children,busy=false}:{title:string,close:()=>void,children:React.ReactNode,busy?:boolean}){
+export function Decision({title,close,children,busy=false,footer}:{footer?:React.ReactNode,title:string,close:()=>void,children:React.ReactNode,busy?:boolean}){
   return <Modal visible transparent onRequestClose={()=>{if(!busy)close()}}>
     <SafeAreaView style={{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,0.44)'}}>
       <View accessibilityViewIsModal style={{backgroundColor:c.canvas,borderTopLeftRadius:24,borderTopRightRadius:24,maxHeight:'90%'}}>
-        <ScrollView contentContainerStyle={{padding:20,gap:12}}>
+        <ScrollView style={{flexShrink:1}} contentContainerStyle={{padding:20,gap:12}}>
           <Text accessibilityRole="header" style={s.title}>{title}</Text>
           {children}
-          <Action title="Quay lại" disabled={busy} onPress={close}/>
+          {!footer&&<Action title="Quay lại" disabled={busy} onPress={close}/>}
         </ScrollView>
+        {footer&&<View style={{paddingHorizontal:16,paddingVertical:6,gap:4}}>{footer}<Action title="Quay lại" disabled={busy} onPress={close}/></View>}
       </View>
     </SafeAreaView>
   </Modal>

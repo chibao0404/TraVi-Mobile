@@ -6,8 +6,8 @@ import {transaction,transition,type Mode} from './booking-domain.js'
 type Event={eventId:string,version:number}
 type Claim={id:string,aggregate_version:number,attempt_count:number,event_type:string}
 const resolveQueue='booking.resolve',changeQueue='booking.changed'
-const seed=createRequire(import.meta.url)('../../../packages/test-fixtures/data/Seed_Data.json')
-export function scenario(value=process.env.SL04_RESOLUTION??seed.defaultResolution):Mode{
+const seed=()=>createRequire(import.meta.url)('../../../packages/test-fixtures/data/Seed_Data.json')
+export function scenario(value=process.env.SL04_RESOLUTION??seed().defaultResolution):Mode{
   if(!['AUTO_CONFIRM','AUTO_REJECT','MANUAL_TIMEOUT'].includes(value))throw Error('Invalid SL04_RESOLUTION')
   return value
 }

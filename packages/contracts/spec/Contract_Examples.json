@@ -304,5 +304,33 @@
       "imageVersion": null,
       "url": "http://untrusted.example"
     }
+  },
+  {
+    "id": "sl06-owner-turn",
+    "schema": "Turn",
+    "valid": true,
+    "value": {
+      "id": "12222222-1111-4111-8111-111111111111",
+      "contextId": "22222222-1111-4111-8111-111111111111",
+      "contextRevision": 1,
+      "state": "COMPLETED",
+      "stage": "DONE",
+      "userText": "Tìm phòng",
+      "response": {
+        "turnId": "12222222-1111-4111-8111-111111111111",
+        "contextRevision": 1,
+        "status": "NEEDS_INPUT",
+        "summary": "Chọn ngày ở",
+        "roomCards": [],
+        "evidenceRefs": [],
+        "evidence": [],
+        "warnings": [],
+        "actions": [],
+        "proposedPatch": null,
+        "resultSetId": null
+      },
+      "errorCode": null,
+      "createdAt": "2026-12-23T10:00:00Z"
+    }
   }
 ]

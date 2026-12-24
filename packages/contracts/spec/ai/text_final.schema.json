@@ -184,7 +184,7 @@
           }
         }
       },
-      "maxItems": 4
+      "maxItems": 6
     },
     "warnings": {
       "type": "array",

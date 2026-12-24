@@ -1,7 +1,7 @@
 import {Controller,Get,Post,HttpCode,Param,Query,Req,Body,UseGuards,HttpException} from '@nestjs/common'
 import {PrismaClient,type Prisma} from '@prisma/client'
 import {createHash,randomUUID} from 'node:crypto'
-import {Guard,fail,envelope,schemas,matches} from './identity.js'
+import {latestContinuation,Guard,fail,envelope,schemas,matches} from './identity.js'
 
 type Tx=Prisma.TransactionClient
 type QueryParams=Record<string,string|string[]>
@@ -137,8 +137,8 @@ export class CatalogController{
     return this.read(tx=>this.results(tx,criteria,revision,limit,cursor??null,null,null))
   }
   @Post('contexts/:id/search') @HttpCode(200) @UseGuards(Guard)
-  context(@Req() req:{user:{id:string}},@Param('id') id:string,@Body() body:{expectedRevision:number,limit:number,cursor:string|null}){
-    if(!body||Object.keys(body).length!==3||!Number.isInteger(body.expectedRevision)||body.expectedRevision<1||body.expectedRevision>2147483647)invalid('expectedRevision')
+  context(@Req() req:{user:{id:string}},@Param('id') id:string,@Body() body:{expectedRevision:number,limit:number,cursor:string|null,continuationTurnId?:string}){
+    if(!body||Object.keys(body).length!==(Object.hasOwn(body,'continuationTurnId')?4:3)||!Number.isInteger(body.expectedRevision)||body.expectedRevision<1||body.expectedRevision>2147483647)invalid('expectedRevision')
     if(!Number.isInteger(body.limit)||body.limit<1||body.limit>20)invalid('limit')
     if(body.cursor!==null&&(typeof body.cursor!=='string'||!body.cursor||body.cursor.length>512))invalid('cursor')
     return this.read(async tx=>{
@@ -148,7 +148,20 @@ export class CatalogController{
       if(ctx.revision!==body.expectedRevision)fail(409,'CONTEXT_STALE')
       const criteria=ctx.criteria
       validate(criteria)
-      return this.results(tx,criteria,ctx.revision,body.limit,body.cursor,ownerId,id)
+      if(!Object.hasOwn(body,'continuationTurnId'))return this.results(tx,criteria,ctx.revision,body.limit,body.cursor,ownerId,id)
+      if(body.cursor!==null||body.limit!==20)invalid('cursor')
+      const turn=await latestContinuation(tx,ownerId,id,uuid(body.continuationTurnId!))
+      const answer=turn.validatedResponse as any
+      const display=answer.displayV1
+      if(!display.resume||display.ackRevision!==ctx.revision||display.result)fail(409,'CONTEXT_STALE')
+      const page=await this.results(tx,criteria,ctx.revision,body.limit,null,ownerId,id)
+      const {resultSetId,expiresAt,items}=page.data as {resultSetId:string,expiresAt:Date,items:Snapshot["items"]}
+      const result={resultSetId,expiresAt:expiresAt.toISOString(),items:items.slice(0,3)}
+      const update=await tx.conversationTurn.updateMany({where:{id:turn.id,ownerId,contextId:id,
+        validatedResponse:{equals:answer},expiresAt:{gt:new Date()}},
+        data:{validatedResponse:{...answer,displayV1:{...display,result:JSON.parse(JSON.stringify(result))}}}})
+      if(update.count!==1)fail(409,'CONTEXT_STALE')
+      return page
     })
   }
   private async results(tx:Tx,criteria:Criteria,contextRevision:number,limit:number,cursor:string|null,ownerId:string|null,contextId:string|null){
