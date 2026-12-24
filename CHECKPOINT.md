@@ -1,3 +1,7 @@
+> **25/12/2026 · SL06 checkpoint · GATE 2 OPEN · FINAL_ACCEPTANCE_HELD**
+>
+> [Current handoff and known blockers](docs/Gate2-Checkpoint.md) · [Run on Android](docs/Getting-Started.md). Default S15 routing fails E06.01. Action fixture passed offline only on this snapshot. AI and Weather Live remain off. Earlier entries below are historical.
+
 > SL06 · SC01–07 · intent-v4 · base 9295595 · GATE 2 OPEN · FINAL_ACCEPTANCE_HELD · AI Live OFF. Typed Planner, grounded aliases and confirmation tested offline. Lead review before Live retest.
 
 > SL06 · [S15 owner trace](docs/SL06_Owner_Trace.md) · base 238d19f · offline correction · Live STOP · WAITING_FOR_OWNER_REVIEW · GATE 2 OPEN.

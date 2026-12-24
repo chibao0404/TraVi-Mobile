@@ -1,49 +1,74 @@
-# TraVi
+# TraVi Mobile
 
-TraVi is a mobile accommodation project for travellers who want to compare rooms, understand the total price for a stay and check cancellation terms before booking. The planned assistant uses room data and user-provided images or voice to help narrow the choice. The backend owns prices, availability, permissions and confirmed changes.
+**Tìm phòng, so sánh tổng tiền cho cả kỳ và kiểm tra điều kiện hủy trước khi đặt.** TraVi cũng lưu các phương án lưu trú để người dùng xem lại lịch trình và dự báo thời tiết theo ngày.
 
-[View the approved interactive prototype in Figma](https://www.figma.com/design/8K1dUxi6mLrXEN6pxPFbUC?version-id=2434218251336150015&node-id=1-4) · Private design demo, access required.
+[Chạy trên Android](docs/Getting-Started.md) · [Checkpoint Gate 2](docs/Gate2-Checkpoint.md) · [Thiết kế Figma](https://www.figma.com/design/8K1dUxi6mLrXEN6pxPFbUC?version-id=2434218251336150015&node-id=1-4) · [Đóng góp](CONTRIBUTING.md)
 
-## What works today
+> [!IMPORTANT]
+> **Bản bàn giao đang phát triển** trên `feat/sl06-gate2-completion`. Gate 2 còn mở. Hãy dùng dữ liệu mẫu và Auth Emulator. AI Live và Weather Live đều tắt. Đường chat mặc định chưa xử lý đúng yêu cầu thay đổi ngân sách theo đêm kèm ưu tiên bàn làm việc.
 
-| Scope | Delivery |
-| --- | --- |
-| Implemented | SL00 development client diagnostics, NestJS health API, Prisma migration, worker connectivity and isolated adapter probes |
-| Verified | PostgreSQL transaction and outbox tests, Android emulator runtime and push, iOS Simulator build and startup |
-| Partial | iOS anonymous authentication, SecureStore and TTS failed in the final run. AI quality and device coverage remain open. [Acceptance record](docs/SL00_Compatibility.md) |
-| Planned | Search, comparison, saved stays, booking, cancellation, weather, assistant and watches. Product acceptance is pending for all 70 UAC and 179 UI states. |
+| Tìm phòng | Chi tiết phòng | So sánh |
+|:---:|:---:|:---:|
+| <img src="docs/evidence/sl02-polish/S01.png" width="215" alt="Danh sách kết quả tìm phòng"> | <img src="docs/evidence/sl02-polish/S03.png" width="215" alt="Thông tin phòng"> | <img src="docs/evidence/sl02-polish/compare.png" width="215" alt="Các lựa chọn đặt cạnh nhau"> |
 
-## System design
+*Ảnh Android từ vòng kiểm thử SL02. Giao diện ở nhánh hiện tại có thể khác.*
 
-```mermaid
-flowchart LR
-  Phone[Expo / React Native] -->|ID token| API[NestJS API]
-  Phone --> Auth[Firebase Auth]
-  API -->|Prisma| DB[(PostgreSQL)]
-  DB -->|Outbox| Worker[pg-boss worker]
-  API -. planned .-> Providers[AI and media adapters]
-  Worker -. planned .-> Push[Expo Push]
-```
+## Bắt đầu
 
-The workspace separates [mobile](apps/mobile), [API](apps/api), [worker](apps/worker) and [database infrastructure](infra). Shared [domain](packages/domain), [contracts](packages/contracts), [design tokens](packages/design-tokens) and [fixtures](packages/test-fixtures) keep feature work aligned with the approved design.
-
-## Quick start
-
-Use a short checkout path, Node 24.18.0 and pnpm 11.25.0. The first install needs a populated package cache or registry access. Run in PowerShell from the repository root. The loopback URL below is a placeholder for Prisma code generation. These checks need no live service or cloud credentials.
+Repo riêng tư của đồ án IE307. Bạn cần quyền đọc repo. Trên Windows, mở PowerShell 7 trong một thư mục có đường dẫn ngắn. Chuẩn bị Git, Node.js 24.18.x và pnpm 11.25.0.
 
 ```powershell
-pnpm install --offline --frozen-lockfile --strict-peer-dependencies
-$env:DATABASE_URL='postgresql://127.0.0.1:55432/ie307_sl00_dev'
-pnpm --dir apps/api exec prisma generate
-pnpm build
-pnpm check:mobile
-pnpm test:adapters
+git clone --branch feat/sl06-gate2-completion https://github.com/chibao0404/TraVi-Mobile.git travi
+cd travi
+pnpm.cmd install --frozen-lockfile --strict-peer-dependencies
 ```
 
-On Windows with PostgreSQL 18.3, run `pnpm smoke:db:windows` to create a disposable cluster, apply migrations twice, check the worker and run transaction and HTTP tests. [Run the API, worker, Auth Emulator and mobile diagnostics](docs/Local_Runbook.md).
+**Lần đầu chạy?** Làm tiếp [bước 2 trong hướng dẫn Android](docs/Getting-Started.md#2-kiem-tra-ban-build). Hướng dẫn bao gồm Prisma, PostgreSQL, Firebase Auth Emulator, worker, Metro, APK và cách kiểm tra trên máy ảo. Không cần tài khoản dịch vụ AI. Ứng dụng dùng module Firebase native nên cần development build của Expo.
 
-## Review and contribute
+## Có thể thử gì?
 
-GATE 0 closed with E1–E6 carry-overs. [SL01 identity, shell and context](docs/SL01.md) are under local review. Start with the [documentation index](docs/README.md), [closeout](docs/Repository_Closeout.md), [backlog](docs/Implementation_Backlog.csv), [toolchain decision](docs/ADR-001_SL00_Toolchain.md) and [release manifest](docs/Release_Manifest.json). Follow [CONTRIBUTING](CONTRIBUTING.md) for review and testing.
+| Phạm vi | Trạng thái |
+| --- | --- |
+| Tài khoản và nhu cầu | SL01–04 đã tích hợp. Dùng phiên khách, chọn ngày, số khách và ngân sách toàn kỳ. Tìm, so sánh, lưu kỳ ở và thử quy trình báo giá, đặt, hủy trên dữ liệu mẫu. |
+| Thời tiết | SL05 đã tích hợp. Kiểm tra ngày có dữ liệu, ngày còn thiếu, nguồn và thời điểm cập nhật. Một số tình huống đồng bộ với chat còn chờ nghiệm thu. |
+| Trợ lý | SL06 đang thực hiện. Có bằng chứng tìm và so sánh ở các lần kiểm thử trước. Cần hoàn thiện định tuyến và xác nhận thay đổi tiêu chí trên đường chạy mặc định. |
+| Tiếp theo | SL07 giọng nói, SL08 hình ảnh, SL09 theo dõi và thông báo, SL10 kiểm chứng bản phát hành. |
 
-Private IE307 coursework. Asset provenance and publication rights require separate review.
+## Dữ liệu đi qua đâu?
+
+```mermaid
+flowchart TD
+  Mobile["Expo · React Native"] -->|Đăng nhập| Auth["Firebase Auth Emulator"]
+  Mobile -->|HTTP và ID token| API["NestJS API"]
+  API -->|Kiểm tra quyền và nghiệp vụ| DB[("PostgreSQL · Prisma")]
+  API --> Assistant["Trợ lý và bộ kiểm tra đề xuất"]
+  Assistant -->|Yêu cầu đã kiểm tra| Tools["Tìm phòng · báo giá · thời tiết"]
+  Tools --> DB
+  DB -->|Outbox| Worker["Worker xử lý đặt phòng"]
+```
+
+API kiểm tra quyền, giá và tồn phòng. Kết quả tìm kiếm không giữ chỗ. Trợ lý có thể đề xuất, còn người dùng xác nhận đặt phòng trên giao diện. Khi chat gặp lỗi, bạn vẫn dùng được biểu mẫu tìm phòng.
+
+| Thư mục | Nội dung |
+| --- | --- |
+| [apps/mobile](apps/mobile) | Expo Router, màn hình và trạng thái phía thiết bị |
+| [apps/api](apps/api) | NestJS, xác thực, nghiệp vụ lưu trú và trợ lý |
+| [apps/worker](apps/worker) | Tác vụ nền và xử lý kết quả đặt phòng |
+| [packages/contracts](packages/contracts) | OpenAPI, schema và ví dụ |
+| [packages](packages) · [infra](infra) | Domain, design tokens, fixtures và hạ tầng local |
+
+## Kiểm tra và đóng góp
+
+Sau khi cài đặt và sinh Prisma Client, chạy tại thư mục gốc.
+
+```powershell
+pnpm.cmd build
+pnpm.cmd check:mobile
+pnpm.cmd test:adapters
+node scripts/sl00-ci/no-live.mjs
+node scripts/sl00-ci/contracts.mjs
+```
+
+Đọc [hướng dẫn vận hành](docs/Local_Runbook.md) cho các bài kiểm thử sâu hơn. Đối chiếu [checkpoint mới nhất](docs/Gate2-Checkpoint.md) trước khi dùng tài liệu lịch sử trong [docs](docs/README.md). Tạo nhánh riêng khi phát triển, xem [CONTRIBUTING.md](CONTRIBUTING.md) trước khi gửi thay đổi.
+
+Không commit thông tin đăng nhập, khóa nhà cung cấp, dữ liệu cá nhân hoặc cấu hình Firebase thật. Thiết kế Figma có quyền truy cập riêng. Kiểm tra quyền sử dụng tài sản trước khi công bố.
