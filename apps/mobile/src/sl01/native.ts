@@ -6,7 +6,7 @@ import * as Secure from 'expo-secure-store'
 import * as Speech from 'expo-speech'
 import { transport,Session, type Port } from './session'
 
-const host=Platform.OS==='android'?'10.0.2.2':'127.0.0.1'
+const host=Platform.OS==='android'?'127.0.0.1':'127.0.0.1'
 let configured=false
 function local(){
   if(!__DEV__||getApp().options.projectId!=='demo-ie307-sl00'||
