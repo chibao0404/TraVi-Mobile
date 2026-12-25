@@ -4,7 +4,8 @@ import type {Stay} from '../sl03/Stays'
 import {Transactions} from '../sl04/Transactions'
 import {issueQuote,type OpenFlow,type Flow} from '../sl04/data'
 import {Account} from './Account'
-import {AppHeader,StackHeader,BottomNavigation,type Tab} from './Headers'
+import {AppHeader,StackHeader} from './Headers'
+import {usePublishTabs,useTabSpace,useKeyboard,type Tab} from './TabBar'
 import {Assistant} from '../sl06/Assistant'
 import {Stays,Review} from '../sl03/Stays'
 import {Explore,CatalogDock} from '../sl02/Explore'
@@ -15,7 +16,7 @@ import {AuthPanel,transferEmail} from './AuthPanel'
 import {store,changeScope,initial,comparison,search,catalog,browse,type State} from './state'
 import React,{useEffect,useRef,useState} from 'react'
 import {AppState,BackHandler,KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native'
-import {SafeAreaView} from 'react-native-safe-area-context'
+import {SafeAreaView,useSafeAreaInsets} from 'react-native-safe-area-context'
 import {hydrate,session} from './native'
 import {validateDraft,resume,type Intent} from './session'
 import {t,vnd,localDate} from './vi'
@@ -25,6 +26,24 @@ type Page=Tab|'stays'
 const paths={home:'/(tabs)/search',stays:'/(tabs)/stays',notifications:'/(tabs)/notifications',chat:'/(tabs)/assistant',account:'/account'} as const
 // Only route position lives here. Private destinations expire with the session.
 let position:{generation:number,linked?:{booking:string,stay:string},from?:Tab,booked?:boolean,offsets?:Partial<Record<Page,{key:string,y:number}>>}={generation:-1}
+// Tabs remount Shell. A verified session shows its content at once and revalidates behind it.
+// Tabs opened during that check share it, so an expired session still reaches the visible one.
+type Start={generation:number,uid?:string}
+let started:Start|undefined,starting:Start&{work:Promise<void>}|undefined
+const current=(at?:Start)=>!!at&&at.generation===session.generation&&at.uid===session.port.uid()
+function start(){
+  if(starting&&current(starting))return starting.work
+  const work=(async()=>{
+    await hydrate()
+    await store.dispatch(catalog.endpoints.locations.initiate(undefined,{subscribe:false,forceRefetch:true})).unwrap()
+    started={generation:session.generation,uid:session.port.uid()}
+  })()
+  const mine={generation:session.generation,uid:session.port.uid(),work}
+  starting=mine
+  const done=()=>{if(starting===mine)starting=undefined}
+  work.then(done,done)
+  return work
+}
 type Dialog='gate'|'login'|'new'|'logout'|null
 type Props={previous?:string,flow?:Flow,resource?:string,stayId?:string,editing?:boolean,page?:Page,auth?:'login'|'new'}
 export default function Shell(props:Props){
@@ -32,6 +51,10 @@ export default function Shell(props:Props){
 }
 function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
   const router=useRouter()
+  // SafeAreaView pads only after its first frame, which moves the whole page on every tab switch.
+  const inset=useSafeAreaInsets()
+  const tabSpace=useTabSpace(),keyboard=useKeyboard()
+  const root=(floating=false)=>[styles.root,{paddingTop:inset.top,paddingBottom:floating?0:inset.bottom,paddingLeft:inset.left,paddingRight:inset.right}]
   if(position.generation!==session.generation)position={generation:session.generation}
   const transaction:OpenFlow=(next,id,prior)=>{
     if(next==='booking'&&id&&stayId)position.linked={booking:id,stay:stayId}
@@ -114,7 +137,11 @@ function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
   const pendingAction=useSelector((s:State)=>s.comparison.pending)
   const set=(v:typeof initial)=>store.dispatch(search.actions.edit(v))
   const select=(v:string[])=>store.dispatch(comparison.actions.choose({ids:v,fingerprint:JSON.stringify(form)}))
-  const [busy,wait]=useState(!auth),[message,notify]=useState('')
+  const [warm]=useState(()=>!auth&&!flow&&!stayId&&page!=='stays'&&!pendingAction&&current(started))
+  const mounted=useRef(true)
+  const [busy,wait]=useState(!auth&&!warm),[message,notify]=useState('')
+  const tabbed=!auth&&!flow&&!editing&&page!=='stays'&&!inner
+  usePublishTabs(tabbed?{active:page as Tab,busy}:undefined,switchTab)
   const syncStatus=useSelector((s:State)=>s.search.syncStatus)
   const [showErrors,validate]=useState(syncStatus==='invalid')
   const [required,requireSearch]=useState(false)
@@ -146,7 +173,7 @@ function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
     }).catch(()=>{})
     return ()=>{mounted=false}
   },[page,auth])
-  const [online,available]=useState(false)
+  const [online,available]=useState(warm)
   const scroll=useRef(0),list=useRef<ScrollView>(null)
   React.useSyncExternalStore(session.subscribe??(()=>()=>{}),session.snapshot??(()=>0))
   const registered=session.user?.kind==='REGISTERED'
@@ -172,13 +199,14 @@ function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
     })
     return ()=>back.remove()
   },[page,auth,pendingAction,busy,dialog,stayId,canReadStays])
-  async function run(work:()=>Promise<void>){
-    const started=session.context
-    wait(true);notify('')
+  async function run(work:()=>Promise<void>,quiet=false){
+    const before=session.context
+    if(!quiet){wait(true);notify('')}
     try{await work()}
     catch(e:any){
       const code=e?.code||e?.message
-      if(code==='obsolete'||code==='fields')return
+      if(code==='obsolete'||code==='fields'||quiet&&!mounted.current)return
+      if(quiet)available(false)
       if(code==='expired'){
         await session.clear(true)
         conflict(false)
@@ -191,21 +219,25 @@ function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
       else if(code==='auth/email-already-in-use')notify('auth.duplicate')
       else if(code?.startsWith('auth/')&&code!=='auth/network-request-failed')notify(auth==='new'?'auth.failed':'auth.invalid')
       else if(code==='NOT_FOUND'){
-        if(started===session.context&&!started?.scope?.stayId){session.context=undefined;conflict(false)}
+        if(before===session.context&&!before?.scope?.stayId){session.context=undefined;conflict(false)}
         notify('home.missing')
       }
       else if(['VERSION_STALE','ACTIVE_BOOKING_EXISTS','AVAILABILITY_CHANGED','QUOTE_CHANGED','QUOTE_EXPIRED'].includes(code))fail(code)
       else if(code==='FORBIDDEN')notify('common.error')
       else notify('common.offline')
-    }finally{wait(false)}
+    }finally{if(!quiet)wait(false)}
   }
   async function boot(){
-    await hydrate()
+    await start()
+    if(!mounted.current)return
     if(await session.port.load?.('pendingDetach'))notify('auth.pending')
     if(!session.context&&syncStatus!=='invalid'&&syncStatus!=='unsynced')conflict(false)
-    await store.dispatch(catalog.endpoints.locations.initiate(undefined,{subscribe:false,forceRefetch:true})).unwrap()
     available(true)
   }
+  useEffect(()=>{
+    mounted.current=true
+    return ()=>{mounted.current=false}
+  },[])
   useEffect(()=>{
     if(auth)return
     void run(async()=>{
@@ -221,7 +253,7 @@ function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
           }
         }
       }
-    })
+    },warm)
     const reg=AppState.addEventListener('change',state=>{
       if(state==='active'&&session.bind)void session.bind(session.port.uid()).catch(()=>{})
       if(state==='active')void session.detach().then(ok=>{if(ok)notify(old=>old==='auth.pending'?'':old)}).catch(()=>{})
@@ -270,11 +302,11 @@ function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
   }
   const reason=pendingAction?.action==='save'?'auth.saveReason':pendingAction?.action==='quote'?'auth.quoteReason':'auth.accountReason'
   const selectedNames=view.result?.items.filter(x=>pendingAction?pendingAction.selectedRoomIds.includes(x.room.id):ids.includes(x.room.id)||x.room.id===view.roomId).map(x=>x.room.name).join(' · ')
-  if(auth)return <SafeAreaView style={styles.root}>
+  if(auth)return <View style={root()}>
     <AuthPanel register={auth==='new'} busy={busy} message={message} reason={reason}
       onBack={close} switchMode={email=>{transferEmail(email);open(auth==='new'?'login':'new')}}
       submit={(email,password)=>run(()=>login(email,password))}/>
-  </SafeAreaView>
+  </View>
   const button=(label:string,press:()=>void,primary=false,disabled=false)=>
     <Pressable accessibilityRole="button" accessibilityState={{disabled:busy||disabled}} disabled={busy||disabled}
       onPress={press} style={({pressed})=>[styles.button,primary&&{backgroundColor:pressed?c.brandPressed:c.brand},
@@ -290,13 +322,13 @@ function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
       }}/>
     {errors[k]&&<Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.note}>{t(errors[k]!)}</Text>}
   </View>
-  return <SafeAreaView style={styles.root}>
+  return <View style={root(tabbed&&!keyboard)}>
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS==='ios'?'padding':page==='chat'?'height':undefined}>
-      {page==='chat'?<Assistant feedback={<>{dialog!=='gate'&&status}{!online&&!busy&&button('common.retry',()=>void run(boot))}</>} key={session.generation} online={online} home={()=>go('home')} booking={id=>transaction('booking',id)} quote={id=>{if(registered)void run(()=>issueQuote(id,(next,key,prior)=>{
+      {page==='chat'?<View style={{flex:1,paddingBottom:keyboard?0:tabSpace}}><Assistant feedback={<>{dialog!=='gate'&&status}{!online&&!busy&&button('common.retry',()=>void run(boot))}</>} key={session.generation} online={online} home={()=>go('home')} booking={id=>transaction('booking',id)} quote={id=>{if(registered)void run(()=>issueQuote(id,(next,key,prior)=>{
         if(next==='quote'&&key)session.privateCache.set('chat.quoteReturn',{id:key,context:session.context})
         transaction(next,key,prior)
-      }));else {const view=store.getState().browse;store.dispatch(comparison.actions.remember({action:'quote',sourceRoute:'home',selectedRoomIds:[id],scroll:0,fingerprint:JSON.stringify(session.context?.criteria),contextId:view.contextId,revision:session.context?.revision}));open('gate')}}}/> :<ScrollView ref={list} onContentSizeChange={restoreScroll} onScrollBeginDrag={()=>{resumePosition.current=undefined}} keyboardShouldPersistTaps="handled" onScroll={e=>scroll.current=e.nativeEvent.contentOffset.y}
-        scrollEventThrottle={32} contentContainerStyle={styles.content}>
+      }));else {const view=store.getState().browse;store.dispatch(comparison.actions.remember({action:'quote',sourceRoute:'home',selectedRoomIds:[id],scroll:0,fingerprint:JSON.stringify(session.context?.criteria),contextId:view.contextId,revision:session.context?.revision}));open('gate')}}}/></View>:<ScrollView ref={list} onContentSizeChange={restoreScroll} onScrollBeginDrag={()=>{resumePosition.current=undefined}} keyboardShouldPersistTaps="handled" onScroll={e=>scroll.current=e.nativeEvent.contentOffset.y}
+        scrollEventThrottle={32} contentContainerStyle={[styles.content,tabbed&&{paddingBottom:tabSpace+16}]}>
         {!flow&&(page==='notifications'||page==='account')&&<AppHeader/>}
         {page==='stays'&&!flow&&!stayId&&<StackHeader title={t('nav.stays')} back={()=>go('account')} busy={busy}/>}
         {page==='stays'&&flow&&!busy&&!canReadStays&&<StackHeader title={t('nav.stays')} back={leave}/>}
@@ -335,7 +367,6 @@ function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
       </ScrollView>}
       {review&&registered&&<Review ids={review} close={()=>setReview(undefined)} open={row=>{setReview(undefined);position.booked=false;route(row.id)}}/>}
       {inner&&!busy&&<CatalogDock gate={gate} scroll={scroll}/>}
-      {!flow&&!editing&&page!=='stays'&&!inner&&<BottomNavigation active={page} busy={busy} select={switchTab}/>}
     </KeyboardAvoidingView>
     {failure==='ACTIVE_BOOKING_EXISTS'&&origin?<ActiveBooking criteria={origin.criteria} close={()=>fail('')}
       add={()=>separate(form)} view={()=>void run(viewBooking)}/>:!!failure&&<Decision title={failure==='VERSION_STALE'?'Kỳ lưu trú đã thay đổi':failure==='AVAILABILITY_CHANGED'?'Phòng không còn phù hợp':'Cần báo giá mới'} close={()=>fail('')}>
@@ -360,7 +391,7 @@ function Screen({page='home',auth,stayId,editing,flow,resource,previous}:Props){
         </SafeAreaView>
       </View>
     </Modal>
-  </SafeAreaView>
+  </View>
 }
 const styles=StyleSheet.create({
   scrim:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,0.42)'},

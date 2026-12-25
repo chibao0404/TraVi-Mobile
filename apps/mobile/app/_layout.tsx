@@ -1,3 +1,4 @@
 import {Slot} from 'expo-router'
 import {SafeAreaProvider} from 'react-native-safe-area-context'
-export default function Layout(){return <SafeAreaProvider><Slot/></SafeAreaProvider>}
+import {TabBar} from '../src/sl01/TabBar'
+export default function Layout(){return <SafeAreaProvider><Slot/><TabBar/></SafeAreaProvider>}

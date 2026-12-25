@@ -3,7 +3,10 @@ import React from 'react'
 import {act,render,fireEvent,screen,waitFor,within} from '@testing-library/react-native'
 import {store,catalog,comparison,search,browse} from './src/sl01/state'
 afterEach(()=>{store.dispatch(browse.actions.clear());store.dispatch(catalog.util.resetApiState());store.dispatch(search.actions.reset());store.dispatch(comparison.actions.choose({ids:[],fingerprint:''}));store.dispatch(comparison.actions.remember(null))})
-import Shell from './src/sl01/Shell'
+import Screen from './src/sl01/Shell'
+import {TabBar} from './src/sl01/TabBar'
+// The root layout draws the bar next to the active route.
+const Shell=(props:React.ComponentProps<typeof Screen>)=><><Screen {...props}/><TabBar/></>
 import {session} from './src/sl01/native'
 
 jest.mock('@react-native-vector-icons/material-design-icons',()=>({MaterialDesignIcons:()=>null}))
@@ -48,7 +51,7 @@ jest.mock('./src/sl01/native',()=>({
     logout:jest.fn(async()=>true),sync:jest.fn(async()=>{}),login:jest.fn(async()=>{}),detach:jest.fn(async()=>true)}
 }))
 jest.mock('expo-notifications',()=>({getPermissionsAsync:async()=>({granted:false,status:'undetermined'})}))
-jest.mock('react-native-safe-area-context',()=>({SafeAreaView:require('react-native').View}))
+jest.mock('react-native-safe-area-context',()=>({SafeAreaView:require('react-native').View,useSafeAreaInsets:()=>({top:0,right:0,bottom:0,left:0})}))
 
 test('public shell → one selection → gate → Back → registration preserves the draft',async()=>{
   const view=render(<Shell/>)
@@ -580,4 +583,80 @@ test('account tab returns to S01 after a transaction left an old detail undernea
   await act(async()=>{await Promise.resolve()})
   fireEvent.press(screen.getByRole('tab',{name:'Tìm phòng'}))
   expect(store.getState().browse.page).toBe('start')
+})
+
+describe('tab switch after a verified start',()=>{
+  const native=jest.requireMock('./src/sl01/native') as {hydrate:jest.Mock}
+  async function visit(){
+    const first=render(<Shell/>)
+    await act(async()=>{await Promise.resolve()})
+    expect(screen.queryAllByText('Đang xử lý…')).toHaveLength(0)
+    first.unmount()
+    native.hydrate.mockClear()
+  }
+  function hold(){
+    const settle={resolve:()=>{},reject:(_:Error)=>{}}
+    native.hydrate.mockImplementationOnce(()=>new Promise<void>((resolve,reject)=>{Object.assign(settle,{resolve,reject})}))
+    return settle
+  }
+  test.each(['account','notifications','chat'] as const)('%s shows content at once while it revalidates',async page=>{
+    await visit()
+    const check=hold()
+    render(<Shell page={page}/>)
+    expect(screen.queryAllByText('Đang xử lý…')).toHaveLength(0)
+    expect(screen.queryAllByText('Thử lại')).toHaveLength(0)
+    for(const tab of screen.getAllByRole('tab'))expect(tab.props.accessibilityState.disabled).toBe(false)
+    expect(native.hydrate).toHaveBeenCalledTimes(1)
+    await act(async()=>{check.resolve()})
+  })
+  test('expired session found during a second switch opens the gate on the visible tab',async()=>{
+    await visit()
+    const check=hold()
+    const left=render(<Shell page="account"/>)
+    left.unmount()
+    render(<Shell page="notifications"/>)
+    expect(native.hydrate).toHaveBeenCalledTimes(1)
+    await act(async()=>{check.reject(Error('expired'))})
+    expect(await screen.findByText('Đăng nhập để tiếp tục')).toBeTruthy()
+  })
+  test('lost connection found in the background is reported with retry',async()=>{
+    await visit()
+    const check=hold()
+    render(<Shell page="notifications"/>)
+    await act(async()=>{check.reject(Error('network'))})
+    expect(await screen.findByText('Thử lại')).toBeTruthy()
+  })
+  test('another identity starts cold',async()=>{
+    await visit()
+    const check=hold()
+    session.generation++
+    render(<Shell page="notifications"/>)
+    expect(screen.getByText('Đang xử lý…')).toBeTruthy()
+    await act(async()=>{check.resolve()})
+    expect(screen.queryAllByText('Đang xử lý…')).toHaveLength(0)
+    session.generation--
+  })
+})
+
+test('floating bar stays mounted across routes and hides on a detail or with the keyboard',async()=>{
+  const {Keyboard}=require('react-native')
+  const events:Record<string,(()=>void)[]>={}
+  const emit=(name:string)=>act(async()=>{for(const fn of events[name])fn()})
+  const listen=jest.spyOn(Keyboard,'addListener').mockImplementation(((name:string,fn:()=>void)=>{(events[name]??=[]).push(fn);return {remove(){events[name]=events[name].filter(x=>x!==fn)}}}) as any)
+  const layout=(page:'home'|'account'|'stays')=><><Screen key={page} page={page}/><TabBar/></>
+  const view=render(layout('home'))
+  await act(async()=>{await Promise.resolve()})
+  const pill=screen.getByTestId('tab-pill')
+  await act(async()=>{view.rerender(layout('account'))})
+  expect(screen.getByRole('tab',{name:'Tài khoản'}).props.accessibilityState.selected).toBe(true)
+  expect(screen.getByTestId('tab-pill')===pill).toBe(true)
+  fireEvent.press(screen.getByRole('tab',{name:'Trợ lý'}))
+  expect(replace).toHaveBeenLastCalledWith('/(tabs)/assistant')
+  await emit('keyboardDidShow')
+  expect(screen.queryByRole('tab')).toBeNull()
+  await emit('keyboardDidHide')
+  expect(screen.getAllByRole('tab')).toHaveLength(4)
+  await act(async()=>{view.rerender(layout('stays'))})
+  expect(screen.queryByRole('tab')).toBeNull()
+  listen.mockRestore()
 })
