@@ -3,6 +3,7 @@ import {View,Text,Pressable,Image,useWindowDimensions} from 'react-native'
 import {MaterialDesignIcons as Icon,type MaterialDesignIconsIconName} from '@react-native-vector-icons/material-design-icons'
 import {Action,c,s,catalogImage,photos,attr} from '../sl02/ui'
 import {localDate,vnd} from '../sl01/vi'
+import {placeName} from '../sl01/places'
 import type {Context} from '../sl01/session'
 import type {Room} from '../sl02/model'
 type Criteria=Context['criteria']
@@ -15,7 +16,7 @@ export const period=(x:Criteria)=>{
  return a.slice(0,7)===b.slice(0,7)?a.slice(-2)+'–'+localDate(b).slice(0,5):localDate(a)+' – '+localDate(b)
 }
 export function meta(x?:Criteria|null){
- return [x?.locationId==='139b691a-1e30-5734-83cf-32e30503cf14'?'Đà Lạt':null,x?period(x):'Chưa chọn ngày',x?.guests?x.guests+' khách':null].filter(Boolean).join(' · ')
+ return [x?.locationId?placeName(x.locationId):null,x?period(x):'Chưa chọn ngày',x?.guests?x.guests+' khách':null].filter(Boolean).join(' · ')
 }
 export const status:Record<string,string>={CONFIRMED:'Đã xác nhận đặt phòng',PENDING:'Đang chờ xác nhận',CANCELLED:'Đã hủy',REJECTED:'Đã từ chối'}
 export function Source({title,detail,extra,choose,selected,confirmed}:{title:string,detail:string,extra?:string,choose:()=>void,selected?:boolean,confirmed?:boolean}){

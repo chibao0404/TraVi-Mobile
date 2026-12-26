@@ -3,7 +3,7 @@ import {AppState,Linking,Modal,Pressable,ScrollView,Text,View,StyleSheet,useWind
 import {SafeAreaView} from 'react-native-safe-area-context'
 import {MaterialDesignIcons as Icon} from '@react-native-vector-icons/material-design-icons'
 import {session} from '../sl01/native'
-import {draft} from '../sl01/session'
+import {placeName} from '../sl01/places'
 import {StackHeader} from '../sl01/Headers'
 import {Action,c,dates,s} from '../sl02/ui'
 import {belongs,condition,identity,path,RequestGate,timeline,type Forecast,type Origin} from './model'
@@ -22,7 +22,7 @@ const w=StyleSheet.create({
 // Metro inlines the public profile at bundle time. Routes never supply it.
 const expected=(o:Origin)=>o.mode??(__DEV__&&process.env.EXPO_PUBLIC_WEATHER_SOURCE==='OPEN_METEO'?'OPEN_METEO':'FIXTURE')
 const keyOf=(o:Origin)=>identity(o,session.generation,session.port.uid(),expected(o))
-const label=(o:Origin)=>o.locationId===draft.locationId?'Đà Lạt':'Điểm đến'
+const label=(o:Origin)=>placeName(o.locationId)??'Điểm đến'
 const time=(value:string,zone:string)=>new Intl.DateTimeFormat('vi-VN',{
   timeZone:zone,hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'
 }).format(new Date(value))

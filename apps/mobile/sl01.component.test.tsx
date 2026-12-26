@@ -660,3 +660,14 @@ test('floating bar stays mounted across routes and hides on a detail or with the
   expect(screen.queryByRole('tab')).toBeNull()
   listen.mockRestore()
 })
+
+test('a restored search shows its own destination, and names match without accents',()=>{
+  const {rememberPlaces,placeName,fold}=require('./src/sl01/places')
+  const {meta}=require('./src/sl06/Presentation')
+  const {draft}=require('./src/sl01/session')
+  expect(placeName()).toBe('Đà Lạt')
+  expect(placeName('other')).toBeUndefined()
+  rememberPlaces([{id:'danang',label:'Đà Nẵng'}])
+  expect(meta({...draft,locationId:'danang'})).toContain('Đà Nẵng')
+  expect(fold('Đà Nẵng')).toContain(fold(' da nang'))
+})

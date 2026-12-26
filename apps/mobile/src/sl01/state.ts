@@ -5,6 +5,7 @@ import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query'
 import type {Context,Intent} from './session'
 import {session} from './native'
 import {draft} from './session'
+import {rememberPlaces} from './places'
 
 export const initial:{checkIn:string,checkOut:string,guests:string,budgetTotalVnd:string,filters?:Filter,locationId?:string,label?:string}={checkIn:'',checkOut:'',guests:'2',budgetTotalVnd:''}
 export const catalog=createApi({
@@ -14,7 +15,11 @@ export const catalog=createApi({
       async queryFn(){
         try{
           const r=await session.port.send('locations','GET',undefined,{},new AbortController().signal)
-          if(r.ok&&(await r.json()).data.items.some((x:{id:string})=>x.id===draft.locationId))return {data:true}
+          if(r.ok){
+            const items:{id:string,label?:string}[]=(await r.json()).data.items
+            rememberPlaces(items)
+            if(items.some(x=>x.id===draft.locationId))return {data:true}
+          }
         }catch{}
         return {error:'offline'}
       }

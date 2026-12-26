@@ -252,6 +252,7 @@ model Location {
   longitude        Float
   forecastSnapshot ForecastSnapshot[]
   hotel            Hotel[]
+  restaurant       Restaurant[]
 
   @@map("location")
 }
@@ -602,4 +603,40 @@ model WeatherWatch {
   @@unique([ownerId, lineageId])
   @@index([state, lastEvaluatedAt], map: "watch_active_idx", where: raw("opt_in"))
   @@map("weather_watch")
+}
+
+model Restaurant {
+  id              String            @id @db.Uuid
+  locationId      String            @map("location_id") @db.Uuid
+  name            String
+  address         String
+  cuisine         String
+  description     String?
+  priceMinVnd     BigInt            @map("price_min_vnd")
+  priceMaxVnd     BigInt            @map("price_max_vnd")
+  openTime        DateTime          @map("open_time") @db.Time(6)
+  closeTime       DateTime          @map("close_time") @db.Time(6)
+  version         Int               @default(1)
+  active          Boolean           @default(true)
+  demo            Boolean           @default(true)
+  location        Location          @relation(fields: [locationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  restaurantImage RestaurantImage[]
+
+  @@index([locationId, active, id], map: "restaurant_location_idx")
+  @@map("restaurant")
+}
+
+model RestaurantImage {
+  id           String     @id @db.Uuid
+  restaurantId String     @map("restaurant_id") @db.Uuid
+  version      Int
+  objectKey    String     @map("object_key")
+  alt          String
+  sourceUrl    String?    @map("source_url")
+  licenseNote  String     @map("license_note")
+  active       Boolean    @default(true)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([restaurantId, active], map: "restaurant_image_idx")
+  @@map("restaurant_image")
 }

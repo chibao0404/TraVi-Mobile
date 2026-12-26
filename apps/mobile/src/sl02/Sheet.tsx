@@ -2,7 +2,8 @@ import React,{useEffect,useState} from 'react'
 import {KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,Text,TextInput,View,useWindowDimensions} from 'react-native'
 import {SafeAreaView} from 'react-native-safe-area-context'
 import {session} from '../sl01/native'
-import {validateDraft} from '../sl01/session'
+import {draft,validateDraft} from '../sl01/session'
+import {fold,rememberPlaces} from '../sl01/places'
 import {initial} from '../sl01/state'
 import {t,vnd} from '../sl01/vi'
 import {nextDay,range,locations,filters} from './model'
@@ -53,11 +54,11 @@ export function Sheet({kind,value,close,apply,continueSearch}:{continueSearch?:b
     void session.port.send('locations','GET',undefined,{},controller.signal).then(async r=>{
       if(!r.ok)throw Error()
       const data=locations.parse((await r.json()).data)
-      if(!controller.signal.aborted)load(data.items)
+      if(!controller.signal.aborted){rememberPlaces(data.items);load(data.items)}
     }).catch(()=>{if(!controller.signal.aborted)load(null)})
     return ()=>controller.abort()
   },[kind,retry])
-  const choices=places?.filter(x=>x.label.toLowerCase().includes(query.trim().toLowerCase()))
+  const choices=places?.filter(x=>fold(x.label).includes(fold(query)))
   function submit(){
     const {errors}=validateDraft(form)
     if(kind==='dates'){
@@ -78,7 +79,7 @@ export function Sheet({kind,value,close,apply,continueSearch}:{continueSearch?:b
             {kind==='location'&&<>
               <TextInput accessibilityLabel="Tìm địa điểm" placeholder="Tìm địa điểm" style={s.input} value={query} onChangeText={type}/>
               {places===undefined?<Text>Đang tải địa điểm…</Text>:places===null?<Action title="Lỗi tải địa điểm · Thử lại" onPress={()=>reload(retry+1)}/>:
-                choices?.length?choices.map(x=><Action key={x.id} title={x.label} selected={x.label===(form.label??'Đà Lạt')}
+                choices?.length?choices.map(x=><Action key={x.id} title={x.label} selected={x.id===(form.locationId??draft.locationId)}
                   onPress={()=>set({...form,locationId:x.id,label:x.label})}/>):<Text>Không có địa điểm trong danh mục</Text>}
             </>}
             {kind==='people'&&<>
@@ -111,7 +112,7 @@ export function Sheet({kind,value,close,apply,continueSearch}:{continueSearch?:b
         {!!issue&&<Text accessibilityRole="alert" style={s.bad}>{issue}</Text>}
         <View style={[s.row,{paddingTop:8,borderTopWidth:1,borderColor:c.divider}]}>
           {kind==='filter'&&<Action outline title="Đặt lại" onPress={()=>set({...form,filters})}/>}
-          <View style={{flexGrow:1}}><Action title={continueSearch?"Xác nhận và tiếp tục":"Áp dụng"} solid disabled={kind==='location'&&!choices?.some(x=>x.label===(form.label??'Đà Lạt'))} onPress={submit}/></View></View>
+          <View style={{flexGrow:1}}><Action title={continueSearch?"Xác nhận và tiếp tục":"Áp dụng"} solid disabled={kind==='location'&&!choices?.some(x=>x.id===(form.locationId??draft.locationId))} onPress={submit}/></View></View>
       </SafeAreaView>
     </KeyboardAvoidingView>
   </Modal>

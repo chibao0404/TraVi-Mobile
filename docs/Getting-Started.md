@@ -71,6 +71,8 @@ pwsh -NoProfile -File scripts/sl01-demo.ps1 -Mode Api
 
 Script [sl01-demo.ps1](../scripts/sl01-demo.ps1) gọi [sl00-postgres.ps1](../scripts/sl00-postgres.ps1) với `-ServeIdentity`. Nó tạo PostgreSQL tạm ở cổng loopback tự chọn, áp migration, chạy `apps/api/seed-demo.mjs`, kiểm tra worker, rồi khởi động worker booking và API. Không chạy thêm một Auth Emulator, seed hay worker khác. Mỗi lần khởi động lại có dữ liệu mới.
 
+**Dữ liệu demo phong phú hơn, không bắt buộc.** Sau `seed-demo.mjs`, chạy `node apps/api/seed-demo-places.mjs` với cùng `DATABASE_URL` để có 38 khách sạn, 66 phòng tại 14 điểm đến trên cả nước và 9 nhà hàng tại Đà Lạt, tồn phòng 90 ngày. Trợ lý vẫn chỉ hỗ trợ Đà Lạt. Chạy lại được, chỉ bổ sung ngày còn thiếu. Nhà hàng mới có trong database, chưa có API hay màn hình. Phòng, giá và giờ mở cửa là mô phỏng. Ảnh WebP lấy từ Wikimedia Commons, tác giả và giấy phép ghi trong [Demo_Places.json](../packages/test-fixtures/data/Demo_Places.json).
+
 **Terminal B · kiểm tra API và chạy Metro**
 
 ```powershell

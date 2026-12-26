@@ -9,8 +9,9 @@ import {browse,comparison,search,store,type State} from '../sl01/state'
 import {session} from '../sl01/native'
 import {validateDraft,toggle} from '../sl01/session'
 import {vnd,localDate,t} from '../sl01/vi'
+import {placeName} from '../sl01/places'
 import {accept,canCompare,signature,hotelSchema,roomSchema,resultSchema,validResult,filters,nextDay,type Hotel,type Room,type Browse} from './model'
-import {Action,Motion,Photo,attr,dates,hero,labels,s,c,g,motionMs} from './ui'
+import {Action,Motion,Gallery,attr,dates,hero,labels,s,c,g,motionMs} from './ui'
 import {Sheet,type Editor,type Form} from './Sheet'
 
 const change=(data:Partial<Browse>)=>store.dispatch(browse.actions.change(data))
@@ -217,7 +218,7 @@ export function Explore({restored,gate,busy,children,scroll,list,showForm,feedba
         </View>
       </View>
       <View style={[s.panel,{marginTop:-32,marginHorizontal:6,shadowColor:'#000',shadowOpacity:.09,shadowRadius:10,elevation:3}]}>
-        <View style={s.line}><Action title={form.label??'Đà Lạt'} icon="map-marker-outline" onPress={()=>open('location')}/></View>
+        <View style={s.line}><Action title={form.label??placeName(form.locationId)??'Điểm đến'} icon="map-marker-outline" onPress={()=>open('location')}/></View>
         <View style={s.line}>{datesButton}</View>
         {people}
         <Action outline icon="tune-variant" title="Điều kiện bắt buộc" onPress={()=>open('filter')}/>
@@ -258,7 +259,7 @@ export function Explore({restored,gate,busy,children,scroll,list,showForm,feedba
     <WeatherEntry origin={{kind,id,contextId,version:result.contextRevision,locationId:criteria.locationId,
       checkIn:criteria.checkIn,checkOut:criteria.checkOut}} choose={()=>{go('start');open('dates')}}/>:null
   const info=<Text style={s.note}>{period} · {form.guests} khách</Text>
-  if(page==='results')return <>{header}<Text style={s.title}>{form.label??'Đà Lạt'} · {cards.length} phòng</Text>
+  if(page==='results')return <>{header}<Text style={s.title}>{form.label??placeName(form.locationId)??'Điểm đến'} · {cards.length} phòng</Text>
     <View style={{gap:8,paddingBottom:12,borderBottomWidth:1,borderColor:c.divider}}>{datesButton}{people}</View>
 
     {message}
@@ -278,7 +279,7 @@ export function Explore({restored,gate,busy,children,scroll,list,showForm,feedba
     {can&&selected.map(item=><Action key={item.room.id} outline title={'Báo giá · '+item.room.name} disabled={busy||stale} onPress={()=>gate('quote',[item.room.id])}/>)}
   </>
   if(!active)return <>{header}<Text>Phòng không còn phù hợp cho kỳ này</Text></>
-  const heroBack=<>{header}<Photo room={active.room}/></>
+  const heroBack=<>{header}<Gallery room={active.room}/></>
   if(page==='hotel')return <>{heroBack}<Text style={s.note}>Ảnh phòng minh họa · {active.room.name}</Text>{hotel?.id===active.room.hotelId&&<>
     <Text style={s.title}>{hotel.name}</Text>
     <View style={[s.line,{gap:8,paddingBottom:18}]}>
@@ -303,7 +304,7 @@ export function Explore({restored,gate,busy,children,scroll,list,showForm,feedba
       </View>
       {limit(detail.id)}
       {info}
-    <Action outline title={active.hotelName+' · '+(form.label??'Đà Lạt')} icon="chevron-right" onPress={()=>go('hotel')}/>
+    <Action outline title={active.hotelName+' · '+(form.label??placeName(form.locationId)??'Điểm đến')} icon="chevron-right" onPress={()=>go('hotel')}/>
     </View>
     <View style={[s.line,{gap:12,paddingBottom:16}]}>
     <Text style={s.name}>Thông tin phòng</Text>
