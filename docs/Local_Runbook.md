@@ -22,8 +22,8 @@ After building, use the following commands with Firebase CLI 16.0.1 already in t
 ```powershell
 node scripts/sl00-ci/no-live.mjs
 node scripts/sl00-ci/contracts.mjs
-node --test scripts/sl00-ci/*.test.mjs apps/api/sl00.adapters.test.mjs apps/api/sl00.push.test.mjs apps/api/sl00.firebase-native-binding.test.mjs apps/api/sl00.groq-cloud.test.mjs apps/api/sl00.groq-diagnostic.test.mjs apps/api/sl00-offline/*.test.mjs
-npm.cmd exec --offline --yes --package=firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'node --test apps/api/sl00.firebase.test.mjs apps/api/sl00.ios-fixture.test.mjs'
+node --test scripts/sl00-ci/*.test.mjs apps/api/test/foundation/sl00.adapters.test.mjs apps/api/test/foundation/sl00.push.test.mjs apps/api/test/foundation/sl00.firebase-native-binding.test.mjs apps/api/test/foundation/sl00.groq-cloud.test.mjs apps/api/test/foundation/sl00.groq-diagnostic.test.mjs apps/api/spikes/sl00-offline/*.test.mjs
+npm.cmd exec --offline --yes --package=firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'node --test apps/api/test/foundation/sl00.firebase.test.mjs apps/api/test/foundation/sl00.ios-fixture.test.mjs'
 pnpm smoke:db:windows
 git diff --check
 node scripts/sl00-ci/audit.mjs

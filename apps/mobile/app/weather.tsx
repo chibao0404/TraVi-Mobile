@@ -1,7 +1,7 @@
 import React from 'react'
 import {useLocalSearchParams,useRouter} from 'expo-router'
-import {WeatherScreen} from '../src/sl05/Weather'
-import {draft} from '../src/sl01/session'
+import {WeatherScreen} from '../src/features/weather/WeatherScreen'
+import {draft} from '../src/domain/criteria'
 
 // Public links carry no private object ID. Detail entries present the same screen
 // modally to keep their live list, comparison state and scroll position mounted.

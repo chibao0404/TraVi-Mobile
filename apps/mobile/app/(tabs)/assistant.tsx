@@ -1,2 +1,2 @@
-import Shell from '../../src/sl01/Shell'
+import Shell from '../../src/shell/Shell'
 export default function Route(){return <Shell page="chat"/>}

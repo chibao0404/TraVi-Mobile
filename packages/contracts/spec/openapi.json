@@ -160,6 +160,302 @@
         ]
       }
     },
+    "/home": {
+      "get": {
+        "operationId": "getHome",
+        "summary": "Gợi ý cá nhân và khách sạn nổi bật tuần này",
+        "description": "Gợi ý cá nhân và khách sạn nổi bật tuần này. Gợi ý chỉ đọc lịch sử của chính người gọi. Danh sách hot chỉ trả tổng số theo khách sạn, 0 nghĩa là mục mẫu.",
+        "tags": [
+          "home"
+        ],
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "x-access": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Kết quả có thẩm quyền; xem envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeFeedEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-domain-errors": [
+          "INVALID_INPUT",
+          "AUTH_REQUIRED",
+          "REGISTERED_REQUIRED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONTEXT_STALE",
+          "VERSION_STALE",
+          "RESULT_SET_EXPIRED",
+          "QUOTE_EXPIRED",
+          "QUOTE_CHANGED",
+          "QUOTE_USED",
+          "ACTIVE_BOOKING_EXISTS",
+          "AVAILABILITY_CHANGED",
+          "CANCEL_NOT_ALLOWED",
+          "STAY_HAS_BOOKING",
+          "IDEMPOTENCY_CONFLICT",
+          "REQUEST_IN_PROGRESS",
+          "OUT_OF_SCOPE",
+          "MEDIA_UNCLEAR",
+          "MEDIA_INVALID",
+          "MEDIA_TOO_LARGE",
+          "IMAGE_MISMATCH",
+          "INTENT_REQUIRED",
+          "RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "BUDGET_EXHAUSTED",
+          "SERVICE_UNAVAILABLE"
+        ]
+      }
+    },
+    "/flash-sales": {
+      "get": {
+        "operationId": "listFlashSales",
+        "summary": "Khung giờ Flash Sale đang và sắp diễn ra",
+        "description": "Khung giờ Flash Sale đang và sắp diễn ra. Giá áp dụng khi tìm phòng và báo giá do backend tính. Báo giá giữ giá sale 5 phút nhưng chưa giữ suất.",
+        "tags": [
+          "flash-sales"
+        ],
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "x-access": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Kết quả có thẩm quyền; xem envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlashSaleFeedEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-domain-errors": [
+          "INVALID_INPUT",
+          "AUTH_REQUIRED",
+          "REGISTERED_REQUIRED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONTEXT_STALE",
+          "VERSION_STALE",
+          "RESULT_SET_EXPIRED",
+          "QUOTE_EXPIRED",
+          "QUOTE_CHANGED",
+          "QUOTE_USED",
+          "ACTIVE_BOOKING_EXISTS",
+          "AVAILABILITY_CHANGED",
+          "CANCEL_NOT_ALLOWED",
+          "STAY_HAS_BOOKING",
+          "IDEMPOTENCY_CONFLICT",
+          "REQUEST_IN_PROGRESS",
+          "OUT_OF_SCOPE",
+          "MEDIA_UNCLEAR",
+          "MEDIA_INVALID",
+          "MEDIA_TOO_LARGE",
+          "IMAGE_MISMATCH",
+          "INTENT_REQUIRED",
+          "RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "BUDGET_EXHAUSTED",
+          "SERVICE_UNAVAILABLE"
+        ]
+      }
+    },
     "/locations": {
       "get": {
         "operationId": "listLocations",
@@ -636,6 +932,175 @@
         ]
       }
     },
+    "/rooms/{id}/calendar": {
+      "get": {
+        "operationId": "getRoomCalendar",
+        "summary": "Giá từng đêm của một phòng trong tháng",
+        "description": "Giá từng đêm của một phòng trong tháng theo thứ, ngày lễ và Flash Sale đang chạy. Chỉ để tham khảo; báo giá là giá cuối.",
+        "tags": [
+          "rooms"
+        ],
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "x-access": "session",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": ""
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+            },
+            "description": "YYYY-MM"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kết quả có thẩm quyền; xem envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceCalendarEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-domain-errors": [
+          "INVALID_INPUT",
+          "AUTH_REQUIRED",
+          "REGISTERED_REQUIRED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONTEXT_STALE",
+          "VERSION_STALE",
+          "RESULT_SET_EXPIRED",
+          "QUOTE_EXPIRED",
+          "QUOTE_CHANGED",
+          "QUOTE_USED",
+          "ACTIVE_BOOKING_EXISTS",
+          "AVAILABILITY_CHANGED",
+          "CANCEL_NOT_ALLOWED",
+          "STAY_HAS_BOOKING",
+          "IDEMPOTENCY_CONFLICT",
+          "REQUEST_IN_PROGRESS",
+          "OUT_OF_SCOPE",
+          "MEDIA_UNCLEAR",
+          "MEDIA_INVALID",
+          "MEDIA_TOO_LARGE",
+          "IMAGE_MISMATCH",
+          "INTENT_REQUIRED",
+          "RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "BUDGET_EXHAUSTED",
+          "SERVICE_UNAVAILABLE"
+        ]
+      }
+    },
     "/rooms": {
       "get": {
         "operationId": "searchRooms",
@@ -687,6 +1152,17 @@
               "maximum": 20
             },
             "description": ""
+          },
+          {
+            "name": "rooms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "description": "Số phòng trong cùng một khách sạn"
           },
           {
             "name": "contextRevision",
@@ -762,7 +1238,8 @@
               "type": "string",
               "enum": [
                 "RELEVANCE",
-                "PRICE_ASC"
+                "PRICE_ASC",
+                "DISTANCE_ASC"
               ]
             },
             "description": ""
@@ -1569,6 +2046,115 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ContextSearchRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contexts/{id}/hotels/{hotelId}/rooms": {
+      "get": {
+        "operationId": "listContextHotelRooms",
+        "summary": "Toàn bộ phòng của khách sạn, giá hiện hành theo nhu cầu đã lưu",
+        "description": "Trả mọi phòng đang bán. offer=null khi kỳ đã hết phòng. Giá đọc lại mỗi lần gọi.",
+        "tags": [
+          "contexts"
+        ],
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "x-access": "session",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": ""
+          },
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kết quả có thẩm quyền; xem envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "contextRevision",
+                        "rooms"
+                      ],
+                      "properties": {
+                        "contextRevision": {
+                          "type": "integer"
+                        },
+                        "rooms": {
+                          "type": "array",
+                          "maxItems": 100,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "room",
+                              "offer"
+                            ],
+                            "properties": {
+                              "room": {
+                                "type": "object"
+                              },
+                              "offer": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
               }
             }
           }
@@ -6721,6 +7307,1581 @@
           }
         }
       }
+    },
+    "/trips/preview": {
+      "post": {
+        "operationId": "previewTrip",
+        "summary": "Gợi ý lịch trình theo ngày",
+        "description": "Xếp lịch trình gợi ý, không lưu và không đặt gì. Chỉ khách sạn có thể đặt qua báo giá. Điểm tham quan và quán ăn là gợi ý, giờ và giá chỉ để tham khảo, null là chưa rõ.",
+        "tags": [
+          "trips"
+        ],
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "x-access": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Kết quả có thẩm quyền; xem envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripPlanEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-domain-errors": [
+          "INVALID_INPUT",
+          "AUTH_REQUIRED",
+          "REGISTERED_REQUIRED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONTEXT_STALE",
+          "VERSION_STALE",
+          "RESULT_SET_EXPIRED",
+          "QUOTE_EXPIRED",
+          "QUOTE_CHANGED",
+          "QUOTE_USED",
+          "ACTIVE_BOOKING_EXISTS",
+          "AVAILABILITY_CHANGED",
+          "CANCEL_NOT_ALLOWED",
+          "STAY_HAS_BOOKING",
+          "IDEMPOTENCY_CONFLICT",
+          "REQUEST_IN_PROGRESS",
+          "OUT_OF_SCOPE",
+          "MEDIA_UNCLEAR",
+          "MEDIA_INVALID",
+          "MEDIA_TOO_LARGE",
+          "IMAGE_MISMATCH",
+          "INTENT_REQUIRED",
+          "RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "BUDGET_EXHAUSTED",
+          "SERVICE_UNAVAILABLE"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assistant/turns/{id}/sponsored-click": {
+      "post": {
+        "operationId": "clickSponsored",
+        "summary": "Ghi một lượt bấm thẻ Được tài trợ",
+        "description": "Đếm tối đa một lần cho mỗi câu trả lời. Không ghi thông tin cá nhân vào thống kê.",
+        "tags": [
+          "assistant"
+        ],
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "x-access": "session",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kết quả có thẩm quyền; xem envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AckEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-domain-errors": [
+          "INVALID_INPUT",
+          "AUTH_REQUIRED",
+          "REGISTERED_REQUIRED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONTEXT_STALE",
+          "VERSION_STALE",
+          "RESULT_SET_EXPIRED",
+          "QUOTE_EXPIRED",
+          "QUOTE_CHANGED",
+          "QUOTE_USED",
+          "ACTIVE_BOOKING_EXISTS",
+          "AVAILABILITY_CHANGED",
+          "CANCEL_NOT_ALLOWED",
+          "STAY_HAS_BOOKING",
+          "IDEMPOTENCY_CONFLICT",
+          "REQUEST_IN_PROGRESS",
+          "OUT_OF_SCOPE",
+          "MEDIA_UNCLEAR",
+          "MEDIA_INVALID",
+          "MEDIA_TOO_LARGE",
+          "IMAGE_MISMATCH",
+          "INTENT_REQUIRED",
+          "RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "BUDGET_EXHAUSTED",
+          "SERVICE_UNAVAILABLE"
+        ]
+      }
+    },
+    "/partner/rooms": {
+      "get": {
+        "operationId": "listPartnerRooms",
+        "summary": "Phòng của khách sạn đối tác",
+        "description": "Phòng đang bán của các khách sạn mà tài khoản được quản lý.",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "x-access": "registered",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Kết quả có thẩm quyền; xem envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerRoomListEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-domain-errors": [
+          "INVALID_INPUT",
+          "AUTH_REQUIRED",
+          "REGISTERED_REQUIRED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONTEXT_STALE",
+          "VERSION_STALE",
+          "RESULT_SET_EXPIRED",
+          "QUOTE_EXPIRED",
+          "QUOTE_CHANGED",
+          "QUOTE_USED",
+          "ACTIVE_BOOKING_EXISTS",
+          "AVAILABILITY_CHANGED",
+          "CANCEL_NOT_ALLOWED",
+          "STAY_HAS_BOOKING",
+          "IDEMPOTENCY_CONFLICT",
+          "REQUEST_IN_PROGRESS",
+          "OUT_OF_SCOPE",
+          "MEDIA_UNCLEAR",
+          "MEDIA_INVALID",
+          "MEDIA_TOO_LARGE",
+          "IMAGE_MISMATCH",
+          "INTENT_REQUIRED",
+          "RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "BUDGET_EXHAUSTED",
+          "SERVICE_UNAVAILABLE"
+        ]
+      }
+    },
+    "/partner/flash-sales": {
+      "get": {
+        "operationId": "listPartnerSales",
+        "summary": "Flash Sale khách sạn đã đăng",
+        "description": "Mọi Flash Sale của khách sạn mình, kèm số suất đã dùng.",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "x-access": "registered",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Kết quả có thẩm quyền; xem envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerSaleListEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-domain-errors": [
+          "INVALID_INPUT",
+          "AUTH_REQUIRED",
+          "REGISTERED_REQUIRED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONTEXT_STALE",
+          "VERSION_STALE",
+          "RESULT_SET_EXPIRED",
+          "QUOTE_EXPIRED",
+          "QUOTE_CHANGED",
+          "QUOTE_USED",
+          "ACTIVE_BOOKING_EXISTS",
+          "AVAILABILITY_CHANGED",
+          "CANCEL_NOT_ALLOWED",
+          "STAY_HAS_BOOKING",
+          "IDEMPOTENCY_CONFLICT",
+          "REQUEST_IN_PROGRESS",
+          "OUT_OF_SCOPE",
+          "MEDIA_UNCLEAR",
+          "MEDIA_INVALID",
+          "MEDIA_TOO_LARGE",
+          "IMAGE_MISMATCH",
+          "INTENT_REQUIRED",
+          "RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "BUDGET_EXHAUSTED",
+          "SERVICE_UNAVAILABLE"
+        ]
+      },
+      "post": {
+        "operationId": "submitPartnerSale",
+        "summary": "Khách sạn đăng Flash Sale",
+        "description": "Chỉ đăng cho phòng của khách sạn mình. Server kiểm tra khung giờ, đêm còn phòng và trùng lịch.",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "x-access": "registered",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 100,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "description": "Ổn định cho một intent; cùng key khác normalized payload trả 409."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Kết quả có thẩm quyền; xem envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerSaleEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-domain-errors": [
+          "INVALID_INPUT",
+          "AUTH_REQUIRED",
+          "REGISTERED_REQUIRED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONTEXT_STALE",
+          "VERSION_STALE",
+          "RESULT_SET_EXPIRED",
+          "QUOTE_EXPIRED",
+          "QUOTE_CHANGED",
+          "QUOTE_USED",
+          "ACTIVE_BOOKING_EXISTS",
+          "AVAILABILITY_CHANGED",
+          "CANCEL_NOT_ALLOWED",
+          "STAY_HAS_BOOKING",
+          "IDEMPOTENCY_CONFLICT",
+          "REQUEST_IN_PROGRESS",
+          "OUT_OF_SCOPE",
+          "MEDIA_UNCLEAR",
+          "MEDIA_INVALID",
+          "MEDIA_TOO_LARGE",
+          "IMAGE_MISMATCH",
+          "INTENT_REQUIRED",
+          "RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "BUDGET_EXHAUSTED",
+          "SERVICE_UNAVAILABLE"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartnerSaleRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/partner/flash-sales/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawPartnerSale",
+        "summary": "Khách sạn ngừng Flash Sale",
+        "description": "Ngừng nhận đơn giá sale ngay. Đơn đã đặt giữ nguyên giá.",
+        "tags": [
+          "partner"
+        ],
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "x-access": "registered",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 100,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "description": "Ổn định cho một intent; cùng key khác normalized payload trả 409."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kết quả có thẩm quyền; xem envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerSaleEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-domain-errors": [
+          "INVALID_INPUT",
+          "AUTH_REQUIRED",
+          "REGISTERED_REQUIRED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONTEXT_STALE",
+          "VERSION_STALE",
+          "RESULT_SET_EXPIRED",
+          "QUOTE_EXPIRED",
+          "QUOTE_CHANGED",
+          "QUOTE_USED",
+          "ACTIVE_BOOKING_EXISTS",
+          "AVAILABILITY_CHANGED",
+          "CANCEL_NOT_ALLOWED",
+          "STAY_HAS_BOOKING",
+          "IDEMPOTENCY_CONFLICT",
+          "REQUEST_IN_PROGRESS",
+          "OUT_OF_SCOPE",
+          "MEDIA_UNCLEAR",
+          "MEDIA_INVALID",
+          "MEDIA_TOO_LARGE",
+          "IMAGE_MISMATCH",
+          "INTENT_REQUIRED",
+          "RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "BUDGET_EXHAUSTED",
+          "SERVICE_UNAVAILABLE"
+        ]
+      }
+    },
+    "/images/{id}": {
+      "get": {
+        "operationId": "getImage",
+        "summary": "Ảnh danh mục",
+        "description": "Ảnh công khai theo mã trong database.",
+        "tags": [
+          "catalog"
+        ],
+        "security": [],
+        "x-access": "public",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ảnh",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-domain-errors": [
+          "INVALID_INPUT",
+          "AUTH_REQUIRED",
+          "REGISTERED_REQUIRED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONTEXT_STALE",
+          "VERSION_STALE",
+          "RESULT_SET_EXPIRED",
+          "QUOTE_EXPIRED",
+          "QUOTE_CHANGED",
+          "QUOTE_USED",
+          "ACTIVE_BOOKING_EXISTS",
+          "AVAILABILITY_CHANGED",
+          "CANCEL_NOT_ALLOWED",
+          "STAY_HAS_BOOKING",
+          "IDEMPOTENCY_CONFLICT",
+          "REQUEST_IN_PROGRESS",
+          "OUT_OF_SCOPE",
+          "MEDIA_UNCLEAR",
+          "MEDIA_INVALID",
+          "MEDIA_TOO_LARGE",
+          "IMAGE_MISMATCH",
+          "INTENT_REQUIRED",
+          "RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "BUDGET_EXHAUSTED",
+          "SERVICE_UNAVAILABLE"
+        ]
+      }
+    },
+    "/places": {
+      "get": {
+        "operationId": "searchPlaces",
+        "summary": "Tìm địa điểm theo tên hoặc địa chỉ",
+        "description": "Tìm thành phố, điểm tham quan, khách sạn và nhà hàng có tọa độ trong catalog, có hoặc không dấu",
+        "tags": [
+          "locations"
+        ],
+        "security": [],
+        "x-access": "public",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kết quả có thẩm quyền; xem envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacePageEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-domain-errors": [
+          "INVALID_INPUT",
+          "AUTH_REQUIRED",
+          "REGISTERED_REQUIRED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONTEXT_STALE",
+          "VERSION_STALE",
+          "RESULT_SET_EXPIRED",
+          "QUOTE_EXPIRED",
+          "QUOTE_CHANGED",
+          "QUOTE_USED",
+          "ACTIVE_BOOKING_EXISTS",
+          "AVAILABILITY_CHANGED",
+          "CANCEL_NOT_ALLOWED",
+          "STAY_HAS_BOOKING",
+          "IDEMPOTENCY_CONFLICT",
+          "REQUEST_IN_PROGRESS",
+          "OUT_OF_SCOPE",
+          "MEDIA_UNCLEAR",
+          "MEDIA_INVALID",
+          "MEDIA_TOO_LARGE",
+          "IMAGE_MISMATCH",
+          "INTENT_REQUIRED",
+          "RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "BUDGET_EXHAUSTED",
+          "SERVICE_UNAVAILABLE"
+        ]
+      }
+    },
+    "/notices": {
+      "get": {
+        "operationId": "listNotices",
+        "summary": "Thông báo trong app",
+        "description": "Đơn đặt phòng thay đổi trong 30 ngày, kỳ sắp nhận phòng, Flash Sale đang diễn ra, dự báo thời tiết hằng ngày và cảnh báo cho đơn đã đặt. upcoming là các tin đã soạn sẵn để máy hẹn giờ hiện",
+        "tags": [
+          "notices"
+        ],
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "x-access": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Kết quả có thẩm quyền; xem envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeFeedEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-domain-errors": [
+          "INVALID_INPUT",
+          "AUTH_REQUIRED",
+          "REGISTERED_REQUIRED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONTEXT_STALE",
+          "VERSION_STALE",
+          "RESULT_SET_EXPIRED",
+          "QUOTE_EXPIRED",
+          "QUOTE_CHANGED",
+          "QUOTE_USED",
+          "ACTIVE_BOOKING_EXISTS",
+          "AVAILABILITY_CHANGED",
+          "CANCEL_NOT_ALLOWED",
+          "STAY_HAS_BOOKING",
+          "IDEMPOTENCY_CONFLICT",
+          "REQUEST_IN_PROGRESS",
+          "OUT_OF_SCOPE",
+          "MEDIA_UNCLEAR",
+          "MEDIA_INVALID",
+          "MEDIA_TOO_LARGE",
+          "IMAGE_MISMATCH",
+          "INTENT_REQUIRED",
+          "RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "BUDGET_EXHAUSTED",
+          "SERVICE_UNAVAILABLE"
+        ]
+      }
+    },
+    "/notices/seen": {
+      "post": {
+        "operationId": "markNoticesSeen",
+        "summary": "Đánh dấu đã xem thông báo",
+        "description": "Đánh dấu đã xem tới thời điểm của thông báo mới nhất đang hiện. Không lùi về trước.",
+        "tags": [
+          "notices"
+        ],
+        "security": [
+          {
+            "firebase": []
+          }
+        ],
+        "x-access": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Kết quả có thẩm quyền; xem envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeFeedEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi theo Error.code; không trả dữ liệu tài nguyên ngoài quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-domain-errors": [
+          "INVALID_INPUT",
+          "AUTH_REQUIRED",
+          "REGISTERED_REQUIRED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "CONTEXT_STALE",
+          "VERSION_STALE",
+          "RESULT_SET_EXPIRED",
+          "QUOTE_EXPIRED",
+          "QUOTE_CHANGED",
+          "QUOTE_USED",
+          "ACTIVE_BOOKING_EXISTS",
+          "AVAILABILITY_CHANGED",
+          "CANCEL_NOT_ALLOWED",
+          "STAY_HAS_BOOKING",
+          "IDEMPOTENCY_CONFLICT",
+          "REQUEST_IN_PROGRESS",
+          "OUT_OF_SCOPE",
+          "MEDIA_UNCLEAR",
+          "MEDIA_INVALID",
+          "MEDIA_TOO_LARGE",
+          "IMAGE_MISMATCH",
+          "INTENT_REQUIRED",
+          "RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "BUDGET_EXHAUSTED",
+          "SERVICE_UNAVAILABLE"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeSeen"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6800,7 +8961,8 @@
             "type": "string",
             "enum": [
               "RELEVANCE",
-              "PRICE_ASC"
+              "PRICE_ASC",
+              "DISTANCE_ASC"
             ]
           },
           "locationId": {
@@ -6882,6 +9044,39 @@
               "$ref": "#/components/schemas/Preference"
             },
             "maxItems": 7
+          },
+          "rooms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "description": "Số phòng trong cùng một khách sạn. Bỏ trống thì TraVi tự chọn một phòng, hoặc ghép phòng khi không phòng nào đủ chỗ."
+          },
+          "near": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "latitude",
+              "longitude",
+              "label"
+            ],
+            "properties": {
+              "latitude": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 150
+              }
+            },
+            "description": "Điểm khách muốn ở gần. locationId vẫn là thành phố chứa điểm đó. Khi có near, kết quả xếp theo khoảng cách tới điểm này."
           }
         }
       },
@@ -7252,6 +9447,17 @@
             "type": "number",
             "minimum": -180,
             "maximum": 180
+          },
+          "coverImageId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -7271,6 +9477,27 @@
           "demo"
         ],
         "properties": {
+          "latitude": {
+            "description": "Vị trí công khai của khách sạn. App tự tính khoảng cách trên máy.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -7320,6 +9547,29 @@
           },
           "demo": {
             "type": "boolean"
+          },
+          "centerName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "distanceToCenterKm": {
+            "description": "Ước tính đường đi tới trung tâm, tính từ tọa độ. null là chưa có vị trí.",
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -7479,6 +9729,9 @@
           "pricedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "flashSale": {
+            "$ref": "#/components/schemas/FlashPrice"
           }
         }
       },
@@ -7556,6 +9809,48 @@
           "availabilityCheckedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "distanceToCenterKm": {
+            "description": "Ước tính đường đi tới trung tâm, tính từ tọa độ. null là chưa có vị trí.",
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "combo": {
+            "$ref": "#/components/schemas/RoomCombo"
+          },
+          "near": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "distanceKm"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "distanceKm": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 40000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "description": "Khoảng cách tới điểm khách tìm. null khi khách sạn chưa có tọa độ."
           }
         }
       },
@@ -7604,6 +9899,14 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "combos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomCombo"
+            },
+            "minItems": 1,
+            "maxItems": 6
           }
         }
       },
@@ -7812,6 +10115,14 @@
                 "type": "null"
               }
             ]
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComboPick"
+            },
+            "minItems": 1,
+            "maxItems": 3
           }
         }
       },
@@ -7899,6 +10210,14 @@
           },
           "demo": {
             "type": "boolean"
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComboLine"
+            },
+            "minItems": 1,
+            "maxItems": 3
           }
         }
       },
@@ -8039,6 +10358,14 @@
           },
           "demo": {
             "type": "boolean"
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComboLine"
+            },
+            "minItems": 1,
+            "maxItems": 3
           }
         }
       },
@@ -8681,6 +11008,19 @@
                 "type": "null"
               }
             ]
+          },
+          "trip": {
+            "$ref": "#/components/schemas/ChatTrip"
+          },
+          "sponsored": {
+            "$ref": "#/components/schemas/Sponsored"
+          },
+          "fit": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/RoomFit"
+            }
           }
         }
       },
@@ -9495,6 +11835,7 @@
                   "RATE_LIMITED",
                   "PROVIDER_UNAVAILABLE",
                   "BUDGET_EXHAUSTED",
+                  "SALE_OVERLAP",
                   "SERVICE_UNAVAILABLE"
                 ]
               },
@@ -10555,6 +12896,2016 @@
             "enum": [
               "vi"
             ]
+          }
+        }
+      },
+      "HomeItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "room",
+          "hotelName",
+          "location",
+          "nightlyFromVnd",
+          "reasons",
+          "matched",
+          "weeklyBookings",
+          "weeklySaves"
+        ],
+        "properties": {
+          "room": {
+            "$ref": "#/components/schemas/Room"
+          },
+          "hotelName": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "location": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          },
+          "nightlyFromVnd": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "LOCATION",
+                "PREFERENCE",
+                "BUDGET",
+                "SAVED"
+              ]
+            },
+            "maxItems": 4
+          },
+          "matched": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "double_bed",
+                "single_bed",
+                "large_window",
+                "wood_material",
+                "minimalist_style",
+                "desk",
+                "wifi"
+              ]
+            },
+            "maxItems": 7
+          },
+          "weeklyBookings": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "weeklySaves": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        }
+      },
+      "HomeFeed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "personalized",
+          "recommended",
+          "hot"
+        ],
+        "properties": {
+          "personalized": {
+            "type": "boolean"
+          },
+          "recommended": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeItem"
+            },
+            "maxItems": 8
+          },
+          "hot": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeItem"
+            },
+            "maxItems": 8
+          }
+        }
+      },
+      "HomeFeedEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "data",
+          "version",
+          "sourceTime"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "$ref": "#/components/schemas/HomeFeed"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FlashPrice": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "percentOff",
+          "endsAt",
+          "originalTotalVnd",
+          "nights"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "percentOff": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "originalTotalVnd": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "date",
+                "originalTotalVnd"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "originalTotalVnd": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "maxItems": 366
+          }
+        }
+      },
+      "FlashSaleItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "room",
+          "hotelName",
+          "location",
+          "percentOff",
+          "originalNightlyVnd",
+          "nightlyFromVnd",
+          "stayFrom",
+          "stayTo",
+          "quota",
+          "remaining",
+          "booked",
+          "nights"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "room": {
+            "$ref": "#/components/schemas/Room"
+          },
+          "hotelName": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "location": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          },
+          "percentOff": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "originalNightlyVnd": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nightlyFromVnd": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "stayFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "stayTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "quota": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "booked": {
+            "type": "boolean"
+          },
+          "nights": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "maxItems": 366
+          }
+        }
+      },
+      "FlashSaleSlot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "startsAt",
+          "endsAt",
+          "items"
+        ],
+        "properties": {
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlashSaleItem"
+            },
+            "maxItems": 10
+          }
+        }
+      },
+      "FlashSaleFeed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "serverTime",
+          "slots"
+        ],
+        "properties": {
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlashSaleSlot"
+            },
+            "maxItems": 4
+          }
+        }
+      },
+      "FlashSaleFeedEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "data",
+          "version",
+          "sourceTime"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FlashSaleFeed"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CalendarDay": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "available",
+          "originalVnd",
+          "totalVnd",
+          "flash",
+          "holiday",
+          "kind"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "originalVnd": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "totalVnd": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "flash": {
+            "type": "boolean"
+          },
+          "holiday": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "WEEKDAY",
+              "WEEKEND",
+              "HOLIDAY"
+            ]
+          }
+        }
+      },
+      "PriceCalendar": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "roomId",
+          "month",
+          "percentOff",
+          "days"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "month": {
+            "type": "string",
+            "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+          },
+          "percentOff": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 90
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalendarDay"
+            },
+            "maxItems": 31
+          }
+        }
+      },
+      "PriceCalendarEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "data",
+          "version",
+          "sourceTime"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PriceCalendar"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TripRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "locationId",
+          "checkIn",
+          "checkOut",
+          "guests",
+          "budgetTotalVnd",
+          "interests",
+          "pace",
+          "roomId",
+          "excludeIds"
+        ],
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "checkIn": {
+            "type": "string",
+            "format": "date"
+          },
+          "checkOut": {
+            "type": "string",
+            "format": "date"
+          },
+          "guests": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "budgetTotalVnd": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "interests": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "NATURE",
+                "CULTURE",
+                "ARCHITECTURE",
+                "SPIRITUAL",
+                "RELAX",
+                "SHOPPING"
+              ]
+            },
+            "maxItems": 6
+          },
+          "pace": {
+            "type": "string",
+            "enum": [
+              "RELAXED",
+              "NORMAL",
+              "PACKED"
+            ]
+          },
+          "roomId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 60
+          }
+        }
+      },
+      "TripPlace": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "address",
+          "description",
+          "tags",
+          "latitude",
+          "longitude",
+          "openRanges",
+          "priceMinVnd",
+          "priceMaxVnd",
+          "checkedOn",
+          "sources",
+          "images"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "NATURE",
+                "CULTURE",
+                "ARCHITECTURE",
+                "SPIRITUAL",
+                "RELAX",
+                "SHOPPING"
+              ]
+            },
+            "maxItems": 3
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "openRanges": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-4]):[0-5]\\d$"
+                  },
+                  "maxItems": 2
+                },
+                "maxItems": 4
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceMinVnd": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceMaxVnd": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checkedOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "alt",
+                "url"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "alt": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              }
+            },
+            "maxItems": 5
+          }
+        }
+      },
+      "TripItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "start",
+          "end",
+          "travelMinutes",
+          "distanceKm",
+          "bookable",
+          "place",
+          "reasons",
+          "notes"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CHECK_IN",
+              "CHECK_OUT",
+              "ATTRACTION",
+              "MEAL"
+            ]
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-4]):[0-5]\\d$"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-4]):[0-5]\\d$"
+          },
+          "travelMinutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1440
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "distanceKm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bookable": {
+            "type": "boolean"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TripPlace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "REQUESTED",
+                "INTEREST",
+                "POPULAR",
+                "NEARBY",
+                "INDOOR_RAIN"
+              ]
+            },
+            "maxItems": 5
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "RAIN",
+                "HOURS_UNKNOWN",
+                "PRICE_UNKNOWN"
+              ]
+            },
+            "maxItems": 3
+          }
+        }
+      },
+      "TripDay": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "rainProbabilityPct",
+          "items"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "rainProbabilityPct": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripItem"
+            },
+            "maxItems": 16
+          }
+        }
+      },
+      "TripPlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "locationId",
+          "label",
+          "checkIn",
+          "checkOut",
+          "guests",
+          "pace",
+          "interests",
+          "lodging",
+          "days",
+          "costs",
+          "weather",
+          "warnings"
+        ],
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "checkIn": {
+            "type": "string",
+            "format": "date"
+          },
+          "checkOut": {
+            "type": "string",
+            "format": "date"
+          },
+          "guests": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "pace": {
+            "type": "string",
+            "enum": [
+              "RELAXED",
+              "NORMAL",
+              "PACKED"
+            ]
+          },
+          "interests": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "NATURE",
+                "CULTURE",
+                "ARCHITECTURE",
+                "SPIRITUAL",
+                "RELAX",
+                "SHOPPING"
+              ]
+            },
+            "maxItems": 6
+          },
+          "lodging": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoomCard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripDay"
+            },
+            "maxItems": 8
+          },
+          "costs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "lodgingVnd",
+              "extraMinVnd",
+              "extraMaxVnd",
+              "unknownPrices",
+              "budgetTotalVnd"
+            ],
+            "properties": {
+              "lodgingVnd": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "extraMinVnd": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "extraMaxVnd": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "unknownPrices": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "budgetTotalVnd": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "weather": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "status"
+            ],
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "FIXTURE",
+                  "OPEN_METEO"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "COVERED",
+                  "PARTIAL",
+                  "OUT_OF_RANGE",
+                  "STALE",
+                  "ERROR",
+                  "NO_DATE"
+                ]
+              }
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "NO_ROOM",
+                "BUDGET_EXCEEDED",
+                "BUDGET_TIGHT",
+                "WEATHER_LIMITED",
+                "FEW_PLACES"
+              ]
+            },
+            "maxItems": 5
+          }
+        }
+      },
+      "TripPlanEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "data",
+          "version",
+          "sourceTime"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TripPlan"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ChatTrip": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "plan",
+          "note",
+          "preferIds",
+          "excludeIds"
+        ],
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/TripPlan"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 280
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preferIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 60
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 60
+          },
+          "alternatives": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/TripAlternative"
+            }
+          },
+          "choosing": {
+            "type": "boolean",
+            "description": "Khách vừa xin đổi khách sạn nên app mở sẵn danh sách lựa chọn."
+          }
+        }
+      },
+      "ComboPick": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "roomId",
+          "quantity"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          }
+        }
+      },
+      "ComboLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Một loại phòng trong đơn nhiều phòng. guests và totalVnd là của cả nhóm phòng này.",
+        "required": [
+          "roomId",
+          "name",
+          "quantity",
+          "capacity",
+          "guests",
+          "totalVnd"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "guests": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "totalVnd": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "percentOff": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "originalTotalVnd": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "RoomCombo": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Nhiều phòng cùng khách sạn và cùng chính sách hủy, đủ chỗ cho cả nhóm. Đặt trọn trong một đơn. Có Flash Sale thì áp cho một loại phòng, mỗi phòng một suất.",
+        "required": [
+          "hotelName",
+          "distanceToCenterKm",
+          "roomCount",
+          "guests",
+          "totalVnd",
+          "matched",
+          "rooms"
+        ],
+        "properties": {
+          "hotelName": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "distanceToCenterKm": {
+            "description": "Ước tính đường đi tới trung tâm, tính từ tọa độ. null là chưa có vị trí.",
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "roomCount": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 8
+          },
+          "guests": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 20
+          },
+          "totalVnd": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "matched": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "double_bed",
+                "single_bed",
+                "large_window",
+                "wood_material",
+                "minimalist_style",
+                "desk",
+                "wifi"
+              ]
+            },
+            "maxItems": 7
+          },
+          "rooms": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "room",
+                "quantity",
+                "guests",
+                "totalVnd"
+              ],
+              "properties": {
+                "room": {
+                  "$ref": "#/components/schemas/Room"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                },
+                "guests": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                },
+                "totalVnd": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "percentOff": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 90
+                },
+                "originalTotalVnd": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          },
+          "flashSale": {
+            "$ref": "#/components/schemas/FlashPrice"
+          },
+          "near": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "distanceKm"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "distanceKm": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 40000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "description": "Khoảng cách tới điểm khách tìm. null khi khách sạn chưa có tọa độ."
+          }
+        }
+      },
+      "RoomFit": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Vì sao một phòng được gợi ý và điểm nào chưa khớp yêu cầu. Máy chủ viết từ danh mục và lịch sử của chính khách.",
+        "required": [
+          "roomId",
+          "reasons",
+          "misses"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reasons": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          "misses": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            }
+          }
+        }
+      },
+      "Sponsored": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Một khách sạn trả phí, luôn hiện nhãn Được tài trợ và luôn thỏa tiêu chí của khách.",
+        "required": [
+          "campaignId",
+          "card"
+        ],
+        "properties": {
+          "campaignId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "card": {
+            "$ref": "#/components/schemas/RoomCard"
+          }
+        }
+      },
+      "PartnerSaleRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Khách sạn đăng một Flash Sale cho phòng của mình.",
+        "required": [
+          "roomId",
+          "startsAt",
+          "endsAt",
+          "percentOff",
+          "quota",
+          "nights"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "percentOff": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 70
+          },
+          "quota": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "nights": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "minItems": 1,
+            "maxItems": 62
+          }
+        }
+      },
+      "PartnerSale": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "roomId",
+          "roomName",
+          "hotelId",
+          "hotelName",
+          "startsAt",
+          "endsAt",
+          "percentOff",
+          "quota",
+          "claimed",
+          "nights",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UPCOMING",
+              "RUNNING",
+              "ENDED",
+              "WITHDRAWN"
+            ]
+          },
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roomName": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "hotelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "hotelName": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "percentOff": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "quota": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "claimed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "nights": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "minItems": 1,
+            "maxItems": 62
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PartnerSaleList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartnerSale"
+            },
+            "maxItems": 100
+          }
+        }
+      },
+      "PartnerRoomList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name",
+                "capacity",
+                "hotelId",
+                "hotelName"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 150
+                },
+                "capacity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                },
+                "hotelId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "hotelName": {
+                  "type": "string",
+                  "maxLength": 150
+                }
+              }
+            }
+          }
+        }
+      },
+      "PartnerSaleEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "data",
+          "version",
+          "sourceTime"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PartnerSale"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PartnerSaleListEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "data",
+          "version",
+          "sourceTime"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PartnerSaleList"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PartnerRoomListEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "data",
+          "version",
+          "sourceTime"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PartnerRoomList"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TripAlternative": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "card",
+          "priceDiffVnd",
+          "distanceKm"
+        ],
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/RoomCard"
+          },
+          "priceDiffVnd": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "distanceKm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Place": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "address",
+          "locationId",
+          "locationLabel",
+          "latitude",
+          "longitude"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CITY",
+              "ATTRACTION",
+              "HOTEL",
+              "RESTAURANT"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationLabel": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        }
+      },
+      "PlacePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            },
+            "maxItems": 10
+          }
+        }
+      },
+      "PlacePageEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "data",
+          "version",
+          "sourceTime"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PlacePage"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Notice": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "body",
+          "at",
+          "unread",
+          "bookingId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "BOOKING",
+              "TRIP",
+              "FLASH_SALE",
+              "DAILY_WEATHER",
+              "WEATHER_ALERT",
+              "SEVERE_WEATHER"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 1200
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "unread": {
+            "type": "boolean"
+          },
+          "bookingId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "NoticeFeed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "upcoming",
+          "unread"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Notice"
+            },
+            "maxItems": 30
+          },
+          "upcoming": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpcomingNotice"
+            },
+            "maxItems": 5
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          }
+        }
+      },
+      "NoticeSeen": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "until"
+        ],
+        "properties": {
+          "until": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NoticeFeedEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "data",
+          "version",
+          "sourceTime"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "$ref": "#/components/schemas/NoticeFeed"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "UpcomingNotice": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "body",
+          "at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 1200
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }

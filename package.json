@@ -11,7 +11,7 @@
   "scripts": {
     "build": "tsc -p apps/api/tsconfig.json && tsc -p apps/worker/tsconfig.json",
     "check:mobile": "tsc --noEmit -p apps/mobile/tsconfig.json",
-    "test:adapters": "node --test apps/api/sl00.adapters.test.mjs",
+    "test:adapters": "node --test apps/api/test/foundation/sl00.adapters.test.mjs",
     "smoke:db:windows": "pwsh -NoProfile -File scripts/sl00-postgres.ps1"
   }
 }

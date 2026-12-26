@@ -29,6 +29,7 @@ Owner approved D01–D06 on merged SL02 base 440af2b. Local review only. Preserv
 | Start here | Scope |
 |---|---|
 | [Checkpoint](../CHECKPOINT.md) · [Repository closeout](Repository_Closeout.md) | Review boundary, history, backup and rollback |
+| [Source structure](Architecture.md) | Folders, layers and dependency direction |
 | [Local runbook](Local_Runbook.md) · [ADR 001](ADR-001_SL00_Toolchain.md) | Setup, offline checks and toolchain |
 | [Backlog](Implementation_Backlog.csv) · [UAC](UAC_Implementation_Matrix.csv) · [UI states](UI_State_Implementation_Matrix.csv) | Slice dependencies and pending product tests |
 | [OpenAPI](../packages/contracts/spec/openapi.json) · [API conventions](../packages/contracts/spec/API_Conventions.md) · [Provenance](../packages/design-tokens/Asset_Provenance.csv) | Contracts and assets |

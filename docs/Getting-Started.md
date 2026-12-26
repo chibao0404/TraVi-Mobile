@@ -1,6 +1,6 @@
 # Chạy TraVi trên Android từ bản clone mới
 
-[README](../README.md) · [Tình trạng Gate 2](Gate2-Checkpoint.md)
+[README](../README.md) · [Tình trạng Gate 2](Gate2-Checkpoint.md) · [Cấu trúc mã nguồn](Architecture.md)
 
 Mục tiêu là mở ứng dụng trên Android Emulator với API và PostgreSQL local, đăng nhập bằng Auth Emulator và xem danh mục phòng mẫu. Lần cài đầu cần mạng tải dependency. Không cần API key, dự án Firebase thật hay APK của người bàn giao. Các lệnh dưới đây dành cho Windows x64 và PowerShell 7. Mở mỗi terminal ở thư mục gốc repo.
 
@@ -69,9 +69,31 @@ $env:WEATHER_LIVE_ENABLED='false'
 pwsh -NoProfile -File scripts/sl01-demo.ps1 -Mode Api
 ```
 
-Script [sl01-demo.ps1](../scripts/sl01-demo.ps1) gọi [sl00-postgres.ps1](../scripts/sl00-postgres.ps1) với `-ServeIdentity`. Nó tạo PostgreSQL tạm ở cổng loopback tự chọn, áp migration, chạy `apps/api/seed-demo.mjs`, kiểm tra worker, rồi khởi động worker booking và API. Không chạy thêm một Auth Emulator, seed hay worker khác. Mỗi lần khởi động lại có dữ liệu mới.
+Script [sl01-demo.ps1](../scripts/sl01-demo.ps1) gọi [sl00-postgres.ps1](../scripts/sl00-postgres.ps1) với `-ServeIdentity`. Nó tạo PostgreSQL tạm ở cổng loopback tự chọn, áp migration, chạy `apps/api/scripts/seed-demo.mjs`, kiểm tra worker, rồi khởi động worker booking và API. Không chạy thêm một Auth Emulator, seed hay worker khác. Mỗi lần khởi động lại có dữ liệu mới.
 
-**Dữ liệu demo phong phú hơn, không bắt buộc.** Sau `seed-demo.mjs`, chạy `node apps/api/seed-demo-places.mjs` với cùng `DATABASE_URL` để có 38 khách sạn, 66 phòng tại 14 điểm đến trên cả nước và 9 nhà hàng tại Đà Lạt, tồn phòng 90 ngày. Trợ lý vẫn chỉ hỗ trợ Đà Lạt. Chạy lại được, chỉ bổ sung ngày còn thiếu. Nhà hàng mới có trong database, chưa có API hay màn hình. Phòng, giá và giờ mở cửa là mô phỏng. Ảnh WebP lấy từ Wikimedia Commons, tác giả và giấy phép ghi trong [Demo_Places.json](../packages/test-fixtures/data/Demo_Places.json).
+**Dữ liệu demo phong phú hơn, không bắt buộc.** Sau `seed-demo.mjs`, chạy `node apps/api/scripts/seed-demo-places.mjs` với cùng `DATABASE_URL` để có 38 khách sạn, 66 phòng tại 14 điểm đến trên cả nước và 9 nhà hàng tại Đà Lạt, tồn phòng 90 ngày. Trợ lý vẫn chỉ hỗ trợ Đà Lạt. Script này cũng tạo Flash Sale mô phỏng cho 30 ngày tới, mỗi ngày 6 khung giờ +7. Chạy lại để thêm ngày mới; suất đã dùng không bị đặt lại.
+
+Muốn đổi giá: sửa bảng `room_pricing` (giá gốc và 7 mức phần trăm, bắt đầu từ Chủ nhật) hoặc `holiday` (ngày lễ và mức tăng), rồi chạy `node apps/api/scripts/update-prices.mjs`. Muốn đổi đêm được giảm: thêm hoặc xóa dòng trong `flash_sale_night`, có tác dụng ngay.
+
+Lịch trình gợi ý: `POST /api/v1/trips/preview`, hiện chỉ có Đà Lạt. Điểm tham quan nằm trong bảng `attraction`, `NULL` ở giờ mở cửa hoặc giá vé nghĩa là chưa rõ. Dữ liệu và nguồn ở `packages/test-fixtures/data/Demo_Attractions.json`. Chạy lại được, chỉ bổ sung ngày còn thiếu. Nhà hàng mới có trong database, chưa có API hay màn hình. Phòng, giá và giờ mở cửa là mô phỏng. Ảnh WebP lấy từ Wikimedia Commons, tác giả và giấy phép ghi trong [Demo_Places.json](../packages/test-fixtures/data/Demo_Places.json).
+
+**Lịch trình trong Trợ lý.** Nhắn “Lên lịch trình 3 ngày 2 đêm” ở Đà Lạt. Mặc định dùng bộ đọc giả lập, không gọi LLM thật. Điểm cắm LLM là `FixtureModel.trip` trong `apps/api/src/modules/assistant/model/model-gateway.ts`, khuôn dữ liệu vào và ra ở `apps/api/src/modules/assistant/chat/trip-reader.ts`. LLM không thấy giá, id hay quảng cáo; kết quả sai thì quay về bộ đọc giả lập. Đặt phòng luôn cần khách tự xác nhận.
+
+**Hỏi phòng trong Trợ lý.** Ví dụ “Khách sạn nào gần Hồ Xuân Hương?”. Máy chủ đọc yêu cầu (`chat/room-reader.ts`), ghép lịch sử tìm, lưu và đặt của khách (`home/guest-taste.ts`), rồi mới tìm và xếp hạng (`chat/room-chat.ts`, `chat/room-fit.ts`). Yêu cầu trong câu nhắn luôn đứng trên hồ sơ. Hồ sơ không gửi cho LLM. Điểm cắm LLM là `FixtureModel.room`.
+
+**Thời tiết thật.** Mặc định là dữ liệu mô phỏng. Để dùng Open-Meteo (miễn phí, không cần key), chạy API với `WEATHER_LIVE_ENABLED=true`, `WEATHER_PROFILE=demo`, và chạy Metro với `EXPO_PUBLIC_WEATHER_SOURCE=OPEN_METEO`. Hai phía phải bật cùng nhau. Chỉ tọa độ thành phố được gửi đi. Kết quả lưu ở `forecast_snapshot` và dùng lại trong 1 giờ. Dự báo có cho 16 ngày tới.
+
+**LLM thật cho Trợ lý.** Mặc định tắt và dùng bộ đọc theo luật. Để bật, đặt `AI_LIVE_ENABLED=true`, `AI_PROVIDER=deepseek` và `DEEPSEEK_API_KEY` trong tệp riêng ngoài repo (ví dụ `~/.config/travi/deepseek.env`, quyền 600) rồi nạp tệp đó khi chạy API. Cũng nhận `AI_PROVIDER=groq` với `GROQ_API_KEY`. LLM chỉ đọc câu nhắn và viết ghi chú (`apps/api/src/modules/assistant/model/live-model.ts`). Tin nhắn, ngày, số khách và tên địa điểm được gửi sang nhà cung cấp; ID, giá, hồ sơ và quảng cáo thì không. Server tính giá, chọn phòng và giữ chỗ. Trần mỗi lần chạy server: 60 lượt/phút, 1.000 lượt/ngày. Lỗi hoặc hết hạn mức thì dùng bộ đọc theo luật và có cảnh báo trong câu trả lời.
+
+**Ghép phòng cho nhóm.** Từ 3 khách, tìm phòng trả thêm `combos` (`apps/api/src/modules/catalog/combos.ts`): 2 đến 8 phòng, tối đa 3 loại, cùng khách sạn và cùng chính sách hủy, theo tồn từng đêm và ngân sách tổng. Cả combo là một báo giá và một đơn (`room_lines`), giữ đủ mọi phòng hoặc không giữ phòng nào. Combo dùng giá thường, không áp dụng Flash Sale.
+
+**Khoảng cách tới trung tâm.** Tính từ tọa độ mỗi lần đọc (`apps/api/src/modules/catalog/geo.ts`: đường chim bay × 1,4), không lưu số km. Trung tâm là một địa danh trong `location.center_*`, vị trí khách sạn ở `hotel.latitude/longitude`, nguồn ở `hotel.point_source`. `NULL` là chưa rõ vị trí, app không hiện khoảng cách. Dữ liệu © OpenStreetMap contributors, nằm trong `Demo_Attractions.json`.
+
+**Khách sạn tài trợ (mô phỏng).** Bảng `ad_campaign` quyết định khách sạn nào chạy, `ad_daily` đếm lượt hiện, bấm và đặt theo ngày, không chứa thông tin cá nhân. Đặt `active=false` để tắt. Mỗi câu trả lời có tối đa một thẻ, luôn có nhãn và phải thỏa tiêu chí của khách.
+
+**Flash Sale do khách sạn đăng.** Mỗi khách sạn demo có một tài khoản đối tác trong bảng. Đối tác đăng sale qua `POST /api/v1/partner/flash-sales`, chưa có màn hình riêng. Ảnh phòng và ảnh thành phố cũng do API trả về, app không giữ danh sách ảnh riêng.
+
+**Chạy trên điện thoại thật qua USB.** Đặt `EXPO_PUBLIC_API_HOST=127.0.0.1` khi chạy Metro, rồi `adb reverse` ba cổng 8081, 3000 và 9099.
 
 **Terminal B · kiểm tra API và chạy Metro**
 

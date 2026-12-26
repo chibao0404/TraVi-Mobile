@@ -78,11 +78,11 @@ jobs:
       - name: Offline baseline including stub transports
         id: baseline
         run: |
-          node --test scripts/sl00-ci/*.test.mjs apps/api/sl00.adapters.test.mjs apps/api/sl00.push.test.mjs apps/api/sl00.firebase-native-binding.test.mjs apps/api/sl00.groq-cloud.test.mjs apps/api/sl00.groq-diagnostic.test.mjs apps/api/sl00-offline/*.test.mjs
+          node --test scripts/sl00-ci/*.test.mjs apps/api/test/foundation/sl00.adapters.test.mjs apps/api/test/foundation/sl00.push.test.mjs apps/api/test/foundation/sl00.firebase-native-binding.test.mjs apps/api/test/foundation/sl00.groq-cloud.test.mjs apps/api/test/foundation/sl00.groq-diagnostic.test.mjs apps/api/spikes/sl00-offline/*.test.mjs
       - name: Mobile state and component tests with native mocks
         id: mobile
         run: |
-          node --test apps/mobile/sl01.test.mjs
+          node --test apps/mobile/test/sl01.test.mjs
           cd apps/mobile
           node ../../node_modules/jest/bin/jest.js --config jest.sl01.cjs --runInBand --runTestsByPath sl01.component.test.tsx sl01.native.test.ts
       - name: Check PostgreSQL and deploy migrations twice
@@ -102,14 +102,14 @@ jobs:
         env:
           DATABASE_URL: postgresql://ie307:ci-disposable-fixture@127.0.0.1:55432/ie307_sl00_test
         run: |
-          node --test apps/api/sl00.database.test.mjs apps/api/sl00.http.test.mjs
-          node --test apps/api/sl01.context.test.mjs
+          node --test apps/api/test/foundation/sl00.database.test.mjs apps/api/test/foundation/sl00.http.test.mjs
+          node --test apps/api/test/identity/sl01.context.test.mjs
       - name: Auth Emulator and server fixtures then identity API
         id: auth
         env:
           DATABASE_URL: postgresql://ie307:ci-disposable-fixture@127.0.0.1:55432/ie307_sl00_test
         run: |
-          npm exec --yes --package=firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'node --test --test-concurrency=1 apps/api/sl00.firebase.test.mjs apps/api/sl00.ios-fixture.test.mjs apps/api/sl01.test.mjs'
+          npm exec --yes --package=firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'node --test --test-concurrency=1 apps/api/test/foundation/sl00.firebase.test.mjs apps/api/test/foundation/sl00.ios-fixture.test.mjs apps/api/test/identity/sl01.test.mjs'
           git diff --exit-code HEAD -- pnpm-lock.yaml
       - name: Report fixture results
         if: always()

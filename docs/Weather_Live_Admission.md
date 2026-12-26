@@ -40,15 +40,15 @@ npm.cmd run check:mobile
 node scripts/sl00-ci/no-live.mjs
 node scripts/sl00-ci/contracts.mjs
 node scripts/sl00-ci/audit.mjs
-node --test apps/api/weather-admission.test.mjs
-node --test apps/api/sl05.test.mjs
+node --test apps/api/test/weather/weather-admission.test.mjs
+node --test apps/api/test/weather/sl05.test.mjs
 node --test apps/mobile/*.test.mjs
 Push-Location apps/mobile
 node ../../node_modules/jest/bin/jest.js --config jest.sl01.cjs --runInBand
 Pop-Location
 ~~~
 
-Trên DB demo mới, seed một lần bằng node apps/api/seed-demo.mjs rồi node apps/api/dist/main.js. Chạy Metro trong terminal riêng.
+Trên DB demo mới, seed một lần bằng node apps/api/scripts/seed-demo.mjs rồi node apps/api/dist/main.js. Chạy Metro trong terminal riêng.
 
 ~~~powershell
 $env:EXPO_OFFLINE='1'

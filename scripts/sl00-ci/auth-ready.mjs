@@ -1,5 +1,5 @@
 import { appendFileSync } from "node:fs";
-import { checkTransport, fixture } from "../../apps/mobile/src/ios-ci-control.ts";
+import { checkTransport, fixture } from "../../apps/mobile/src/diagnostics/ios-ci-control.ts";
 
 const start = Date.now();
 const bound = process.env.FIREBASE_AUTH_EMULATOR_HOST === "127.0.0.1:9099"

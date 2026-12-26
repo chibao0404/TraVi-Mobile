@@ -56,8 +56,8 @@ jobs:
           DATABASE_URL=postgresql://127.0.0.1:55432/ie307_sl00_ci pnpm --dir apps/api exec prisma generate
           pnpm build
           pnpm check:mobile
-          node --test apps/api/sl00.adapters.test.mjs apps/api/sl00.firebase-native-binding.test.mjs apps/api/sl00.push.test.mjs
-          npm exec --yes --package firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'node --test apps/api/sl00.firebase.test.mjs apps/api/sl00.ios-fixture.test.mjs'
+          node --test apps/api/test/foundation/sl00.adapters.test.mjs apps/api/test/foundation/sl00.firebase-native-binding.test.mjs apps/api/test/foundation/sl00.push.test.mjs
+          npm exec --yes --package firebase-tools@16.0.1 -- firebase emulators:exec --only auth --project demo-ie307-sl00 --config scripts/firebase-emulator.json 'node --test apps/api/test/foundation/sl00.firebase.test.mjs apps/api/test/foundation/sl00.ios-fixture.test.mjs'
       - name: Verify isolated PostgreSQL version and integration
         env:
           DATABASE_URL: postgresql://ie307:ci-disposable-fixture@127.0.0.1:55432/ie307_sl00_ci
@@ -68,7 +68,7 @@ jobs:
           pnpm --dir apps/api exec prisma migrate deploy
           pnpm --dir apps/api exec prisma migrate deploy
           pnpm --dir apps/api exec prisma migrate status
-          node --test apps/api/sl00.database.test.mjs apps/api/sl00.http.test.mjs
+          node --test apps/api/test/foundation/sl00.database.test.mjs apps/api/test/foundation/sl00.http.test.mjs
       - name: Record job identity
         if: always()
         env:

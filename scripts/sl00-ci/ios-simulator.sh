@@ -68,7 +68,7 @@ if [[ "${1:-}" == "runtime" ]]; then
   export EXPO_PUBLIC_FIREBASE_EMULATOR_URL=http://127.0.0.1:9099
   node scripts/sl00-ci/auth-ready.mjs
   export B05_HOST_READY=1
-  node apps/api/dist/sl00-ios-fixture-server.js > "$RUNNER_TEMP/b05-fixture-verifier.log" 2>&1 &
+  node apps/api/dist/spikes/sl00-ios-fixture-server.js > "$RUNNER_TEMP/b05-fixture-verifier.log" 2>&1 &
   verifier_pid=$!
   (
     cd apps/mobile

@@ -1,0 +1,262 @@
+\chapter{Phân tích và thiết kế}
+\section{Mô tả bài toán và mục tiêu hệ thống}
+\goiy{Một đoạn mô tả bài toán từ góc nhìn khách du lịch, một đoạn nêu ba yêu cầu khó: giá và phòng phải đúng tại lúc đặt, không bán quá số phòng, AI không được tự đặt hoặc bịa dữ liệu.}
+\section{Các tác nhân và phạm vi sử dụng}
+\begin{table}[H]\centering
+\caption{Các tác nhân của hệ thống}\label{tab:actor}
+\begin{tabularx}{\linewidth}{|L{3.8cm}|Y|}
+\hline\rowcolor{dau}\hd{Tác nhân}&\hd{Phạm vi}\\\hline
+Khách vãng lai&Xem địa điểm, tìm phòng, xem chi tiết phòng và khách sạn\\\hline
+Khách đã đăng nhập&Toàn bộ chức năng của khách vãng lai, thêm lưu kỳ ở, đặt phòng, trợ lý và trang chủ cá nhân hóa\\\hline
+Tiến trình nền&Xử lý và cho hết hạn yêu cầu đặt phòng\\\hline
+Dịch vụ ngoài&Firebase (xác thực), Open-Meteo (thời tiết), LLM (hiểu yêu cầu, chưa nối)\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Yêu cầu chức năng}
+\goiy{Mỗi module đã có ý chính. Viết thêm phần giải thích nếu cần, giữ đúng phạm vi đã làm.}
+\subsection{Module Tài khoản}
+\begin{itemize}\item Đăng ký, đăng nhập bằng email và mật khẩu, đăng xuất. \item Giữ nhu cầu đang tìm khi khách đăng nhập giữa chừng.\end{itemize}
+\subsection{Module Trang chủ}
+\begin{itemize}\item Gợi ý khách sạn theo từng người, kèm lý do. \item Danh sách khách sạn nổi bật trong tuần và Flash Sale.\end{itemize}
+\subsection{Module Tìm phòng}
+\begin{itemize}\item Tìm theo địa điểm, ngày, số khách, ngân sách và tiện nghi. \item Xem chi tiết, so sánh phòng, xem lịch giá theo ngày.\end{itemize}
+\subsection{Module Kỳ ở đã lưu}
+\begin{itemize}\item Lưu, sửa, xóa kỳ ở và phòng đang cân nhắc.\end{itemize}
+\subsection{Module Báo giá và đặt phòng}
+\begin{itemize}\item Tạo báo giá có hiệu lực 5 phút. \item Đặt phòng sau khi khách xác nhận, theo dõi trạng thái, hủy theo chính sách.\end{itemize}
+\subsection{Module Giá và Flash Sale}
+\begin{itemize}\item Giá thay đổi theo thứ trong tuần và ngày lễ. \item Flash Sale áp dụng theo đêm ở, có thời gian bán và số suất.\end{itemize}
+\subsection{Module Thời tiết}
+\begin{itemize}\item Dự báo theo ngày ở, ghi rõ nguồn và ngày chưa có dữ liệu.\end{itemize}
+\subsection{Module Trợ lý và lịch trình}
+\begin{itemize}\item Hỏi đáp và tìm phòng bằng tiếng Việt. \item Tạo và chỉnh lịch trình theo ngày, mở báo giá phòng ngay trong khung chat. \item Hiện tối đa một khách sạn tài trợ mỗi câu trả lời, luôn có nhãn.\end{itemize}
+
+\section{Yêu cầu phi chức năng}
+\begin{table}[H]\centering
+\caption{Yêu cầu phi chức năng}\label{tab:nfr}
+\begin{tabularx}{\linewidth}{|L{3cm}|Y|L{4.2cm}|}
+\hline\rowcolor{dau}\hd{Nhóm}&\hd{Yêu cầu}&\hd{Cách kiểm chứng}\\\hline
+Toàn vẹn dữ liệu&Hai khách không đặt được cùng một phòng cuối&Kiểm thử đồng thời\\\hline
+Tin cậy&Gửi lại yêu cầu do mất mạng không tạo đơn trùng&Kiểm thử cùng khóa\\\hline
+Bảo mật&Người dùng chỉ đọc được dữ liệu của mình&Kiểm thử hai tài khoản\\\hline
+An toàn AI&AI không quyết định giá, phòng và không tự đặt&Kiểm thử đầu ra sai\\\hline
+Hiệu năng&[Điền thời gian phản hồi mục tiêu]&[Điền kết quả đo]\\\hline
+Dễ dùng&Chuyển tab và mở bộ lọc mượt trên máy thật&Chạy thử trên thiết bị\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Thiết kế kiến trúc hệ thống}
+\goiy{Giải thích Hình \ref{fig:kientruc} theo luồng một yêu cầu. Nêu rõ máy chủ là nơi duy nhất quyết định giá và phòng.}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=8mm and 12mm]
+\node[hop] (ui) {Màn hình\\ (Expo Router)};
+\node[hop,below=of ui] (st) {Redux Toolkit\\ RTK Query};
+\node[hop,below=of st] (sec) {SecureStore};
+\node[hop,right=22mm of ui] (gd) {REST API\\ kiểm tra token};
+\node[hop,below=of gd] (biz) {Nghiệp vụ: phòng,\\ giá, đặt phòng};
+\node[hop,below=of biz] (ai) {Trợ lý và\\ bộ xếp lịch};
+\node[hop,below=of ai] (wk) {Worker\\ (pg-boss)};
+\node[hop,right=20mm of gd] (fb) {Firebase\\ Authentication};
+\node[hop,right=16mm of biz] (pg) {PostgreSQL};
+\node[hop,right=20mm of ai,yshift=-2mm] (llm) {LLM\\ (chưa nối)};
+\node[hop,right=20mm of wk,yshift=-2mm] (om) {Open-Meteo};
+\begin{scope}[on background layer]
+\node[nhom,fit=(ui)(st)(sec),label={[font=\footnotesize\bfseries]above:Ứng dụng di động}] {};
+\node[nhom,fit=(gd)(biz)(ai)(wk),label={[font=\footnotesize\bfseries]above:Máy chủ NestJS}] {};
+\end{scope}
+\draw[mui] (ui)--(st); \draw[mui] (st)--(sec);
+\draw[mui] (st.east)--node[above,sloped]{HTTPS}(gd.west);
+\draw[mui] (gd)--(biz); \draw[mui] (biz)--(ai);
+\draw[mui] (gd)--(fb); \draw[mui] (biz)--(pg); \draw[mui] (wk.west)-- ++(-5mm,0) |- (biz.west);
+\draw[mui,dashed] (ai)--(llm); \draw[mui] (ai.east)-- ++(8mm,0) |- (om.west);
+\end{tikzpicture}
+\caption{Sơ đồ kiến trúc hệ thống}\label{fig:kientruc}
+\end{figure}
+
+\section{Thiết kế giao diện}
+\goiy{Nêu bảng màu, kiểu chữ, thành phần dùng chung và 3 đến 4 màn hình quan trọng từ bản thiết kế.}
+\hinh{3-thiet-ke-ui}{Thiết kế các màn hình chính}{fig:figma}{Xuất từ Figma: Trang chủ, Kết quả, Báo giá, Trợ lý.}
+
+\section{Use case tổng quan}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[uc/.style={draw,ellipse,font=\footnotesize,align=center,inner sep=1.5pt,minimum width=4.6cm,minimum height=8mm},
+ ng/.style={font=\footnotesize\bfseries,align=center}]
+\foreach \t [count=\i] in {UC-01 Đăng ký,UC-02 Đăng nhập,UC-03 Tìm và lọc phòng,UC-04 Xem chi tiết phòng,UC-05 Lưu kỳ ở,UC-06 Xem báo giá,UC-07 Đặt phòng,UC-08 Hủy đặt phòng,UC-09 Tạo lịch trình bằng chat,UC-10 Chỉnh lịch trình}
+ \node[uc] (u\i) at (0,-\i*1.02) {\t};
+\node[draw,fit=(u1)(u10),inner sep=8pt,label={[font=\footnotesize\bfseries]above:Hệ thống TraVi}] {};
+\node[ng] (g) at (-5.6,-2.6) {Khách\\ vãng lai};
+\node[ng] (m) at (5.6,-6.6) {Khách đã\\ đăng nhập};
+\node[ng] (w) at (-5.6,-7.2) {Tiến trình\\ nền};
+\foreach \i in {1,2,3,4} \draw (g.east)--(u\i.west);
+\foreach \i in {3,...,10} \draw (m.west)--(u\i.east);
+\draw (w.east)--(u7.west);
+\end{tikzpicture}
+\caption{Sơ đồ use case tổng quan}\label{fig:usecase}
+\end{figure}
+
+\begin{longtable}{|c|L{3.1cm}|L{2cm}|L{3.2cm}|L{3.8cm}|}
+\caption{Tổng hợp các use case quan trọng}\label{tab:usecase}\\
+\hline\rowcolor{dau}\hd{Mã UC}&\hd{Tên use case}&\hd{Tác nhân}&\hd{Tiền điều kiện}&\hd{Kết quả mong đợi}\\\hline\endfirsthead
+\hline\rowcolor{dau}\hd{Mã UC}&\hd{Tên use case}&\hd{Tác nhân}&\hd{Tiền điều kiện}&\hd{Kết quả mong đợi}\\\hline\endhead
+UC-01&Đăng ký&Vãng lai&Chưa có tài khoản&Có tài khoản và phiên đăng nhập\\\hline
+UC-02&Đăng nhập&Vãng lai&Đã có tài khoản&Quay lại việc đang làm\\\hline
+UC-03&Tìm và lọc phòng&Tất cả&Ngày và số khách hợp lệ&Chỉ hiện phòng đủ điều kiện\\\hline
+UC-04&Xem chi tiết phòng&Tất cả&Phòng tồn tại&Ảnh, tiện nghi, chính sách, giá\\\hline
+UC-05&Lưu kỳ ở&Đã đăng nhập&Đủ ngày và số khách&Kỳ ở nằm trong danh sách\\\hline
+UC-06&Xem báo giá&Đã đăng nhập&Phòng còn trống&Báo giá hiệu lực 5 phút\\\hline
+UC-07&Đặt phòng&Đã đăng nhập&Báo giá còn hiệu lực&Một đơn duy nhất được tạo\\\hline
+UC-08&Hủy đặt phòng&Đã đăng nhập&Chính sách cho phép&Đơn hủy, phòng được trả lại\\\hline
+UC-09&Tạo lịch trình bằng chat&Đã đăng nhập&Địa điểm là Đà Lạt&Lịch theo ngày, kèm phòng đặt được\\\hline
+UC-10&Chỉnh lịch trình&Đã đăng nhập&Đã có lịch trình&Lịch mới, giữ yêu cầu cũ\\\hline
+\end{longtable}
+
+\section{Mô tả use case quan trọng}
+\subsection{UC-03: Tìm và lọc phòng}
+\goiy{Viết theo đúng khuôn của UC-07: tác nhân, mục tiêu, tiền điều kiện, luồng chính, ngoại lệ, hậu điều kiện, kèm sơ đồ tuần tự.}
+
+\subsection{UC-07: Đặt phòng}
+\muc{Tác nhân:} Khách đã đăng nhập.
+\muc{Mục tiêu:} Đặt đúng phòng, đúng giá đã xem, không tạo đơn trùng.
+\muc{Tiền điều kiện:} Báo giá còn hiệu lực và chưa được dùng.
+\muc{Luồng chính:}
+\begin{enumerate}
+\item Khách xem báo giá, chính sách hủy và bấm xác nhận.
+\item Ứng dụng gửi mã báo giá kèm một khóa chống gửi trùng.
+\item Máy chủ mở giao dịch, khóa dữ liệu phòng và kiểm tra lại giá, chính sách, số phòng.
+\item Máy chủ giữ phòng và tạo đơn ở trạng thái PENDING trong cùng giao dịch.
+\item Tiến trình nền xử lý đơn, ứng dụng nhận trạng thái mới.
+\end{enumerate}
+\muc{Ngoại lệ:}
+\begin{itemize}
+\item Giá hoặc phòng đã đổi: không tạo đơn, khách xem báo giá mới.
+\item Mất mạng sau khi gửi: gửi lại cùng khóa trả về đúng đơn cũ.
+\item Đơn PENDING quá 10 phút: hết hạn và trả phòng.
+\end{itemize}
+\muc{Hậu điều kiện:} Có đúng một đơn, số phòng còn lại được cập nhật.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=3.35cm,y=-.82cm,font=\scriptsize]
+\foreach \n/\t in {0/Khách,1/Ứng dụng,2/Máy chủ,3/PostgreSQL,4/Worker}{
+ \node[hop,minimum width=1.9cm] at (\n,0) {\t}; \draw[dashed] (\n,.6)--(\n,9.6);}
+\foreach \y/\a/\b/\t in {1.2/0/1/Xác nhận đặt,2.2/1/2/{Báo giá + khóa},3.2/2/3/Khóa và kiểm tra,5.2/2/3/{Giữ phòng, tạo đơn},7.2/4/3/Xử lý đơn}
+ \draw[mui] (\a,\y)--node[above]{\t}(\b,\y);
+\foreach \y/\a/\b/\t in {4.2/3/2/{Giá, số phòng},6.2/2/1/PENDING,8.2/2/1/{Trạng thái mới},9.2/1/0/{Kết quả}}
+ \draw[mui,dashed] (\a,\y)--node[above]{\t}(\b,\y);
+\end{tikzpicture}
+\caption{Sơ đồ tuần tự cho luồng đặt phòng}\label{fig:seq-booking}
+\end{figure}
+
+\subsection{UC-08: Hủy đặt phòng}
+\goiy{Cùng khuôn. Ngoại lệ chính: chính sách không cho hủy, đã qua ngày nhận phòng, đơn đã kết thúc.}
+
+\subsection{UC-09: Tạo lịch trình bằng chat}
+\muc{Tác nhân:} Khách đã đăng nhập.
+\muc{Mục tiêu:} Có lịch trình theo ngày và phòng có thể đặt ngay.
+\muc{Tiền điều kiện:} Nhu cầu hiện tại ở Đà Lạt.
+\muc{Luồng chính:}
+\begin{enumerate}
+\item Khách nhắn yêu cầu, ví dụ ``Lên lịch trình 3 ngày 2 đêm''.
+\item Bộ đọc trích sở thích, nhịp đi, ngày, số khách và ngân sách.
+\item Nếu ngày hoặc số khách khác nhu cầu hiện tại, trợ lý xin xác nhận.
+\item Máy chủ tìm phòng, lấy thời tiết và xếp lịch từ dữ liệu đã kiểm chứng.
+\item Ứng dụng hiện lịch, chi phí ước tính và nút ``Đặt phòng này''.
+\end{enumerate}
+\muc{Ngoại lệ:}
+\begin{itemize}
+\item Thiếu ngày: trợ lý hỏi, sau đó tự làm tiếp.
+\item LLM lỗi hoặc trả sai khuôn: dùng bộ đọc theo luật và báo cho khách.
+\item Không còn phòng phù hợp: vẫn có lịch, không có nút đặt.
+\end{itemize}
+\muc{Hậu điều kiện:} Lịch nằm trong hội thoại. Chưa có phòng nào được đặt.
+
+\subsection{UC-10: Chỉnh lịch trình}
+\goiy{Cùng khuôn. Ví dụ: ``Bỏ Crazy House'', ``Đổi khách sạn khác'', ``Đi chậm lại''.}
+
+\section{Thiết kế trợ lý AI và bộ xếp lịch}
+\goiy{Mục này không có trong mẫu nhưng là phần cốt lõi của TraVi. Giải thích Hình \ref{fig:ai} và lý do chia việc giữa LLM và máy chủ.}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+\node[hop,text width=3.5cm] (a) {1. Tin nhắn của khách};
+\node[hop,text width=3.5cm,fill=orange!15,right=of a] (b) {2. LLM đọc mong muốn};
+\node[hop,text width=3.5cm,right=of b] (c) {3. Kiểm tra khuôn dữ liệu};
+\node[hop,text width=3.5cm,below=of c] (d) {4. Xác nhận ngày và số khách};
+\node[hop,text width=3.5cm,left=of d] (e) {5. Tìm phòng, lấy thời tiết};
+\node[hop,text width=3.5cm,left=of e] (f) {6. Xếp lịch theo luật};
+\node[hop,text width=3.5cm,below=of f] (g) {7. Chọn thẻ tài trợ hợp lệ};
+\node[hop,text width=3.5cm,fill=orange!15,right=of g] (h) {8. LLM viết ghi chú ngắn};
+\node[hop,text width=3.5cm,right=of h] (i) {9. Hiện lịch và nút đặt};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,f/g,g/h,h/i} \draw[mui] (\x)--(\y);
+\end{tikzpicture}
+\caption{Quy trình tạo lịch trình trong khung chat (ô màu cam là phần của LLM)}\label{fig:ai}
+\end{figure}
+\begin{table}[H]\centering
+\caption{Phân chia trách nhiệm giữa LLM và máy chủ}\label{tab:ai}
+\begin{tabularx}{\linewidth}{|L{4cm}|c|c|Y|}
+\hline\rowcolor{dau}\hd{Công việc}&\hd{LLM}&\hd{Máy chủ}&\hd{Lý do}\\\hline
+Hiểu sở thích, yêu cầu&\checkmark&&Câu nói tự nhiên, nhiều cách diễn đạt\\\hline
+Chọn điểm và giờ&&\checkmark&Cần đúng giờ mở cửa và quãng đường\\\hline
+Giá và phòng trống&&\checkmark&Phải khớp dữ liệu tại lúc trả lời\\\hline
+Chọn khách sạn tài trợ&&\checkmark&LLM không thấy thông tin quảng cáo\\\hline
+Viết ghi chú ngắn&\checkmark&&Có kiểm tra nội dung trước khi hiện\\\hline
+Đặt phòng&&&Chỉ khách bấm xác nhận\\\hline
+\end{tabularx}
+\end{table}
+\goiy{Mô tả cách tính điểm một địa điểm: mức nổi tiếng, sở thích, khoảng cách, thời gian chờ, mưa. Trình bày dạng công thức hoặc mã giả, lấy từ \texttt{apps/api/src/modules/trips/trip-planner.ts}.}
+
+\section{Thiết kế cơ sở dữ liệu}
+\hinh{3-erd}{Sơ đồ thực thể liên kết}{fig:erd}{Chỉ vẽ các bảng ở mục Từ điển dữ liệu, nguồn: \texttt{infra/prisma/schema.prisma}.}
+\begin{table}[H]\centering
+\caption{Các nhóm bảng chính}\label{tab:nhombang}
+\begin{tabularx}{\linewidth}{|L{3.4cm}|Y|}
+\hline\rowcolor{dau}\hd{Nhóm}&\hd{Bảng}\\\hline
+Người dùng&\texttt{app\_user}, \texttt{search\_context}, \texttt{stay}, \texttt{stay\_candidate}\\\hline
+Danh mục&\texttt{location}, \texttt{hotel}, \texttt{room\_type}, \texttt{room\_attribute}, \texttt{room\_image}, \texttt{policy}\\\hline
+Giá và số phòng&\texttt{room\_pricing}, \texttt{holiday}, \texttt{rate\_day}, \texttt{inventory\_day}, \texttt{flash\_sale}\\\hline
+Giao dịch&\texttt{quote}, \texttt{quote\_night}, \texttt{booking}, \texttt{booking\_night}, \texttt{request\_key}, \texttt{outbox}\\\hline
+Du lịch&\texttt{attraction}, \texttt{restaurant}, \texttt{forecast\_snapshot}\\\hline
+Trợ lý&\texttt{conversation\_turn}, \texttt{context\_proposal}, \texttt{evidence}, \texttt{usage\_ledger}\\\hline
+Quảng cáo&\texttt{ad\_campaign}, \texttt{ad\_daily}\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Trạng thái đặt phòng và xử lý đồng thời}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=14mm and 26mm]
+\node[hop] (p) {PENDING}; \node[hop,right=of p] (c) {CONFIRMED};
+\node[hop,below=of p] (r) {REJECTED}; \node[hop,below=of c] (x) {CANCELLED};
+\draw[mui] ($(p.west)+(-1.2,0)$)--node[above]{tạo}(p);
+\draw[mui] (p)--node[above]{xử lý được}(c);
+\draw[mui] (p)--node[left]{từ chối, quá hạn}(r);
+\draw[mui] (p)--node[above,sloped]{khách hủy}(x);
+\draw[mui] (c)--node[right]{khách hủy}(x);
+\end{tikzpicture}
+\caption{Sơ đồ trạng thái đặt phòng}\label{fig:state}
+\end{figure}
+\goiy{Giải thích bằng ví dụ còn một phòng và hai khách cùng bấm đặt: khóa dòng theo thứ tự cố định, người đến sau nhận thông báo hết phòng.}
+
+\section{Bảo mật dữ liệu}
+\goiy{Kiểm tra token ở máy chủ, lọc theo chủ sở hữu, không tin giá gửi từ ứng dụng, không ghi mật khẩu và khóa vào mã nguồn, không gửi giá và mã định danh cho LLM. Mẫu dùng Firestore Rules, TraVi thay bằng các kiểm tra ở máy chủ.}
+
+\section{Từ điển dữ liệu}
+\goiy{Các bảng quan trọng nhất đã điền. Thêm \texttt{hotel}, \texttt{stay}, \texttt{quote\_night} nếu cần.}
+\newcommand{\tudien}[3]{\begin{longtable}{|L{3.9cm}|L{2.6cm}|c|L{6cm}|}
+\caption{#1}\label{#2}\\\hline\rowcolor{dau}\hd{Trường}&\hd{Kiểu}&\hd{Bắt buộc}&\hd{Mô tả}\\\hline\endfirsthead
+\hline\rowcolor{dau}\hd{Trường}&\hd{Kiểu}&\hd{Bắt buộc}&\hd{Mô tả}\\\hline\endhead #3\end{longtable}}
+\tudien{Bảng \texttt{app\_user}}{tab:d-user}{
+id&uuid&Có&Khóa chính\\\hline firebase\_uid&text&Có&Mã người dùng ở Firebase\\\hline kind&text&Có&Loại tài khoản\\\hline email&text&Không&Email\\\hline created\_at&timestamptz&Có&Thời điểm tạo\\\hline}
+\tudien{Bảng \texttt{room\_type}}{tab:d-room}{
+id&uuid&Có&Khóa chính\\\hline hotel\_id&uuid&Có&Khách sạn\\\hline name&text&Có&Tên loại phòng\\\hline capacity&int&Có&Số khách tối đa\\\hline policy\_id&uuid&Có&Chính sách hủy\\\hline version&int&Có&Phiên bản dữ liệu\\\hline active&boolean&Có&Còn hiển thị\\\hline}
+\tudien{Bảng \texttt{inventory\_day}}{tab:d-inv}{
+room\_id&uuid&Có&Phòng, thuộc khóa chính\\\hline date&date&Có&Đêm ở, thuộc khóa chính\\\hline capacity&int&Có&Tổng số phòng\\\hline held&int&Có&Đang giữ\\\hline confirmed&int&Có&Đã xác nhận\\\hline version&int&Có&Phiên bản\\\hline}
+\tudien{Bảng \texttt{quote}}{tab:d-quote}{
+id&uuid&Có&Khóa chính\\\hline owner\_id&uuid&Có&Người dùng\\\hline room\_id&uuid&Có&Phòng\\\hline check\_in, check\_out&date&Có&Ngày nhận, trả phòng\\\hline guests&int&Có&Số khách\\\hline total\_vnd&bigint&Có&Tổng tiền\\\hline policy\_snapshot&jsonb&Có&Chính sách lúc báo giá\\\hline expires\_at&timestamptz&Có&Hết hiệu lực\\\hline}
+\tudien{Bảng \texttt{booking}}{tab:d-booking}{
+id&uuid&Có&Khóa chính\\\hline owner\_id&uuid&Có&Người đặt\\\hline quote\_id&uuid&Có&Báo giá đã dùng\\\hline status&text&Có&PENDING, CONFIRMED, CANCELLED, REJECTED\\\hline total\_vnd&bigint&Có&Tổng tiền\\\hline price\_snapshot&jsonb&Có&Giá lúc đặt\\\hline pending\_expires\_at&timestamptz&Không&Hạn xử lý\\\hline version&int&Có&Phiên bản\\\hline}
+\tudien{Bảng \texttt{flash\_sale}}{tab:d-sale}{
+id&uuid&Có&Khóa chính\\\hline room\_id&uuid&Có&Phòng giảm giá\\\hline starts\_at, ends\_at&timestamptz&Có&Thời gian bán\\\hline stay\_from, stay\_to&date&Có&Khoảng ngày ở\\\hline percent\_off&int&Có&Phần trăm giảm\\\hline quota, claimed&int&Có&Tổng suất và số đã dùng\\\hline}
+\tudien{Bảng \texttt{attraction}}{tab:d-attr}{
+id&uuid&Có&Khóa chính\\\hline name&text&Có&Tên điểm tham quan\\\hline tags&text[]&Có&Nhóm sở thích\\\hline outdoor&boolean&Có&Ngoài trời\\\hline visit\_minutes&int&Có&Thời gian tham quan\\\hline open\_ranges&jsonb&Không&Giờ mở cửa, trống là chưa rõ\\\hline ticket\_min\_vnd, ticket\_max\_vnd&bigint&Không&Giá vé, trống là chưa rõ\\\hline sources&text[]&Có&Nguồn kiểm chứng\\\hline}
+
+\section{Tổng kết phần phân tích và thiết kế}
+\goiy{Một đoạn ngắn nối sang Chương 4.}

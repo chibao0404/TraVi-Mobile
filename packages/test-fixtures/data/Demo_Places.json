@@ -1,7 +1,17 @@
 {
  "version": "demo-places-2",
  "notice": "Tên và ảnh mặt ngoài là địa điểm có thật, trừ khách sạn ghi chữ mẫu. Ảnh lấy từ Wikimedia Commons. Phòng, giá, tồn phòng, tiện nghi, giờ mở cửa là mô phỏng. Ảnh phòng và món ăn chụp ở nơi khác, chỉ minh họa. Không dùng cho sản phẩm thật.",
- "locations": [
+ "policies": [
+  {
+    "key": "POL-FLEX",
+    "text": "Hủy đặt phòng: được hủy trước 00:00 ngày nhận phòng, kể cả khi đơn đã xác nhận.\nGiấy tờ: xuất trình giấy tờ tùy thân còn hiệu lực của mọi khách khi nhận phòng.\nTrẻ em: được ở cùng phụ huynh trong sức chứa của phòng.\nHút thuốc: không hút thuốc trong phòng.\nThú cưng: không nhận thú cưng.\nGiờ yên tĩnh: 22:00 đến 07:00."
+  },
+  {
+    "key": "POL-STRICT",
+    "text": "Hủy đặt phòng: chỉ hủy được khi đơn còn chờ xác nhận. Đơn đã xác nhận không hủy được.\nGiấy tờ: xuất trình giấy tờ tùy thân còn hiệu lực của mọi khách khi nhận phòng.\nTrẻ em: được ở cùng phụ huynh trong sức chứa của phòng.\nHút thuốc: không hút thuốc trong phòng.\nThú cưng: không nhận thú cưng.\nGiờ yên tĩnh: 22:00 đến 07:00."
+  }
+],
+  "locations": [
   {
    "key": "hanoi",
    "id": "2ffb9ba8-04a3-506d-b107-9ef05eb68247",
@@ -100,7 +110,7 @@
    "location": "dalat",
    "name": "Dalat Palace Heritage",
    "address": "Đường Trần Phú, Đà Lạt",
-   "description": "Khách sạn kiểu Pháp cổ điển, nhìn ra hồ Xuân Hương. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn kiểu Pháp cổ điển, nhìn ra hồ Xuân Hương.",
    "rooms": [
     {
      "id": "a3ad8695-4426-5828-8c75-85480f6e2742",
@@ -118,7 +128,7 @@
       {
        "id": "152ce012-a4e4-502e-848e-42d482e6233a",
        "file": "i-caravelle.webp",
-       "alt": "Phòng Heritage giường đôi · ảnh minh họa",
+       "alt": "Phòng Heritage giường đôi",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caravelle_Saigon_-_Signature_Studio_Room.jpg",
        "licenseNote": "BaonguyenCaravelas · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -153,7 +163,7 @@
       {
        "id": "c83d042e-b362-5e90-afe1-4d1d8362b684",
        "file": "i-jw.webp",
-       "alt": "Phòng Classic · ảnh minh họa",
+       "alt": "Phòng Classic",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:JW_Marriott_Hotel_New_Orleans_March_2012_Bedroom.jpg",
        "licenseNote": "Prayitno · CC BY 2.0 · https://creativecommons.org/licenses/by/2.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -180,7 +190,7 @@
    "location": "dalat",
    "name": "Dalat Hotel du Parc",
    "address": "Đường Trần Phú, Đà Lạt",
-   "description": "Tòa nhà thời Pháp ở khu trung tâm, gần nhà thờ Con Gà. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Tòa nhà thời Pháp ở khu trung tâm, gần nhà thờ Con Gà.",
    "rooms": [
     {
      "id": "58b27c62-ea6e-588e-96f7-ef90fb2cca96",
@@ -196,7 +206,7 @@
       {
        "id": "0b5d8f37-cc4b-5c8e-aa00-25d3c0061eb5",
        "file": "i-bonn.webp",
-       "alt": "Phòng Superior · ảnh minh họa",
+       "alt": "Phòng Superior",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bonn-marriott-innenansicht-03.jpg",
        "licenseNote": "Axel Kirch · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -223,7 +233,7 @@
    "location": "dalat",
    "name": "Saphir Dalat Hotel",
    "address": "Đà Lạt",
-   "description": "Khách sạn mái ngói đỏ, tường ốp đá. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn mái ngói đỏ, tường ốp đá.",
    "rooms": [
     {
      "id": "8fcb8eb6-245e-5a16-b391-242948b280bd",
@@ -239,7 +249,7 @@
       {
        "id": "4db3cf58-8dc5-54e5-bd9c-17124cfc0dfb",
        "file": "i-trav.webp",
-       "alt": "Phòng áp mái tường đá · ảnh minh họa",
+       "alt": "Phòng áp mái tường đá",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:1._Travunija.jpg",
        "licenseNote": "Humsko · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -259,7 +269,7 @@
    "location": "dalat",
    "name": "Empress Hotel Đà Lạt",
    "address": "Đà Lạt",
-   "description": "Nhà mái dốc kiểu biệt thự, có sân vườn. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Nhà mái dốc kiểu biệt thự, có sân vườn.",
    "rooms": [
     {
      "id": "536a8fa5-f134-55de-988a-f3c14d45c904",
@@ -276,7 +286,7 @@
       {
        "id": "5689c121-a71a-5f36-84ff-af8718286177",
        "file": "i-orient.webp",
-       "alt": "Phòng Deluxe sàn gỗ · ảnh minh họa",
+       "alt": "Phòng Deluxe sàn gỗ",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bedroom_at_Les_Suites_Orient,_Bund_Shanghai.jpg",
        "licenseNote": "Daniel Case · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -303,7 +313,7 @@
    "location": "dalat",
    "name": "River Prince Hotel",
    "address": "Đường Phan Đình Phùng, Đà Lạt",
-   "description": "Khách sạn lớn trên trục Phan Đình Phùng. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn lớn trên trục Phan Đình Phùng.",
    "rooms": [
     {
      "id": "c485e670-fa45-5e47-addf-bb60b5a6d845",
@@ -321,7 +331,7 @@
       {
        "id": "4be7b34e-5da1-5761-a31c-48da4de49587",
        "file": "i-novotel-hk.webp",
-       "alt": "Phòng Business bàn rộng · ảnh minh họa",
+       "alt": "Phòng Business bàn rộng",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Executive_Premier_Room_-_Novotel_Century_Hong_Kong_Hotel.jpg",
        "licenseNote": "Novotel Century Hong Kong Hotel · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -351,7 +361,7 @@
       {
        "id": "0ced864d-4ee0-5ee6-a79d-23960cee3a44",
        "file": "i-novotel-yg.webp",
-       "alt": "Phòng Studio có sofa · ảnh minh họa",
+       "alt": "Phòng Studio có sofa",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kamar_Hotel_Novotel_Suites_Yogyakarta_Malioboro.jpg",
        "licenseNote": "Esbepe · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -371,7 +381,7 @@
    "location": "dalat",
    "name": "Golf 1 Hotel",
    "address": "Đà Lạt",
-   "description": "Khách sạn thấp tầng, giữa hàng thông. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn thấp tầng, giữa hàng thông.",
    "rooms": [
     {
      "id": "dceb9814-8405-510d-a680-6c51c70fc9f9",
@@ -388,7 +398,7 @@
       {
        "id": "0e30fc6f-2502-566a-882e-cba74bbd94be",
        "file": "i-aloft.webp",
-       "alt": "Phòng tối giản · ảnh minh họa",
+       "alt": "Phòng tối giản",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aloft_San_Francisco_Airport_-_July_2025_-_Sarah_Stierch_03.jpg",
        "licenseNote": "Missvain · CC0 · http://creativecommons.org/publicdomain/zero/1.0/deed.en · đã thu nhỏ và chuyển sang WebP"
       },
@@ -408,7 +418,7 @@
    "location": "dalat",
    "name": "Dalat Cadasa Resort",
    "address": "Đường Trần Hưng Đạo, Đà Lạt",
-   "description": "Cụm biệt thự cổ trong rừng thông, có vườn hoa. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Cụm biệt thự cổ trong rừng thông, có vườn hoa.",
    "rooms": [
     {
      "id": "4fa03cdf-e244-51a5-a9c4-5cac4d1e418e",
@@ -425,7 +435,7 @@
       {
        "id": "1743ad5d-f6cd-55af-95de-eb182450eb75",
        "file": "i-bartis.webp",
-       "alt": "Biệt thự gia đình · ảnh minh họa",
+       "alt": "Biệt thự gia đình",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:2-osobowy_comfort_Hotel_Bartis.jpg",
        "licenseNote": "Maz3LT0v92 · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -459,7 +469,7 @@
    "location": "dalat",
    "name": "Kỳ Hòa Hotel",
    "address": "Đà Lạt",
-   "description": "Nhà nghỉ trên dốc, lối vào nhiều cây. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Nhà nghỉ trên dốc, lối vào nhiều cây.",
    "rooms": [
     {
      "id": "84f3398b-6fdd-51a5-8254-8d815bfc6e14",
@@ -474,7 +484,7 @@
       {
        "id": "e8436f02-2850-56b1-b426-0751b6c530de",
        "file": "i-kim.webp",
-       "alt": "Phòng tiêu chuẩn · ảnh minh họa",
+       "alt": "Phòng tiêu chuẩn",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_room_of_Kim_Hotel_-_panoramio.jpg",
        "licenseNote": "jetsun · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -494,7 +504,7 @@
    "location": "dalat",
    "name": "Dalat Plaza Hotel",
    "address": "Đà Lạt",
-   "description": "Khách sạn mặt phố, kiến trúc tân cổ điển. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn mặt phố, kiến trúc tân cổ điển.",
    "rooms": [
     {
      "id": "1a23fe57-f433-5386-9a9f-ad7c8aad5c54",
@@ -512,7 +522,7 @@
       {
        "id": "0645670a-e23c-5c83-99c0-3ff5e440b2ec",
        "file": "i-novotel.webp",
-       "alt": "Phòng hai giường · ảnh minh họa",
+       "alt": "Phòng hai giường",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Novotel_room.jpg",
        "licenseNote": "Melovedacars · Public domain · đã thu nhỏ và chuyển sang WebP"
       },
@@ -540,7 +550,7 @@
       {
        "id": "d06c5f26-3f81-5b3e-b21f-d15f0eeb83aa",
        "file": "i-sofitel.webp",
-       "alt": "Phòng giường đôi · ảnh minh họa",
+       "alt": "Phòng giường đôi",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Room_Hotel_Sofitel_Strasbourg.jpg",
        "licenseNote": "Tangopaso · Public domain · đã thu nhỏ và chuyển sang WebP"
       },
@@ -560,7 +570,7 @@
    "location": "hanoi",
    "name": "Sofitel Legend Metropole Hanoi",
    "address": "Phố Ngô Quyền, Hà Nội",
-   "description": "Khách sạn thời Pháp gần Nhà hát Lớn, có hồ bơi. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn thời Pháp gần Nhà hát Lớn, có hồ bơi.",
    "rooms": [
     {
      "id": "04cf4bc1-a98a-5301-b5f6-6f1989dc59ab",
@@ -578,7 +588,7 @@
       {
        "id": "1d28afd6-c5f1-53fc-bccd-83a94ba7652f",
        "file": "i-caravelle.webp",
-       "alt": "Suite cao cấp · ảnh minh họa",
+       "alt": "Suite cao cấp",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caravelle_Saigon_-_Signature_Studio_Room.jpg",
        "licenseNote": "BaonguyenCaravelas · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -613,7 +623,7 @@
       {
        "id": "258828d4-4e56-5a45-a3c3-f1b223fc95da",
        "file": "i-jw.webp",
-       "alt": "Phòng Classic · ảnh minh họa",
+       "alt": "Phòng Classic",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:JW_Marriott_Hotel_New_Orleans_March_2012_Bedroom.jpg",
        "licenseNote": "Prayitno · CC BY 2.0 · https://creativecommons.org/licenses/by/2.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -640,7 +650,7 @@
    "location": "hanoi",
    "name": "Pan Pacific Hanoi",
    "address": "Đường Thanh Niên, Hà Nội",
-   "description": "Khách sạn cao tầng giữa hồ Tây và hồ Trúc Bạch. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn cao tầng giữa hồ Tây và hồ Trúc Bạch.",
    "rooms": [
     {
      "id": "b9fe3ef5-4357-5f94-8ddc-878f72190fa4",
@@ -658,7 +668,7 @@
       {
        "id": "57177e29-4aee-5e3c-9281-a3d53dff5d00",
        "file": "i-novotel-hk.webp",
-       "alt": "Phòng Business bàn rộng · ảnh minh họa",
+       "alt": "Phòng Business bàn rộng",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Executive_Premier_Room_-_Novotel_Century_Hong_Kong_Hotel.jpg",
        "licenseNote": "Novotel Century Hong Kong Hotel · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -688,7 +698,7 @@
       {
        "id": "35b29bf0-7990-5a39-b56d-0f8371e06308",
        "file": "i-novotel-yg.webp",
-       "alt": "Phòng Studio có sofa · ảnh minh họa",
+       "alt": "Phòng Studio có sofa",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kamar_Hotel_Novotel_Suites_Yogyakarta_Malioboro.jpg",
        "licenseNote": "Esbepe · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -708,7 +718,7 @@
    "location": "hanoi",
    "name": "Sheraton Hanoi Hotel",
    "address": "Quận Tây Hồ, Hà Nội",
-   "description": "Khách sạn ven hồ Tây. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn ven hồ Tây.",
    "rooms": [
     {
      "id": "2a8b14d6-eefa-5742-927c-64198cb3d01c",
@@ -724,7 +734,7 @@
       {
        "id": "347f9368-dfe6-5b62-94dd-baae9f162355",
        "file": "i-bonn.webp",
-       "alt": "Phòng Superior giường đôi · ảnh minh họa",
+       "alt": "Phòng Superior giường đôi",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bonn-marriott-innenansicht-03.jpg",
        "licenseNote": "Axel Kirch · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -753,7 +763,7 @@
       {
        "id": "571dd809-7975-5335-a96f-a0f0db552f0f",
        "file": "i-novotel.webp",
-       "alt": "Phòng hai giường · ảnh minh họa",
+       "alt": "Phòng hai giường",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Novotel_room.jpg",
        "licenseNote": "Melovedacars · Public domain · đã thu nhỏ và chuyển sang WebP"
       },
@@ -773,7 +783,7 @@
    "location": "hcm",
    "name": "Hotel Majestic Saigon",
    "address": "Đường Đồng Khởi, TP. Hồ Chí Minh",
-   "description": "Khách sạn cổ điển nhìn ra sông Sài Gòn. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn cổ điển nhìn ra sông Sài Gòn.",
    "rooms": [
     {
      "id": "33f84ba6-6b82-521d-929f-ada9acfd1eb4",
@@ -790,7 +800,7 @@
       {
        "id": "6ef6714c-d3f2-5590-a8a0-291b24d993f1",
        "file": "i-jw.webp",
-       "alt": "Phòng Classic · ảnh minh họa",
+       "alt": "Phòng Classic",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:JW_Marriott_Hotel_New_Orleans_March_2012_Bedroom.jpg",
        "licenseNote": "Prayitno · CC BY 2.0 · https://creativecommons.org/licenses/by/2.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -819,7 +829,7 @@
       {
        "id": "22dba064-0446-5b65-bda2-7d3abbaa68a7",
        "file": "i-caravelle.webp",
-       "alt": "Suite cao cấp · ảnh minh họa",
+       "alt": "Suite cao cấp",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caravelle_Saigon_-_Signature_Studio_Room.jpg",
        "licenseNote": "BaonguyenCaravelas · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -839,7 +849,7 @@
    "location": "hcm",
    "name": "Hotel Continental Saigon",
    "address": "Đường Đồng Khởi, TP. Hồ Chí Minh",
-   "description": "Khách sạn cổ có sân trong rợp cây. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn cổ có sân trong rợp cây.",
    "rooms": [
     {
      "id": "15b97fe1-106c-5e89-9427-6d2c91ac99b1",
@@ -856,7 +866,7 @@
       {
        "id": "0b752b91-032f-5e5a-ab7f-64b672cb6c64",
        "file": "i-orient.webp",
-       "alt": "Phòng Deluxe sàn gỗ · ảnh minh họa",
+       "alt": "Phòng Deluxe sàn gỗ",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bedroom_at_Les_Suites_Orient,_Bund_Shanghai.jpg",
        "licenseNote": "Daniel Case · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -891,7 +901,7 @@
       {
        "id": "26564a7b-7425-56bf-95fb-090df6b2b4f5",
        "file": "i-jw.webp",
-       "alt": "Phòng Classic · ảnh minh họa",
+       "alt": "Phòng Classic",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:JW_Marriott_Hotel_New_Orleans_March_2012_Bedroom.jpg",
        "licenseNote": "Prayitno · CC BY 2.0 · https://creativecommons.org/licenses/by/2.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -918,7 +928,7 @@
    "location": "hcm",
    "name": "Lotte Hotel Saigon",
    "address": "Quận 1, TP. Hồ Chí Minh",
-   "description": "Khách sạn hiện đại, sảnh rộng. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn hiện đại, sảnh rộng.",
    "rooms": [
     {
      "id": "a331a217-42e5-51a6-9dfb-472f04fcb168",
@@ -936,7 +946,7 @@
       {
        "id": "39f58de0-3aaa-5041-ac40-4f68c2b87abd",
        "file": "i-novotel-hk.webp",
-       "alt": "Phòng Business bàn rộng · ảnh minh họa",
+       "alt": "Phòng Business bàn rộng",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Executive_Premier_Room_-_Novotel_Century_Hong_Kong_Hotel.jpg",
        "licenseNote": "Novotel Century Hong Kong Hotel · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -966,7 +976,7 @@
       {
        "id": "15e0a097-b648-5c8f-91d5-7d19270bdf16",
        "file": "i-novotel-yg.webp",
-       "alt": "Phòng Studio có sofa · ảnh minh họa",
+       "alt": "Phòng Studio có sofa",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kamar_Hotel_Novotel_Suites_Yogyakarta_Malioboro.jpg",
        "licenseNote": "Esbepe · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -986,7 +996,7 @@
    "location": "hcm",
    "name": "Rex Hotel Saigon",
    "address": "141 Nguyễn Huệ, TP. Hồ Chí Minh",
-   "description": "Khách sạn ngay phố đi bộ Nguyễn Huệ. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn ngay phố đi bộ Nguyễn Huệ.",
    "rooms": [
     {
      "id": "678076af-78f5-5d5b-a27d-55aab7bb2395",
@@ -1002,7 +1012,7 @@
       {
        "id": "61663368-364e-5bfb-9b51-c0726cb11622",
        "file": "i-bonn.webp",
-       "alt": "Phòng Superior giường đôi · ảnh minh họa",
+       "alt": "Phòng Superior giường đôi",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bonn-marriott-innenansicht-03.jpg",
        "licenseNote": "Axel Kirch · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1031,7 +1041,7 @@
       {
        "id": "3f3b028a-9070-5be9-b11f-44f40c9c09f4",
        "file": "i-novotel.webp",
-       "alt": "Phòng hai giường · ảnh minh họa",
+       "alt": "Phòng hai giường",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Novotel_room.jpg",
        "licenseNote": "Melovedacars · Public domain · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1051,7 +1061,7 @@
    "location": "hcm",
    "name": "Hotel Equatorial",
    "address": "TP. Hồ Chí Minh",
-   "description": "Khách sạn có hồ bơi ngoài trời. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn có hồ bơi ngoài trời.",
    "rooms": [
     {
      "id": "50d69db0-c8e8-54b6-99d0-a632eaad9151",
@@ -1068,7 +1078,7 @@
       {
        "id": "79fe87fe-2f9a-5b59-a768-0980589b6021",
        "file": "i-aloft.webp",
-       "alt": "Phòng tối giản · ảnh minh họa",
+       "alt": "Phòng tối giản",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aloft_San_Francisco_Airport_-_July_2025_-_Sarah_Stierch_03.jpg",
        "licenseNote": "Missvain · CC0 · http://creativecommons.org/publicdomain/zero/1.0/deed.en · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1096,7 +1106,7 @@
       {
        "id": "15546346-129d-549e-808d-87b5a76d1b0c",
        "file": "i-bed2.webp",
-       "alt": "Phòng giường lớn · ảnh minh họa",
+       "alt": "Phòng giường lớn",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bed_in_hotel_room_2.jpg",
        "licenseNote": "Kurt Kaiser · CC0 · http://creativecommons.org/publicdomain/zero/1.0/deed.en · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1116,7 +1126,7 @@
    "location": "danang",
    "name": "InterContinental Danang Sun Peninsula",
    "address": "Bán đảo Sơn Trà, Đà Nẵng",
-   "description": "Khu nghỉ trên sườn đồi nhìn ra biển. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khu nghỉ trên sườn đồi nhìn ra biển.",
    "rooms": [
     {
      "id": "c114f1bc-6248-5b72-a8e5-ba4695e137d9",
@@ -1134,7 +1144,7 @@
       {
        "id": "2ba0ca34-facd-5ce3-b1b4-d5f75f8a1ce9",
        "file": "i-caravelle.webp",
-       "alt": "Suite cao cấp · ảnh minh họa",
+       "alt": "Suite cao cấp",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caravelle_Saigon_-_Signature_Studio_Room.jpg",
        "licenseNote": "BaonguyenCaravelas · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1171,7 +1181,7 @@
       {
        "id": "18db9b29-7f43-5a01-b0a4-7f15750d2c55",
        "file": "i-novotel-yg.webp",
-       "alt": "Phòng Studio có sofa · ảnh minh họa",
+       "alt": "Phòng Studio có sofa",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kamar_Hotel_Novotel_Suites_Yogyakarta_Malioboro.jpg",
        "licenseNote": "Esbepe · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1198,7 +1208,7 @@
    "location": "danang",
    "name": "Hyatt Regency Danang",
    "address": "Quận Ngũ Hành Sơn, Đà Nẵng",
-   "description": "Khu nghỉ sát bãi biển, có vườn dừa. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khu nghỉ sát bãi biển, có vườn dừa.",
    "rooms": [
     {
      "id": "3fd8551e-bde9-5635-8d21-2cf5495db18d",
@@ -1217,7 +1227,7 @@
       {
        "id": "223ef30e-4e87-53bb-8345-a68c1e82cc90",
        "file": "i-novotel-yg.webp",
-       "alt": "Phòng Studio có sofa · ảnh minh họa",
+       "alt": "Phòng Studio có sofa",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kamar_Hotel_Novotel_Suites_Yogyakarta_Malioboro.jpg",
        "licenseNote": "Esbepe · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1245,7 +1255,7 @@
       {
        "id": "6dd840de-5ef3-5d43-9ae0-7112042fdc3a",
        "file": "i-bartis.webp",
-       "alt": "Phòng gia đình · ảnh minh họa",
+       "alt": "Phòng gia đình",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:2-osobowy_comfort_Hotel_Bartis.jpg",
        "licenseNote": "Maz3LT0v92 · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1265,7 +1275,7 @@
    "location": "danang",
    "name": "Novotel Danang Premier Han River",
    "address": "Đường Bạch Đằng, Đà Nẵng",
-   "description": "Khách sạn cao tầng bên sông Hàn. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn cao tầng bên sông Hàn.",
    "rooms": [
     {
      "id": "578bf422-b5e8-5a69-9f5b-ffaf69a5657d",
@@ -1283,7 +1293,7 @@
       {
        "id": "c9a0b032-3381-5dc6-9579-ea886eb937c1",
        "file": "i-novotel-hk.webp",
-       "alt": "Phòng Business bàn rộng · ảnh minh họa",
+       "alt": "Phòng Business bàn rộng",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Executive_Premier_Room_-_Novotel_Century_Hong_Kong_Hotel.jpg",
        "licenseNote": "Novotel Century Hong Kong Hotel · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1310,7 +1320,7 @@
       {
        "id": "27ab8eb3-4093-5ee0-a768-3341299d4ebb",
        "file": "i-bonn.webp",
-       "alt": "Phòng Superior giường đôi · ảnh minh họa",
+       "alt": "Phòng Superior giường đôi",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bonn-marriott-innenansicht-03.jpg",
        "licenseNote": "Axel Kirch · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1330,7 +1340,7 @@
    "location": "danang",
    "name": "Hilton Đà Nẵng",
    "address": "Đường Bạch Đằng, Đà Nẵng",
-   "description": "Khách sạn hiện đại ở trung tâm. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn hiện đại ở trung tâm.",
    "rooms": [
     {
      "id": "d48847cf-c6ff-5416-888f-b12867919e39",
@@ -1347,7 +1357,7 @@
       {
        "id": "09136d42-1628-5af2-bae4-3ab6344b780f",
        "file": "i-jw.webp",
-       "alt": "Phòng Classic · ảnh minh họa",
+       "alt": "Phòng Classic",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:JW_Marriott_Hotel_New_Orleans_March_2012_Bedroom.jpg",
        "licenseNote": "Prayitno · CC BY 2.0 · https://creativecommons.org/licenses/by/2.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1376,7 +1386,7 @@
       {
        "id": "573b2559-fdee-5792-9a51-6d05b49df859",
        "file": "i-novotel.webp",
-       "alt": "Phòng hai giường · ảnh minh họa",
+       "alt": "Phòng hai giường",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Novotel_room.jpg",
        "licenseNote": "Melovedacars · Public domain · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1396,7 +1406,7 @@
    "location": "danang",
    "name": "Bạch Đằng Hotel",
    "address": "Quận Hải Châu, Đà Nẵng",
-   "description": "Khách sạn giá mềm ở trung tâm. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn giá mềm ở trung tâm.",
    "rooms": [
     {
      "id": "20e04a1a-679d-5174-a268-53957659547e",
@@ -1411,7 +1421,7 @@
       {
        "id": "d3a3dde8-dfbb-5312-95ea-f825d976bed4",
        "file": "i-kim.webp",
-       "alt": "Phòng tiêu chuẩn · ảnh minh họa",
+       "alt": "Phòng tiêu chuẩn",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_room_of_Kim_Hotel_-_panoramio.jpg",
        "licenseNote": "jetsun · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1431,7 +1441,7 @@
    "location": "nhatrang",
    "name": "Havana Nha Trang",
    "address": "Nha Trang",
-   "description": "Khách sạn cao tầng gần biển. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn cao tầng gần biển.",
    "rooms": [
     {
      "id": "0a46f50d-3a6c-59ab-ad1c-7d396dcf58f0",
@@ -1449,7 +1459,7 @@
       {
        "id": "4b05960a-1967-57c1-858f-512770ca6450",
        "file": "i-novotel-hk.webp",
-       "alt": "Phòng Business bàn rộng · ảnh minh họa",
+       "alt": "Phòng Business bàn rộng",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Executive_Premier_Room_-_Novotel_Century_Hong_Kong_Hotel.jpg",
        "licenseNote": "Novotel Century Hong Kong Hotel · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1478,7 +1488,7 @@
       {
        "id": "9458ab46-4bb6-5d96-86e0-537c112c76d9",
        "file": "i-novotel.webp",
-       "alt": "Phòng hai giường · ảnh minh họa",
+       "alt": "Phòng hai giường",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Novotel_room.jpg",
        "licenseNote": "Melovedacars · Public domain · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1498,7 +1508,7 @@
    "location": "hue",
    "name": "Hotel Saigon Morin",
    "address": "Đường Lê Lợi, Huế",
-   "description": "Khách sạn lâu đời gần cầu Trường Tiền. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn lâu đời gần cầu Trường Tiền.",
    "rooms": [
     {
      "id": "07a20f67-74a5-56c7-828e-4184bbb7473d",
@@ -1515,7 +1525,7 @@
       {
        "id": "afb0119c-3056-508a-95fe-ed8ed980f75e",
        "file": "i-orient.webp",
-       "alt": "Phòng Deluxe sàn gỗ · ảnh minh họa",
+       "alt": "Phòng Deluxe sàn gỗ",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bedroom_at_Les_Suites_Orient,_Bund_Shanghai.jpg",
        "licenseNote": "Daniel Case · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1543,7 +1553,7 @@
       {
        "id": "909acc17-1313-55c2-826d-9ca61008dec9",
        "file": "i-jw.webp",
-       "alt": "Phòng Classic · ảnh minh họa",
+       "alt": "Phòng Classic",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:JW_Marriott_Hotel_New_Orleans_March_2012_Bedroom.jpg",
        "licenseNote": "Prayitno · CC BY 2.0 · https://creativecommons.org/licenses/by/2.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1563,7 +1573,7 @@
    "location": "hue",
    "name": "Silk Path Grand Huế",
    "address": "Đường Lê Lợi, Huế",
-   "description": "Tòa nhà trắng kiểu Pháp ở trung tâm. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Tòa nhà trắng kiểu Pháp ở trung tâm.",
    "rooms": [
     {
      "id": "3d9caac2-3e2e-5f5b-a402-2977a2a86000",
@@ -1581,7 +1591,7 @@
       {
        "id": "0acc02dc-a9df-5f3b-ae5b-bb926d57f449",
        "file": "i-caravelle.webp",
-       "alt": "Suite cao cấp · ảnh minh họa",
+       "alt": "Suite cao cấp",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caravelle_Saigon_-_Signature_Studio_Room.jpg",
        "licenseNote": "BaonguyenCaravelas · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1608,7 +1618,7 @@
       {
        "id": "24cbf14a-2f7e-5997-9d03-1a62fa4834ae",
        "file": "i-bonn.webp",
-       "alt": "Phòng Superior giường đôi · ảnh minh họa",
+       "alt": "Phòng Superior giường đôi",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bonn-marriott-innenansicht-03.jpg",
        "licenseNote": "Axel Kirch · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1628,7 +1638,7 @@
    "location": "hue",
    "name": "Mường Thanh Huế",
    "address": "Huế",
-   "description": "Khách sạn cao tầng gần sông Hương. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn cao tầng gần sông Hương.",
    "rooms": [
     {
      "id": "013d7c6d-e3c5-5a07-ae9d-330480f59fc1",
@@ -1645,7 +1655,7 @@
       {
        "id": "141a4156-b341-5ea7-8a10-e01f0986cf77",
        "file": "i-bed2.webp",
-       "alt": "Phòng giường lớn · ảnh minh họa",
+       "alt": "Phòng giường lớn",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bed_in_hotel_room_2.jpg",
        "licenseNote": "Kurt Kaiser · CC0 · http://creativecommons.org/publicdomain/zero/1.0/deed.en · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1674,7 +1684,7 @@
       {
        "id": "042e6865-5c6a-54ef-b17f-79653da9a79a",
        "file": "i-novotel.webp",
-       "alt": "Phòng hai giường · ảnh minh họa",
+       "alt": "Phòng hai giường",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Novotel_room.jpg",
        "licenseNote": "Melovedacars · Public domain · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1694,7 +1704,7 @@
    "location": "hoian",
    "name": "New World Hoiana Beach Resort",
    "address": "Ven biển phía nam Hội An",
-   "description": "Khu nghỉ ven biển có nhiều hồ bơi. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khu nghỉ ven biển có nhiều hồ bơi.",
    "rooms": [
     {
      "id": "58940652-3740-5adb-9d9a-561f9c6b8e4c",
@@ -1713,7 +1723,7 @@
       {
        "id": "290c87b3-eec5-5715-8a01-e0ca3be8af28",
        "file": "i-novotel-yg.webp",
-       "alt": "Phòng Studio có sofa · ảnh minh họa",
+       "alt": "Phòng Studio có sofa",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kamar_Hotel_Novotel_Suites_Yogyakarta_Malioboro.jpg",
        "licenseNote": "Esbepe · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1741,7 +1751,7 @@
       {
        "id": "4753e83a-c4c5-58f7-a0db-554236c36ec6",
        "file": "i-bartis.webp",
-       "alt": "Phòng gia đình · ảnh minh họa",
+       "alt": "Phòng gia đình",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:2-osobowy_comfort_Hotel_Bartis.jpg",
        "licenseNote": "Maz3LT0v92 · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1761,7 +1771,7 @@
    "location": "phuquoc",
    "name": "Saigon Phu Quoc Resort",
    "address": "Phú Quốc",
-   "description": "Khu nghỉ có vườn dừa sát bãi biển. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khu nghỉ có vườn dừa sát bãi biển.",
    "rooms": [
     {
      "id": "6f6cd4c3-950e-5a66-874f-0e562ddefdd9",
@@ -1778,7 +1788,7 @@
       {
        "id": "4ce97056-1d9c-54f5-bd97-80a396bff28b",
        "file": "i-orient.webp",
-       "alt": "Phòng Deluxe sàn gỗ · ảnh minh họa",
+       "alt": "Phòng Deluxe sàn gỗ",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bedroom_at_Les_Suites_Orient,_Bund_Shanghai.jpg",
        "licenseNote": "Daniel Case · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1806,7 +1816,7 @@
       {
        "id": "3a070061-6457-5590-9bb6-11cf6ad85e7b",
        "file": "i-bartis.webp",
-       "alt": "Phòng gia đình · ảnh minh họa",
+       "alt": "Phòng gia đình",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:2-osobowy_comfort_Hotel_Bartis.jpg",
        "licenseNote": "Maz3LT0v92 · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1826,7 +1836,7 @@
    "location": "phuquoc",
    "name": "Cali Phú Quốc",
    "address": "Phú Quốc",
-   "description": "Khách sạn nhỏ trong phố. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn nhỏ trong phố.",
    "rooms": [
     {
      "id": "006c27d3-4555-574d-9ada-3adb77f7e791",
@@ -1843,7 +1853,7 @@
       {
        "id": "5a28d0c6-fb56-533e-b824-5630e323e699",
        "file": "i-aloft.webp",
-       "alt": "Phòng tối giản · ảnh minh họa",
+       "alt": "Phòng tối giản",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aloft_San_Francisco_Airport_-_July_2025_-_Sarah_Stierch_03.jpg",
        "licenseNote": "Missvain · CC0 · http://creativecommons.org/publicdomain/zero/1.0/deed.en · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1863,7 +1873,7 @@
    "location": "phuquoc",
    "name": "Tân Minh Thoại",
    "address": "Phú Quốc",
-   "description": "Khách sạn gia đình, giá mềm. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn gia đình, giá mềm.",
    "rooms": [
     {
      "id": "0c7b11c8-30b6-5b8f-bcb9-ffca0cad1b0d",
@@ -1878,7 +1888,7 @@
       {
        "id": "2fbc0489-02fa-5354-87aa-ca6b8f70d067",
        "file": "i-kim.webp",
-       "alt": "Phòng tiêu chuẩn · ảnh minh họa",
+       "alt": "Phòng tiêu chuẩn",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_room_of_Kim_Hotel_-_panoramio.jpg",
        "licenseNote": "jetsun · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1898,7 +1908,7 @@
    "location": "vungtau",
    "name": "OCAP Hotel",
    "address": "Vũng Tàu",
-   "description": "Khách sạn nhỏ trên sườn dốc. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn nhỏ trên sườn dốc.",
    "rooms": [
     {
      "id": "d66ba1d7-1330-505f-b1fe-791062630093",
@@ -1915,7 +1925,7 @@
       {
        "id": "36818f33-4552-5e67-84da-e59451e24dd9",
        "file": "i-bed2.webp",
-       "alt": "Phòng giường lớn · ảnh minh họa",
+       "alt": "Phòng giường lớn",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bed_in_hotel_room_2.jpg",
        "licenseNote": "Kurt Kaiser · CC0 · http://creativecommons.org/publicdomain/zero/1.0/deed.en · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1944,7 +1954,7 @@
       {
        "id": "08226721-612d-5a37-ab92-39be17ef9602",
        "file": "i-novotel.webp",
-       "alt": "Phòng hai giường · ảnh minh họa",
+       "alt": "Phòng hai giường",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Novotel_room.jpg",
        "licenseNote": "Melovedacars · Public domain · đã thu nhỏ và chuyển sang WebP"
       },
@@ -1964,7 +1974,7 @@
    "location": "muine",
    "name": "Asteria Mui Ne Resort",
    "address": "Mũi Né, Phan Thiết",
-   "description": "Khu nghỉ có bãi cát rộng. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khu nghỉ có bãi cát rộng.",
    "rooms": [
     {
      "id": "be1727e7-d1e3-51d1-b1ec-736bc3f21bbe",
@@ -1980,7 +1990,7 @@
       {
        "id": "30b86c59-ca5f-567a-82ab-5a1e9f9848f6",
        "file": "i-bonn.webp",
-       "alt": "Phòng Superior giường đôi · ảnh minh họa",
+       "alt": "Phòng Superior giường đôi",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bonn-marriott-innenansicht-03.jpg",
        "licenseNote": "Axel Kirch · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -2008,7 +2018,7 @@
       {
        "id": "79ce205d-f578-5aec-8e71-c182ad2ae5b9",
        "file": "i-bartis.webp",
-       "alt": "Phòng gia đình · ảnh minh họa",
+       "alt": "Phòng gia đình",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:2-osobowy_comfort_Hotel_Bartis.jpg",
        "licenseNote": "Maz3LT0v92 · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -2028,7 +2038,7 @@
    "location": "muine",
    "name": "Malibu Resort Mũi Né",
    "address": "Mũi Né, Phan Thiết",
-   "description": "Khu nghỉ nhiều phòng, hợp đoàn. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khu nghỉ nhiều phòng, hợp đoàn.",
    "rooms": [
     {
      "id": "4ae321e8-37b0-50db-b268-e6f7188e289c",
@@ -2046,7 +2056,7 @@
       {
        "id": "61cab352-fe90-5ac6-b94b-702e481c60ef",
        "file": "i-novotel.webp",
-       "alt": "Phòng hai giường · ảnh minh họa",
+       "alt": "Phòng hai giường",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Novotel_room.jpg",
        "licenseNote": "Melovedacars · Public domain · đã thu nhỏ và chuyển sang WebP"
       },
@@ -2066,7 +2076,7 @@
    "location": "muine",
    "name": "Pandanus Resort",
    "address": "Mũi Né, Phan Thiết",
-   "description": "Khu nghỉ mái ngói, nhiều cây xanh. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khu nghỉ mái ngói, nhiều cây xanh.",
    "rooms": [
     {
      "id": "f2555d64-c79b-59a0-84a2-7e8b11c1299d",
@@ -2083,7 +2093,7 @@
       {
        "id": "29d7593d-57ab-550c-aa47-da628605d2cd",
        "file": "i-orient.webp",
-       "alt": "Phòng Deluxe sàn gỗ · ảnh minh họa",
+       "alt": "Phòng Deluxe sàn gỗ",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bedroom_at_Les_Suites_Orient,_Bund_Shanghai.jpg",
        "licenseNote": "Daniel Case · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -2113,7 +2123,7 @@
       {
        "id": "23b42535-61bf-500f-adab-6be98750b9c9",
        "file": "i-novotel-yg.webp",
-       "alt": "Phòng Studio có sofa · ảnh minh họa",
+       "alt": "Phòng Studio có sofa",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kamar_Hotel_Novotel_Suites_Yogyakarta_Malioboro.jpg",
        "licenseNote": "Esbepe · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -2133,7 +2143,7 @@
    "location": "cantho",
    "name": "Ninh Kiều Hotel",
    "address": "Quận Ninh Kiều, Cần Thơ",
-   "description": "Khách sạn gần bến Ninh Kiều. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn gần bến Ninh Kiều.",
    "rooms": [
     {
      "id": "ad9956da-8fad-59d9-8973-5330acfb57f4",
@@ -2149,7 +2159,7 @@
       {
        "id": "0963f227-6ce3-5d4a-b0be-ebf5c94b949c",
        "file": "i-bonn.webp",
-       "alt": "Phòng Superior giường đôi · ảnh minh họa",
+       "alt": "Phòng Superior giường đôi",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bonn-marriott-innenansicht-03.jpg",
        "licenseNote": "Axel Kirch · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
@@ -2185,7 +2195,7 @@
       {
        "id": "322a5e78-3b9c-52d9-9538-d5abfea51bdc",
        "file": "i-novotel.webp",
-       "alt": "Phòng hai giường · ảnh minh họa",
+       "alt": "Phòng hai giường",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Novotel_room.jpg",
        "licenseNote": "Melovedacars · Public domain · đã thu nhỏ và chuyển sang WebP"
       },
@@ -2210,9 +2220,9 @@
   {
    "id": "372a818a-ca15-5ae9-934e-3ef077504601",
    "location": "halong",
-   "name": "Khách sạn mẫu Hạ Long",
+   "name": "Khách sạn Vịnh Xanh Hạ Long",
    "address": "Hạ Long",
-   "description": "Khách sạn giả lập, ảnh vịnh Hạ Long. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn nhìn ra vịnh Hạ Long.",
    "rooms": [
     {
      "id": "100642d0-ab40-57f1-83a1-96daa36cfcc9",
@@ -2230,14 +2240,14 @@
       {
        "id": "1c7c8d34-5b6d-5687-abc2-dd2ec45560a9",
        "file": "i-novotel-hk.webp",
-       "alt": "Phòng Business bàn rộng · ảnh minh họa",
+       "alt": "Phòng Business bàn rộng",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Executive_Premier_Room_-_Novotel_Century_Hong_Kong_Hotel.jpg",
        "licenseNote": "Novotel Century Hong Kong Hotel · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0 · đã thu nhỏ và chuyển sang WebP"
       },
       {
        "id": "fb4b87b1-f8c8-5cab-b784-367d1d3a9d8b",
        "file": "n-hl-view.webp",
-       "alt": "Khách sạn mẫu Hạ Long · ảnh phong cảnh",
+       "alt": "Khách sạn Vịnh Xanh Hạ Long · ảnh phong cảnh",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:20190926_Ha_Long_Bay-1.jpg",
        "licenseNote": "Balon Greyjoy · CC0 · http://creativecommons.org/publicdomain/zero/1.0/deed.en · đã thu nhỏ và chuyển sang WebP"
       }
@@ -2258,14 +2268,14 @@
       {
        "id": "1a4781d0-1d17-5150-ab32-1beb2bae7296",
        "file": "i-bartis.webp",
-       "alt": "Phòng gia đình · ảnh minh họa",
+       "alt": "Phòng gia đình",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:2-osobowy_comfort_Hotel_Bartis.jpg",
        "licenseNote": "Maz3LT0v92 · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
       {
        "id": "485ee645-3b54-5324-bd49-2d9d373f88d5",
        "file": "n-hl-view.webp",
-       "alt": "Khách sạn mẫu Hạ Long · ảnh phong cảnh",
+       "alt": "Khách sạn Vịnh Xanh Hạ Long · ảnh phong cảnh",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:20190926_Ha_Long_Bay-1.jpg",
        "licenseNote": "Balon Greyjoy · CC0 · http://creativecommons.org/publicdomain/zero/1.0/deed.en · đã thu nhỏ và chuyển sang WebP"
       }
@@ -2276,9 +2286,9 @@
   {
    "id": "c4739aaf-38b1-568b-9597-6106872490f7",
    "location": "sapa",
-   "name": "Khách sạn mẫu Sa Pa",
+   "name": "Khách sạn Ruộng Bậc Thang Sa Pa",
    "address": "Sa Pa",
-   "description": "Khách sạn giả lập, ảnh ruộng đồi quanh Sa Pa. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn nhìn ra ruộng đồi quanh Sa Pa.",
    "rooms": [
     {
      "id": "6f697cd3-6176-5e8e-a3ef-0980a947abd2",
@@ -2295,14 +2305,14 @@
       {
        "id": "382d44d2-994c-598b-a9c0-034825ff696c",
        "file": "i-bed2.webp",
-       "alt": "Phòng giường lớn · ảnh minh họa",
+       "alt": "Phòng giường lớn",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bed_in_hotel_room_2.jpg",
        "licenseNote": "Kurt Kaiser · CC0 · http://creativecommons.org/publicdomain/zero/1.0/deed.en · đã thu nhỏ và chuyển sang WebP"
       },
       {
        "id": "f323c522-8263-515e-937b-64afd9765c02",
        "file": "n-sp-hill.webp",
-       "alt": "Khách sạn mẫu Sa Pa · ảnh phong cảnh",
+       "alt": "Khách sạn Ruộng Bậc Thang Sa Pa · ảnh phong cảnh",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cau_May_tenoosten_van_SaPa_bij_Lao_Cai_(17438).jpg",
        "licenseNote": "Andre Hospers · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0 · đã thu nhỏ và chuyển sang WebP"
       }
@@ -2323,14 +2333,14 @@
       {
        "id": "bb5c015d-ecdf-5c7d-9b8b-202937d98b5e",
        "file": "i-bartis.webp",
-       "alt": "Phòng gia đình · ảnh minh họa",
+       "alt": "Phòng gia đình",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:2-osobowy_comfort_Hotel_Bartis.jpg",
        "licenseNote": "Maz3LT0v92 · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
       {
        "id": "c04a4c39-931f-5bc0-a3ee-61a877b3a014",
        "file": "n-sp-hill.webp",
-       "alt": "Khách sạn mẫu Sa Pa · ảnh phong cảnh",
+       "alt": "Khách sạn Ruộng Bậc Thang Sa Pa · ảnh phong cảnh",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cau_May_tenoosten_van_SaPa_bij_Lao_Cai_(17438).jpg",
        "licenseNote": "Andre Hospers · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0 · đã thu nhỏ và chuyển sang WebP"
       }
@@ -2341,9 +2351,9 @@
   {
    "id": "6907b1bc-82ee-5717-96a6-48784aa0c6a9",
    "location": "quynhon",
-   "name": "Khách sạn mẫu Quy Nhơn",
+   "name": "Khách sạn Biển Ngọc Quy Nhơn",
    "address": "Quy Nhơn",
-   "description": "Khách sạn giả lập, ảnh bãi biển Quy Nhơn. Phòng, giá và tiện nghi là dữ liệu mô phỏng.",
+   "description": "Khách sạn nhìn ra bãi biển Quy Nhơn.",
    "rooms": [
     {
      "id": "7c3f8dc0-623b-5241-99d9-1efe95cab4cd",
@@ -2359,14 +2369,14 @@
       {
        "id": "75cb48fd-a9c4-5b9c-8857-9bba975a0954",
        "file": "i-bonn.webp",
-       "alt": "Phòng Superior giường đôi · ảnh minh họa",
+       "alt": "Phòng Superior giường đôi",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bonn-marriott-innenansicht-03.jpg",
        "licenseNote": "Axel Kirch · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
       },
       {
        "id": "79ab178d-711e-54bd-bfde-f6971b268dc1",
        "file": "n-qn-view.webp",
-       "alt": "Khách sạn mẫu Quy Nhơn · ảnh phong cảnh",
+       "alt": "Khách sạn Biển Ngọc Quy Nhơn · ảnh phong cảnh",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bi%E1%BB%83n_Quy_Nh%C6%A1n.jpg",
        "licenseNote": "Bùi Thụy Đào Nguyên · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
       }
@@ -2387,14 +2397,14 @@
       {
        "id": "524d3d88-b65a-59cc-95f2-2a42c423be43",
        "file": "i-aloft.webp",
-       "alt": "Phòng tối giản · ảnh minh họa",
+       "alt": "Phòng tối giản",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aloft_San_Francisco_Airport_-_July_2025_-_Sarah_Stierch_03.jpg",
        "licenseNote": "Missvain · CC0 · http://creativecommons.org/publicdomain/zero/1.0/deed.en · đã thu nhỏ và chuyển sang WebP"
       },
       {
        "id": "95e1a461-523e-5f3d-955d-33e162923031",
        "file": "n-qn-view.webp",
-       "alt": "Khách sạn mẫu Quy Nhơn · ảnh phong cảnh",
+       "alt": "Khách sạn Biển Ngọc Quy Nhơn · ảnh phong cảnh",
        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bi%E1%BB%83n_Quy_Nh%C6%A1n.jpg",
        "licenseNote": "Bùi Thụy Đào Nguyên · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
       }
@@ -2409,7 +2419,7 @@
    "name": "Dalat House",
    "address": "34 Nguyễn Du, Đà Lạt",
    "cuisine": "Món Việt",
-   "description": "Nhà hàng trong biệt thự vàng có sân vườn. Giá và giờ mở cửa là dữ liệu mô phỏng.",
+   "description": "Nhà hàng trong biệt thự vàng có sân vườn.",
    "priceMinVnd": 80000,
    "priceMaxVnd": 250000,
    "openTime": "10:00",
@@ -2425,7 +2435,7 @@
     {
      "id": "adda6e0e-8d9e-587b-880b-f6d005ad5eaf",
      "file": "d-mix.webp",
-     "alt": "Phở bò và gỏi cuốn · ảnh minh họa",
+     "alt": "Phở bò và gỏi cuốn",
      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnam_Foods_on_the_dining_table_at_a_vietnamese_restaurant_202208.jpg",
      "licenseNote": "Junyu-K · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
     }
@@ -2436,7 +2446,7 @@
    "name": "Moulin Rouge Đà Lạt",
    "address": "Đà Lạt",
    "cuisine": "Món Việt và Âu",
-   "description": "Nhà gạch đỏ có tháp cối xay. Giá và giờ mở cửa là dữ liệu mô phỏng.",
+   "description": "Nhà gạch đỏ có tháp cối xay.",
    "priceMinVnd": 90000,
    "priceMaxVnd": 300000,
    "openTime": "10:00",
@@ -2452,7 +2462,7 @@
     {
      "id": "309b5009-2cc4-59a9-a440-6e3496a14339",
      "file": "d-lau.webp",
-     "alt": "Đồ nhúng lẩu · ảnh minh họa",
+     "alt": "Đồ nhúng lẩu",
      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fondue_vietnamienne_(3).jpg",
      "licenseNote": "Ji-Elle · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
     }
@@ -2463,7 +2473,7 @@
    "name": "Nhà hàng Hương Trà",
    "address": "Đà Lạt",
    "cuisine": "Món Việt",
-   "description": "Nhà hàng lớn, hợp nhóm đông. Giá và giờ mở cửa là dữ liệu mô phỏng.",
+   "description": "Nhà hàng lớn, hợp nhóm đông.",
    "priceMinVnd": 100000,
    "priceMaxVnd": 320000,
    "openTime": "10:00",
@@ -2479,7 +2489,7 @@
     {
      "id": "a505fcc1-5e80-5dbc-9c1c-db5f45ec08d3",
      "file": "d-banhxeo.webp",
-     "alt": "Bánh xèo · ảnh minh họa",
+     "alt": "Bánh xèo",
      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_x%C3%A8o_(15826153307).jpg",
      "licenseNote": "pelican from Tokyo, Japan · CC BY-SA 2.0 · https://creativecommons.org/licenses/by-sa/2.0 · đã thu nhỏ và chuyển sang WebP"
     }
@@ -2490,7 +2500,7 @@
    "name": "Nhà hàng Tâm Châu",
    "address": "Đà Lạt",
    "cuisine": "Trà, cà phê và ăn nhẹ",
-   "description": "Điểm dừng chân giữa rừng thông. Giá và giờ mở cửa là dữ liệu mô phỏng.",
+   "description": "Điểm dừng chân giữa rừng thông.",
    "priceMinVnd": 40000,
    "priceMaxVnd": 180000,
    "openTime": "07:00",
@@ -2506,7 +2516,7 @@
     {
      "id": "b2db5d7b-eb4d-579d-95d7-1b0cdb719732",
      "file": "d-cafe.webp",
-     "alt": "Bánh mì và cà phê sữa đá · ảnh minh họa",
+     "alt": "Bánh mì và cà phê sữa đá",
      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023-12-10_Coffee_and_b%C3%A1nh_m%C3%AC_in_Saigon.jpg",
      "licenseNote": "源義信 · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0 · đã thu nhỏ và chuyển sang WebP"
     }
@@ -2517,7 +2527,7 @@
    "name": "Nhà hàng Thanh Thủy",
    "address": "Hồ Xuân Hương, Đà Lạt",
    "cuisine": "Món Việt và cà phê",
-   "description": "Nằm sát mặt hồ Xuân Hương. Giá và giờ mở cửa là dữ liệu mô phỏng.",
+   "description": "Nằm sát mặt hồ Xuân Hương.",
    "priceMinVnd": 60000,
    "priceMaxVnd": 280000,
    "openTime": "07:00",
@@ -2533,7 +2543,7 @@
     {
      "id": "622a1508-73e1-579d-9574-ac00978049f2",
      "file": "d-nem.webp",
-     "alt": "Nem nướng · ảnh minh họa",
+     "alt": "Nem nướng",
      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nem_n%C6%B0%E1%BB%9Bng_by_Baoothersks.jpg",
      "licenseNote": "Baoothersks · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
     }
@@ -2544,7 +2554,7 @@
    "name": "Nhà hàng Hoàng Anh",
    "address": "Đà Lạt",
    "cuisine": "Lẩu và món Việt",
-   "description": "Nhà gỗ hai tầng, có chỗ ngồi ngoài trời. Giá và giờ mở cửa là dữ liệu mô phỏng.",
+   "description": "Nhà gỗ hai tầng, có chỗ ngồi ngoài trời.",
    "priceMinVnd": 90000,
    "priceMaxVnd": 300000,
    "openTime": "10:00",
@@ -2560,7 +2570,7 @@
     {
      "id": "d5be761e-aa8b-57b5-82b2-1be68edd2184",
      "file": "d-lau.webp",
-     "alt": "Đồ nhúng lẩu · ảnh minh họa",
+     "alt": "Đồ nhúng lẩu",
      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fondue_vietnamienne_(3).jpg",
      "licenseNote": "Ji-Elle · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
     }
@@ -2571,7 +2581,7 @@
    "name": "Cơm Tấm Cô Thu",
    "address": "118 Hai Bà Trưng, Đà Lạt",
    "cuisine": "Cơm tấm",
-   "description": "Quán bình dân, đông khách buổi sáng. Giá và giờ mở cửa là dữ liệu mô phỏng.",
+   "description": "Quán bình dân, đông khách buổi sáng.",
    "priceMinVnd": 35000,
    "priceMaxVnd": 70000,
    "openTime": "06:00",
@@ -2591,7 +2601,7 @@
    "name": "Nhà hàng Mai Anh Đào",
    "address": "63 Hoàng Diệu, Đà Lạt",
    "cuisine": "Bún, phở và món Việt",
-   "description": "Quán trong nhà mái ngói ở đường Hoàng Diệu. Giá và giờ mở cửa là dữ liệu mô phỏng.",
+   "description": "Quán trong nhà mái ngói ở đường Hoàng Diệu.",
    "priceMinVnd": 50000,
    "priceMaxVnd": 150000,
    "openTime": "06:30",
@@ -2607,14 +2617,14 @@
     {
      "id": "52a166f4-db84-537b-ab5d-6f5399400c8b",
      "file": "d-bunbo.webp",
-     "alt": "Bún bò Huế · ảnh minh họa",
+     "alt": "Bún bò Huế",
      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bun_Bo_Hue_(23409070614).jpg",
      "licenseNote": "pelican from Tokyo, Japan · CC BY-SA 2.0 · https://creativecommons.org/licenses/by-sa/2.0 · đã thu nhỏ và chuyển sang WebP"
     },
     {
      "id": "a9393f3e-be28-52c0-925e-94d7c9bafddd",
      "file": "d-pho.webp",
-     "alt": "Phở · ảnh minh họa",
+     "alt": "Phở",
      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pho_Hanoi_Soup_(4278623186).jpg",
      "licenseNote": "David Pursehouse from Kawasaki, Japan · CC BY 2.0 · https://creativecommons.org/licenses/by/2.0 · đã thu nhỏ và chuyển sang WebP"
     }
@@ -2625,7 +2635,7 @@
    "name": "Nhà hàng Dinh II",
    "address": "Dinh II, Đà Lạt",
    "cuisine": "Món Việt và Âu",
-   "description": "Nhà hàng trong khuôn viên Dinh II. Giá và giờ mở cửa là dữ liệu mô phỏng.",
+   "description": "Nhà hàng trong khuôn viên Dinh II.",
    "priceMinVnd": 120000,
    "priceMaxVnd": 350000,
    "openTime": "10:00",
@@ -2641,11 +2651,23 @@
     {
      "id": "b8608bf6-8b55-52eb-8722-80a2e9bccae4",
      "file": "d-banhmi.webp",
-     "alt": "Bánh mì kẹp · ảnh minh họa",
+     "alt": "Bánh mì kẹp",
      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Breakfast_Banh_Mi_(33545578383).jpg",
      "licenseNote": "pelican from Tokyo, Japan · CC BY-SA 2.0 · https://creativecommons.org/licenses/by-sa/2.0 · đã thu nhỏ và chuyển sang WebP"
     }
    ]
+  }
+ ],
+ "campaigns": [
+  {
+   "id": "21fc6b5a-7b05-59fb-bef4-c01082fd0ef2",
+   "hotelId": "43223b83-6ee1-5804-acdd-35baa5049a42",
+   "note": "Quảng cáo mô phỏng để thử nhãn Được tài trợ. Khách sạn không trả tiền."
+  },
+  {
+   "id": "b194d348-b636-5704-adca-b7e20c600e5d",
+   "hotelId": "c9cef613-d7b7-5b25-a181-8961509623d4",
+   "note": "Quảng cáo mô phỏng để thử nhãn Được tài trợ. Khách sạn không trả tiền."
   }
  ]
 }

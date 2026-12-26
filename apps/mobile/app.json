@@ -18,6 +18,12 @@
       "@react-native-firebase/app",
       "expo-audio",
       "expo-image-picker",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "TraVi dùng vị trí để cho bạn biết khoảng cách đến khách sạn. Vị trí không rời khỏi máy."
+        }
+      ],
       "expo-notifications",
       "expo-secure-store",
       "@react-native-firebase/auth",

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkTransport, authSequence, runStep } from "../../apps/mobile/src/ios-ci-control.ts";
+import { checkTransport, authSequence, runStep } from "../../apps/mobile/src/diagnostics/ios-ci-control.ts";
 import { passed } from "./report.mjs";
 
 test("host and app reject missing config, timeout, refusal and unknown transport", async () => {

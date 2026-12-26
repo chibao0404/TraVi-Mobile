@@ -1,0 +1,37 @@
+% Báo cáo đồ án IE307 - TraVi. Biên dịch bằng pdfLaTeX, chạy 2 đến 3 lần để có mục lục.
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[utf8]{vietnam}
+\usepackage{times}
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm,headheight=16pt]{geometry}
+\usepackage{float,setspace,indentfirst,graphicx,enumitem,fancyhdr,titlesec,tocloft,caption}
+\usepackage{amssymb,array,tabularx,longtable,booktabs,xcolor,colortbl,etoolbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage[hidelinks,unicode]{hyperref}
+
+% ==== THÔNG TIN CẦN ĐIỀN ====
+\newcommand{\tenmon}{Công nghệ lập trình đa nền tảng cho ứng dụng di động}
+\newcommand{\mamon}{IE307}
+\newcommand{\tendetai}{TraVi -- Ứng dụng tìm, đặt phòng và lập lịch trình du lịch có trợ lý AI}
+\newcommand{\gvhd}{[Học vị, họ tên giảng viên]}
+\newcommand{\lop}{[Mã lớp]}
+\newcommand{\nhom}{[Số nhóm]}
+\newcommand{\thoigian}{TP. Hồ Chí Minh, tháng [..] năm [....]}
+
+% ==== Đổi true thành false trước khi nộp để ẩn mọi khung hướng dẫn ====
+\newtoggle{goiy}\toggletrue{goiy}
+
+\input{dinhdang}
+
+\begin{document}
+\pagenumbering{roman}
+\input{chuong/0-phan-dau}
+\clearpage
+\pagenumbering{arabic}
+\input{chuong/1-gioi-thieu}
+\input{chuong/2-cong-nghe}
+\input{chuong/3-phan-tich-thiet-ke}
+\input{chuong/4-ket-qua}
+\input{chuong/5-ket-luan}
+\input{chuong/6-tai-lieu}
+\end{document}

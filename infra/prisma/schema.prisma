@@ -25,10 +25,13 @@ model AppUser {
   kind             String
   email            String?
   createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  noticesSeenAt    DateTime?          @map("notices_seen_at") @db.Timestamptz(6)
   booking          Booking[]
   contextProposal  ContextProposal[]
   conversationTurn ConversationTurn[]
   deviceBinding    DeviceBinding[]
+  flashSale        FlashSale[]
+  hotelPartner     HotelPartner[]
   mediaRequest     MediaRequest[]
   notification     Notification[]
   quote            Quote[]
@@ -58,6 +61,8 @@ model Booking {
   criteriaSnapshot                 Json           @map("criteria_snapshot")
   policySnapshot                   Json           @map("policy_snapshot")
   priceSnapshot                    Json           @map("price_snapshot")
+  roomLines                        Json?          @map("room_lines")
+  flashSaleId                      String?        @map("flash_sale_id") @db.Uuid
   pendingExpiresAt                 DateTime?      @map("pending_expires_at") @db.Timestamptz(6)
   createdAt                        DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                        DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
@@ -66,9 +71,11 @@ model Booking {
   roomType                         RoomType       @relation(fields: [roomId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   stayBookingStayIdTostay          Stay?          @relation("booking_stay_idTostay", fields: [stayId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   bookingNight                     BookingNight[]
+  flashSale                        FlashSale?     @relation(fields: [flashSaleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   stayStayLinkedBookingIdTobooking Stay[]         @relation("stay_linked_booking_idTobooking")
   weatherWatch                     WeatherWatch?
 
+  @@unique([ownerId, flashSaleId], map: "booking_one_flash_per_owner_idx", where: raw("((status = ANY (ARRAY['PENDING'::text, 'CONFIRMED'::text])) AND (flash_sale_id IS NOT NULL))"))
   @@index([ownerId, createdAt(sort: Desc), id], map: "booking_owner_list_idx")
   @@index([pendingExpiresAt], map: "booking_pending_idx", where: raw("(status = 'PENDING'::text)"))
   @@map("booking")
@@ -84,7 +91,7 @@ model BookingNight {
   booking      Booking      @relation(fields: [bookingId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   inventoryDay InventoryDay @relation(fields: [roomId, date], references: [roomId, date], onDelete: NoAction, onUpdate: NoAction)
 
-  @@id([bookingId, date])
+  @@id([bookingId, roomId, date])
   @@map("booking_night")
 }
 
@@ -222,8 +229,14 @@ model Hotel {
   version      Int           @default(1)
   demo         Boolean       @default(true)
   location     Location      @relation(fields: [locationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  latitude     Float?
+  longitude    Float?
+  pointSource  String?       @map("point_source")
   policyChunk  PolicyChunk[]
   roomType     RoomType[]
+  adCampaign   AdCampaign[]
+  hotelPartner HotelPartner[]
+  bookingMode  String        @default("AUTO_CONFIRM") @map("booking_mode")
 
   @@map("hotel")
 }
@@ -250,9 +263,15 @@ model Location {
   timezone         String
   latitude         Float
   longitude        Float
+  centerName       String?            @map("center_name")
+  centerLatitude   Float?             @map("center_latitude")
+  centerLongitude  Float?             @map("center_longitude")
   forecastSnapshot ForecastSnapshot[]
   hotel            Hotel[]
   restaurant       Restaurant[]
+  attraction       Attraction[]
+  coverImageId String?    @map("cover_image_id") @db.Uuid
+  coverImage   RoomImage? @relation(fields: [coverImageId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("location")
 }
@@ -285,9 +304,11 @@ model MediaRequest {
 model Notification {
   id               String            @id @db.Uuid
   ownerId          String            @map("owner_id") @db.Uuid
-  watchId          String            @map("watch_id") @db.Uuid
-  watchRevision    Int               @map("watch_revision")
-  targetRevision   Int               @map("target_revision")
+  watchId          String?           @map("watch_id") @db.Uuid
+  watchRevision    Int?              @map("watch_revision")
+  targetRevision   Int?              @map("target_revision")
+  kind             String            @default("WATCH")
+  deliverAt        DateTime          @default(now()) @map("deliver_at") @db.Timestamptz(6)
   targetType       String            @map("target_type")
   targetId         String            @map("target_id") @db.Uuid
   forecastId       String            @map("forecast_id") @db.Uuid
@@ -302,9 +323,10 @@ model Notification {
   deliveryAttempt  DeliveryAttempt[]
   forecastSnapshot ForecastSnapshot  @relation(fields: [forecastId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   appUser          AppUser           @relation(fields: [ownerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  weatherWatch     WeatherWatch      @relation(fields: [watchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  weatherWatch     WeatherWatch?     @relation(fields: [watchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([ownerId, createdAt(sort: Desc), id], map: "inbox_owner_idx")
+  @@index([ownerId, deliverAt(sort: Desc)], map: "notification_deliver_idx", where: raw("(kind <> 'WATCH'::text)"))
   @@map("notification")
 }
 
@@ -371,6 +393,9 @@ model Quote {
   policyVersion    Int            @map("policy_version")
   criteriaSnapshot Json           @map("criteria_snapshot")
   policySnapshot   Json           @map("policy_snapshot")
+  flashSaleId      String?        @map("flash_sale_id") @db.Uuid
+  flashSnapshot    Json?          @map("flash_snapshot")
+  roomLines        Json?          @map("room_lines")
   issuedAt         DateTime       @map("issued_at") @db.Timestamptz(6)
   expiresAt        DateTime       @map("expires_at") @db.Timestamptz(6)
   booking          Booking?
@@ -380,6 +405,7 @@ model Quote {
   roomType         RoomType       @relation(fields: [roomId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   stay             Stay?          @relation(fields: [stayId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   quoteNight       QuoteNight[]
+  flashSale        FlashSale?     @relation(fields: [flashSaleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("quote")
 }
@@ -471,6 +497,8 @@ model RoomImage {
   active       Boolean        @default(true)
   mediaRequest MediaRequest[]
   roomType     RoomType       @relation(fields: [roomId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sha256       String?
+  coverOf      Location[]
 
   @@index([roomId, active], map: "image_room_idx")
   @@map("room_image")
@@ -493,6 +521,8 @@ model RoomType {
   quote         Quote[]
   rateDay       RateDay[]
   roomAttribute RoomAttribute[]
+  flashSale     FlashSale[]
+  roomPricing   RoomPricing?
   roomImage     RoomImage[]
   hotel         Hotel           @relation(fields: [hotelId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   policy        Policy          @relation(fields: [policyId, policyVersion], references: [id, version], onDelete: NoAction, onUpdate: NoAction)
@@ -620,6 +650,8 @@ model Restaurant {
   active          Boolean           @default(true)
   demo            Boolean           @default(true)
   location        Location          @relation(fields: [locationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  latitude        Float?
+  longitude       Float?
   restaurantImage RestaurantImage[]
 
   @@index([locationId, active, id], map: "restaurant_location_idx")
@@ -639,4 +671,138 @@ model RestaurantImage {
 
   @@index([restaurantId, active], map: "restaurant_image_idx")
   @@map("restaurant_image")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model FlashSale {
+  id         String           @id @db.Uuid
+  roomId     String           @map("room_id") @db.Uuid
+  startsAt   DateTime         @map("starts_at") @db.Timestamptz(6)
+  endsAt     DateTime         @map("ends_at") @db.Timestamptz(6)
+  percentOff Int              @map("percent_off")
+  stayFrom   DateTime         @map("stay_from") @db.Date
+  stayTo     DateTime         @map("stay_to") @db.Date
+  quota      Int
+  claimed    Int              @default(0)
+  active     Boolean          @default(true)
+  submittedBy String?         @map("submitted_by") @db.Uuid
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  withdrawnAt DateTime?       @map("withdrawn_at") @db.Timestamptz(6)
+  appUser    AppUser?         @relation(fields: [submittedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  booking    Booking[]
+  night      FlashSaleNight[]
+  quote      Quote[]
+  roomType   RoomType         @relation(fields: [roomId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([roomId, startsAt])
+  @@index([endsAt, startsAt], map: "flash_sale_window_idx", where: raw("active"))
+  @@map("flash_sale")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Holiday {
+  date             DateTime @id @db.Date
+  name             String
+  surchargePercent Int      @map("surcharge_percent")
+
+  @@map("holiday")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model RoomPricing {
+  roomId         String   @id @map("room_id") @db.Uuid
+  baseVnd        BigInt   @map("base_vnd")
+  weekdayPercent Int[]    @map("weekday_percent")
+  roomType       RoomType @relation(fields: [roomId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("room_pricing")
+}
+
+model FlashSaleNight {
+  saleId    String    @map("sale_id") @db.Uuid
+  date      DateTime  @db.Date
+  flashSale FlashSale @relation(fields: [saleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([saleId, date])
+  @@map("flash_sale_night")
+}
+
+model Attraction {
+  id              String            @id @db.Uuid
+  locationId      String            @map("location_id") @db.Uuid
+  name            String
+  address         String
+  description     String
+  tags            String[]
+  latitude        Float
+  longitude       Float
+  outdoor         Boolean
+  visitMinutes    Int               @map("visit_minutes")
+  openRanges      Json?             @map("open_ranges")
+  ticketMinVnd    BigInt?           @map("ticket_min_vnd")
+  ticketMaxVnd    BigInt?           @map("ticket_max_vnd")
+  priority        Int
+  sources         String[]
+  checkedOn       DateTime          @map("checked_on") @db.Date
+  version         Int               @default(1)
+  active          Boolean           @default(true)
+  location        Location          @relation(fields: [locationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  attractionImage AttractionImage[]
+
+  @@index([locationId, active, id], map: "attraction_location_idx")
+  @@map("attraction")
+}
+
+model AttractionImage {
+  id           String     @id @db.Uuid
+  attractionId String     @map("attraction_id") @db.Uuid
+  version      Int
+  objectKey    String     @map("object_key")
+  alt          String
+  sourceUrl    String?    @map("source_url")
+  licenseNote  String     @map("license_note")
+  active       Boolean    @default(true)
+  attraction   Attraction @relation(fields: [attractionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([attractionId, active], map: "attraction_image_idx")
+  @@map("attraction_image")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model AdCampaign {
+  id       String    @id @db.Uuid
+  hotelId  String    @map("hotel_id") @db.Uuid
+  startsAt DateTime  @map("starts_at") @db.Timestamptz(6)
+  endsAt   DateTime  @map("ends_at") @db.Timestamptz(6)
+  active   Boolean   @default(true)
+  hotel    Hotel     @relation(fields: [hotelId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  adDaily  AdDaily[]
+
+  @@index([hotelId, endsAt], map: "ad_campaign_hotel_idx", where: raw("active"))
+  @@map("ad_campaign")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model AdDaily {
+  campaignId  String     @map("campaign_id") @db.Uuid
+  date        DateTime   @db.Date
+  impressions Int        @default(0)
+  clicks      Int        @default(0)
+  bookings    Int        @default(0)
+  adCampaign  AdCampaign @relation(fields: [campaignId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([campaignId, date])
+  @@map("ad_daily")
+}
+
+model HotelPartner {
+  userId    String   @map("user_id") @db.Uuid
+  hotelId   String   @map("hotel_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  appUser   AppUser  @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  hotel     Hotel    @relation(fields: [hotelId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([userId, hotelId])
+  @@index([hotelId], map: "hotel_partner_hotel_idx")
+  @@map("hotel_partner")
 }

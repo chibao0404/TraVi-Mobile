@@ -9,12 +9,66 @@
     "idempotency": false
   },
   {
+    "operationId": "getHome",
+    "method": "GET",
+    "path": "/api/v1/home",
+    "access": "session",
+    "request": "",
+    "response": "HomeFeed",
+    "idempotency": false
+  },
+  {
+    "operationId": "previewTrip",
+    "method": "POST",
+    "path": "/api/v1/trips/preview",
+    "access": "session",
+    "request": "TripRequest",
+    "response": "TripPlan",
+    "idempotency": false
+  },
+  {
+    "operationId": "listFlashSales",
+    "method": "GET",
+    "path": "/api/v1/flash-sales",
+    "access": "session",
+    "request": "",
+    "response": "FlashSaleFeed",
+    "idempotency": false
+  },
+  {
+    "operationId": "listNotices",
+    "method": "GET",
+    "path": "/api/v1/notices",
+    "access": "session",
+    "request": "",
+    "response": "NoticeFeed",
+    "idempotency": false
+  },
+  {
+    "operationId": "markNoticesSeen",
+    "method": "POST",
+    "path": "/api/v1/notices/seen",
+    "access": "session",
+    "request": "NoticeSeen",
+    "response": "NoticeFeed",
+    "idempotency": false
+  },
+  {
     "operationId": "listLocations",
     "method": "GET",
     "path": "/api/v1/locations",
     "access": "public",
     "request": "",
     "response": "LocationPage",
+    "idempotency": false
+  },
+  {
+    "operationId": "searchPlaces",
+    "method": "GET",
+    "path": "/api/v1/places",
+    "access": "public",
+    "request": "",
+    "response": "PlacePage",
     "idempotency": false
   },
   {
@@ -33,6 +87,15 @@
     "access": "public",
     "request": "",
     "response": "Room",
+    "idempotency": false
+  },
+  {
+    "operationId": "getRoomCalendar",
+    "method": "GET",
+    "path": "/api/v1/rooms/{id}/calendar",
+    "access": "session",
+    "request": "",
+    "response": "PriceCalendar",
     "idempotency": false
   },
   {
@@ -243,6 +306,15 @@
     "idempotency": false
   },
   {
+    "operationId": "clickSponsored",
+    "method": "POST",
+    "path": "/api/v1/assistant/turns/{id}/sponsored-click",
+    "access": "session",
+    "request": "",
+    "response": "Ack",
+    "idempotency": false
+  },
+  {
     "operationId": "transcribeAudio",
     "method": "POST",
     "path": "/api/v1/media/transcriptions",
@@ -357,6 +429,60 @@
     "access": "detach",
     "request": "DetachRequest",
     "response": "Ack",
+    "idempotency": false
+  },
+  {
+  "operationId": "listContextHotelRooms",
+  "method": "GET",
+  "path": "/api/v1/contexts/{id}/hotels/{hotelId}/rooms",
+  "access": "registered",
+  "request": "",
+  "response": "HotelRoomList",
+  "idempotency": false
+},
+  {
+    "operationId": "listPartnerRooms",
+    "method": "GET",
+    "path": "/api/v1/partner/rooms",
+    "access": "registered",
+    "request": "",
+    "response": "PartnerRoomList",
+    "idempotency": false
+  },
+  {
+    "operationId": "listPartnerSales",
+    "method": "GET",
+    "path": "/api/v1/partner/flash-sales",
+    "access": "registered",
+    "request": "",
+    "response": "PartnerSaleList",
+    "idempotency": false
+  },
+  {
+    "operationId": "submitPartnerSale",
+    "method": "POST",
+    "path": "/api/v1/partner/flash-sales",
+    "access": "registered",
+    "request": "PartnerSaleRequest",
+    "response": "PartnerSale",
+    "idempotency": true
+  },
+  {
+    "operationId": "withdrawPartnerSale",
+    "method": "POST",
+    "path": "/api/v1/partner/flash-sales/{id}/withdraw",
+    "access": "registered",
+    "request": "",
+    "response": "PartnerSale",
+    "idempotency": true
+  },
+  {
+    "operationId": "getImage",
+    "method": "GET",
+    "path": "/api/v1/images/{id}",
+    "access": "public",
+    "request": "",
+    "response": "binary",
     "idempotency": false
   }
 ]

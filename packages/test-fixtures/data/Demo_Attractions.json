@@ -1,0 +1,1154 @@
+{
+  "version": "demo-attractions-v1",
+  "checkedOn": "2026-12-26",
+  "notice": "Gợi ý tham quan, không đặt vé. Tọa độ và một phần giờ mở cửa © OpenStreetMap contributors (ODbL). Giờ và giá vé tham khảo từ các trang trong sources, có thể đã đổi. null là chưa rõ. priority là đánh giá biên tập của dự án.",
+  "attractions": [
+    {
+      "id": "ffa85301-a273-52f0-b9a7-71402be0ca69",
+      "name": "Hồ Xuân Hương",
+      "address": "Trung tâm Đà Lạt",
+      "description": "Hồ nước giữa trung tâm, có đường dạo bộ quanh bờ.",
+      "tags": [
+        "RELAX",
+        "NATURE"
+      ],
+      "latitude": 11.94501,
+      "longitude": 108.44536,
+      "outdoor": true,
+      "visitMinutes": 60,
+      "openRanges": [
+        [
+          "00:00",
+          "24:00"
+        ]
+      ],
+      "ticketMinVnd": 0,
+      "ticketMaxVnd": 0,
+      "priority": 5,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.94501/108.44536"
+      ],
+      "images": [
+        {
+          "id": "59328c84-7a22-553f-ae5d-5bc5b241ca08",
+          "file": "a-xuanhuong.webp",
+          "alt": "Hồ Xuân Hương",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_Xuan_Huong_02.JPG",
+          "licenseNote": "Diane Selwyn · Public domain · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "b3a092e8-8802-564f-aa1b-0419ab9a21f3",
+      "name": "Ga Đà Lạt",
+      "address": "Đường Quang Trung, Đà Lạt",
+      "description": "Nhà ga cổ với ba mái nhọn đặc trưng.",
+      "tags": [
+        "ARCHITECTURE",
+        "CULTURE"
+      ],
+      "latitude": 11.94164,
+      "longitude": 108.45449,
+      "outdoor": false,
+      "visitMinutes": 60,
+      "openRanges": null,
+      "ticketMinVnd": null,
+      "ticketMaxVnd": null,
+      "priority": 5,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.94164/108.45449"
+      ],
+      "images": [
+        {
+          "id": "1457e577-fa16-5ae5-8bd3-3964b0a93caa",
+          "file": "a-ga.webp",
+          "alt": "Ga Đà Lạt",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Da_Lat_train_station_24.jpg",
+          "licenseNote": "Diane Selwyn · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "da5cb9d7-c707-59ac-acaf-8c87878ca1e7",
+      "name": "Crazy House (Biệt thự Hằng Nga)",
+      "address": "Đường Huỳnh Thúc Kháng, Đà Lạt",
+      "description": "Quần thể nhà hình cây với lối đi uốn lượn.",
+      "tags": [
+        "ARCHITECTURE"
+      ],
+      "latitude": 11.93456,
+      "longitude": 108.43068,
+      "outdoor": false,
+      "visitMinutes": 75,
+      "openRanges": [
+        [
+          "08:30",
+          "19:00"
+        ]
+      ],
+      "ticketMinVnd": 60000,
+      "ticketMaxVnd": 80000,
+      "priority": 5,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.93456/108.43068",
+        "https://www.vietnamtourism.com/vi/nhung-ieu-nen-lam-o-a-lat-thac-nuoc-nong-trai-va-crazy-house"
+      ],
+      "images": []
+    },
+    {
+      "id": "8ae931d0-c78a-57be-a08f-edc602174b1f",
+      "name": "Nhà thờ Chính tòa Đà Lạt",
+      "address": "Đường Trần Phú, Đà Lạt",
+      "description": "Nhà thờ Con Gà với tháp chuông cao.",
+      "tags": [
+        "ARCHITECTURE",
+        "SPIRITUAL"
+      ],
+      "latitude": 11.93616,
+      "longitude": 108.4377,
+      "outdoor": false,
+      "visitMinutes": 40,
+      "openRanges": null,
+      "ticketMinVnd": null,
+      "ticketMaxVnd": null,
+      "priority": 4,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.93616/108.4377"
+      ],
+      "images": [
+        {
+          "id": "cfd569f2-01e7-5f6b-8e4c-8da0a9938b9a",
+          "file": "a-cathedral.webp",
+          "alt": "Nhà thờ Chính tòa Đà Lạt",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cathedral_of_Da_Lat_(1).jpg",
+          "licenseNote": "qiv · CC BY-SA 2.5 · https://creativecommons.org/licenses/by-sa/2.5 · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "1040c2fd-ee39-55b5-a177-fcb45a776cbb",
+      "name": "Nhà thờ Domaine de Marie",
+      "address": "Đường Ngô Quyền, Đà Lạt",
+      "description": "Nhà thờ tường hồng trên đồi, có vườn hoa.",
+      "tags": [
+        "ARCHITECTURE",
+        "SPIRITUAL"
+      ],
+      "latitude": 11.94966,
+      "longitude": 108.43014,
+      "outdoor": false,
+      "visitMinutes": 40,
+      "openRanges": null,
+      "ticketMinVnd": null,
+      "ticketMaxVnd": null,
+      "priority": 4,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.94966/108.43014"
+      ],
+      "images": [
+        {
+          "id": "f548787b-3611-50ea-a789-f5792f71efdb",
+          "file": "a-domaine.webp",
+          "alt": "Nhà thờ Domaine de Marie",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Domaine_de_Marie_00.JPG",
+          "licenseNote": "Diane Selwyn · Public domain · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "d3f5e105-24b6-5fdd-a39e-077c5690ddf4",
+      "name": "Dinh I",
+      "address": "Đường Trần Quang Diệu, Đà Lạt",
+      "description": "Dinh thự cổ giữa rừng thông.",
+      "tags": [
+        "CULTURE",
+        "ARCHITECTURE"
+      ],
+      "latitude": 11.94445,
+      "longitude": 108.46987,
+      "outdoor": false,
+      "visitMinutes": 75,
+      "openRanges": [
+        [
+          "08:00",
+          "18:00"
+        ]
+      ],
+      "ticketMinVnd": null,
+      "ticketMaxVnd": null,
+      "priority": 3,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.94445/108.46987"
+      ],
+      "images": [
+        {
+          "id": "e522346e-8e1b-597e-81cc-37c673729112",
+          "file": "a-dinh1.webp",
+          "alt": "Dinh I",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palace_I,_03.jpg",
+          "licenseNote": "Diane Selwyn · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "b0f4b577-14e7-5e83-a0f1-abb440045e00",
+      "name": "Dinh III Bảo Đại",
+      "address": "1 Triệu Việt Vương, Đà Lạt",
+      "description": "Biệt điện mùa hè của vua Bảo Đại.",
+      "tags": [
+        "CULTURE",
+        "ARCHITECTURE"
+      ],
+      "latitude": 11.93005,
+      "longitude": 108.42967,
+      "outdoor": false,
+      "visitMinutes": 75,
+      "openRanges": [
+        [
+          "07:00",
+          "11:00"
+        ],
+        [
+          "13:00",
+          "17:00"
+        ]
+      ],
+      "ticketMinVnd": 30000,
+      "ticketMaxVnd": 30000,
+      "priority": 4,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.93005/108.42967",
+        "https://vinwonders.com/vi/wonderpedia/news/dinh-3-da-lat/"
+      ],
+      "images": [
+        {
+          "id": "6793b0c7-b30f-531d-a8b2-de4970eff600",
+          "file": "a-dinh3.webp",
+          "alt": "Dinh III Bảo Đại",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bao_Dai%27s_Summer_Palace_2.jpg",
+          "licenseNote": "hiyori13 · CC BY-SA 2.0 · https://creativecommons.org/licenses/by-sa/2.0 · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "7975d383-75df-560f-85d4-16dd84bb685e",
+      "name": "Vườn hoa thành phố",
+      "address": "Đường Trần Quốc Toản, Đà Lạt",
+      "description": "Vườn hoa lớn cạnh hồ Xuân Hương.",
+      "tags": [
+        "NATURE",
+        "RELAX"
+      ],
+      "latitude": 11.95028,
+      "longitude": 108.44994,
+      "outdoor": true,
+      "visitMinutes": 90,
+      "openRanges": [
+        [
+          "07:00",
+          "18:00"
+        ]
+      ],
+      "ticketMinVnd": 40000,
+      "ticketMaxVnd": 50000,
+      "priority": 4,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.95028/108.44994",
+        "https://vinwonders.com/vi/wonderpedia/news/vuon-hoa-thanh-pho-da-lat/",
+        "https://www.vietnamtourism.com/vi/vuon-hoa-da-lat-vuon-hoa-thanh-pho-lich-su-hoa-no-theo-mua"
+      ],
+      "images": [
+        {
+          "id": "7f3db610-7cf6-5c0e-8d8c-54ab5c297aea",
+          "file": "a-hoa.webp",
+          "alt": "Vườn hoa thành phố",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:3-1-2012_Flower_Park.JPG",
+          "licenseNote": "Diane Selwyn · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "136e813f-c2c5-5aa3-a607-5073ea288852",
+      "name": "Bảo tàng Lâm Đồng",
+      "address": "4 Hùng Vương, Đà Lạt",
+      "description": "Hiện vật về văn hóa và lịch sử vùng đất Lâm Đồng.",
+      "tags": [
+        "CULTURE"
+      ],
+      "latitude": 11.94058,
+      "longitude": 108.4599,
+      "outdoor": false,
+      "visitMinutes": 75,
+      "openRanges": [
+        [
+          "07:30",
+          "11:30"
+        ],
+        [
+          "13:30",
+          "17:00"
+        ]
+      ],
+      "ticketMinVnd": 10000,
+      "ticketMaxVnd": 10000,
+      "priority": 3,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.94058/108.4599",
+        "https://vinwonders.com/vi/wonderpedia/news/bao-tang-lam-dong-da-lat/"
+      ],
+      "images": [
+        {
+          "id": "869c4505-a2d3-534b-b596-f9578e04850d",
+          "file": "a-baotang.webp",
+          "alt": "Bảo tàng Lâm Đồng",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lam_Dong_Museum_01.JPG",
+          "licenseNote": "Diane Selwyn · Public domain · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "9297d494-3b73-5303-b3ea-c37e1ce6ac40",
+      "name": "Chùa Linh Phước",
+      "address": "Trại Mát, Đà Lạt",
+      "description": "Ngôi chùa khảm sành nhiều màu, còn gọi là chùa Ve Chai.",
+      "tags": [
+        "SPIRITUAL",
+        "ARCHITECTURE"
+      ],
+      "latitude": 11.94433,
+      "longitude": 108.49945,
+      "outdoor": false,
+      "visitMinutes": 75,
+      "openRanges": [
+        [
+          "08:00",
+          "16:00"
+        ]
+      ],
+      "ticketMinVnd": 0,
+      "ticketMaxVnd": 0,
+      "priority": 4,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.94433/108.49945",
+        "https://vinwonders.com/vi/wonderpedia/news/chua-linh-phuoc/"
+      ],
+      "images": [
+        {
+          "id": "c8cd05ed-a1f7-557c-8438-c232e3742768",
+          "file": "a-linhphuoc.webp",
+          "alt": "Chùa Linh Phước",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:BUDDIST_TEMPLE_TRAIMAT_VIETNAM_JAN_2012_(6818228324).jpg",
+          "licenseNote": "calflier001 · CC BY-SA 2.0 · https://creativecommons.org/licenses/by-sa/2.0 · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "00c75ac3-47a7-52d4-be6e-31305ec81b88",
+      "name": "Thiền viện Trúc Lâm",
+      "address": "Núi Phụng Hoàng, Đà Lạt",
+      "description": "Thiền viện yên tĩnh nhìn xuống hồ Tuyền Lâm.",
+      "tags": [
+        "SPIRITUAL",
+        "NATURE"
+      ],
+      "latitude": 11.90417,
+      "longitude": 108.43485,
+      "outdoor": true,
+      "visitMinutes": 75,
+      "openRanges": [
+        [
+          "07:00",
+          "11:30"
+        ],
+        [
+          "13:30",
+          "17:00"
+        ]
+      ],
+      "ticketMinVnd": 0,
+      "ticketMaxVnd": 0,
+      "priority": 5,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.90417/108.43485",
+        "https://vinwonders.com/vi/wonderpedia/news/thien-vien-truc-lam-da-lat/"
+      ],
+      "images": [
+        {
+          "id": "660b0039-a923-5313-9c87-9c15d2a4a0b8",
+          "file": "a-truclam.webp",
+          "alt": "Thiền viện Trúc Lâm",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Drum_at_Truc_Lam_Temple.JPG",
+          "licenseNote": "Dragfyre · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "7ee567f3-26d2-59e1-8032-f101b9e95698",
+      "name": "Hồ Tuyền Lâm",
+      "address": "Phía nam Đà Lạt",
+      "description": "Hồ rộng giữa rừng thông. Thuyền và trò chơi tính phí riêng.",
+      "tags": [
+        "NATURE",
+        "RELAX"
+      ],
+      "latitude": 11.89955,
+      "longitude": 108.4373,
+      "outdoor": true,
+      "visitMinutes": 90,
+      "openRanges": [
+        [
+          "00:00",
+          "24:00"
+        ]
+      ],
+      "ticketMinVnd": 0,
+      "ticketMaxVnd": 0,
+      "priority": 4,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.89955/108.4373"
+      ],
+      "images": [
+        {
+          "id": "46db285d-8561-5186-ba72-cfb6ad06eac1",
+          "file": "a-tuyenlam.webp",
+          "alt": "Hồ Tuyền Lâm",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boats_moored_on_the_shore_of_Tuyen_Lam_Lake,_Da_Lat.jpg",
+          "licenseNote": "Deepak-nsk · CC0 · http://creativecommons.org/publicdomain/zero/1.0/deed.en · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "607af26d-199e-5e5a-9e2b-78f05700db4e",
+      "name": "Thác Datanla",
+      "address": "Đèo Prenn, Đà Lạt",
+      "description": "Thác trong rừng, có máng trượt tính phí riêng.",
+      "tags": [
+        "NATURE"
+      ],
+      "latitude": 11.90124,
+      "longitude": 108.44898,
+      "outdoor": true,
+      "visitMinutes": 120,
+      "openRanges": null,
+      "ticketMinVnd": 30000,
+      "ticketMaxVnd": 50000,
+      "priority": 5,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.90124/108.44898",
+        "https://vietnamdiscovery.com/vi/dalat/attractions/datanla-falls/",
+        "https://www.vietnamtourism.com/vi/nhung-ieu-nen-lam-o-a-lat-thac-nuoc-nong-trai-va-crazy-house"
+      ],
+      "images": [
+        {
+          "id": "fd1c0e27-1207-599f-9035-8418ef3d2f6b",
+          "file": "a-datanla.webp",
+          "alt": "Thác Datanla",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Datanla_Waterfall_1.jpg",
+          "licenseNote": "Du Tran · CC BY 2.0 · https://creativecommons.org/licenses/by/2.0 · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "192e6089-fe7a-52b2-9d5b-ac0ef2163359",
+      "name": "Thác Prenn",
+      "address": "Đèo Prenn, Đà Lạt",
+      "description": "Thác nước ở chân đèo Prenn.",
+      "tags": [
+        "NATURE",
+        "RELAX"
+      ],
+      "latitude": 11.87652,
+      "longitude": 108.4701,
+      "outdoor": true,
+      "visitMinutes": 90,
+      "openRanges": [
+        [
+          "07:30",
+          "17:00"
+        ]
+      ],
+      "ticketMinVnd": null,
+      "ticketMaxVnd": null,
+      "priority": 3,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.87652/108.4701",
+        "https://vinwonders.com/vi/wonderpedia/news/thac-prenn-da-lat/"
+      ],
+      "images": [
+        {
+          "id": "5bc977d4-83d1-5445-b06b-d53d1c1f7584",
+          "file": "a-prenn.webp",
+          "alt": "Thác Prenn",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Akvofalo_Prenn_09.jpg",
+          "licenseNote": "RG72 · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0 · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "3d676b81-7737-5001-9836-f4862bfbd8ce",
+      "name": "Thác Cam Ly",
+      "address": "Đường Hoàng Văn Thụ, Đà Lạt",
+      "description": "Thác nhỏ gần trung tâm.",
+      "tags": [
+        "NATURE"
+      ],
+      "latitude": 11.94185,
+      "longitude": 108.42048,
+      "outdoor": true,
+      "visitMinutes": 40,
+      "openRanges": null,
+      "ticketMinVnd": 20000,
+      "ticketMaxVnd": 20000,
+      "priority": 1,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.94185/108.42048",
+        "https://www.vietnamtourism.com/vi/nhung-ieu-nen-lam-o-a-lat-thac-nuoc-nong-trai-va-crazy-house"
+      ],
+      "images": [
+        {
+          "id": "b7e2cef3-22d3-5234-a0d7-cb50a1ce9298",
+          "file": "a-camly.webp",
+          "alt": "Thác Cam Ly",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cam_ly_waterfall.jpg",
+          "licenseNote": "Le Anh Tuan · Public domain · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "7c760973-a981-5bec-bcb4-f8c698879dc9",
+      "name": "Thác Voi",
+      "address": "Nam Ban, Lâm Hà",
+      "description": "Thác lớn đổ qua các tảng đá, lối xuống dốc và trơn.",
+      "tags": [
+        "NATURE"
+      ],
+      "latitude": 11.82351,
+      "longitude": 108.3349,
+      "outdoor": true,
+      "visitMinutes": 75,
+      "openRanges": null,
+      "ticketMinVnd": null,
+      "ticketMaxVnd": null,
+      "priority": 3,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.82351/108.3349"
+      ],
+      "images": [
+        {
+          "id": "19028424-d9c3-599e-ace4-e455c5c74c03",
+          "file": "a-voi.webp",
+          "alt": "Thác Voi",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnam._Da_Lat._Th%C3%A1c_Voi._Elephant_waterfalls.jpg",
+          "licenseNote": "Anne and David · Public domain · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "fe7fab04-cae2-5a86-93c7-6a927bf8f3a1",
+      "name": "Thác Pongour",
+      "address": "Tân Hội, Đức Trọng",
+      "description": "Thác nhiều tầng, cách trung tâm khá xa.",
+      "tags": [
+        "NATURE"
+      ],
+      "latitude": 11.6875,
+      "longitude": 108.26544,
+      "outdoor": true,
+      "visitMinutes": 90,
+      "openRanges": [
+        [
+          "07:00",
+          "17:00"
+        ]
+      ],
+      "ticketMinVnd": 20000,
+      "ticketMaxVnd": 20000,
+      "priority": 3,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.6875/108.26544",
+        "https://mytour.vn/vi/blog/bai-viet/thac-pongour-vinh-du-dung-dau-voi-7-tang-o-duc-trong-lam-dong.html",
+        "https://vinwonders.com/vi/wonderpedia/news/thac-pongour-da-lat/"
+      ],
+      "images": [
+        {
+          "id": "13551b62-faf1-56cc-a70c-e9842f84057f",
+          "file": "a-pongour.webp",
+          "alt": "Thác Pongour",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pongour_Waterfall,_Dalat.jpg",
+          "licenseNote": "Rick McCharles · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0 · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "9ae4b68e-0a64-507f-be57-34d897ae0085",
+      "name": "Thung lũng Tình Yêu",
+      "address": "Đường Mai Anh Đào, Đà Lạt",
+      "description": "Khu đồi thông và hồ với nhiều tiểu cảnh.",
+      "tags": [
+        "NATURE",
+        "RELAX"
+      ],
+      "latitude": 11.98538,
+      "longitude": 108.4506,
+      "outdoor": true,
+      "visitMinutes": 150,
+      "openRanges": [
+        [
+          "07:30",
+          "17:00"
+        ]
+      ],
+      "ticketMinVnd": 250000,
+      "ticketMaxVnd": 250000,
+      "priority": 3,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.98538/108.4506",
+        "https://vinwonders.com/vi/bai-viet-du-lich/thung-lung-tinh-yeu-da-lat/",
+        "https://vietnamtour.in/dalat-valley-of-love/"
+      ],
+      "images": [
+        {
+          "id": "1702434f-39ef-500c-bf73-4a513c8b761a",
+          "file": "a-tinhyeu.webp",
+          "alt": "Thung lũng Tình Yêu",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Valley_of_Love_02.jpg",
+          "licenseNote": "Diane Selwyn · Public domain · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "c60ec96d-a895-5474-ad30-89db22492bca",
+      "name": "Hồ Than Thở",
+      "address": "Đường Hồ Xuân Hương, Đà Lạt",
+      "description": "Hồ nhỏ yên tĩnh giữa rừng thông.",
+      "tags": [
+        "NATURE",
+        "RELAX"
+      ],
+      "latitude": 11.95702,
+      "longitude": 108.47832,
+      "outdoor": true,
+      "visitMinutes": 60,
+      "openRanges": null,
+      "ticketMinVnd": null,
+      "ticketMaxVnd": null,
+      "priority": 2,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.95702/108.47832"
+      ],
+      "images": [
+        {
+          "id": "d4369aaf-e020-5f3b-a56e-88f8ba4fd4b4",
+          "file": "a-thantho.webp",
+          "alt": "Hồ Than Thở",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:H%E1%BB%93_Than_Th%E1%BB%9F,_%C4%90%C3%A0_L%E1%BA%A1t.jpg",
+          "licenseNote": "Dongson.vmvn · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "f29bc8e5-a69a-5db3-954d-996fad04c6c4",
+      "name": "Chợ Đà Lạt",
+      "address": "Đường Nguyễn Thị Minh Khai, Đà Lạt",
+      "description": "Khu chợ trung tâm bán đặc sản và hoa quả.",
+      "tags": [
+        "SHOPPING",
+        "CULTURE"
+      ],
+      "latitude": 11.94352,
+      "longitude": 108.43721,
+      "outdoor": false,
+      "visitMinutes": 60,
+      "openRanges": null,
+      "ticketMinVnd": 0,
+      "ticketMaxVnd": 0,
+      "priority": 4,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.94352/108.43721"
+      ],
+      "images": [
+        {
+          "id": "0f70fc43-9abd-5f02-bbfe-3514aa9558ae",
+          "file": "a-cho.webp",
+          "alt": "Chợ Đà Lạt",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:DA_LAT_MARKET_VIETNAM_JAN_2012_(6817973520).jpg",
+          "licenseNote": "calflier001 · CC BY-SA 2.0 · https://creativecommons.org/licenses/by-sa/2.0 · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "a16db961-8d1b-5c98-9ebc-5748f0559df2",
+      "name": "Quảng trường Lâm Viên",
+      "address": "Đường Trần Quốc Toản, Đà Lạt",
+      "description": "Quảng trường với khối kính hình hoa dã quỳ và nụ atiso.",
+      "tags": [
+        "ARCHITECTURE",
+        "RELAX"
+      ],
+      "latitude": 11.93884,
+      "longitude": 108.44501,
+      "outdoor": true,
+      "visitMinutes": 45,
+      "openRanges": [
+        [
+          "00:00",
+          "24:00"
+        ]
+      ],
+      "ticketMinVnd": 0,
+      "ticketMaxVnd": 0,
+      "priority": 5,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.93884/108.44501"
+      ],
+      "images": []
+    },
+    {
+      "id": "42f4b777-6ac8-5d01-9384-1ea011cacbb9",
+      "name": "Công viên Yersin",
+      "address": "Đường Trần Quốc Toản, Đà Lạt",
+      "description": "Công viên cạnh hồ Xuân Hương.",
+      "tags": [
+        "RELAX"
+      ],
+      "latitude": 11.93899,
+      "longitude": 108.44712,
+      "outdoor": true,
+      "visitMinutes": 30,
+      "openRanges": [
+        [
+          "00:00",
+          "24:00"
+        ]
+      ],
+      "ticketMinVnd": 0,
+      "ticketMaxVnd": 0,
+      "priority": 2,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.93899/108.44712"
+      ],
+      "images": [
+        {
+          "id": "a2103dca-9467-55ed-b619-a02b5d38fd2c",
+          "file": "a-yersin.webp",
+          "alt": "Công viên Yersin",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yersin_park,_Da_Lat_01.jpg",
+          "licenseNote": "Diane Selwyn · CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0 · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "49f073f8-2555-5a2f-9d85-c9417ec24046",
+      "name": "XQ Sử quán",
+      "address": "Đường Mai Anh Đào, Đà Lạt",
+      "description": "Không gian trưng bày tranh thêu tay.",
+      "tags": [
+        "CULTURE",
+        "SHOPPING"
+      ],
+      "latitude": 11.97726,
+      "longitude": 108.44743,
+      "outdoor": false,
+      "visitMinutes": 75,
+      "openRanges": [
+        [
+          "08:00",
+          "17:30"
+        ]
+      ],
+      "ticketMinVnd": null,
+      "ticketMaxVnd": null,
+      "priority": 3,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.97726/108.44743"
+      ],
+      "images": [
+        {
+          "id": "dcce1de2-be9d-5f23-bbbe-b01f33b7bb11",
+          "file": "a-xq.webp",
+          "alt": "XQ Sử quán",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:XQ_Da_Lat_Su_Quan_02.JPG",
+          "licenseNote": "Diane Selwyn · Public domain · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "e48b4306-2cd8-5bf9-8b16-211e4c80b290",
+      "name": "Thác Hang Cọp",
+      "address": "Xuân Trường, Đà Lạt",
+      "description": "Thác cao trong rừng, đường vào khó đi.",
+      "tags": [
+        "NATURE"
+      ],
+      "latitude": 11.94939,
+      "longitude": 108.54797,
+      "outdoor": true,
+      "visitMinutes": 90,
+      "openRanges": null,
+      "ticketMinVnd": null,
+      "ticketMaxVnd": null,
+      "priority": 2,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.94939/108.54797"
+      ],
+      "images": [
+        {
+          "id": "a4d29859-dfcd-5c18-bf76-51dc4c73e1c2",
+          "file": "a-hangcop.webp",
+          "alt": "Thác Hang Cọp",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hang_Cop_Waterfall_in_Da_Lat_1.jpg",
+          "licenseNote": "Nhi Dang · CC BY 2.0 · https://creativecommons.org/licenses/by/2.0 · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "5b5b59b1-c3ae-5469-b8dd-71d383e24417",
+      "name": "Núi Lang Biang",
+      "address": "Lạc Dương, Lâm Đồng",
+      "description": "Đỉnh núi nhìn toàn cảnh cao nguyên. Xe jeep tính phí riêng.",
+      "tags": [
+        "NATURE"
+      ],
+      "latitude": 12.03256,
+      "longitude": 108.41379,
+      "outdoor": true,
+      "visitMinutes": 150,
+      "openRanges": null,
+      "ticketMinVnd": 50000,
+      "ticketMaxVnd": 50000,
+      "priority": 5,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/12.03256/108.41379",
+        "https://vinpearl.com/vi/dinh-langbiang-da-lat"
+      ],
+      "images": [
+        {
+          "id": "37b3c489-832b-5faf-97b3-5723140d2510",
+          "file": "a-langbiang.webp",
+          "alt": "Núi Lang Biang",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Langbiang_Mountain.JPG",
+          "licenseNote": "Tilamdong · Public domain · đã thu nhỏ và chuyển sang WebP"
+        }
+      ]
+    },
+    {
+      "id": "801e7ab9-76d8-56af-b28e-cb02db62fa41",
+      "name": "Đồi chè Cầu Đất",
+      "address": "Xuân Trường, Đà Lạt",
+      "description": "Đồi chè rộng, đẹp nhất lúc sáng sớm.",
+      "tags": [
+        "NATURE",
+        "RELAX"
+      ],
+      "latitude": 11.88225,
+      "longitude": 108.55748,
+      "outdoor": true,
+      "visitMinutes": 90,
+      "openRanges": null,
+      "ticketMinVnd": null,
+      "ticketMaxVnd": null,
+      "priority": 4,
+      "sources": [
+        "https://www.openstreetmap.org/#map=17/11.88225/108.55748"
+      ],
+      "images": []
+    }
+  ],
+  "hotelPoints": [
+    {
+      "id": "c35e6936-eeec-5e9f-a5d0-02752729be22",
+      "latitude": 11.93752,
+      "longitude": 108.44041,
+      "pointSource": "OpenStreetMap"
+    },
+    {
+      "id": "29193ba8-1203-58a0-ba2e-9cb4b85adaae",
+      "latitude": 11.93671,
+      "longitude": 108.43902,
+      "pointSource": "OpenStreetMap"
+    },
+    {
+      "id": "f8b28348-d419-5d13-ae09-578da5bfc1d9",
+      "latitude": 11.94214,
+      "longitude": 108.43446,
+      "pointSource": "OpenStreetMap"
+    },
+    {
+      "id": "210085e0-a08f-50f2-90b8-4d633e081c98",
+      "latitude": 11.94217,
+      "longitude": 108.43873,
+      "pointSource": "OpenStreetMap"
+    },
+    {
+      "id": "43223b83-6ee1-5804-acdd-35baa5049a42",
+      "latitude": 11.94571,
+      "longitude": 108.44254,
+      "pointSource": "OpenStreetMap"
+    },
+    {
+      "id": "ed84661c-a8aa-5e83-bcec-956135832abd",
+      "latitude": 11.93822,
+      "longitude": 108.45439,
+      "pointSource": "OpenStreetMap"
+    },
+    {
+      "id": "a26e1484-bc64-5b6f-9134-1ebb0c956c14",
+      "latitude": 21.0256,
+      "longitude": 105.85599,
+      "pointSource": "https://www.openstreetmap.org/way/1582903175"
+    },
+    {
+      "id": "c54b31c7-215a-5011-93a5-f666c02c3df9",
+      "latitude": 21.04965,
+      "longitude": 105.83995,
+      "pointSource": "https://www.openstreetmap.org/way/1497610110"
+    },
+    {
+      "id": "514966ee-3db0-5000-8fd6-95d0cf5aa566",
+      "latitude": 21.05965,
+      "longitude": 105.83164,
+      "pointSource": "https://www.openstreetmap.org/way/479019014"
+    },
+    {
+      "id": "f2aad639-b529-5533-b575-27ffff599c00",
+      "latitude": 16.46658,
+      "longitude": 107.5903,
+      "pointSource": "https://www.openstreetmap.org/way/239566031"
+    },
+    {
+      "id": "e0d8c67a-5c46-5c5b-b404-a059c2229160",
+      "latitude": 16.45767,
+      "longitude": 107.5801,
+      "pointSource": "https://www.openstreetmap.org/way/251616147"
+    },
+    {
+      "id": "42beb8f8-7960-5a7a-ad98-e85e954ca6d4",
+      "latitude": 16.46942,
+      "longitude": 107.59353,
+      "pointSource": "https://www.openstreetmap.org/way/1570130260"
+    },
+    {
+      "id": "a7116f53-d922-5d0e-a061-3db30c4000b6",
+      "latitude": 15.83061,
+      "longitude": 108.40413,
+      "pointSource": "https://www.openstreetmap.org/node/9268778340"
+    },
+    {
+      "id": "f05d642d-264d-500d-bd73-f68dcdaefa63",
+      "latitude": 12.24344,
+      "longitude": 109.19583,
+      "pointSource": "https://www.openstreetmap.org/way/650959856"
+    },
+    {
+      "id": "95018e35-f4a7-534c-9895-379ae8bd911a",
+      "latitude": 10.9507,
+      "longitude": 108.30269,
+      "pointSource": "https://www.openstreetmap.org/node/12738591002"
+    },
+    {
+      "id": "da61183d-44dd-5a0a-8013-76a8a9d38d02",
+      "latitude": 10.94483,
+      "longitude": 108.29807,
+      "pointSource": "https://www.openstreetmap.org/node/3323118680"
+    },
+    {
+      "id": "100b762f-26f0-547c-833d-0ff4c64fad7b",
+      "latitude": 10.20841,
+      "longitude": 103.96131,
+      "pointSource": "https://www.openstreetmap.org/node/3561662109"
+    },
+    {
+      "id": "4cecae36-8778-53a7-acea-e9be217d33ba",
+      "latitude": 10.77702,
+      "longitude": 106.70262,
+      "pointSource": "https://www.openstreetmap.org/relation/2204742"
+    },
+    {
+      "id": "b91ce496-24a8-5d37-a2f4-86af1a990be5",
+      "latitude": 10.76335,
+      "longitude": 106.67919,
+      "pointSource": "https://www.openstreetmap.org/way/140703174"
+    },
+    {
+      "id": "7fc77c81-06b1-57db-af67-137b9bb24bd9",
+      "latitude": 10.77294,
+      "longitude": 106.70596,
+      "pointSource": "https://www.openstreetmap.org/way/193142038"
+    },
+    {
+      "id": "e0b57411-674a-5991-8426-3880d6ea69d4",
+      "latitude": 10.7789,
+      "longitude": 106.7066,
+      "pointSource": "https://www.openstreetmap.org/way/465318257"
+    },
+    {
+      "id": "dd71836b-5f3d-581e-9c61-86bdfbfde147",
+      "latitude": 10.77559,
+      "longitude": 106.70111,
+      "pointSource": "https://www.openstreetmap.org/way/39598474"
+    },
+    {
+      "id": "fa5f9316-ffac-5f06-9b1c-70d34adf8bd3",
+      "latitude": 16.01261,
+      "longitude": 108.26374,
+      "pointSource": "https://www.openstreetmap.org/way/164333086"
+    },
+    {
+      "id": "152a7358-bcdf-5da7-8c5a-f863583cd147",
+      "latitude": 16.07259,
+      "longitude": 108.2244,
+      "pointSource": "https://www.openstreetmap.org/way/655921406"
+    },
+    {
+      "id": "11d40f5d-18dc-5e5c-8e29-a96080fad528",
+      "latitude": 16.1211,
+      "longitude": 108.30632,
+      "pointSource": "https://www.openstreetmap.org/way/360113559"
+    },
+    {
+      "id": "a1fe5f63-b87c-56bd-96f3-08967a30e669",
+      "latitude": 16.07737,
+      "longitude": 108.22356,
+      "pointSource": "https://www.openstreetmap.org/way/295178280"
+    },
+    {
+      "id": "ca585580-a2da-5f22-b9fa-8d74e511c07f",
+      "latitude": 10.92917,
+      "longitude": 108.28381,
+      "pointSource": "https://www.openstreetmap.org/node/3323105860"
+    },
+    {
+      "id": "88acafcb-6958-5e37-8735-b55daae58683",
+      "latitude": 10.03661,
+      "longitude": 105.78958,
+      "pointSource": "https://www.openstreetmap.org/way/1453021627"
+    }
+  ],
+  "restaurantPoints": [
+    {
+      "id": "a26caecb-82ac-542a-8ae3-c14582640b40",
+      "latitude": 11.93856,
+      "longitude": 108.43018
+    },
+    {
+      "id": "52dcb595-aac1-57e8-a1bc-610ca21f121f",
+      "latitude": 11.94235,
+      "longitude": 108.43818
+    },
+    {
+      "id": "557a1463-0367-58da-a9bc-1f90dcc06efb",
+      "latitude": 11.94633,
+      "longitude": 108.45954
+    },
+    {
+      "id": "6d276607-db98-5d0e-a6e5-3be4af1f50bb",
+      "latitude": 11.93562,
+      "longitude": 108.44796
+    },
+    {
+      "id": "085868fe-63e3-55f1-9987-4fc3ea2082fc",
+      "latitude": 11.94178,
+      "longitude": 108.43949
+    }
+  ],
+  "centers": [
+    {
+      "location": "Đà Lạt",
+      "centerName": "Chợ Đà Lạt",
+      "centerLatitude": 11.94342,
+      "centerLongitude": 108.43721,
+      "source": "https://www.openstreetmap.org/relation/4119185"
+    },
+    {
+      "location": "Hà Nội",
+      "centerName": "Hồ Hoàn Kiếm",
+      "centerLatitude": 21.0288,
+      "centerLongitude": 105.85237,
+      "source": "https://www.openstreetmap.org/relation/198437"
+    },
+    {
+      "location": "TP. Hồ Chí Minh",
+      "centerName": "Chợ Bến Thành",
+      "centerLatitude": 10.77257,
+      "centerLongitude": 106.69802,
+      "source": "https://www.openstreetmap.org/way/39514795"
+    },
+    {
+      "location": "Đà Nẵng",
+      "centerName": "Cầu Rồng",
+      "centerLatitude": 16.06117,
+      "centerLongitude": 108.2279,
+      "source": "https://www.openstreetmap.org/way/694831926"
+    },
+    {
+      "location": "Nha Trang",
+      "centerName": "Tháp Trầm Hương",
+      "centerLatitude": 12.24056,
+      "centerLongitude": 109.19694,
+      "source": "https://www.openstreetmap.org/way/232454020"
+    },
+    {
+      "location": "Huế",
+      "centerName": "Cầu Trường Tiền",
+      "centerLatitude": 16.46895,
+      "centerLongitude": 107.58879,
+      "source": "https://www.openstreetmap.org/way/1431129413"
+    },
+    {
+      "location": "Hội An",
+      "centerName": "Chùa Cầu",
+      "centerLatitude": 15.87716,
+      "centerLongitude": 108.32602,
+      "source": "https://www.openstreetmap.org/way/631074476"
+    },
+    {
+      "location": "Phú Quốc",
+      "centerName": "Chợ Dương Đông",
+      "centerLatitude": 10.22054,
+      "centerLongitude": 103.9598,
+      "source": "https://www.openstreetmap.org/way/1328291798"
+    },
+    {
+      "location": "Vũng Tàu",
+      "centerName": "Bãi Trước",
+      "centerLatitude": 10.34384,
+      "centerLongitude": 107.07386,
+      "source": "https://www.openstreetmap.org/way/220821647"
+    },
+    {
+      "location": "Phan Thiết - Mũi Né",
+      "centerName": "Mũi Né",
+      "centerLatitude": 10.93561,
+      "centerLongitude": 108.28638,
+      "source": "https://www.openstreetmap.org/node/13954701983"
+    },
+    {
+      "location": "Cần Thơ",
+      "centerName": "Công viên Ninh Kiều",
+      "centerLatitude": 10.03381,
+      "centerLongitude": 105.78923,
+      "source": "https://www.openstreetmap.org/way/168524339"
+    },
+    {
+      "location": "Hạ Long",
+      "centerName": "Bãi Cháy",
+      "centerLatitude": 20.94463,
+      "centerLongitude": 107.04244,
+      "source": "https://www.openstreetmap.org/relation/19465353"
+    },
+    {
+      "location": "Sa Pa",
+      "centerName": "Sun Plaza Sa Pa",
+      "centerLatitude": 22.33457,
+      "centerLongitude": 103.84051,
+      "source": "https://www.openstreetmap.org/way/585132225"
+    },
+    {
+      "location": "Quy Nhơn",
+      "centerName": "Quảng trường Trung tâm",
+      "centerLatitude": 13.76229,
+      "centerLongitude": 109.22218,
+      "source": "https://www.openstreetmap.org/way/150724118"
+    }
+  ]
+}
