@@ -983,3 +983,10 @@ test('the filter sheet slides out before it closes, once, and keeps the choice',
     expect(store.getState().search.localDraft.filters?.mandatory).toEqual(['wifi'])
   }finally{jest.useRealTimers()}
 })
+test('the guest limit is shown per room, with a range when the rooms differ',()=>{
+  const {Amenities}=require('../src/features/search/components/Amenities'),room=(capacity:number)=>({capacity,attributes:[]})
+  const view=render(<Amenities rooms={[room(4),room(2)]}/>)
+  expect(view.getByText('Phòng tối đa 2–4 khách')).toBeTruthy()
+  view.rerender(<Amenities rooms={[room(2),room(2)]}/>)
+  expect(view.getByText('Phòng tối đa 2 khách')).toBeTruthy()
+})

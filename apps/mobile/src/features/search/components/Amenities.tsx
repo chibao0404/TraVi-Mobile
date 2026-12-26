@@ -8,8 +8,9 @@ import {c} from '../../../shared/ui/tokens'
 export function Amenities({rooms}:{rooms:Pick<Room,'attributes'|'capacity'>[]}){
   if(!rooms.length)return null
   const has=Object.keys(attr).filter(k=>rooms.some(r=>r.attributes.some(a=>a.attribute===k&&a.value===true)))
-  const most=Math.max(...rooms.map(r=>r.capacity))
-  const items:[MaterialDesignIconsIconName,string][]=[['account-multiple-outline','Tối đa '+most+' khách'],...has.map(k=>[attrIcon[k],attr[k]] as [MaterialDesignIconsIconName,string])]
+  // The limit belongs to one room, never to the whole hotel.
+  const sizes=rooms.map(r=>r.capacity),least=Math.min(...sizes),most=Math.max(...sizes)
+  const items:[MaterialDesignIconsIconName,string][]=[['account-multiple-outline','Phòng tối đa '+(least<most?least+'–':'')+most+' khách'],...has.map(k=>[attrIcon[k],attr[k]] as [MaterialDesignIconsIconName,string])]
   return <View style={styles.grid}>
     {items.map(([icon,text])=><View key={text} accessible accessibilityLabel={text} style={styles.item}>
       <Icon name={icon} size={22} color={c.brand}/><Text style={styles.text}>{text}</Text>
