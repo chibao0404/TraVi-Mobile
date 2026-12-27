@@ -1,0 +1,17 @@
+\chapter{Kết luận và khuyến nghị}
+\section{Kết luận}
+Đồ án đã xây dựng TraVi, ứng dụng giúp khách tìm phòng, xem thời tiết, lên lịch trình và đặt phòng trong cùng một nơi. Các mục tiêu về đặt phòng, giá theo ngày, cá nhân hóa và trợ lý lập lịch trình đã được thực hiện và có kiểm thử tự động.
+
+Về kỹ thuật, nhóm rút ra hai bài học. Thứ nhất, việc chống bán quá số phòng phải do giao dịch và khóa dòng trong cơ sở dữ liệu bảo đảm, không thể chỉ kiểm tra ở giao diện. Thứ hai, mô hình ngôn ngữ phù hợp để hiểu yêu cầu, còn các quyết định về giá, phòng và giờ cần được máy chủ kiểm soát.
+
+Hạn chế lớn nhất là dữ liệu phòng chưa đến từ khách sạn thật, chưa có thanh toán và xác minh tài khoản, và ứng dụng mới chạy trên Android.
+\section{Khuyến nghị và hướng phát triển}
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Đánh giá mô hình ngôn ngữ:} đo tỉ lệ hiểu đúng yêu cầu, thời gian và chi phí mỗi lượt.
+\item \textbf{Mở rộng lịch trình:} chia sẻ và sửa chung với bạn đồng hành, đồng bộ tự động với Google Calendar.
+\item \textbf{Thanh toán và dữ liệu phòng thật:} tích hợp cổng thanh toán và đối tác khách sạn.
+\item \textbf{Trang quản lý cho chủ khách sạn:} cập nhật giá, phòng và chiến dịch quảng cáo.
+\item \textbf{Xác minh tài khoản và thông báo từ máy chủ:} gửi email xác minh hoặc OTP, đẩy thông báo bằng Firebase Cloud Messaging.
+\item \textbf{Giọng nói và hình ảnh:} hoàn thiện phần đã có khung ở máy chủ.
+\item \textbf{Vận hành:} giám sát, sao lưu, kiểm thử tải và kiểm thử trên iOS.
+\end{enumerate}

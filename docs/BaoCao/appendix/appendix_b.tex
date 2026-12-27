@@ -1,0 +1,45 @@
+\chapter{Cài đặt và chạy ứng dụng}
+\section{Yêu cầu}
+\begin{itemize}
+\item Node.js 24.18 trở lên trong nhánh 24 và pnpm 11.25.
+\item PostgreSQL 18.
+\item JDK 17, Android SDK Platform 36 và Platform Tools.
+\item Điện thoại Android đã bật gỡ lỗi USB, hoặc Android Emulator.
+\end{itemize}
+\section{Chuẩn bị mã nguồn và cơ sở dữ liệu}
+\begin{enumerate}
+\item Cài thư viện ở thư mục gốc:
+\begingroup\small\setstretch{1.0}
+\begin{verbatim}
+pnpm install --frozen-lockfile
+\end{verbatim}
+\endgroup
+\item Tạo tệp \texttt{.env} từ \texttt{.env.example}, điền địa chỉ PostgreSQL chạy trên máy.
+\item Tạo bảng và biên dịch:
+\begingroup\small\setstretch{1.0}
+\begin{verbatim}
+pnpm --dir apps/api exec prisma migrate deploy
+pnpm --dir apps/api exec prisma generate
+pnpm build
+\end{verbatim}
+\endgroup
+\end{enumerate}
+\section{Khởi động}
+Mỗi tiến trình chạy trong một cửa sổ dòng lệnh riêng.
+\begingroup\small\setstretch{1.0}
+\begin{verbatim}
+node apps/api/dist/main.js
+node apps/worker/dist/main.js --bookings
+pnpm --filter @ie307/mobile exec expo start --dev-client
+\end{verbatim}
+\endgroup
+Auth Emulator dùng cổng 9099, máy chủ dùng cổng 3000 và Metro dùng cổng 8081. Khi dùng điện thoại nối cáp USB, chuyển tiếp ba cổng này:
+\begingroup\small\setstretch{1.0}
+\begin{verbatim}
+adb reverse tcp:3000 tcp:3000
+adb reverse tcp:8081 tcp:8081
+adb reverse tcp:9099 tcp:9099
+\end{verbatim}
+\endgroup
+\section{Kiểm tra nhanh}
+Mở \texttt{http://127.0.0.1:3000/health/ready} trên máy tính. Khi máy chủ báo sẵn sàng, mở ứng dụng trên điện thoại. Khóa của dịch vụ ngoài phải để ngoài thư mục mã nguồn và không đưa lên kho Git.

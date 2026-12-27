@@ -1,0 +1,163 @@
+\chapter{Kết quả thực hiện}
+\section{Kết quả phía máy chủ}
+\subsection{Xác thực người dùng}
+Firebase cấp token sau khi khách đăng nhập. Mọi API cần đăng nhập đều kiểm tra token này ở máy chủ rồi mới tìm người dùng tương ứng trong PostgreSQL. Khi một tài khoản yêu cầu dữ liệu của tài khoản khác, máy chủ trả lỗi không tìm thấy, nên không để lộ dữ liệu đó có tồn tại hay không (Hình \ref{fig:kq-auth}).
+\hinh{4-firebase-auth}{Tài khoản thử trên Firebase Auth Emulator}{fig:kq-auth}{Chụp trang Users của Auth Emulator, che email thật.}
+\subsection{Cơ sở dữ liệu}
+Cơ sở dữ liệu có 45 bảng nghiệp vụ và một bảng theo dõi migration, được tạo và thay đổi qua 14 migration. Dữ liệu gồm 14 địa điểm, 42 khách sạn, 298 loại phòng, 151 điểm tham quan và 86 quán ăn. Vị trí của các điểm tham quan và phần lớn quán ăn được đối chiếu với OpenStreetMap; giá quán ăn là giá ước tính (Hình \ref{fig:kq-csdl}).
+\hinh{4-csdl}{Các bảng dữ liệu trên PostgreSQL}{fig:kq-csdl}{Chụp danh sách bảng và vài dòng \texttt{hotel}, không để lộ chuỗi kết nối.}
+\subsection{API}
+Máy chủ có 64 thao tác API. Bảng \ref{tab:api} nêu ba thao tác tiêu biểu. Ứng dụng không gửi giá trong bất kỳ yêu cầu nào; máy chủ tự lấy giá từ cơ sở dữ liệu.
+\begin{table}[H]\centering
+\caption{Ba thao tác API tiêu biểu}\label{tab:api}
+\begin{tabular}{|L{3.1cm}|L{5.4cm}|L{6cm}|}
+\hline\hd{Thao tác}&\hd{Dữ liệu gửi}&\hd{Kết quả}\\\hline
+\texttt{POST /quotes}&Mã nhu cầu, phiên bản nhu cầu, mã phòng, kỳ ở nếu có&Báo giá từng đêm, tổng tiền, chính sách hủy, hạn 5 phút\\\hline
+\texttt{POST /bookings}&Mã báo giá, phiên bản nhu cầu, phiên bản chính sách đã đồng ý&Đơn ở trạng thái PENDING\\\hline
+\texttt{POST /trips}&Mã câu trả lời của trợ lý&Lịch trình đã lưu, phiên bản 1\\\hline
+\end{tabular}
+\end{table}
+Hai thao tác đầu bắt buộc có tiêu đề \texttt{Idempotency-Key}. Gửi lại cùng khóa sẽ nhận lại đúng kết quả cũ thay vì tạo bản ghi mới (Hình \ref{fig:kq-api}).
+\hinh{4-api}{Kết quả gọi API tạo báo giá}{fig:kq-api}{Chụp yêu cầu và phản hồi, che token.}
+\subsection{Xử lý nền}
+Tiến trình nền chạy tách khỏi máy chủ API và nhận việc qua hàng đợi trong PostgreSQL. Nó xử lý đơn PENDING, cho hết hạn đơn quá 10 phút và soạn thông báo thời tiết. Nếu máy chủ API khởi động lại, việc đang chờ vẫn nằm trong cơ sở dữ liệu nên không bị mất.
+
+\section{Kết quả giao diện và chức năng}
+Phần này trình bày các module theo thứ tự khách thường sử dụng.
+Các hình đều chụp trên điện thoại Android thật ngày 27/12/2026, dùng tài khoản thử và dữ liệu lấy từ máy chủ.
+\subsection{Module Tài khoản}
+Khách đăng ký và đăng nhập bằng email. Phiên khách đang dùng được nâng cấp thành tài khoản, nên nhu cầu đang tìm không bị mất. Sau khi đăng nhập, ứng dụng quay lại việc đang làm, ví dụ lưu phòng hoặc xem báo giá (Hình \ref{fig:ui-auth}).
+\hinh{4-tai-khoan}{Màn hình đăng nhập, đăng ký và tài khoản}{fig:ui-auth}{Ghép: đăng nhập, đăng ký, tab Tài khoản.}
+\subsection{Module Trang chủ và gợi ý}
+Trang chủ có hai danh sách. Danh sách gợi ý chấm điểm phòng theo nơi khách quan tâm, tiện nghi mong muốn, mức giá trong các lần tìm trước và khách sạn đã lưu, kèm lý do ở mỗi thẻ. Danh sách nổi bật chỉ tính lượt đặt và lượt lưu thật trong tuần, nên tuần ít hoạt động sẽ có ít khách sạn hơn. Khách chưa có dữ liệu sẽ thấy gợi ý chung từ nhiều địa điểm (Hình \ref{fig:ui-home}).
+\hinh{4-trang-chu}{Trang chủ, danh sách gợi ý và khách sạn nổi bật}{fig:ui-home}{Ghép: đầu trang chủ, ``Gợi ý'', ``Hot tuần này''.}
+\subsection{Module Tìm và lọc phòng}
+Khách chọn nơi đến, ngày, số khách và có thể thêm ngân sách, số phòng, tiện nghi. Kết quả chỉ gồm phòng còn trống và đúng điều kiện bắt buộc. Khi không phòng nào đủ chỗ, máy chủ ghép nhiều phòng trong cùng khách sạn. Kết quả của lần tìm cũ đến muộn sẽ bị bỏ qua để không ghi đè lần tìm mới (Hình \ref{fig:ui-search}).
+\hinh{4-tim-phong}{Kết quả tìm phòng, bộ lọc và chi tiết phòng}{fig:ui-search}{Ghép: kết quả, bộ lọc đang mở, chi tiết phòng.}
+\subsection{Module Giá theo ngày và Flash Sale}
+Mỗi phòng có giá riêng cho từng đêm. Giá cuối tuần và ngày lễ được tính từ mức tăng của phòng và của ngày lễ, lấy mức cao hơn. Flash Sale giảm giá trong một khung giờ với số suất giới hạn. Suất được trừ trong cùng giao dịch đặt phòng nên không thể bán vượt số suất (Hình \ref{fig:ui-sale}).
+\hinh{4-flash-sale}{Danh sách Flash Sale và lịch giá theo ngày}{fig:ui-sale}{Ghép: danh sách Flash Sale, lịch giá ngày thường và cuối tuần.}
+\subsection{Module Kỳ ở đã lưu}
+Khách lưu từ một đến ba phòng đang cân nhắc cho cùng một kỳ ở, sau đó đổi ngày hoặc ngân sách mà không phải tìm lại từ đầu. Nếu kỳ ở đã được sửa trên máy khác, ứng dụng yêu cầu tải bản mới trước khi lưu (Hình \ref{fig:ui-stay}).
+\hinh{4-ky-o}{Lưu và chỉnh sửa kỳ ở}{fig:ui-stay}{Ghép: danh sách kỳ ở, trang chỉnh sửa.}
+\subsection{Module Báo giá và đặt phòng}
+Báo giá hiện tổng tiền, giá từng đêm và chính sách hủy, có hiệu lực 5 phút. Khi khách xác nhận, máy chủ kiểm tra lại giá và số phòng rồi mới tạo đơn. Trang chi tiết đơn hiện trạng thái mới nhất và nút hủy khi chính sách cho phép. Ứng dụng chưa có bước thanh toán (Hình \ref{fig:ui-booking}).
+\hinh{4-dat-phong}{Báo giá, đơn chờ xác nhận và chi tiết đơn}{fig:ui-booking}{Ghép: báo giá, đang xử lý, chi tiết đơn và nút hủy.}
+\subsection{Module Thời tiết}
+Màn hình hiện dự báo cho từng ngày của kỳ ở. Dự báo lấy từ Open-Meteo và lưu ở máy chủ. Nếu kỳ ở còn hơn 15 ngày, ứng dụng cho biết từ ngày nào sẽ có dự báo thay vì hiện số liệu đoán (Hình \ref{fig:ui-weather}).
+\hinh{4-thoi-tiet}{Dự báo thời tiết cho kỳ ở}{fig:ui-weather}{Màn hình thời tiết.}
+\subsection{Module Trợ lý AI và lịch trình}
+Khách nhắn ``Lên lịch trình 3 ngày 2 đêm''. Nếu chưa có ngày đi, trợ lý hỏi ngày rồi tự làm tiếp. Lịch trả về gồm phòng, từng hoạt động theo giờ, quãng đường, ghi chú thời tiết và chi phí ước tính. Khách nhắn tiếp để bỏ một điểm, đi chậm lại hoặc đổi khách sạn. Nút ``Đặt phòng ngay'' mở báo giá, trợ lý không tự đặt phòng. Khách sạn được tài trợ luôn có nhãn riêng (Hình \ref{fig:ui-trip} và Hình \ref{fig:ui-trip-book}).
+\hinh{4-tro-ly}{Trợ lý tạo lịch trình ba ngày hai đêm}{fig:ui-trip}{Ghép: câu hỏi, đầu lịch trình và khách sạn, một ngày trong lịch.}
+\hinh{4-tro-ly-dat}{Đổi khách sạn bằng câu nhắn tiếp theo}{fig:ui-trip-book}{Ghép: lịch sau khi đổi, thẻ ``Được tài trợ'', báo giá.}
+\subsection{Module Hồ sơ và cá nhân hóa}
+Sau khi đăng ký, khách trả lời ba bước ngắn: tên và số điện thoại, nơi muốn đến, tiện nghi mong muốn. Khách có thể bấm Để sau để bỏ qua. Nhóm không hỏi mức chi tiêu và số khách vì đây là thông tin nhạy cảm; khách chỉ nhập khi tìm phòng (Hình \ref{fig:ui-profile}).
+\hinh{4-ho-so}{Khai hồ sơ và sở thích sau khi đăng ký}{fig:ui-profile}{Ghép ba bước: thông tin, nơi muốn đến, tiện nghi.}
+\subsection{Module Lịch trình đã lưu}
+Lịch trình lưu từ khung chat nằm trong tab Chuyến đi. Khách đổi thứ tự, chuyển ngày, thêm hoặc bỏ điểm đến. Máy chủ tính lại giờ, chi phí và ghi chú nơi đóng cửa. Cả chuyến có thể xuất thành tệp lịch, hoặc từng hoạt động được mở sẵn trong Google Calendar (Hình \ref{fig:ui-saved-trip}).
+\hinh{4-lich-trinh}{Danh sách, trang sửa và lịch trình sau khi tính lại giờ}{fig:ui-saved-trip}{Ghép: danh sách trong Chuyến đi, một ngày đang sửa, Google Calendar sau khi thêm.}
+\subsection{Module Thông báo}
+Chuông trên trang chủ gom tin về đơn đặt phòng, ngày nhận phòng, Flash Sale và thời tiết xấu. Bấm một tin sẽ mở đúng nội dung liên quan. Một số tin được hẹn giờ sẵn trên máy; máy chủ chưa đẩy được thông báo khi ứng dụng đang đóng (Hình \ref{fig:ui-notice}).
+\hinh{4-thong-bao}{Danh sách thông báo}{fig:ui-notice}{Bảng thông báo mở từ chuông trên trang chủ.}
+
+\section{Kiểm thử}
+Phần giao diện được kiểm thử bằng Jest \cite{jest}. Bảng \ref{tab:kiemthu} là kết quả chạy ngày 27/12/2026. Kiểm thử máy chủ chạy trên PostgreSQL riêng (Hình \ref{fig:kiemthu}).
+\hinh{4-kiem-thu}{Kết quả chạy kiểm thử phần ứng dụng}{fig:kiemthu}{Kết quả Jest và Node test.}
+\begin{table}[H]\centering
+\caption{Kết quả kiểm thử tự động}\label{tab:kiemthu}
+\begin{tabular}{|L{3.8cm}|L{9.2cm}|c|}
+\hline\hd{Nhóm}&\hd{Nội dung chính}&\hd{Kết quả}\\\hline
+Giao diện (Jest)&Các màn hình, trạng thái lỗi, lịch trình trong chat&194/194\\\hline
+Đặt phòng&Hai khách đặt phòng cuối, gửi lại cùng khóa, hủy&14/14\\\hline
+Flash Sale và giá&Giảm giá, số suất, cuối tuần, ngày lễ&12/12\\\hline
+Lịch trình&Giờ mở cửa, quãng đường, mưa, ngân sách&7/7\\\hline
+Lịch trình trong chat&Hỏi thiếu ngày, chỉnh sửa, quảng cáo, LLM lỗi&12/12\\\hline
+Lịch trình đã lưu&Lưu trùng, tính lại giờ, quyền sở hữu, tệp lịch hết hạn&8/8\\\hline
+Hồ sơ&Dữ liệu sai, lệch phiên bản, gợi ý theo hồ sơ&5/5\\\hline
+Thông báo và thời tiết&Tin về đơn, Flash Sale, dự báo xấu&11/11\\\hline
+API cho đối tác&Quyền quản lý, trùng khung giờ, thu hồi&7/7\\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Các ca kiểm thử tiêu biểu}
+Bảng \ref{tab:ca} mô tả các tình huống khó đã được viết thành kiểm thử tự động. Tất cả đều đạt trong lần chạy ngày 27/12/2026.
+\begin{longtable}{|c|L{1.9cm}|L{5.3cm}|L{5.6cm}|}
+\caption{Các ca kiểm thử tiêu biểu}\label{tab:ca}\\
+\hline\hd{Mã}&\hd{Nhóm}&\hd{Tình huống}&\hd{Kết quả mong đợi}\\\hline\endfirsthead
+\hline\hd{Mã}&\hd{Nhóm}&\hd{Tình huống}&\hd{Kết quả mong đợi}\\\hline\endhead
+TC-01&Đăng nhập&Khách vãng lai gọi API cần tài khoản&Bị từ chối, không có dữ liệu\\\hline
+TC-02&Đăng nhập&Dùng token đã thu hồi hoặc tài khoản bị khóa&Bị từ chối\\\hline
+TC-03&Đăng nhập&Đăng ký khi đang có nhu cầu tìm phòng&Giữ đúng nhu cầu và người dùng\\\hline
+TC-04&Tìm phòng&Hai thay đổi nhu cầu gửi cùng lúc&Chỉ một thay đổi được nhận, bên kia được báo lệch phiên bản\\\hline
+TC-05&Tìm phòng&Phòng hết chỗ hoặc thiếu giá ở một đêm&Phòng không xuất hiện\\\hline
+TC-06&Tìm phòng&Nhóm đông hơn sức chứa của mọi phòng&Ghép phòng trong cùng khách sạn, đủ chỗ cho mọi người\\\hline
+TC-07&Đặt phòng&Hai khách cùng đặt phòng cuối&Một người đặt được, người kia nhận báo hết phòng\\\hline
+TC-08&Đặt phòng&Gửi trùng yêu cầu cùng một khóa&Chỉ có một đơn\\\hline
+TC-09&Đặt phòng&Phản hồi bị mất sau khi máy chủ đã tạo đơn&Gửi lại nhận đúng đơn cũ\\\hline
+TC-10&Đặt phòng&Đêm cuối hết phòng&Không giữ đêm nào, không có đơn\\\hline
+TC-11&Đặt phòng&Giá thay đổi sau khi báo giá&Đơn bị từ chối, khách xem báo giá mới\\\hline
+TC-12&Đặt phòng&Vừa xác nhận vừa hủy cùng lúc&Đơn chỉ có một trạng thái cuối, số phòng đúng\\\hline
+TC-13&Đặt phòng&Tiến trình nền dừng đột ngột khi đang xử lý&Việc được nhận lại, không xử lý hai lần\\\hline
+TC-14&Flash Sale&Hai khách tranh suất cuối&Một người được, không phòng nào bị giữ thừa\\\hline
+TC-15&Flash Sale&Đặt ngoài khung giờ&Tính giá thường\\\hline
+TC-16&Flash Sale&Chương trình bị thu hồi khi khách đang có báo giá&Báo giá cũ không dùng được\\\hline
+TC-17&Flash Sale&Đối tác mở chương trình cho phòng của khách sạn khác&Bị từ chối, không ghi gì\\\hline
+TC-18&Trợ lý&Mô hình trả sai khuôn, bịa giá hoặc lỗi&Kết quả sai bị loại, khách vẫn nhận được trả lời\\\hline
+TC-19&Trợ lý&Kiểm tra dữ liệu gửi cho mô hình&Không có hồ sơ khách\\\hline
+TC-20&Trợ lý&Bỏ một điểm rồi hỏi tiếp&Lịch mới giữ các yêu cầu trước\\\hline
+TC-21&Trợ lý&Yêu cầu khách sạn rẻ hơn&Nơi mới rẻ hơn thật, hoặc báo là không có\\\hline
+TC-22&Lịch trình&Đổi thứ tự khiến một nơi đóng cửa&Giữ nơi đó và ghi chú rõ\\\hline
+TC-23&Lịch trình&Xếp quá nhiều điểm trong một ngày&Bị từ chối\\\hline
+TC-24&Lịch trình&Người khác đọc, sửa, xuất hoặc xóa lịch&Không tìm thấy\\\hline
+TC-25&Lịch trình&Mở đường dẫn lịch đã hết hạn hoặc đã bị thay&Không tải được\\\hline
+TC-26&Hồ sơ&Lưu bằng phiên bản cũ&Không ghi đè, báo lệch phiên bản\\\hline
+TC-27&Hồ sơ&Số điện thoại sai hoặc gửi trường lạ&Bị từ chối, không lưu\\\hline
+TC-28&Thông báo&Không có dự báo thật&Không tạo thông báo thời tiết\\\hline
+TC-29&Thông báo&Dự báo tốt lên hoặc đơn đã kết thúc&Cảnh báo được gỡ\\\hline
+\end{longtable}
+
+\section{Kết quả chạy thực tế và cách demo}
+\subsection{Chạy trên Android}
+Nhóm chạy ứng dụng trên điện thoại PLQ110, Android 17, màn hình $1080\times2400$. Điện thoại nối với máy tính qua adb trên Wi-Fi. Ba cổng được chuyển về máy tính bằng \texttt{adb reverse}: 3000 cho API, 8081 cho Metro và 9099 cho Auth Emulator.
+
+Luồng đã chạy trên máy (Hình \ref{fig:android}) gồm đăng ký, khai hồ sơ, tìm và lọc phòng, xem thời tiết, xem báo giá, đặt phòng, lưu kỳ ở, tạo lịch trình bằng trợ lý và sắp xếp lại lịch trình. Đơn đặt phòng chuyển từ chờ xác nhận sang đã xác nhận sau khoảng 5 giây nhờ tiến trình nền. Bảng \ref{tab:loimay} là các lỗi chỉ thấy khi chạy trên máy thật và cách nhóm đã sửa.
+\begin{table}[H]\centering
+\caption{Lỗi phát hiện trên điện thoại và cách sửa}\label{tab:loimay}
+\begin{tabular}{|L{4.6cm}|L{4.9cm}|L{5cm}|}
+\hline\hd{Hiện tượng}&\hd{Nguyên nhân}&\hd{Cách sửa}\\\hline
+Trang chủ dừng ở dòng đang tải với khách mới&Chưa có phiên khách trước lần tìm đầu tiên&Mở phiên khách trước khi tải gợi ý và Flash Sale\\\hline
+Bàn phím che nửa ô nhập của trợ lý&Chưa trừ khoảng dành cho thanh trạng thái&Cộng khoảng này vào vị trí tránh bàn phím\\\hline
+Giờ và pin trên thanh trạng thái không đọc được&Chữ trắng trên nền trắng&Đặt chữ tối cho các trang nền sáng\\\hline
+Hủy chọn ngày Flash Sale vẫn đổi nơi đến đang tìm&Nơi đến được ghi trước khi khách chọn ngày&Khôi phục nhu cầu cũ khi khách bấm Hủy\\\hline
+\end{tabular}
+\end{table}
+\hinh{4-android}{Chọn ngày và xem báo giá trên điện thoại Android}{fig:android}{Ảnh chụp điện thoại thật đang mở ứng dụng.}
+\subsection{Chạy trên iOS}
+Mã nguồn dùng chung cho iOS, nhưng nhóm chưa chạy và kiểm tra đầy đủ ứng dụng trên thiết bị iOS. Vì vậy, báo cáo chỉ khẳng định kết quả trên Android.
+\subsection{Hướng dẫn demo nhanh}
+\begin{enumerate}
+\item Mở PostgreSQL, Auth Emulator, máy chủ, worker và Metro.
+\item Mở ứng dụng, đăng nhập bằng tài khoản thử.
+\item Trang chủ $\rightarrow$ tìm phòng $\rightarrow$ lọc $\rightarrow$ chi tiết phòng.
+\item Trợ lý $\rightarrow$ ``Lên lịch trình 3 ngày 2 đêm'' $\rightarrow$ chọn ngày $\rightarrow$ đổi một điểm.
+\item Bấm ``Đặt phòng ngay'' $\rightarrow$ xem báo giá $\rightarrow$ xác nhận $\rightarrow$ xem đơn và hủy.
+\end{enumerate}
+
+\section{Tổng kết mức độ hoàn thành hiện tại}
+\begin{table}[H]\centering
+\caption{Mức độ hoàn thành theo chức năng}\label{tab:hoanthanh}
+\begin{tabular}{|L{4.6cm}|L{3cm}|L{7.1cm}|}
+\hline\hd{Chức năng}&\hd{Mức độ}&\hd{Ghi chú}\\\hline
+Tài khoản, tìm phòng, kỳ ở&Đã có&Đăng nhập email, chưa có OTP và đăng nhập Google\\\hline
+Báo giá, đặt, hủy phòng&Đã có&Dữ liệu phòng mô phỏng, chưa thanh toán\\\hline
+Giá theo ngày, Flash Sale&Đã có&\\\hline
+Hồ sơ, trang chủ cá nhân hóa&Đã có&Tính điểm theo luật\\\hline
+Thời tiết&Đã có&Open-Meteo, dự báo tối đa khoảng 15 ngày tới\\\hline
+Trợ lý và lịch trình&Đã có&DeepSeek đọc yêu cầu, 14 địa điểm\\\hline
+Khách sạn tài trợ&Mô phỏng&Chưa có trang cho chủ khách sạn\\\hline
+Giọng nói, hình ảnh&Chưa làm&Mới có khung kiểm tra ở máy chủ\\\hline
+Lưu và xuất lịch trình&Đã có&Chưa kiểm chứng mở tệp lịch trên điện thoại thật\\\hline
+Thông báo&Một phần&Xem trong ứng dụng và hẹn giờ trên máy, chưa đẩy từ máy chủ\\\hline
+Flash Sale cho đối tác&Một phần&Có API, chưa có màn hình quản lý\\\hline
+\end{tabular}
+\end{table}

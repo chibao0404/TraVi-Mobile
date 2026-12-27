@@ -1,0 +1,73 @@
+\chapter{Các công nghệ sử dụng}
+
+\section{Nền tảng và ngôn ngữ phát triển}
+React Native cho phép viết giao diện bằng React và hiển thị bằng thành phần gốc của Android và iOS \cite{rn}. TraVi dùng React Native 0.86 cùng Expo SDK 57. Expo cung cấp sẵn công cụ đóng gói và các thư viện truy cập tính năng của máy như vị trí và thông báo \cite{expo}. Nhóm chọn cách này để dùng một mã nguồn cho cả hai nền tảng.
+
+Toàn bộ mã nguồn viết bằng TypeScript 5.9 và nằm trong một kho pnpm gồm \texttt{apps/mobile}, \texttt{apps/api}, \texttt{apps/worker} và \texttt{packages}. Ứng dụng và máy chủ dùng chung một ngôn ngữ và một bản mô tả API.
+
+\section{Điều hướng màn hình}
+Expo Router tạo màn hình theo cấu trúc tệp trong thư mục \texttt{app} \cite{expo-router}. TraVi có bốn tab chính. Các trang chi tiết như báo giá, đơn đặt phòng và lịch trình dùng đường dẫn có tham số, ví dụ \texttt{/quotes/[id]}, nên thông báo có thể mở thẳng đúng trang.
+
+\section{Quản lý trạng thái và gọi API}
+Redux Toolkit giữ trạng thái chung của ứng dụng. RTK Query, một phần của thư viện này, gọi API, lưu tạm kết quả và tải lại khi dữ liệu thay đổi \cite{rtk}. Nhờ vậy các màn hình không phải tự viết phần chờ, báo lỗi và tránh gọi trùng.
+
+\section{Biểu mẫu}
+React Hook Form xử lý biểu mẫu đăng nhập và đăng ký \cite{rhf}. Thư viện kiểm tra dữ liệu và gắn lỗi vào đúng trường mà không phải vẽ lại cả màn hình ở mỗi lần gõ.
+
+\section{Máy chủ NestJS}
+NestJS tổ chức máy chủ thành các module, controller và service \cite{nest}. TraVi dùng NestJS 11 để cung cấp REST API. Lớp guard kiểm tra token trước khi yêu cầu tới phần nghiệp vụ. Socket.IO báo cho ứng dụng khi trạng thái đơn đặt phòng thay đổi.
+
+\section{Cơ sở dữ liệu PostgreSQL và Prisma}
+Đặt phòng cần giao dịch: trừ số phòng và tạo đơn phải cùng thành công hoặc cùng thất bại. PostgreSQL hỗ trợ giao dịch và khóa dòng, nên hai khách không thể cùng giữ phòng cuối \cite{pg}. Đây là lý do nhóm chọn cơ sở dữ liệu quan hệ thay cho cơ sở dữ liệu tài liệu.
+
+Prisma 7 mô tả cấu trúc bảng, quản lý các lần thay đổi và sinh kiểu dữ liệu cho TypeScript \cite{prisma}. Những chỗ cần khóa dòng dùng câu lệnh SQL trực tiếp.
+
+\section{Xác thực bằng Firebase Authentication}
+Firebase Authentication quản lý mật khẩu và cấp token đăng nhập \cite{fb}. TraVi chỉ dùng Firebase cho việc xác thực; hồ sơ, đơn đặt phòng và lịch trình nằm ở PostgreSQL. Trong quá trình phát triển, nhóm dùng Auth Emulator chạy trên máy tính nên không cần tài khoản thật.
+
+\section{Xử lý nền bằng pg-boss}
+pg-boss là hàng đợi công việc đặt ngay trong PostgreSQL \cite{pgboss}. Tiến trình nền của TraVi dùng nó để xử lý đơn đặt phòng, cho hết hạn đơn quá 10 phút và soạn thông báo thời tiết. Cách này không cần thêm một hệ thống hàng đợi riêng như Kafka, phù hợp với quy mô đồ án.
+
+\section{Mô hình ngôn ngữ lớn}
+Mô hình ngôn ngữ lớn hiểu được nhiều cách nói khác nhau nhưng có thể đưa ra thông tin không có thật. TraVi gọi DeepSeek qua API \cite{deepseek} và yêu cầu trả về dữ liệu theo khuôn định sẵn. Máy chủ kiểm tra lại khuôn này và bỏ các con số khách không nhắc tới. Khi mô hình lỗi hoặc trả sai khuôn, một bộ đọc theo luật sẽ thay thế.
+
+\section{Dữ liệu thời tiết}
+Open-Meteo cung cấp dự báo theo tọa độ \cite{om}. Máy chủ gọi API, lưu dự báo vào PostgreSQL và dùng lại cho nhiều khách. Dự báo được dùng ở màn hình thời tiết, khi xếp lịch trình và khi soạn thông báo.
+
+\section{Định dạng lịch iCalendar}
+iCalendar là định dạng chung của các ứng dụng lịch \cite{ics}. TraVi xuất lịch trình thành tệp \texttt{.ics} theo định dạng này để có thể mở bằng Google Calendar mà không cần quyền truy cập tài khoản Google của khách.
+
+\section{So sánh các phương án}
+Bảng \ref{tab:sosanh} tóm tắt những lựa chọn chính và lý do phù hợp với phạm vi của đồ án.
+\begin{longtable}{|L{2.5cm}|L{2.8cm}|L{3cm}|L{5.4cm}|}
+\caption{Các phương án công nghệ đã cân nhắc}\label{tab:sosanh}\\
+\hline\hd{Nhu cầu}&\hd{Đã chọn}&\hd{Phương án khác}&\hd{Lý do chọn}\\\hline\endfirsthead
+\hline\hd{Nhu cầu}&\hd{Đã chọn}&\hd{Phương án khác}&\hd{Lý do chọn}\\\hline\endhead
+Ứng dụng di động&React Native, Expo&Flutter, viết riêng cho từng nền tảng&Dùng chung TypeScript với máy chủ, một mã nguồn cho Android và iOS\\\hline
+Cơ sở dữ liệu&PostgreSQL&Cloud Firestore&Cần giao dịch trên nhiều bảng và khóa dòng tồn kho; dữ liệu có nhiều quan hệ\\\hline
+Hàng đợi&pg-boss&Kafka, RabbitMQ&Dùng ngay PostgreSQL đang có, không phải vận hành thêm dịch vụ\\\hline
+Xác thực&Firebase Authentication&Tự viết đăng nhập&Không phải tự lưu mật khẩu, có sẵn bộ giả lập để kiểm thử\\\hline
+Lập lịch trình&Bộ xếp lịch theo luật và LLM&Chỉ dùng LLM&Giờ, giá và phòng kiểm tra được; cùng dữ liệu cho cùng kết quả\\\hline
+Đưa lịch sang Google Calendar&Tệp iCalendar&Google Calendar API&Không cần xin quyền vào tài khoản Google; đổi lại chưa tự đồng bộ\\\hline
+\end{longtable}
+
+\section{Tóm tắt liên hệ công nghệ với chức năng}
+\begin{longtable}{|L{4cm}|L{3cm}|L{7.4cm}|}
+\caption{Liên hệ công nghệ và các chức năng chính}\label{tab:congnghe}\\
+\hline\hd{Công nghệ}&\hd{Phiên bản}&\hd{Chức năng liên quan}\\\hline\endfirsthead
+\hline\hd{Công nghệ}&\hd{Phiên bản}&\hd{Chức năng liên quan}\\\hline\endhead
+React Native / Expo&0.86.3 / 57.0.34&Toàn bộ giao diện Android và iOS\\\hline
+TypeScript&5.9.3&Ngôn ngữ chung cho ứng dụng và máy chủ\\\hline
+Expo Router&57.0.32&Tab, trang chi tiết, báo giá, đặt phòng\\\hline
+Redux Toolkit&2.16.0&Trạng thái ứng dụng, gọi API, bộ nhớ đệm\\\hline
+React Hook Form&7.93.0&Đăng nhập, đăng ký\\\hline
+Firebase Authentication&24.1.1 (thư viện RN)&Xác thực người dùng\\\hline
+NestJS&11.2.14&REST API và luật nghiệp vụ\\\hline
+PostgreSQL&18&Dữ liệu nghiệp vụ, khóa và giao dịch\\\hline
+Prisma&7.10.1&Schema, migration, truy vấn\\\hline
+pg-boss&12.43.0&Xử lý nền yêu cầu đặt phòng\\\hline
+Socket.IO&4.8.4&Cập nhật trạng thái đặt phòng\\\hline
+Open-Meteo&--&Dự báo thời tiết theo ngày\\\hline
+DeepSeek&--&Đọc yêu cầu của khách trong khung chat\\\hline
+Jest&29.7.0&Kiểm thử giao diện\\\hline
+\end{longtable}

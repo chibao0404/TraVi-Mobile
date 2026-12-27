@@ -1,0 +1,71 @@
+\chapter{Danh sách API}
+Bảng \ref{tab:api-all} liệt kê 64 thao tác trong hợp đồng API của TraVi. Mọi đường dẫn bắt đầu bằng \texttt{/api/v1}. ``Có phiên'' gồm cả khách vãng lai đã mở ứng dụng. Các thao tác về giọng nói, hình ảnh và tin đẩy mới có ở máy chủ, chưa có chức năng hoàn chỉnh trong ứng dụng.
+\begin{longtable}{|L{1.6cm}|L{5.8cm}|L{4.2cm}|L{2.2cm}|}
+\caption{Danh sách thao tác API}\label{tab:api-all}\\
+\hline\hd{Phương thức}&\hd{Đường dẫn}&\hd{Chức năng}&\hd{Quyền}\\\hline\endfirsthead
+\hline\hd{Phương thức}&\hd{Đường dẫn}&\hd{Chức năng}&\hd{Quyền}\\\hline\endhead
+\texttt{GET}&\texttt{/\allowbreak me}&Thông tin tài khoản&Có phiên\\\hline
+\texttt{GET}&\texttt{/\allowbreak home}&Gợi ý trang chủ&Có phiên\\\hline
+\texttt{POST}&\texttt{/\allowbreak trips/\allowbreak preview}&Xem thử lịch trình&Có phiên\\\hline
+\texttt{GET}&\texttt{/\allowbreak flash-sales}&Flash Sale theo khung giờ&Có phiên\\\hline
+\texttt{GET}&\texttt{/\allowbreak notices}&Danh sách thông báo&Có phiên\\\hline
+\texttt{POST}&\texttt{/\allowbreak notices/\allowbreak seen}&Đánh dấu đã xem thông báo&Có phiên\\\hline
+\texttt{GET}&\texttt{/\allowbreak profile}&Đọc hồ sơ&Đã đăng nhập\\\hline
+\texttt{PUT}&\texttt{/\allowbreak profile}&Lưu hồ sơ&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak trips}&Danh sách lịch trình đã lưu&Đã đăng nhập\\\hline
+\texttt{POST}&\texttt{/\allowbreak trips}&Lưu lịch trình&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak trips/\allowbreak \{id\}}&Đọc một lịch trình&Đã đăng nhập\\\hline
+\texttt{PUT}&\texttt{/\allowbreak trips/\allowbreak \{id\}}&Sắp xếp lại lịch trình&Đã đăng nhập\\\hline
+\texttt{DELETE}&\texttt{/\allowbreak trips/\allowbreak \{id\}}&Xóa lịch trình&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak trips/\allowbreak \{id\}/\allowbreak places}&Địa điểm có thể thêm&Đã đăng nhập\\\hline
+\texttt{POST}&\texttt{/\allowbreak trips/\allowbreak \{id\}/\allowbreak calendar}&Tạo đường dẫn tệp lịch&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak trips/\allowbreak calendar/\allowbreak \{key\}}&Tải tệp lịch&Công khai\\\hline
+\texttt{GET}&\texttt{/\allowbreak locations}&Danh sách nơi đến&Công khai\\\hline
+\texttt{GET}&\texttt{/\allowbreak places}&Tìm địa điểm theo tên&Công khai\\\hline
+\texttt{GET}&\texttt{/\allowbreak hotels/\allowbreak \{id\}}&Chi tiết khách sạn&Công khai\\\hline
+\texttt{GET}&\texttt{/\allowbreak rooms/\allowbreak \{id\}}&Chi tiết phòng&Công khai\\\hline
+\texttt{GET}&\texttt{/\allowbreak rooms/\allowbreak \{id\}/\allowbreak calendar}&Giá phòng theo tháng&Có phiên\\\hline
+\texttt{GET}&\texttt{/\allowbreak rooms}&Tìm phòng theo nhu cầu&Công khai\\\hline
+\texttt{POST}&\texttt{/\allowbreak contexts}&Tạo nhu cầu tìm phòng&Có phiên\\\hline
+\texttt{GET}&\texttt{/\allowbreak contexts/\allowbreak \{id\}}&Đọc nhu cầu&Có phiên\\\hline
+\texttt{PATCH}&\texttt{/\allowbreak contexts/\allowbreak \{id\}}&Sửa nhu cầu&Có phiên\\\hline
+\texttt{POST}&\texttt{/\allowbreak contexts/\allowbreak \{id\}/\allowbreak search}&Tìm phòng theo nhu cầu đã lưu&Có phiên\\\hline
+\texttt{POST}&\texttt{/\allowbreak stays}&Lưu kỳ ở&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak stays}&Danh sách kỳ ở&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak stays/\allowbreak \{id\}}&Đọc kỳ ở&Đã đăng nhập\\\hline
+\texttt{PATCH}&\texttt{/\allowbreak stays/\allowbreak \{id\}}&Sửa kỳ ở&Đã đăng nhập\\\hline
+\texttt{DELETE}&\texttt{/\allowbreak stays/\allowbreak \{id\}}&Xóa kỳ ở&Đã đăng nhập\\\hline
+\texttt{POST}&\texttt{/\allowbreak quotes}&Tạo báo giá&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak quotes/\allowbreak \{id\}}&Đọc báo giá&Đã đăng nhập\\\hline
+\texttt{POST}&\texttt{/\allowbreak bookings}&Đặt phòng&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak booking-requests/\allowbreak \{key\}}&Tra kết quả theo khóa&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak bookings}&Danh sách đơn&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak bookings/\allowbreak \{id\}}&Đọc một đơn&Đã đăng nhập\\\hline
+\texttt{POST}&\texttt{/\allowbreak bookings/\allowbreak \{id\}/\allowbreak cancel}&Hủy đơn&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak weather}&Dự báo thời tiết&Công khai\\\hline
+\texttt{GET}&\texttt{/\allowbreak watches/\allowbreak \{id\}}&Đọc theo dõi thời tiết&Đã đăng nhập\\\hline
+\texttt{PUT}&\texttt{/\allowbreak watches/\allowbreak \{id\}}&Đặt theo dõi thời tiết&Đã đăng nhập\\\hline
+\texttt{POST}&\texttt{/\allowbreak assistant/\allowbreak turns}&Gửi tin nhắn cho trợ lý&Có phiên\\\hline
+\texttt{GET}&\texttt{/\allowbreak assistant/\allowbreak turns/\allowbreak \{id\}}&Đọc một lượt trả lời&Có phiên\\\hline
+\texttt{DELETE}&\texttt{/\allowbreak assistant/\allowbreak turns/\allowbreak \{id\}}&Dừng một lượt&Có phiên\\\hline
+\texttt{POST}&\texttt{/\allowbreak assistant/\allowbreak turns/\allowbreak \{id\}/\allowbreak sponsored-click}&Ghi lượt bấm khách sạn tài trợ&Có phiên\\\hline
+\texttt{POST}&\texttt{/\allowbreak media/\allowbreak transcriptions}&Gửi giọng nói&Có phiên\\\hline
+\texttt{POST}&\texttt{/\allowbreak media/\allowbreak analyze}&Gửi hình ảnh&Có phiên\\\hline
+\texttt{GET}&\texttt{/\allowbreak media/\allowbreak analyses/\allowbreak \{id\}}&Đọc kết quả hình ảnh&Có phiên\\\hline
+\texttt{DELETE}&\texttt{/\allowbreak media/\allowbreak analyses/\allowbreak \{id\}}&Dừng xử lý hình ảnh&Có phiên\\\hline
+\texttt{GET}&\texttt{/\allowbreak media/\allowbreak transcriptions/\allowbreak \{id\}}&Đọc kết quả giọng nói&Có phiên\\\hline
+\texttt{DELETE}&\texttt{/\allowbreak media/\allowbreak transcriptions/\allowbreak \{id\}}&Dừng xử lý giọng nói&Có phiên\\\hline
+\texttt{GET}&\texttt{/\allowbreak contexts/\allowbreak \{id\}/\allowbreak turns}&Lịch sử hội thoại&Có phiên\\\hline
+\texttt{DELETE}&\texttt{/\allowbreak contexts/\allowbreak \{id\}/\allowbreak history}&Xóa lịch sử hội thoại&Có phiên\\\hline
+\texttt{GET}&\texttt{/\allowbreak notifications}&Danh sách tin đẩy&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak notifications/\allowbreak \{id\}}&Đọc một tin đẩy&Đã đăng nhập\\\hline
+\texttt{POST}&\texttt{/\allowbreak notifications/\allowbreak \{id\}/\allowbreak read}&Đánh dấu đã đọc&Đã đăng nhập\\\hline
+\texttt{PUT}&\texttt{/\allowbreak devices/\allowbreak \{id\}}&Gắn thiết bị nhận tin&Đã đăng nhập\\\hline
+\texttt{DELETE}&\texttt{/\allowbreak devices/\allowbreak \{id\}}&Gỡ thiết bị&Mã riêng của thiết bị\\\hline
+\texttt{GET}&\texttt{/\allowbreak contexts/\allowbreak \{id\}/\allowbreak hotels/\allowbreak \{hotelId\}/\allowbreak rooms}&Phòng của một khách sạn&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak partner/\allowbreak rooms}&Phòng của đối tác&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak partner/\allowbreak flash-sales}&Flash Sale của đối tác&Đã đăng nhập\\\hline
+\texttt{POST}&\texttt{/\allowbreak partner/\allowbreak flash-sales}&Mở Flash Sale&Đã đăng nhập\\\hline
+\texttt{POST}&\texttt{/\allowbreak partner/\allowbreak flash-sales/\allowbreak \{id\}/\allowbreak withdraw}&Thu hồi Flash Sale&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak images/\allowbreak \{id\}}&Tải ảnh&Công khai\\\hline
+\end{longtable}
