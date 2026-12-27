@@ -1,3 +1,4 @@
+import {useRef} from 'react'
 import {ScrollView,Text,useWindowDimensions,View} from 'react-native'
 import {Action} from '../../shared/ui/Action'
 import {s} from '../../shared/ui/styles'
@@ -11,11 +12,22 @@ import {EraseSheet} from './components/EraseSheet'
 import {SourceSheet} from './components/SourceSheet'
 import {TurnItem} from './components/TurnItem'
 import {Welcome} from './components/Welcome'
-import {useAssistant} from './hooks/useAssistant'
+import {type AssistantModel,useAssistant} from './hooks/useAssistant'
+import {session} from '../../core/session/native'
+import {turnAge} from './turn-view'
 import type {AssistantProps} from './hooks/useChatState'
 
+/** The same values, with functions that keep one identity and always run their newest version. */
+function useSteady(chat:AssistantModel){
+ const latest=useRef(chat),kept=useRef<Record<string,unknown>>({})
+ latest.current=chat
+ const steady:Record<string,unknown>={...chat}
+ for(const [key,value] of Object.entries(chat))if(typeof value==='function')
+   steady[key]=kept.current[key]??=(...args:unknown[])=>(latest.current as any)[key](...args)
+ return steady as AssistantModel
+}
 export function Assistant(props:AssistantProps){
- const chat=useAssistant(props)
+ const chat=useAssistant(props),steady=useSteady(chat)
  const {blocked,ctx,cursor,edit,follow,history,historyError,home,lastTop,note,receipt,recover,refresh,restoring,retry,
    run,scroll,sheet,turns}=chat
  const {fontScale,height}=useWindowDimensions()
@@ -36,7 +48,7 @@ export function Assistant(props:AssistantProps){
    {historyError&&<Action title="Tải lại lịch sử" outline onPress={()=>void run(recover)}/>}
    {!!cursor&&ctx&&<Action title="Xem tin trước" onPress={()=>void run(n=>history(ctx,n,cursor))}/>}
    {!blocked&&!restoring&&!historyError&&!turns.length&&!retry&&<Welcome booked={!!ctx?.scope.bookingId} fill={edit}/>}
-   {turns.map(row=><TurnItem key={row.id} row={row} chat={chat}/>)}
+   {turns.map(row=><TurnItem key={row.id} row={row} chat={steady} age={turnAge(row,chat.clock,refresh)} synced={ctx===session.context}/>)}
    {!!receipt&&!blocked&&!refresh&&<Text style={s.note} accessibilityLiveRegion="polite">{receipt}</Text>}
    {note.startsWith('Đã xác nhận.')&&<Action title="Tìm phòng" outline onPress={home}/>}
    {note.startsWith('Chưa xác minh')&&<Action title="Về tìm phòng" outline onPress={home}/>}

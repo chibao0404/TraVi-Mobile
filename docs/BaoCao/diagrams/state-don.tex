@@ -1,0 +1,4 @@
+\begin{tikzpicture}[st/.style={draw,rounded corners=6pt,align=center,font=\footnotesize\setstretch{1.0},minimum height=8mm,inner sep=5pt,fill=brand!6}]
+\node[bd] (s) at (-3,0) {};\node[st] (p) at (0,0) {PENDING\\ \scriptsize phòng đang giữ};\node[st] (c) at (7,0) {CONFIRMED\\ \scriptsize phòng đã bán};\node[st] (r) at (0,-2.7) {REJECTED\\ \scriptsize phòng đã trả};\node[st] (x) at (7,-2.7) {CANCELLED\\ \scriptsize phòng đã trả};\node[kt] (z) at (3.5,-4) {};\fill (z) circle (1.1mm);
+\draw[mui] (s)--node[above]{đặt phòng}(p);\draw[mui] (p)--node[above]{khách sạn xác nhận}(c);\draw[mui] (p)--node[left,align=right]{từ chối hoặc\\ quá 10 phút}(r);\draw[mui] (p)--node[above,sloped]{khách hủy, chính sách cho phép}(x);\draw[mui] (c)--node[right,align=left]{khách hủy trước\\ ngày nhận phòng}(x);\draw[mui] (r)|-(z);\draw[mui] (x)|-(z);
+\end{tikzpicture}

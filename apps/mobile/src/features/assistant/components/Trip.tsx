@@ -36,7 +36,7 @@ export function Trip({trip,change,save}:{trip:ChatTrip,change?:(text:string)=>vo
         const facts=itemFacts(item),why=itemWhy(item),care=itemCare(item)
         return <View key={k} style={styles.item}>
           <Text style={styles.time}>{item.start}</Text>
-          {photo?<Image accessibilityLabel={photo.alt} source={imageSource(photo.id)} style={styles.photo}/>:
+          {photo?<Image resizeMethod="resize" accessibilityLabel={photo.alt} source={imageSource(photo.id)} style={styles.photo}/>:
             <View style={[styles.photo,styles.blank]}><Icon name={icon[item.kind]} size={19} color={c.brand}/></View>}
           <View style={{flex:1,gap:2}}>
             <Text style={s.label}>{itemTitle(item,plan.lodging?.hotelName)}</Text>

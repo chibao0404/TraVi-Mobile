@@ -22,7 +22,7 @@ const perHalf={RELAXED:1,NORMAL:2,PACKED:3}
 export const pause={RELAXED:30,NORMAL:15,PACKED:10}
 
 /** Pure scheduler: same input, same plan. It only uses the places it is given. */
-export function schedule(q:Pick<TripRequest,'checkIn'|'checkOut'|'interests'|'pace'>,sights:Sight[],food:Place[],hotel:Hotel|null,rain:Map<string,number|null>,wanted:ReadonlySet<string>=new Set()){
+export function schedule(q:Pick<TripRequest,'checkIn'|'checkOut'|'interests'|'pace'>,sights:Sight[],food:Place[],hotel:Hotel|null,rain:Map<string,number|null>,wanted:ReadonlySet<string>=new Set(),drinks:ReadonlySet<string>=new Set()){
   const count=(Date.parse(q.checkOut)-Date.parse(q.checkIn))/DAY+1,used=new Set<string>(),meals:string[]=[]
   const view=({outdoor:_o,visitMinutes:_v,priority:_p,...place}:Sight):Place=>place
   return Array.from({length:count},(_,index)=>{
@@ -66,6 +66,7 @@ export function schedule(q:Pick<TripRequest,'checkIn'|'checkOut'|'interests'|'pa
     function eat(from:number,latest:number){
       let best:{place:Place,score:number,start:number,km:number|null}|undefined
       for(const place of food){
+        if(drinks.has(place.id))continue
         const km=distance(at,place),start=Math.max(now+drive(km),from)
         if(start>latest||place.openRanges&&!place.openRanges.some(([open,close])=>start>=minutes(open)&&start+60<=minutes(close)))continue
         const score=(km??4)+meals.filter(id=>id===place.id).length*5-(wanted.has(place.id)&&!meals.includes(place.id)?100:0)
@@ -74,20 +75,33 @@ export function schedule(q:Pick<TripRequest,'checkIn'|'checkOut'|'interests'|'pa
       if(!best)return
       const {place,start,km}=best
       meals.push(place.id)
-      add('MEAL',start,start+60,place,km,km===null?null:drive(km),[...(wanted.has(place.id)?['REQUESTED']:[]),...(km!==null&&km<=3?['NEARBY']:[])])
+      add('MEAL',start,start+60,place,km,km===null?null:drive(km),[...(wanted.has(place.id)?['REQUESTED']:[]),...(km!==null&&km<=3?['NEARBY']:[])],place.priceMinVnd===null?['PRICE_UNKNOWN']:[])
+      now+=pause[q.pace]
+      if(place.latitude!==null)at=place
+    }
+    // A café is a break of its own, and only for a guest who asked for one. It never stands in for a meal.
+    function drink(){
+      const place=food.find(p=>drinks.has(p.id)&&wanted.has(p.id)&&!meals.includes(p.id))
+      if(!place)return
+      const km=distance(at,place),open=(place.openRanges??[['08:00','21:00']]).map(r=>r.map(minutes)).find(([a,b])=>Math.max(now+drive(km),a!)+45<=b!)
+      if(!open)return
+      const start=Math.max(now+drive(km),open[0]!)
+      if(start>1140)return
+      meals.push(place.id)
+      add('MEAL',start,start+45,place,km,km===null?null:drive(km),['REQUESTED',...(km!==null&&km<=3?['NEARBY']:[])],place.priceMinVnd===null?['PRICE_UNKNOWN']:[])
       now+=pause[q.pace]
       if(place.latitude!==null)at=place
     }
     const visits=(until:number,back=false)=>{for(let n=0;n<perHalf[q.pace]&&visit(until,back);n++);}
     if(first){
       if(hotel)add('CHECK_IN',now,now+30,null,null,null)
-      visits(1110);eat(1080,1200)
+      drink();visits(1110);eat(1080,1200)
     }else if(last){
       const leave=(hotel?.checkOut??720)-30
       visits(leave,true)
       if(hotel){const km=items.length?distance(at,hotel):null;now=Math.max(now,leave);add('CHECK_OUT',leave,leave+30,null,km,km===null?null:drive(km));at=hotel}
       eat(Math.max(660,now),840)
-    }else{visits(765);eat(660,840);visits(1110);eat(1080,1200)}
+    }else{visits(765);eat(660,840);drink();visits(1110);eat(1080,1200)}
     return {date,rainProbabilityPct:rain.get(date)??null,items}
   })
 }

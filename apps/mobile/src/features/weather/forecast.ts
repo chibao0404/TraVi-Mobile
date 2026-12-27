@@ -2,9 +2,10 @@ import {placeName} from '../../core/places'
 import {session} from '../../core/session/native'
 import {belongs,type Forecast,identity,type Origin,timeline} from '../../domain/weather'
 import {dates} from '../../shared/ui/labels'
+import {localServer} from '../../core/server'
 
 // Metro inlines the public profile at bundle time. Routes never supply it.
-const expected=(o:Origin)=>o.mode??(__DEV__&&process.env.EXPO_PUBLIC_WEATHER_SOURCE==='OPEN_METEO'?'OPEN_METEO':'FIXTURE')
+const expected=(o:Origin)=>o.mode??(localServer&&process.env.EXPO_PUBLIC_WEATHER_SOURCE==='OPEN_METEO'?'OPEN_METEO':'FIXTURE')
 export const keyOf=(o:Origin)=>identity(o,session.generation,session.port.uid(),expected(o))
 export const label=(o:Origin)=>placeName(o.locationId)??'Điểm đến'
 export const time=(value:string,zone:string)=>new Intl.DateTimeFormat('vi-VN',{

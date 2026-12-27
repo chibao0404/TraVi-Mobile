@@ -7,7 +7,7 @@ import {turnBack} from './turn'
 
 /** What the shell shows at the right end of every app header. */
 export const HeaderEnd=createContext<ReactNode>(null)
-const logos={dark:require('../../../assets/logo.png'),light:require('../../../assets/logo-light.png')}
+const logos={dark:require('../../../assets/logo.webp'),light:require('../../../assets/logo-light.webp')}
 export function AppHeader({hero=false,title,children}:{hero?:boolean,title?:string,children?:ReactNode}){
   return <View style={{flexDirection:'row',alignItems:'center',gap:8,minHeight:40}}>
     <Image accessibilityRole="image" accessibilityLabel="TraVi" source={hero?logos.light:logos.dark} style={{width:78,height:29,resizeMode:'contain'}}/>

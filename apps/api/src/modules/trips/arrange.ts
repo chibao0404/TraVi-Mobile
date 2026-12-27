@@ -37,6 +37,7 @@ export function arrange(dates:string[],order:Stop[][],hotel:Hotel|null,pace:Trip
         if(!place.openRanges)notes.push('HOURS_UNKNOWN')
         if(place.priceMinVnd===null)notes.push('PRICE_UNKNOWN')
       }
+      if(kind==='MEAL'&&place.priceMinVnd===null)notes.push('PRICE_UNKNOWN')
       if(shut)notes.push('CLOSED_THEN')
       items.push({kind,start:clock(start),end:clock(end),travelMinutes:km===null?null:drive(km),distanceKm:km,bookable:false,place,reasons,notes})
       now=end+pause[pace]

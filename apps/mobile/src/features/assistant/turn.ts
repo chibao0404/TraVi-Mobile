@@ -8,7 +8,7 @@ export type SlotSet={until:string,guests?:number,arrival?:string,departure?:stri
  amount?:number,unit?:'NIGHT'|'TOTAL',preferences?:string[]}
 type DisplayV1={slots?:SlotSet,criteria:Context['criteria'],resume:boolean,guests?:number,ackRevision?:number,confirmedAt?:string,
  result?:Pick<Result,'items'|'combos'|'resultSetId'|'expiresAt'>}
-export type Turn={displayV1?:DisplayV1,createdAt:string,id:string,userText:string,contextId:string,contextRevision:number,stage:string,state:string,response:any}
+export type Turn={/** What this answer was searched with. */criteria?:Context['criteria'],displayV1?:DisplayV1,createdAt:string,id:string,userText:string,contextId:string,contextRevision:number,stage:string,state:string,response:any}
 export type Choice={label:string,detail:string,stay?:Stay,booking?:Booking}
 export const asksAgain=(row:Turn)=>!!row.response?.actions?.some((a:{type:string,resourceId:string|null})=>a.type==='ASK_ASSISTANT'&&a.resourceId===row.id)
 export const againTitle=(row:Turn)=>row.response?.actions?.some((a:{label:string})=>a.label==='Tìm phòng')?'Xác nhận và tìm phòng':'Xác nhận và tạo lịch trình'

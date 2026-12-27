@@ -3,7 +3,7 @@ import {AppState} from 'react-native'
 import {session} from '../../../core/session/native'
 import type {Context} from '../../../core/session/session'
 import {meta} from '../criteria-text'
-import {sync} from '../sync-context'
+import {borrowed,returnNeeds,sync} from '../sync-context'
 import type {Input,Turn} from '../turn'
 import type {ChatState,FollowUp} from './useChatState'
 
@@ -36,6 +36,8 @@ export function useChatHistory(state:ChatState){
    const raw=uid&&session.port?.load?await session.port.load(journalKey(uid)):null
    if(!current(n))return
    let context=session.context
+   // The screen can open while the last search is still being restored.
+   if(context)setContext(context)
    if(raw){
      const pending:Input=JSON.parse(raw)
      remember(pending)
@@ -92,6 +94,12 @@ export function useChatHistory(state:ChatState){
          if(raw)await reconcile(JSON.parse(raw),n)
          return
        }
+     }
+     // Back from an older hotel: the conversation goes on with its own needs.
+     if(borrowed()&&session.context===context&&!context.scope.bookingId){
+       const back=await returnNeeds(context,()=>current(n)).catch(()=>undefined)
+       if(!current(n))return
+       if(back){context=back;setContext(back)}
      }
      await history(context,n)
      if(raw&&current(n)){

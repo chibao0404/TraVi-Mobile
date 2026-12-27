@@ -16,6 +16,8 @@ export function dto({validatedResponse,...row}:any,appliedRevision?:number|null)
  // The tap and booking marks are for counting only.
  if(validatedResponse?.sponsored)validatedResponse.sponsored=[validatedResponse.sponsored].flat().map(({clickedAt:_c,bookedAt:_b,...ad}:any)=>ad)
  if(validatedResponse?.finder)delete validatedResponse.finder
+ if(validatedResponse?.held)delete validatedResponse.held
+ if(validatedResponse?.about)delete validatedResponse.about
  const displayV1=validatedResponse?.displayV1
  if(!displayV1)return {...row,response:validatedResponse}
  const {displayV1:_,...response}=validatedResponse

@@ -1,0 +1,7 @@
+\begin{tikzpicture}
+\tikzset{b/.style={hop,text width=3.7cm,font=\scriptsize\setstretch{1.0}}}
+\node[b] (a) at (0,0) {1. Tin nhắn, danh sách tên\\ khách sạn và địa điểm};\node[b] (c) at (5,0) {2. Thay mã bằng bí danh h1, p1;\\ phần cố định đặt lên đầu};\node[b] (d) at (10,0) {3. Ước lượng token, giữ hạn mức\\ và ghi \texttt{usage\_ledger}};
+\node[b,fill=orange!15] (e) at (10,-1.9) {4. DeepSeek trả JSON\\ theo khuôn};\node[b] (f) at (5,-1.9) {5. Kiểm tra khuôn, đổi bí danh\\ về mã, bỏ số khách không nói};\node[b] (g) at (0,-1.9) {6. Truy vấn phòng, giá, thời tiết\\ và chấm điểm};
+\node[b] (h) at (0,-3.8) {7. Trả lời từ dữ liệu};\node[b,fill=orange!15] (i) at (5,-3.8) {Lỗi, quá hạn, sai khuôn:\\ bộ đọc theo luật};
+\draw[mui] (a)--(c);\draw[mui] (c)--(d);\draw[mui] (d)--(e);\draw[mui] (e)--(f);\draw[mui] (f)--(g);\draw[mui] (g)--(h);\draw[mui,dashed] (e)|-(i);\draw[mui,dashed] (i)--(g.south east);
+\end{tikzpicture}

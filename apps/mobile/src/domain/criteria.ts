@@ -1,3 +1,4 @@
+const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'})
 export const draft={locationId:'139b691a-1e30-5734-83cf-32e30503cf14',checkIn:null as string|null,
   checkOut:null as string|null,guests:2 as number|null,budgetTotalVnd:null as number|null,mandatory:[] as string[],preferences:[] as {attribute:string,value:boolean,source:'FORM'|'IMAGE_CONFIRMED',analysisId:string|null}[],sort:'RELEVANCE'}
 /** rooms is the exact number of rooms in one hotel. Without it, TraVi decides. */
@@ -8,7 +9,7 @@ type Form={near?:Near,locationId?:string,filters?:Pick<Criteria,'mandatory'|'pre
 export function validateDraft(form:Form,now=Date.now()){
   const {checkIn:a,checkOut:b,guests,budgetTotalVnd:money}=form
   const errors:Partial<Record<keyof Form,string>>={}
-  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(now)
+  const today=day.format(now)
   for(const key of ['checkIn','checkOut'] as const){
     const value=form[key]
     if(value&&(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(Date.parse(value))||

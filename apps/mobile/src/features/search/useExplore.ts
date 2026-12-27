@@ -22,7 +22,7 @@ export type ExploreProps={top?:number,restored?:()=>void,gate:(a:'save'|'quote',
 export type ExploreModel=ReturnType<typeof useExplore>
 /** Search state for every search page: the draft, one checked result set, and the room or hotel being read. */
 export function useExplore({top=0,restored,gate,busy,children,scroll,list,showForm,feedback,separate,stay,leaveSale,chat,invalid,recover}:ExploreProps){
-  const {page,result,roomId,key,dirty,origin,contextId,refreshResults,saleSlot,hotelFirst,fromChat}=useSelector((x:State)=>x.browse)
+  const {page,result,roomId,key,dirty,origin,contextId,refreshResults,saleSlot,hotelFirst,fromChat,card:suggested,combos}=useSelector((x:State)=>x.browse)
   const {localDraft:form,syncStatus}=useSelector((x:State)=>x.search)
   const ids=useSelector((x:State)=>x.comparison.ids)
   const host=useRef<SheetControl>(null),pending=useRef<Request>(undefined),target=useRef<Target>(undefined),undo=useRef<{form:Form,dirty:boolean}>(undefined)
@@ -52,7 +52,9 @@ export function useExplore({top=0,restored,gate,busy,children,scroll,list,showFo
   const stale=dirty||status==='stale'||syncStatus==='stale'||!!result&&(!criteria||signature(criteria)!==key||
     Date.parse(result.expiresAt)<=now||contextId!==session.context?.id||result.contextRevision!==session.context?.revision)
   const cards=result?.items??[],selected=cards.filter(x=>ids.includes(x.room.id))
-  const active=cards.find(x=>x.room.id===roomId)
+  // A hotel from the chat has a page of its own, whatever the search returns now.
+  const active=cards.find(x=>x.room.id===roomId)??(page==='hotel'&&suggested&&suggested.room.id===roomId?{...suggested,distanceToCenterKm:null,matched:[],unmatched:[],unknown:[],availabilityCheckedAt:'',
+    price:{currency:'VND' as const,includesTaxAndFees:'YES' as const,totalVnd:0,nights:[]}}:undefined)
   const choose=(items:string[])=>store.dispatch(comparison.actions.choose({ids:items,resultSetId:result?.resultSetId,fingerprint:key??''}))
   const filter:Filter=form.filters??filters
   const nights=form.checkIn&&form.checkOut?(Date.parse(form.checkOut)-Date.parse(form.checkIn))/86400000:0
@@ -73,7 +75,7 @@ export function useExplore({top=0,restored,gate,busy,children,scroll,list,showFo
     if(page==='room'&&originStay?.roomId===roomId){stay();return}
     seq.current++
     setStatus('idle')
-    if(page==='room'&&fromChat){change({ready:false,page:'start',fromChat:undefined});chat();return}
+    if(fromChat&&(hotelFirst?page==='hotel':page==='room')){change({ready:false,page:'start',fromChat:undefined});chat();return}
     go(page==='hotel'?hotelFirst?origin:'room':page==='room'?hotelFirst?'hotel':origin:page==='compare'?'results':'start')
   }
   useEffect(()=>{
@@ -173,7 +175,7 @@ export function useExplore({top=0,restored,gate,busy,children,scroll,list,showFo
       if(!current||signature(current)!==stamp||session.context?.id!==ctx.id||!accept(request,seq.current,data.contextRevision,session.context.revision)||
         !validResult(raw,q)||Date.parse(data.expiresAt)<=Date.now())throw Error('CONTEXT_STALE')
       if(prior){
-        if(store.getState().browse.page!=='results')return
+        if(store.getState().browse.page!=='results'){setPaging('idle');return}
         if(store.getState().browse.result!==prior||data.resultSetId!==prior.resultSetId||
           data.expiresAt!==prior.expiresAt||data.nextCursor===prior.nextCursor)throw Error('RESULT_SET_EXPIRED')
         const items=new Map(prior.items.map(item=>[item.room.id,item]))
@@ -304,7 +306,7 @@ export function useExplore({top=0,restored,gate,busy,children,scroll,list,showFo
   }
   owner.current={value:form,close,apply:update}
   const inset=Platform.OS==='ios'?g.contentInset.ios:g.contentInset.android
-  return {active,back,busy,cachedAt,can,cards,children,contextId,criteria,decide,decision,detail,
+  return {active,back,busy,cachedAt,can,cards,children,combos,contextId,criteria,decide,decision,detail,
     feedback,filter,find,form,gate,go,host,hotel,hotelRooms,ids,inset,limitRoom,nights,notice,onSuggestion,open,openSale,saleSlot,
     originStay,owner,page,paging,party,pending,period,refreshResults,reload,result,retry,select,selected,separate,
     showForm,stale,status,stay,syncStatus,update}

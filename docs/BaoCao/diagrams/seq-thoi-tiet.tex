@@ -1,0 +1,18 @@
+\begin{tikzpicture}
+\node[hop,text width=2.1cm] (p0) at (0.00,0) {Khách};\draw[dashed,gray] (p0.south)--(0.00,-7.89);
+\node[hop,text width=2.1cm] (p1) at (3.35,0) {Ứng dụng};\draw[dashed,gray] (p1.south)--(3.35,-7.89);
+\node[hop,text width=2.1cm] (p2) at (6.70,0) {Weather Service};\draw[dashed,gray] (p2.south)--(6.70,-7.89);
+\node[hop,text width=2.1cm] (p3) at (10.05,0) {PostgreSQL};\draw[dashed,gray] (p3.south)--(10.05,-7.89);
+\node[hop,text width=2.1cm] (p4) at (13.40,0) {Open-Meteo};\draw[dashed,gray] (p4.south)--(13.40,-7.89);
+\draw[mui] (0.00,-1.00)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Mở thời tiết kỳ ở}(3.35,-1.00);
+\draw[mui] (3.35,-1.70)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Nơi đến, ngày}(6.70,-1.70);
+\draw[mui] (6.70,-2.40)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Đọc dự báo mới nhất}(10.05,-2.40);
+\draw[mui,dashed] (10.05,-3.10)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Bản đã lưu}(6.70,-3.10);
+\draw[mui] (6.70,-3.80)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Đã cũ: lấy dự báo 16 ngày}(13.40,-3.80);
+\draw[mui,dashed] (13.40,-4.50)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Dự báo theo ngày}(6.70,-4.50);
+\draw[mui] (6.70,-5.20)--++(.45,0)--++(0,-.28)--++(-.45,0);
+\node[font=\scriptsize,anchor=west,fill=white,inner sep=1pt] at (7.25,-5.34) {Kiểm tra dữ liệu};
+\draw[mui] (6.70,-6.04)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Lưu bản mới}(10.05,-6.04);
+\draw[mui,dashed] (6.70,-6.74)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Kết quả từng ngày}(3.35,-6.74);
+\draw[mui,dashed] (3.35,-7.44)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Dự báo từng ngày}(0.00,-7.44);
+\end{tikzpicture}

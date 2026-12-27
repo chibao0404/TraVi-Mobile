@@ -11,7 +11,7 @@ export type TripRow={id:string,title:string,label:string,checkIn:string,checkOut
 export type TripChoice={kind:'ATTRACTION'|'MEAL',place:TripPlace}
 
 const reasons:Record<string,string>={REQUESTED:'Bạn muốn đến',INTEREST:'Hợp sở thích',POPULAR:'Nổi tiếng',NEARBY:'Gần đó',INDOOR_RAIN:'Trong nhà, hợp ngày mưa'}
-const notes:Record<string,string>={RAIN:'Có thể mưa',HOURS_UNKNOWN:'Chưa rõ giờ mở cửa',PRICE_UNKNOWN:'Chưa rõ giá vé',CLOSED_THEN:'Không mở cửa vào giờ này'}
+const notes:Record<string,string>={RAIN:'Có thể mưa',HOURS_UNKNOWN:'Chưa rõ giờ mở cửa',PRICE_UNKNOWN:'Chưa rõ giá',CLOSED_THEN:'Không mở cửa vào giờ này'}
 const warnings:Record<string,string>={NO_ROOM:'Chưa có phòng hợp nhu cầu.',BUDGET_EXCEEDED:'Chi phí ước tính vượt ngân sách.',BUDGET_TIGHT:'Ngân sách hơi sát nếu chi ở mức cao.',
   WEATHER_LIMITED:'Chưa đủ dự báo thời tiết cho cả chuyến.',FEW_PLACES:'Có ngày chưa xếp được điểm tham quan.'}
 /** A trip further away than the forecast is not missing data, so say when it will be there. */

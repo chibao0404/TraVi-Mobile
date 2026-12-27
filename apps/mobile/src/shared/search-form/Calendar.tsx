@@ -1,6 +1,6 @@
 import {Pressable,ScrollView,Text,useWindowDimensions,View} from 'react-native'
 import {useEffect,useState} from 'react'
-import {vnd} from '../../core/i18n/vi'
+import {vnd,vnDay} from '../../core/i18n/vi'
 import {session} from '../../core/session/native'
 import {type CalendarDay,calendarSchema,nextDay,range,shortVnd} from '../../domain/catalog'
 import {validateDraft} from '../../domain/criteria'
@@ -11,7 +11,7 @@ import {c} from '../ui/tokens'
 import {type Form,inside,type Offer} from './search-form'
 
 export function Calendar({form,set,offer}:{form:Form,set:(v:Form)=>void,offer?:Offer}){
-  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(Date.now())
+  const today=vnDay(Date.now())
   const [month,move]=useState((offer&&!(form.checkIn&&inside(form,offer))?offer.from:!validateDraft(form).errors.checkIn&&form.checkIn||today).slice(0,7)+'-01')
   const {width,fontScale}=useWindowDimensions()
   const first=new Date(month),offset=(first.getUTCDay()+6)%7

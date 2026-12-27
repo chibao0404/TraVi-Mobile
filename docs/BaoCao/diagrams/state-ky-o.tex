@@ -1,0 +1,4 @@
+\begin{tikzpicture}[st/.style={draw,rounded corners=6pt,align=center,font=\footnotesize\setstretch{1.0},minimum height=8mm,inner sep=5pt,fill=brand!6}]
+\node[bd] (s) at (-1.9,0) {};\node[st] (a) at (0,0) {Chờ xác nhận};\node[st] (b) at (4.5,0) {Sắp tới};\node[st] (c) at (9.6,0) {Ngày nhận phòng};\node[st] (d) at (9.6,-2.2) {Đang ở};\node[st] (e) at (4.5,-2.2) {Ngày trả phòng};\node[st] (f) at (0,-2.2) {Kết thúc};\node[kt] (z) at (-1.9,-2.2) {};\fill (z) circle (1.1mm);
+\draw[mui] (s)--(a);\draw[mui] (a)--node[above]{CONFIRMED}(b);\draw[mui] (b)--node[above]{tới ngày nhận}(c);\draw[mui] (c)--node[right,align=left]{tới giờ nhận\\ của khách sạn}(d);\draw[mui] (d)--node[above]{tới ngày trả}(e);\draw[mui] (e)--node[above]{tới giờ trả}(f);\draw[mui] (f)--(z);
+\end{tikzpicture}

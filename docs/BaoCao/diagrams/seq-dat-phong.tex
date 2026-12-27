@@ -1,0 +1,22 @@
+\begin{tikzpicture}
+\node[hop,text width=2.1cm] (p0) at (0.00,0) {Khách};\draw[dashed,gray] (p0.south)--(0.00,-10.69);
+\node[hop,text width=2.1cm] (p1) at (3.35,0) {Ứng dụng};\draw[dashed,gray] (p1.south)--(3.35,-10.69);
+\node[hop,text width=2.1cm] (p2) at (6.70,0) {API};\draw[dashed,gray] (p2.south)--(6.70,-10.69);
+\node[hop,text width=2.1cm] (p3) at (10.05,0) {PostgreSQL};\draw[dashed,gray] (p3.south)--(10.05,-10.69);
+\node[hop,text width=2.1cm] (p4) at (13.40,0) {Worker};\draw[dashed,gray] (p4.south)--(13.40,-10.69);
+\draw[mui] (0.00,-1.00)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Đồng ý chính sách, đặt}(3.35,-1.00);
+\draw[mui] (3.35,-1.70)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Mã báo giá, khóa}(6.70,-1.70);
+\draw[mui] (6.70,-2.40)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Khóa dòng, đọc lại giá}(10.05,-2.40);
+\draw[mui,dashed] (10.05,-3.10)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Giá, số phòng}(6.70,-3.10);
+\draw[mui] (6.70,-3.80)--++(.45,0)--++(0,-.28)--++(-.45,0);
+\node[font=\scriptsize,anchor=west,fill=white,inner sep=1pt] at (7.25,-3.94) {So với báo giá};
+\draw[mui] (6.70,-4.64)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Giữ phòng, đơn, outbox}(10.05,-4.64);
+\draw[mui,dashed] (6.70,-5.34)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{PENDING}(3.35,-5.34);
+\draw[mui] (13.40,-6.04)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Nhận sự kiện outbox}(10.05,-6.04);
+\draw[mui] (13.40,-6.74)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Ghi kết quả đơn}(10.05,-6.74);
+\draw[mui] (10.05,-7.44)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{NOTIFY travi\_booking}(6.70,-7.44);
+\draw[mui] (6.70,-8.14)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Socket: booking.changed}(3.35,-8.14);
+\draw[mui] (3.35,-8.84)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Đọc lại đơn}(6.70,-8.84);
+\draw[mui,dashed] (6.70,-9.54)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Trạng thái mới}(3.35,-9.54);
+\draw[mui,dashed] (3.35,-10.24)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Kết quả đặt phòng}(0.00,-10.24);
+\end{tikzpicture}

@@ -1,5 +1,5 @@
 import {MaterialDesignIcons as Icon} from '@react-native-vector-icons/material-design-icons'
-import {Text,View} from 'react-native'
+import {Pressable,Text,View} from 'react-native'
 import {vnd} from '../../../core/i18n/vi'
 import {type Combo,shortPolicy,whereText} from '../../../domain/catalog'
 import {Action} from '../../../shared/ui/Action'
@@ -10,12 +10,14 @@ import {c} from '../../../shared/ui/tokens'
 import {SaleTag} from '../../flash-sale/SaleTag'
 
 const share=(guests:number,quantity:number)=>guests%quantity?Math.floor(guests/quantity)+'–'+Math.ceil(guests/quantity):String(guests/quantity)
-function ComboCard({item,nights,book}:{item:Combo,nights:number,book?:()=>void}){
+export function ComboCard({item,nights,book,open}:{item:Combo,nights:number,book?:()=>void,open?:()=>void}){
   const where=whereText(item)
   return <View testID={'combo-'+item.rooms.map(r=>r.room.id+'x'+r.quantity).join('+')} style={s.panel}>
-    <Photo room={item.rooms[0].room}/>
-    <Text style={s.name}>{item.hotelName}</Text>
-    {!!where&&<Text style={s.note}>{where}</Text>}
+    <Pressable accessibilityRole="button" accessibilityLabel={'Xem '+item.hotelName} disabled={!open} onPress={open} style={({pressed})=>({gap:6,opacity:pressed?.75:1})}>
+      <Photo room={item.rooms[0].room}/>
+      <Text style={s.name}>{item.hotelName}</Text>
+      {!!where&&<Text style={s.note}>{where}</Text>}
+    </Pressable>
     {item.rooms.map(({room,quantity,guests,totalVnd,percentOff,originalTotalVnd})=><View key={room.id} style={[s.line,{gap:2}]}>
       <View style={s.row}><Text style={[s.label,{flexShrink:1}]}>{quantity} × {room.name}</Text><Text style={s.label}>{vnd(totalVnd)}</Text></View>
       <Text style={s.note}>{share(guests,quantity)} khách/phòng · Tối đa {room.capacity} khách/phòng</Text>
@@ -30,7 +32,7 @@ function ComboCard({item,nights,book}:{item:Combo,nights:number,book?:()=>void})
   </View>
 }
 /** Ways to split a group over several rooms. The red banner only shows when no single room is big enough. */
-export function Combos({items,alone,rooms,guests,nights,book}:{rooms?:number,items:Combo[],alone:boolean,guests:number,nights:number,book?:(item:Combo)=>void}){
+export function Combos({items,alone,rooms,guests,nights,book,open}:{open?:(item:Combo)=>void,rooms?:number,items:Combo[],alone:boolean,guests:number,nights:number,book?:(item:Combo)=>void}){
   if(!items.length)return null
   const from=Math.min(...items.map(x=>x.totalVnd))
   return <View style={{gap:9}}>
@@ -44,6 +46,6 @@ export function Combos({items,alone,rooms,guests,nights,book}:{rooms?:number,ite
       <Text accessibilityRole="header" style={s.name}>{rooms?rooms+' phòng trong cùng khách sạn':'Hoặc ghép nhiều phòng'}</Text>
       <Text style={s.note}>Cùng khách sạn, đặt trọn trong một đơn, từ {vnd(from)}.</Text>
     </View>}
-    {items.map(item=><ComboCard key={item.rooms.map(r=>r.room.id+r.quantity).join()} item={item} nights={nights} book={book&&(()=>book(item))}/>)}
+    {items.map(item=><ComboCard key={item.rooms.map(r=>r.room.id+r.quantity).join()} item={item} nights={nights} open={open&&(()=>open(item))} book={book&&(()=>book(item))}/>)}
   </View>
 }

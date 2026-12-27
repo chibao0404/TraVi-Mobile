@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\tikzset{m/.style={hop,font=\scriptsize\setstretch{1.0},text width=2.15cm,minimum height=8mm}}
+\node[m,fill=brand!12] (t1) at (0,0) {Tìm phòng};\node[m,fill=brand!12] (t2) at (4,0) {Trợ lý};\node[m,fill=brand!12] (t3) at (8,0) {Chuyến đi};\node[m,fill=brand!12] (t4) at (12,0) {Tài khoản};
+\begin{scope}[on background layer]\node[nhom,fit=(t1)(t4),label={[font=\scriptsize\bfseries]above:Thanh tab}] {};\end{scope}
+\node[m] (r) at (0,-1.9) {Kết quả};\node[m] (h) at (0,-3.4) {Khách sạn};\node[m] (p) at (0,-4.9) {Chi tiết phòng};\node[m] (f) at (-1.4,-6.5) {Ảnh toàn màn hình};\node[m] (so) at (1.4,-6.5) {So sánh phòng};
+\node[m] (q) at (4,-4.9) {Báo giá \texttt{/quotes/[id]}};\node[m] (k) at (4,-6.5) {Kết quả đặt};\node[m] (b) at (8,-4.9) {Đơn đặt \texttt{/bookings/[id]}};
+\node[m] (l) at (8,-1.9) {Lịch trình \texttt{/trips/[id]}};\node[m] (st) at (8,-3.4) {Sửa kỳ ở \texttt{/stays/[id]}};
+\node[m] (au) at (12,-1.9) {Đăng nhập, đăng ký};\node[m] (on) at (12,-3.4) {Hồ sơ, sở thích};\node[m] (w) at (12,-4.9) {Thời tiết};
+\draw[mui] (t1)--(r);\draw[mui] (r)--(h);\draw[mui] (h)--(p);\draw[mui] (p)--(f);\draw[mui] (p)--(so);\draw[mui] (p)--(q);\draw[mui] (q)--(k);\draw[mui] (k)-|(b);\draw[mui] (t2)--(q);\draw[mui] (t3)--(l);\draw[mui] (t3.south west)--(6.6,-1.2)|-(st);\draw[mui] (6.6,-3.4)|-(b.150);\draw[mui] (t4)--(au);\draw[mui] (au)--(on);\draw[mui] (b)--(w);\draw[mui] (t2.south)++(-.6,0)|-(p.20);
+\end{tikzpicture}

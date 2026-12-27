@@ -1,0 +1,34 @@
+\begin{tikzpicture}
+\node[lop,text width=2.9cm] (profile) at (0,0) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{GuestProfile}\par}\vspace{1pt}\hrule\vspace{2pt} displayName, phone \\ cityIds, attributes \\ version\end{minipage}};
+\node[lop,text width=2.9cm] (user) at (3.75,0) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{AppUser}\par}\vspace{1pt}\hrule\vspace{2pt} firebaseUid \\ kind, email \\ noticesSeenAt\end{minipage}};
+\node[lop,text width=2.9cm] (trip) at (7.5,0) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{SavedTrip}\par}\vspace{1pt}\hrule\vspace{2pt} title, plan \\ checkIn, checkOut \\ version\par\vspace{2pt}\hrule\vspace{2pt} edit(), remove()\end{minipage}};
+\node[lop,text width=2.9cm] (loc) at (11.25,0) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{Location}\par}\vspace{1pt}\hrule\vspace{2pt} label, timezone \\ latitude, longitude\end{minipage}};
+\node[lop,text width=2.9cm] (turn) at (0,-3.6) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{ConversationTurn}\par}\vspace{1pt}\hrule\vspace{2pt} userText \\ state, stage \\ validatedResponse\par\vspace{2pt}\hrule\vspace{2pt} create(), cancel()\end{minipage}};
+\node[lop,text width=2.9cm] (ctx) at (3.75,-3.6) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{SearchContext}\par}\vspace{1pt}\hrule\vspace{2pt} revision \\ criteria, scope \\ expiresAt\par\vspace{2pt}\hrule\vspace{2pt} update()\end{minipage}};
+\node[lop,text width=2.9cm] (stay) at (7.5,-3.6) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{Stay}\par}\vspace{1pt}\hrule\vspace{2pt} label, criteria \\ revision\par\vspace{2pt}\hrule\vspace{2pt} write(), remove()\end{minipage}};
+\node[lop,text width=2.9cm] (hotel) at (11.25,-3.6) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{Hotel}\par}\vspace{1pt}\hrule\vspace{2pt} name, stars \\ facilities \\ checkInTime \\ bookingMode\end{minipage}};
+\node[lop,text width=2.9cm] (quote) at (3.75,-7.4) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{Quote}\par}\vspace{1pt}\hrule\vspace{2pt} totalVnd \\ criteriaSnapshot \\ policySnapshot \\ expiresAt\par\vspace{2pt}\hrule\vspace{2pt} issue()\end{minipage}};
+\node[lop,text width=2.9cm] (fs) at (7.5,-7.4) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{FlashSale}\par}\vspace{1pt}\hrule\vspace{2pt} percentOff \\ startsAt, endsAt \\ quota, claimed\par\vspace{2pt}\hrule\vspace{2pt} claimSale() \\ releaseSale()\end{minipage}};
+\node[lop,text width=2.9cm] (room) at (11.25,-7.4) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{RoomType}\par}\vspace{1pt}\hrule\vspace{2pt} name, capacity \\ version, active\par\vspace{2pt}\hrule\vspace{2pt} rank()\end{minipage}};
+\node[lop,text width=2.9cm] (req) at (0,-11.2) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{BookingRequest}\par}\vspace{1pt}\hrule\vspace{2pt} kind, message \\ status, reply\par\vspace{2pt}\hrule\vspace{2pt} sendRequest()\end{minipage}};
+\node[lop,text width=2.9cm] (book) at (3.75,-11.2) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{Booking}\par}\vspace{1pt}\hrule\vspace{2pt} status, version \\ totalVnd \\ priceSnapshot \\ pendingExpiresAt\par\vspace{2pt}\hrule\vspace{2pt} reserve() \\ transition()\end{minipage}};
+\node[lop,text width=2.9cm] (night) at (7.5,-11.2) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{BookingNight}\par}\vspace{1pt}\hrule\vspace{2pt} date, quantity \\ allocation\end{minipage}};
+\node[lop,text width=2.9cm] (inv) at (11.25,-11.2) {\begin{minipage}{2.9cm}\raggedright {\centering \textbf{InventoryDay}\par}\vspace{1pt}\hrule\vspace{2pt} date, capacity \\ held, confirmed\par\vspace{2pt}\hrule\vspace{2pt} lockStock()\end{minipage}};
+\draw (user)--node[bs,pos=.2]{1}node[bs,pos=.8]{0..1}(profile);
+\draw (user)--node[bs,pos=.2]{1}node[bs,pos=.8]{*}(trip);
+\draw (loc)--node[bs,pos=.2]{1}node[bs,pos=.8]{*}(trip);
+\draw (user)--node[bs,pos=.2]{1}node[bs,pos=.8]{*}(ctx);
+\draw (user)--node[bs,pos=.2]{1}node[bs,pos=.8]{*}(stay);
+\draw (ctx)--node[bs,pos=.2]{1}node[bs,pos=.8]{*}(turn);
+\draw (ctx)--node[bs,pos=.2]{1}node[bs,pos=.8]{*}(quote);
+\draw (stay)--node[bs,pos=.2]{0..1}node[bs,pos=.8]{*}(quote);
+\draw (loc)--node[bs,pos=.2]{1}node[bs,pos=.8]{*}(hotel);
+\draw (quote)--node[bs,pos=.2]{1}node[bs,pos=.8]{0..1}(book);
+\draw (room)--node[bs,pos=.2]{1}node[bs,pos=.8]{*}(fs);
+\draw (fs)--node[bs,pos=.2]{0..1}node[bs,pos=.8]{*}(book);
+\draw (inv)--node[bs,pos=.2]{1}node[bs,pos=.8]{*}(night);
+\draw[{Diamond[open]}-] (hotel)--node[bs,pos=.25]{1}node[bs,pos=.8]{*}(room);
+\draw[{Diamond[open]}-] (room)--node[bs,pos=.25]{1}node[bs,pos=.8]{*}(inv);
+\draw[{Diamond[open]}-] (book)--node[bs,pos=.25]{1}node[bs,pos=.8]{1..*}(night);
+\draw[{Diamond[open]}-] (book)--node[bs,pos=.25]{1}node[bs,pos=.8]{*}(req);
+\end{tikzpicture}

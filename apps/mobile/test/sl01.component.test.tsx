@@ -10,6 +10,7 @@ import {TabBar} from '../src/shell/TabBar'
 // The root layout draws the bar next to the active route.
 const Shell=(props:React.ComponentProps<typeof Screen>)=><><Screen {...props}/><TabBar/></>
 import {session} from '../src/core/session/native'
+import {moved} from '../src/shared/ui/scroll-watch'
 
 jest.mock('@react-native-vector-icons/material-design-icons',()=>({MaterialDesignIcons:()=>null}))
 const mockRooms=['Phòng Gỗ','Phòng Sáng','Phòng Vườn','Phòng Đơn'].map((name,i)=>({
@@ -27,6 +28,7 @@ function mockResult(){
 }
 beforeEach(()=>{
   jest.clearAllMocks()
+  moved({y:0,view:0,content:0})
   session.context=undefined
   jest.mocked(session.sync).mockImplementation(async criteria=>{
     session.context={id:'context',revision:1,criteria,scope:require('../src/core/session/session').blankScope}
@@ -48,7 +50,7 @@ jest.mock('../src/core/session/native',()=>({
     id:mockRooms[0].hotelId,name:'Cơ sở mẫu',description:null,address:'Đà Lạt',location:{label:'Đà Lạt'},
     checkInTime:'14:00',checkOutTime:'12:00',roomIds:mockRooms.slice(0,2).map(room=>room.id)
   }:{items:[{id:'139b691a-1e30-5734-83cf-32e30503cf14',label:'Đà Lạt',timezone:'Asia/Ho_Chi_Minh'}],nextCursor:null}})})},
-    logout:jest.fn(async()=>true),sync:jest.fn(async()=>{}),login:jest.fn(async()=>{}),detach:jest.fn(async()=>true)}
+    logout:jest.fn(async()=>true),sync:jest.fn(async()=>{}),login:jest.fn(async()=>{}),detach:jest.fn(async()=>true),savePrivate:jest.fn(async()=>{})}
 }))
 jest.mock('expo-notifications',()=>({__esModule:true,getPermissionsAsync:async()=>({granted:false,status:'undetermined'})}))
 jest.mock('react-native-safe-area-context',()=>({SafeAreaView:require('react-native').View,useSafeAreaInsets:()=>({top:0,right:0,bottom:0,left:0})}))
@@ -279,6 +281,24 @@ test.each(['NOT_FOUND','expired'])('recover %s and retain draft',async code=>{
   if(code==='expired')expect(session.clear).toHaveBeenCalled()
   else expect(session.context).toBeUndefined()
 })
+test('hotel facilities show as pictures, the ones guests ask for first, and are not repeated as text',()=>{
+  const {Facilities,withoutFacilities}=require('../src/features/search/components/Facilities')
+  const names=['Wifi miễn phí','Giặt là','Đổi tiền','Tổ chức sự kiện','Phòng họp','Quầy bar','Nhà hàng','Thang máy','Spa làm đẹp','Bể bơi ngoài trời']
+  render(<Facilities names={names}/>)
+  expect(screen.getByLabelText('Spa làm đẹp')).toBeTruthy()
+  expect(screen.queryByLabelText('Tổ chức sự kiện')).toBeTruthy()
+  expect(screen.queryByLabelText('Quầy bar')).toBeNull()
+  fireEvent.press(screen.getByText('Xem tất cả 10 tiện ích'))
+  for(const name of names)expect(screen.getByLabelText(name)).toBeTruthy()
+  expect(withoutFacilities('Khách sạn 4 sao\nSức khỏe & Spa: Spa làm đẹp\nDịch vụ phòng: Tivi, Két an toàn',names)).toBe('Khách sạn 4 sao\nDịch vụ phòng: Tivi, Két an toàn')
+})
+/** The results page is long, and the guest scrolls close to its end. */
+const nearEnd=async(y:number)=>{
+  const page=screen.UNSAFE_getAllByType(require('react-native').ScrollView)[0]
+  fireEvent(page,'layout',{nativeEvent:{layout:{x:0,y:0,width:390,height:800}}})
+  fireEvent(page,'contentSizeChange',390,9000)
+  await act(async()=>{fireEvent.scroll(page,{nativeEvent:{contentOffset:{y}}})})
+}
 test('20 + duplicate + room 21, retry, comparison and expired page',async()=>{
   render(<Shell/>)
   await act(async()=>{})
@@ -294,16 +314,23 @@ test('20 + duplicate + room 21, retry, comparison and expired page',async()=>{
   })
   await openResults(20)
   const tap=async(label:string)=>act(async()=>{fireEvent.press(screen.getByLabelText(label))})
+  const pages=()=>api.mock.calls.filter(([,,body])=>(body as {cursor?:string}|undefined)?.cursor).length
   await tap('Test 1')
-  await tap('Xem thêm phòng')
-  await tap('Thử tải thêm')
+  expect(screen.queryByText('Xem thêm phòng')).toBeNull()
+  await nearEnd(1000);expect(pages()).toBe(0)
+  // Near the end the next rooms are asked for once. A failure waits for a tap.
+  await nearEnd(7500);await nearEnd(7600);await nearEnd(7700)
+  expect(pages()).toBe(1)
+  await nearEnd(1000)
+  await tap('Tải tiếp phòng')
   await tap('Test 21')
   expect(store.getState().browse.result?.items).toHaveLength(21)
   expect(store.getState().comparison.resultSetId).toEqual(store.getState().browse.result?.resultSetId)
   await tap('So sánh · 2/3')
   await tap('Quay lại')
-  await tap('Xem thêm phòng')
+  await nearEnd(8000)
   expect(store.getState().browse.dirty).toBe(true)
+  expect(screen.getByText('Tìm lại')).toBeTruthy()
 })
 
 test('late next page after Back cannot append',async()=>{
@@ -315,7 +342,8 @@ test('late next page after Back cannot append',async()=>{
   const prior=store.getState().browse.result
   let resolve!:(v:unknown)=>void
   api.mockImplementationOnce(()=>new Promise(done=>{resolve=done}))
-  fireEvent.press(screen.getByText('Xem thêm phòng'))
+  await nearEnd(8000)
+  expect(screen.getByText('Đang tải thêm phòng…')).toBeTruthy()
   fireEvent.press(screen.getByLabelText('Quay lại'))
   await act(async()=>{resolve({...mockResult(),expiresAt:prior?.expiresAt})})
   expect(store.getState().browse.result).toBe(prior)
@@ -524,7 +552,8 @@ test.each(['ready','empty','retry'])('S12 sold out returns to fresh S02 %s with 
   fixture.user={id:'owner',kind:'REGISTERED',email:null}
   fixture.verifiedBookingUid='fixture'
   fixture.port.load=async()=>null
-  fixture.savePrivate=jest.fn()
+  const write=fixture.savePrivate
+  fixture.savePrivate=jest.fn(async()=>{})
   const original=(session.request as jest.Mock).getMockImplementation()
   let results:ReturnType<typeof render>|undefined
   let searches=0,posts=0
@@ -569,7 +598,7 @@ test.each(['ready','empty','retry'])('S12 sold out returns to fresh S02 %s with 
     await act(async()=>{await new Promise(resolve=>setTimeout(resolve,50))})
     ;(session.request as jest.Mock).mockImplementation(original!)
     delete fixture.verifiedBookingUid
-    delete fixture.savePrivate
+    fixture.savePrivate=write
     delete fixture.port.load
     session.user=undefined
   }
@@ -799,7 +828,7 @@ describe('home lists',()=>{
       expect(await screen.findByLabelText(/^Nơi 1,/)).toBeTruthy()
     })
     test('an old cursor starts a new list by itself',async()=>{
-      await open(async()=>{throw Error('RESULT_SET_EXPIRED')})
+      await open(async()=>{await new Promise(done=>setTimeout(done,20));throw Error('RESULT_SET_EXPIRED')})
       const homes=()=>jest.mocked(session.request).mock.calls.filter(([path])=>path==='home').length
       expect(homes()).toBe(1)
       await scroll(5200)
@@ -1099,6 +1128,19 @@ describe('group combos',()=>{
     expect(screen.getByText('2 × Phòng Gỗ')).toBeTruthy();expect(screen.getByText(/^3 khách\/phòng/)).toBeTruthy()
     await act(async()=>{fireEvent.press(screen.getByText('Đặt combo 2 phòng'))})
     expect(store.getState().comparison.pending).toMatchObject({action:'quote',selectedRoomIds:[mockRooms[0].id],rooms:[{roomId:mockRooms[0].id,quantity:2}]})
+  })
+  test('a combo opens its hotel, which offers the combos of that hotel for one quote',async()=>{
+    const base=jest.mocked(session.request).getMockImplementation(),hotelId=mockRooms[0].hotelId
+    serve('none')
+    const inner=jest.mocked(session.request).getMockImplementation()!
+    jest.mocked(session.request).mockImplementation((async(path:string,...rest:unknown[])=>path.includes('/hotels/')?{contextRevision:1,rooms:[{room:mockRooms[0],offer:null}],combos:[combo]}:(inner as any)(path,...rest)) as typeof session.request)
+    await search6()
+    await act(async()=>{fireEvent.press(screen.getByLabelText('Xem Khách sạn Nhóm'))})
+    expect(store.getState().browse).toMatchObject({page:'hotel',hotelFirst:true,card:{room:{hotelId}}})
+    await waitFor(()=>expect(store.getState().browse.combos).toHaveLength(1))
+    await act(async()=>{fireEvent.press(await screen.findByText('Đặt combo 2 phòng'))})
+    expect(store.getState().comparison.pending).toMatchObject({action:'quote',rooms:[{roomId:mockRooms[0].id,quantity:2}]})
+    if(base)jest.mocked(session.request).mockImplementation(base)
   })
   test('combos stay a second choice when a single room fits, and sorting searches again',async()=>{
     serve('some');await search6()

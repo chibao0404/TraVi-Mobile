@@ -3,7 +3,7 @@ import {connectAuthEmulator,createUserWithEmailAndPassword,EmailAuthProvider,get
 import * as Secure from 'expo-secure-store'
 import * as Speech from 'expo-speech'
 import {Platform} from 'react-native'
-import {host,origin} from '../server'
+import {host,localServer,origin} from '../server'
 import {type Port,Session,transport} from './session'
 
 let configured=false
@@ -14,7 +14,7 @@ function local(){
     if(getApp().options.projectId!==process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID)throw Error('fixture')
     return getAuth()
   }
-  if(!__DEV__||getApp().options.projectId!=='demo-ie307-sl00')throw Error('fixture')
+  if(!localServer||getApp().options.projectId!=='demo-ie307-sl00')throw Error('fixture')
   const auth=getAuth()
   if(!configured){
     // The library turns 127.0.0.1 into 10.0.2.2, which only an Android emulator can reach. On a phone 0.0.0.0 is the
@@ -64,7 +64,8 @@ export const port:Port={
 }
 export const session=new Session(port)
 let observing=false
-export async function hydrate(){
+/** `bound` runs once the account on this phone is known, before the first request. */
+export async function hydrate(bound?:()=>Promise<void>){
   const sdk=local()
   if(await port.load('loggedOut'))await session.logout()
   await new Promise<void>((resolve,reject)=>{
@@ -72,6 +73,7 @@ export async function hydrate(){
     const unsubscribe=onAuthStateChanged(sdk,()=>{clearTimeout(timer);resolve()})
   })
   await session.bind(sdk.currentUser?.uid)
+  await bound?.()
   if(!observing){
     observing=true
     onAuthStateChanged(sdk,user=>{

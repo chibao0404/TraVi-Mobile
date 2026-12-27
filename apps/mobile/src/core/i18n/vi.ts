@@ -67,6 +67,12 @@ const vi:Record<string,string>={
 }
 const resources:Record<string,Record<string,string>>={vi}
 export const t=(key:string,locale='vi')=>resources[locale]?.[key]??vi[key]??vi['common.error']
-export const vnd=(value:number)=>new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(value)
+// A formatter is slow to create on the phone, and one screen writes many prices, so each is made once.
+const money=new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0})
+export const vnd=(value:number)=>money.format(value)
 export const localDate=(day:string)=>day.split('-').reverse().join('/')
-export const timestamp=(iso:string)=>new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(iso))
+const moment=new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'})
+export const timestamp=(iso:string)=>moment.format(new Date(iso))
+const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'})
+/** Today in Vietnam, as YYYY-MM-DD. */
+export const vnDay=(at:number|Date=Date.now())=>day.format(at)

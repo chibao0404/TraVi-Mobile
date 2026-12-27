@@ -1,5 +1,7 @@
 import {aboutHotels,cardFit} from './highlights.js'
 import type {Prisma,PrismaClient} from '@prisma/client'
+import {noHotelsAt,unlistedPlace} from './elsewhere.js'
+import {earlier,meant} from './history.js'
 import {facilitiesOf,facilityLabel,listed} from './facilities.js'
 import {randomUUID} from 'node:crypto'
 import {matches,schemas} from '../../../core/contract.js'
@@ -13,6 +15,7 @@ import {privateText} from '../intent/intent.js'
 import {normalize} from '../intent/language.js'
 import {valid} from '../model/json-schema.js'
 import {FixtureModel} from '../model/model-gateway.js'
+import type {Lists,Understood,themeKeys} from './reading.js'
 import {alreadyApplied} from './applied.js'
 import {badCount,noRooms,roomCount,roomsFor} from './room-count.js'
 import {noteSchema,readTrip,safeNote,says,spoken,type TripAsk,type TripWish,wantedText,wishSchema} from './trip-reader.js'
@@ -21,7 +24,7 @@ type Tx=Prisma.TransactionClient
 type Cards=ComboCard[]
 /** Saved with the answer so a later message can change this trip instead of starting over. */
 export type ChatTrip={plan:Plan,note:string|null,preferIds:string[],excludeIds:string[],alternatives?:Alternative[],choosing?:boolean}
-type Turn={id:string,ownerId:string,contextId:string,revision:number,text:string,criteria:any,independent:boolean,previous:ChatTrip|null}
+type Turn={id:string,ownerId:string,contextId:string,revision:number,text:string,criteria:any,independent:boolean,previous:ChatTrip|null,/** What the model understood, with the lists it saw. Without it the words are read here. */read?:Understood,lists?:Lists}
 type Deps={db:PrismaClient,model:FixtureModel,weather:WeatherService,search:()=>Promise<{items:Cards,resultSetId:string}>,
   phase:(stage:string,publish?:(tx:Tx)=>Promise<void>)=>Promise<unknown>}
 const DAY=86400000,maxText=500,maxNights=7
@@ -36,13 +39,15 @@ export async function lastTrip(db:PrismaClient,ownerId:string,contextId:string){
   const rows=await db.conversationTurn.findMany({where:{ownerId,contextId,state:'COMPLETED',expiresAt:{gt:new Date()}},orderBy:[{createdAt:'desc'},{id:'desc'}],take:8,select:{validatedResponse:true}})
   return rows.map(r=>(r.validatedResponse as {trip?:ChatTrip}|null)?.trip).find(Boolean)??null
 }
-// Wishes that name a kind of food or place instead of one place. They are matched to the data, or reported as missing.
-const themes:[string,string,RegExp][]=[['lẩu','lẩu',/\blau\b/],['cà phê','cà phê|cafe|coffee',/\bca phe\b/],['đồ nướng','nướng|bbq',/\bnuong\b/],['cơm tấm','cơm tấm',/\bcom tam\b/],
-  ['bún, phở','bún|phở',/\b(?:bun|pho)\b/],['món chay','món chay|ăn chay|quán chay',/\bmon chay\b/],['hải sản','hải sản',/\bhai san\b/],['món Âu','món âu|đồ âu',/\bau\b/],['hoa','hoa|ngắm hoa',/\bvuon hoa\b/]]
+// Wishes that name a kind of food or place instead of one place. A place answers a wish only through its tags; a wish
+// no place is tagged with is reported as missing. The words are read only when there is no model.
+const themes:Record<typeof themeKeys[number],{label:string,words:string}>={HOTPOT:{label:'lẩu',words:'lẩu'},COFFEE:{label:'cà phê',words:'cà phê|cafe|coffee'},
+  GRILL:{label:'đồ nướng',words:'nướng|bbq'},BROKEN_RICE:{label:'cơm tấm',words:'cơm tấm'},NOODLES:{label:'bún, phở',words:'bún|phở'},VEGETARIAN:{label:'món chay',words:'món chay|ăn chay|quán chay'},
+  SEAFOOD:{label:'hải sản',words:'hải sản'},EUROPEAN:{label:'món Âu',words:'món âu|đồ âu'},FLOWERS:{label:'hoa',words:'hoa|ngắm hoa'}}
 /** One message to one itinerary. The model reads wishes and writes a short note. Places, hours, money and rooms
  * come from the database. A city, dates or guests in the message update the search first. Nothing is booked here. */
 export async function answerTrip(t:Turn,{db,model,weather,search,phase}:Deps){
-  const {id,ownerId,contextId,revision,text,criteria:c}=t
+  const {id,ownerId,contextId,revision,text,criteria:c,read}=t
   const out:any={turnId:id,contextRevision:revision,status:'ANSWER',summary:'',evidenceRefs:[],roomCards:[],resultSetId:null,proposedPatch:null,actions:[],warnings:[],evidence:[]}
   const publish=(work?:(tx:Tx)=>Promise<void>)=>phase('DONE',async tx=>{
     await work?.(tx)
@@ -62,11 +67,12 @@ export async function answerTrip(t:Turn,{db,model,weather,search,phase}:Deps){
   const here={where:{locationId:current?.id,active:true},select:{name:true}} as const
   const local=current?[...await db.attraction.findMany(here),...await db.restaurant.findMany(here)].map(p=>p.name.normalize('NFC').toLowerCase()):[]
   const words=local.reduce((rest,name)=>rest.replaceAll(name,' '),text.normalize('NFC').toLowerCase()).replace(/(?:chủ tịch|bảo tàng|lăng|bác) hồ chí minh/g,' ')
-  const named=cities.filter(l=>{
+  const named=read?cities.filter(l=>read.cityIds.includes(l.id)):cities.filter(l=>{
     // "hai phòng" and "Hải Phòng" are the same without tones, so this name needs them.
     return cityNames(l.label).some(name=>words.includes(name)||normalize(name)!=='hai phong'&&new RegExp('\\b'+normalize(name)+'\\b').test(normalize(words)))
   })
-  const others=named.filter(l=>l.id!==current?.id)
+  const others=named.filter(l=>l.id!==current?.id),lost=named.length?undefined:read?read.destination.unlisted:unlistedPlace(words,cities.map(l=>l.label))
+  if(lost)return ask(noHotelsAt(lost))
   // "Từ Đà Nẵng đi Hội An" keeps the current city. Two new ones need a choice.
   const stays=named.length>others.length
   if(!stays&&others.length>1)return ask('Mỗi lịch trình ở một thành phố. Bạn muốn đi '+others.map(l=>l.label).join(' hay ')+'?')
@@ -78,38 +84,49 @@ export async function answerTrip(t:Turn,{db,model,weather,search,phase}:Deps){
 
   const today=new Intl.DateTimeFormat('sv-SE',{timeZone:place.timezone}).format(Date.now()),where={locationId:place.id,active:true}
   const sights=await db.attraction.findMany({where,select:{id:true,name:true,tags:true,outdoor:true},orderBy:[{priority:'desc'},{id:'asc'}],take:40})
-  const food=await db.restaurant.findMany({where,select:{id:true,name:true,cuisine:true},orderBy:{id:'asc'},take:15})
-  const known=[...sights.map(x=>({...x,cuisine:''})),...food.map(f=>({...f,tags:[] as string[],outdoor:false}))].filter(p=>!privateText(p.name))
+  const food=await db.restaurant.findMany({where,select:{id:true,name:true,tags:true,drink:true,priceMinVnd:true},orderBy:{id:'asc'},take:40})
+  const known=[...sights.map(x=>({...x,priceMin:0,drink:false})),...food.map(({priceMinVnd,...f})=>({...f,priceMin:priceMinVnd===null?Number.MAX_SAFE_INTEGER:Number(priceMinVnd),outdoor:false}))].filter(p=>!privateText(p.name))
   const request:TripAsk={version:'trip-v1',today,text,current:{checkIn:c.checkIn,checkOut:c.checkOut,guests:c.guests},hasPlan:!!previous,
     places:known.map(({name,tags,outdoor},i)=>({alias:'p'+(i+1),name,tags,outdoor}))}
+  const history=await earlier(db,t,request)
+  if(history.length)request.history=history
   // A hotel named after "chọn" or "đổi sang" replaces the current one. The button sends exactly this wording.
   const spots=await db.hotel.findMany({where:{locationId:place.id},select:{id:true,name:true,latitude:true,longitude:true,facilities:true},orderBy:{id:'asc'}}),said0=normalize(text)
-  const picked=previous&&/\b(?:chon|doi sang|doi qua|chuyen sang|lay)\b/.test(said0)?
+  const picked=read?previous&&read.trip.change_hotel?spots.find(h=>h.id===read.hotelIds[0])??null:null:previous&&/\b(?:chon|doi sang|doi qua|chuyen sang|lay)\b/.test(said0)?
     spots.filter(h=>said0.includes(normalize(h.name))).sort((a,b)=>b.name.length-a.name.length)[0]??null:null
   const button=!!picked&&said0==='chon '+normalize(picked.name)+' cho lich trinh'
   let wish:TripWish
   if(button)wish={version:'trip-v1',intent:'EDIT',interests:[],pace:null,checkIn:null,checkOut:null,nights:null,guests:null,budgetVnd:null,budgetPer:'TRIP',prefer:[],avoid:[],changeHotel:true}
+  else if(read){
+    const {trip:w,stay,guests:g}=read,alias=(ids:string[])=>ids.flatMap(id=>{const i=known.findIndex(p=>p.id===id);return i<0?[]:['p'+(i+1)]}),people=g.total??(g.change!==null&&c.guests?c.guests+g.change:null)
+    if(people!==null&&(people<1||people>20))return ask('Mỗi chuyến từ 1 đến 20 khách. Bạn nhắn lại số người nhé.')
+    wish={version:'trip-v1',intent:previous&&read.intent==='TRIP_EDIT'?'EDIT':'PLAN',interests:w.interests,pace:w.pace,checkIn:stay.check_in,checkOut:stay.check_out,nights:stay.check_out?null:stay.nights,guests:people,
+      budgetVnd:w.budget_vnd??read.price.max_vnd,budgetPer:w.budget_per,prefer:alias(read.preferIds),avoid:alias(read.avoidIds),changeHotel:w.change_hotel}
+  }
   else try{
-    const answer=await model.call('planner',id,ownerId,revision,request,()=>phase('PLANNING'))
+    const answer:any=await model.call('planner',id,ownerId,revision,request,()=>phase('PLANNING'))
+    for(const key of ['prefer','avoid'])if(Array.isArray(answer?.[key]))answer[key]=answer[key].map((x:unknown)=>request.places.find(p=>p.name===x)?.alias??x)
     if(!valid(wishSchema,answer))throw Error('INVALID_TRIP')
-    wish=answer
+    const named=(alias:string)=>{const name=known[Number(alias.slice(1))-1]?.name;return !previous&&!!name&&history.some(h=>h.guest.includes(name))||meant(text,history,name)}
+    wish={...answer as TripWish,prefer:answer.prefer.filter(named),avoid:answer.avoid.filter(named)}
   }catch{
     // The model is optional. A cancelled or expired turn still stops at the next phase.
     wish=readTrip(request)
     out.warnings.push('Đang dùng bộ xếp lịch cơ bản.')
   }
+  if(!read&&previous&&!wish.pace&&/\b(?:bot|giam|it) (?:\S+ )?(?:diem|noi|cho)\b|\b(?:nhe nhang|thong tha|cham) hon\b/.test(said0)&&!wish.avoid.length)wish={...wish,intent:'EDIT',pace:'RELAXED'}
   if(picked)wish={...wish,intent:'EDIT',changeHotel:true}
   if(!await phase('RETRIEVING'))return
   if(wish.intent==='OTHER')return ask('Bạn muốn mình lên lịch trình cho chuyến đi này không? Hãy cho mình biết sở thích của bạn.')
   // Numbers count only when the message has some, so a model cannot invent them.
   const said=spoken(text)
-  wish={...wish,...(said.date?{}:{checkIn:null,checkOut:null,nights:null}),...(said.people?{}:{guests:null}),...(said.number?{}:{budgetVnd:null})}
+  if(!read)wish={...wish,...(said.date?{}:{checkIn:null,checkOut:null,nights:null}),...(said.people?{}:{guests:null}),...(said.number?{}:{budgetVnd:null})}
   // Rooms count from what the guest sees: their own number, or the combo in the current plan.
   const applied=await alreadyApplied(db,t),now=c.rooms??(previous?.plan.lodging as ComboCard|null|undefined)?.combo?.roomCount??1
-  const count=applied?null:roomCount(text,now),aboutRooms=roomCount(text,now)!==null
+  const spokenRooms=read?read.rooms.total??(read.rooms.change!==null?Math.max(1,now+read.rooms.change):null):roomCount(text,now),count=applied?null:spokenRooms,aboutRooms=spokenRooms!==null
   if(applied)wish={...wish,checkIn:null,checkOut:null,nights:null,guests:null}
   // A new number of rooms changes this trip and is not a wish for another hotel.
-  if(aboutRooms&&previous&&!/\blich trinh moi\b|\blen lich\b/.test(said0))wish={...wish,intent:'EDIT',changeHotel:wish.changeHotel&&said0.includes('khach san')}
+  if(!read&&aboutRooms&&previous&&!/\blich trinh moi\b|\blen lich\b/.test(said0))wish={...wish,intent:'EDIT',changeHotel:wish.changeHotel&&said0.includes('khach san')}
   const next={...inCity(c,place.id),...roomsFor(count,c.rooms,wish.guests??c.guests),guests:wish.guests??c.guests,checkIn:wish.checkIn??c.checkIn,checkOut:wish.checkOut??c.checkOut}
   if(!wish.checkOut&&next.checkIn){
     if(wish.nights!==null)next.checkOut=add(next.checkIn,wish.nights)
@@ -138,19 +155,20 @@ export async function answerTrip(t:Turn,{db,model,weather,search,phase}:Deps){
 
   const base=wish.intent==='EDIT'?previous:null
   const real=(aliases:string[])=>aliases.flatMap(a=>known[Number(a.slice(1))-1]?.id??[]),avoid=real(wish.avoid),prefer=real(wish.prefer),missing:string[]=[]
-  const liked=wantedText(text)
-  for(const [label,words,fits] of themes)if(says(liked,words)){
-    const match=known.filter(p=>fits.test(normalize(p.name+' '+p.cuisine))&&!avoid.includes(p.id))
-    // The most specific place first, so one that only serves coffee beats one that also does.
+  // A first plan counts what the guest said they like earlier. A later message only changes the plan it already shaped.
+  const liked=[...(previous?[]:history.map(h=>h.guest)),text].map(wantedText).join('. ')
+  for(const [key,{label,words}] of Object.entries(themes) as [typeof themeKeys[number],{label:string,words:string}][])if(read?read.trip.themes.includes(key):says(liked,words)){
+    const match=known.filter(p=>p.tags.includes(key)&&!avoid.includes(p.id))
+    // A place already asked for wins. Then one where this is the main thing, then the cheaper one.
     if(!match.length)missing.push(label)
-    else if(!match.some(p=>prefer.includes(p.id)))prefer.push(match.sort((a,b)=>Number(prefer.includes(a.id))-Number(prefer.includes(b.id))||normalize(a.cuisine).search(fits)-normalize(b.cuisine).search(fits))[0].id)
+    else if(!match.some(p=>prefer.includes(p.id)))prefer.push(match.sort((a,b)=>a.tags.indexOf(key)-b.tags.indexOf(key)||Number(b.drink)-Number(a.drink)||a.priceMin-b.priceMin)[0].id)
   }
   // "Khách sạn có bể bơi" is about the hotel of the trip. Without a word for the hotel it may be about a place to visit.
-  const wanted=/\b(?:khach san|cho o|cho nghi|resort|homestay)\b/.test(said0)?facilitiesOf(liked):[]
-  const unread=!wanted.length&&!!previous&&!aboutRooms&&!picked&&wish.intent==='EDIT'&&!prefer.length&&!avoid.length&&!wish.changeHotel&&!wish.interests.length&&!wish.pace&&wish.budgetVnd===null
+  const wanted=read?read.wants.facilities:/\b(?:khach san|cho o|cho nghi|resort|homestay)\b/.test(said0)?facilitiesOf(text):[]
+  const unread=!applied&&!wanted.length&&!!previous&&!aboutRooms&&!picked&&wish.intent==='EDIT'&&!prefer.length&&!avoid.length&&!wish.changeHotel&&!wish.interests.length&&!wish.pace&&wish.budgetVnd===null
   const preferIds=[...new Set([...(base?.preferIds??[]).filter(x=>!avoid.includes(x)),...prefer])]
   // "Cheaper" is checked against real prices here. A model only says that the guest wants another hotel.
-  const old=base?.plan.lodging,wantsLess=!!old&&/\bre hon\b|\btiet kiem hon\b|\bbot mac\b/.test(normalize(text))
+  const old=base?.plan.lodging,wantsLess=!!old&&(read?read.sort==='CHEAPEST':/\bre hon\b|\btiet kiem hon\b|\bbot mac\b/.test(normalize(text)))
   const found=await search(),cheaper=wantsLess?found.items.filter(x=>x.price.totalVnd<old.price.totalVnd&&x.room.hotelId!==old.room.hotelId):[]
   const taken=picked?found.items.filter(x=>x.room.hotelId===picked.id):[],same=found.items.filter(x=>x.room.hotelId===old?.room.hotelId)
   // Keep the room as well as the hotel, unless it is gone. A picked hotel keeps the room that was offered.
@@ -174,7 +192,7 @@ export async function answerTrip(t:Turn,{db,model,weather,search,phase}:Deps){
   if(!await phase('COMPOSING'))return
   let note:string|null=null
   try{
-    const answer=await model.call('final',id,ownerId,revision,{version:'trip-final-v1',text,pace:plan.pace,interests:plan.interests,days:plan.days.map(d=>d.items.flatMap(i=>i.place?.name??[]))},()=>phase('VALIDATING'))
+    const answer=await model.call('final',id,ownerId,revision,{version:'trip-final-v1',...(history.length?{history}:{}),text,pace:plan.pace,interests:plan.interests,days:plan.days.map(d=>d.items.flatMap(i=>i.place?.name??[]))},()=>phase('VALIDATING'))
     if(valid(noteSchema,answer)&&safeNote(answer.note)&&!privateText(answer.note))note=answer.note.trim()
   }catch{/* The plan is complete without a note. */}
   if(!await phase('VALIDATING'))return
@@ -182,10 +200,13 @@ export async function answerTrip(t:Turn,{db,model,weather,search,phase}:Deps){
   const {lodging}=plan,{budgetTotalVnd:budget,extraMaxVnd}=plan.costs,high=(lodging?.price.totalVnd??0)+extraMaxVnd
   // Shown behind "Đổi khách sạn", so the guest sees them at once. Prices are from the same search as the plan.
   const alternatives=lodging?similarHotels(cheaper.length?cheaper:found.items,lodging,new Map(spots.map(h=>[h.id,h]))):[]
+  // Said only for places that were in the plan before and are not any more.
+  const was=new Set(base?.plan.days.flatMap(d=>d.items).flatMap(i=>i.place?.id??[])??[]),gone=known.filter(p=>avoid.includes(p.id)&&was.has(p.id)&&!placed.has(p.id)).map(p=>p.name)
   const choosing=wish.changeHotel&&!picked&&!!old&&lodging?.room.hotelId===old.room.hotelId
   out.summary=['Lịch trình '+(nights+1)+' ngày '+nights+' đêm ở '+plan.label+' cho '+plan.guests+' khách'+((lodging as ComboCard|null)?.combo?', '+(lodging as ComboCard).combo!.roomCount+' phòng cùng khách sạn':'')+(plan.costs.budgetTotalVnd?', ngân sách '+vnd(plan.costs.budgetTotalVnd)+' cho cả chuyến':'')+'.',
     budget&&lodging?high<=budget?'Tính ở mức chi cao nhất hết '+vnd(high)+', còn dư '+vnd(budget-high)+'.':'Ở mức chi cao nhất hết '+vnd(high)+', vượt '+vnd(high-budget)+'.':'',
     wanted.length&&!taken.length&&found.items.length?equipped.length?'Khách sạn '+wanted.map(k=>(k==='beach'?'':'có ')+facilityLabel(k)).join(', ')+'.':'Chưa có khách sạn trống nào được xác nhận '+wanted.map(k=>(k==='beach'?'':'có ')+facilityLabel(k)).join(', ')+'.':'',
+    gone.length?'Đã bỏ '+gone.join(', ')+' khỏi lịch.':'',
     missing.length?'TraVi chưa có nơi nào về '+missing.join(', ')+'.':'',
     unread&&!missing.length?'Mình chưa nhận ra thay đổi cụ thể nên giữ nguyên lịch. Bạn nhắn tên nơi muốn thêm hoặc bỏ nhé.':'',
     left.length?'Chưa xếp được '+left.join(', ')+' vì không khớp giờ hoặc quá xa.':'',

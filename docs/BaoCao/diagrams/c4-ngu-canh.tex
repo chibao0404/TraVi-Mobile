@@ -1,0 +1,15 @@
+\begin{tikzpicture}
+\node[hop,fill=brand!12,text width=4.2cm,minimum height=1.5cm] (t) at (0,0) {\textbf{TraVi}\\ Tìm, đặt phòng và lập\\ lịch trình du lịch};
+\pic at (-6,.75) {nguoi};\node[font=\footnotesize,text width=3cm,align=center] (k) at (-6,-.85) {\textbf{Khách}\\ vãng lai, đã đăng nhập};
+\node[hop,text width=3.1cm] (fb) at (6,2.1) {\textbf{Firebase}\\ Authentication};
+\node[hop,text width=3.1cm] (ds) at (6,.0) {\textbf{DeepSeek}\\ Mô hình ngôn ngữ};
+\node[hop,text width=3.1cm] (om) at (6,-2.1) {\textbf{Open-Meteo}\\ Dự báo thời tiết};
+\node[hop,text width=3.1cm] (gc) at (-1.9,-2.7) {\textbf{Ứng dụng lịch}\\ Google Calendar};
+\pic at (0,3.35) {nguoi};\node[font=\footnotesize] (p) at (2.05,2.75) {\textbf{Đối tác khách sạn}};
+\draw[mui] (-5.5,.1)--node[above,align=center]{tìm phòng, đặt phòng}node[below]{hỏi trợ lý}(t.west|-0,.1);
+\draw[mui] (0,2.3)--node[left,align=right]{Flash Sale,\\ trả lời yêu cầu}(t);
+\draw[mui] (t.north east)--node[above,sloped]{kiểm tra token}(fb.west);
+\draw[mui] (t)--node[above]{đọc câu hỏi}(ds);
+\draw[mui] (t.south east)--node[below,sloped]{lấy dự báo}(om.west);
+\draw[mui] (t.south)++(-.9,0)--node[right]{tệp .ics}(gc);
+\end{tikzpicture}

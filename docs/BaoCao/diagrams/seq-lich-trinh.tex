@@ -1,0 +1,21 @@
+\begin{tikzpicture}
+\node[hop,text width=2.1cm] (p0) at (0.00,0) {Khách};\draw[dashed,gray] (p0.south)--(0.00,-9.43);
+\node[hop,text width=2.1cm] (p1) at (3.35,0) {Ứng dụng};\draw[dashed,gray] (p1.south)--(3.35,-9.43);
+\node[hop,text width=2.1cm] (p2) at (6.70,0) {Máy chủ};\draw[dashed,gray] (p2.south)--(6.70,-9.43);
+\node[hop,text width=2.1cm] (p3) at (10.05,0) {LLM};\draw[dashed,gray] (p3.south)--(10.05,-9.43);
+\node[hop,text width=2.1cm] (p4) at (13.40,0) {PostgreSQL};\draw[dashed,gray] (p4.south)--(13.40,-9.43);
+\draw[mui] (0.00,-1.00)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Tin nhắn}(3.35,-1.00);
+\draw[mui] (3.35,-1.70)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Gửi lượt hỏi}(6.70,-1.70);
+\draw[mui] (6.70,-2.40)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Tin nhắn, khuôn trả lời}(10.05,-2.40);
+\draw[mui,dashed] (10.05,-3.10)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Mong muốn đã đọc}(6.70,-3.10);
+\draw[mui] (6.70,-3.80)--++(.45,0)--++(0,-.28)--++(-.45,0);
+\node[font=\scriptsize,anchor=west,fill=white,inner sep=1pt] at (7.25,-3.94) {Kiểm tra khuôn};
+\draw[mui] (6.70,-4.64)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Tìm phòng, dự báo, địa điểm}(13.40,-4.64);
+\draw[mui,dashed] (13.40,-5.34)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Dữ liệu}(6.70,-5.34);
+\draw[mui] (6.70,-6.04)--++(.45,0)--++(0,-.28)--++(-.45,0);
+\node[font=\scriptsize,anchor=west,fill=white,inner sep=1pt] at (7.25,-6.18) {Xếp lịch, tính chi phí};
+\draw[mui] (6.70,-6.88)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Xin ghi chú ngắn}(10.05,-6.88);
+\draw[mui,dashed] (10.05,-7.58)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Ghi chú}(6.70,-7.58);
+\draw[mui,dashed] (6.70,-8.28)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Lịch trình}(3.35,-8.28);
+\draw[mui,dashed] (3.35,-8.98)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Hiện lịch và nút đặt}(0.00,-8.98);
+\end{tikzpicture}

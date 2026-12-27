@@ -1,0 +1,14 @@
+\begin{tikzpicture}
+\node[hop,text width=2.5cm] (p0) at (0.00,0) {Khách};\draw[dashed,gray] (p0.south)--(0.00,-5.79);
+\node[hop,text width=2.5cm] (p1) at (4.47,0) {Ứng dụng};\draw[dashed,gray] (p1.south)--(4.47,-5.79);
+\node[hop,text width=2.5cm] (p2) at (8.93,0) {Máy chủ};\draw[dashed,gray] (p2.south)--(8.93,-5.79);
+\node[hop,text width=2.5cm] (p3) at (13.40,0) {PostgreSQL};\draw[dashed,gray] (p3.south)--(13.40,-5.79);
+\draw[mui] (0.00,-1.00)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Bấm hủy, xác nhận}(4.47,-1.00);
+\draw[mui] (4.47,-1.70)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Mã đơn, phiên bản, khóa}(8.93,-1.70);
+\draw[mui] (8.93,-2.40)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Khóa đơn và tồn kho}(13.40,-2.40);
+\draw[mui] (8.93,-3.10)--++(.45,0)--++(0,-.28)--++(-.45,0);
+\node[font=\scriptsize,anchor=west,fill=white,inner sep=1pt] at (9.48,-3.24) {Trạng thái, chính sách};
+\draw[mui] (8.93,-3.94)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{CANCELLED, trả phòng}(13.40,-3.94);
+\draw[mui,dashed] (8.93,-4.64)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Đơn đã hủy}(4.47,-4.64);
+\draw[mui,dashed] (4.47,-5.34)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Trạng thái mới}(0.00,-5.34);
+\end{tikzpicture}

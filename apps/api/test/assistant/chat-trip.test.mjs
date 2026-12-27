@@ -136,6 +136,11 @@ test('assistant plans, edits, sells one room safely and labels paid hotels',asyn
     assert.match((await g.say('Tăng lên 5 phòng')).response.summary,/ít nhất 5 khách/)
     assert.match((await g.say('Tăng lên 9 phòng')).response.summary,/từ 1 đến 8 phòng/)
   })
+  await t.test('a first plan uses what the guest said they like in earlier messages',async()=>{
+    const g=await guest();assert.equal((await g.say('Mình thích cà phê, tìm phòng gần Hồ Xuân Hương')).state,'COMPLETED')
+    const r=ok(await g.say('Lên lịch trình Đà Lạt')),meals=r.trip.plan.days.flatMap(d=>d.items).filter(i=>i.kind==='MEAL'&&i.reasons.includes('REQUESTED'))
+    assert.ok(meals.length,JSON.stringify(r.trip.plan.days).slice(0,300))
+  })
   await t.test('food wishes are placed, and unknown wishes are said out loud',async()=>{
     const g=await guest();ok(await g.say('Lên lịch trình Đà Lạt'))
     const r=ok(await g.say('Mình muốn ăn lẩu, thêm một quán cà phê đẹp')),meals=r.trip.plan.days.flatMap(d=>d.items).filter(i=>i.kind==='MEAL'&&i.reasons.includes('REQUESTED')).map(i=>i.place.name)

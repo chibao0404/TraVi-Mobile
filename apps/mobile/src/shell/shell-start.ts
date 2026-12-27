@@ -1,5 +1,6 @@
 import {hydrate,session} from '../core/session/native'
 import {catalog} from '../data/locations.api'
+import {recallContext,recallForm} from '../data/search-memory'
 import {store} from '../data/store'
 
 // Tabs remount Shell. A verified session shows its content at once and revalidates behind it.
@@ -12,8 +13,9 @@ export const verified=()=>current(started)
 export function start(){
   if(starting&&current(starting))return starting.work
   const work=(async()=>{
-    await hydrate()
-    await store.dispatch(catalog.endpoints.locations.initiate(undefined,{subscribe:false,forceRefetch:true})).unwrap()
+    await hydrate(recallForm)
+    await recallForm()
+    await Promise.all([recallContext(),store.dispatch(catalog.endpoints.locations.initiate(undefined,{subscribe:false,forceRefetch:true})).unwrap()])
     started={generation:session.generation,uid:session.port.uid()}
   })()
   const mine={generation:session.generation,uid:session.port.uid(),work}

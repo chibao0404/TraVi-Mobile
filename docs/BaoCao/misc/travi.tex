@@ -8,6 +8,7 @@
 \AtBeginEnvironment{longtable}{\small\setstretch{1.0}}
 \AtBeginEnvironment{tabular}{\small\setstretch{1.0}}
 \renewcommand{\arraystretch}{1.25}
+\setlist{nosep,topsep=3pt}
 % Khung nhắc phần nhóm còn phải viết.
 \newcommand{\goiy}[1]{\iftoggle{goiy}{\par\smallskip\noindent
   \fcolorbox{orange!70!black}{orange!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\setstretch{1.0}\setlength{\parindent}{0pt}\textbf{Cần viết.} #1}}\par\smallskip}{}}
@@ -21,3 +22,16 @@
   nhom/.style={draw,dashed,rounded corners=4pt,inner sep=7pt},mui/.style={-{Stealth},font=\scriptsize}}
 % Trang chỉ có hình phải gần đầy, nếu không thì hình nằm chung với chữ.
 \renewcommand{\floatpagefraction}{.85}\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.7}\renewcommand{\textfraction}{.08}
+
+% Sơ đồ: mỗi hình một tệp trong diagrams/. \sodo{tên tệp}{chú thích}{nhãn}, tự thu nhỏ khi rộng hơn trang.
+\usetikzlibrary{shapes.geometric}
+\definecolor{brand}{HTML}{C81847}
+\tikzset{uc/.style={draw,ellipse,font=\scriptsize,minimum width=5.4cm,minimum height=7.2mm,inner sep=1pt,fill=brand!7},
+  bd/.style={circle,fill=black,minimum size=3mm,inner sep=0},kt/.style={circle,draw,minimum size=4mm,inner sep=0},
+  qd/.style={draw,diamond,aspect=2.4,align=center,font=\scriptsize\setstretch{1.0},inner sep=1pt,fill=white},
+  lop/.style={draw,fill=white,font=\fontsize{7.2}{8.8}\selectfont,inner sep=3pt},bs/.style={font=\tiny,inner sep=1pt,fill=white},
+  bang/.style={draw,fill=white,align=left,font=\fontsize{6.8}{8.2}\selectfont,minimum height=1.2cm,inner sep=3pt},nl/.style={font=\tiny,inner sep=1pt,fill=white},
+  nguoi/.pic={\draw[thick] (0,0) circle (.17) (0,-.17)--(0,-.62) (-.27,-.32)--(.27,-.32) (0,-.62)--(-.22,-.95) (0,-.62)--(.22,-.95);}}
+\newcommand{\sodo}[3]{\begin{figure}[H]\centering\setstretch{1.0}
+  \adjustbox{max width=\linewidth,max totalheight=.84\textheight}{\input{diagrams/#1.tex}}
+  \caption{#2}\label{#3}\end{figure}}

@@ -35,7 +35,7 @@ export function namedStay<T extends {choice:StayChoice}>(text:string,list:T[]):T
 }
 const packs={UMBRELLA:'Mang ô hoặc áo mưa',JACKET:'Mang áo ấm',SUN:'Mang mũ và kem chống nắng'}
 /** Forecast of the booked dates, then: the model proposes, the server checks, asks once more when needed, and shows what holds. */
-export async function answerStayWeather(t:Asked&{bookingId:string|null},{db,model,weather,phase}:Deps){
+export async function answerStayWeather(t:Asked&{bookingId:string|null},{db,model,weather,phase}:Deps,read=false){
   const {id,ownerId,revision,text}=t,out=emptyAnswer(t),now=new Date()
   const live={status:{in:['PENDING','CONFIRMED']},checkOut:{gte:new Date(localDay(now,'Asia/Ho_Chi_Minh'))}}
   const rows=await db.booking.findMany({where:{ownerId,...(t.bookingId?{id:t.bookingId}:live)},include:{roomType:{select:{hotel:{include:{location:true}}}}},orderBy:[{checkIn:'asc'},{id:'asc'}],take:most})
@@ -44,7 +44,7 @@ export async function answerStayWeather(t:Asked&{bookingId:string|null},{db,mode
   const stays=[...rows.map(row=>({row,trip:null,choice:choice('BOOKING',row.roomType.hotel.name,row.checkIn,row.checkOut)})),
     ...trips.map(trip=>({row:null,trip,choice:choice('TRIP',trip.title,trip.checkIn,trip.checkOut)}))].sort((x,y)=>x.choice.checkIn.localeCompare(y.choice.checkIn))
   // Nothing booked or saved: the dates of the current search are the only stay there is.
-  if(!stays.length&&own.test(normalize(text)))return false
+  if(!stays.length&&!t.bookingId&&(read||own.test(normalize(text))))return false
   if(!await phase('RETRIEVING'))return true
   if(!stays.length)return plain('Bạn chưa có đơn đặt phòng nào đang hoạt động.')
   const picked=stays.length===1?stays[0]:namedStay(text,stays)

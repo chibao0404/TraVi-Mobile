@@ -1,15 +1,16 @@
 import {canonical,normalize} from '../intent/language.js'
+import type {Said} from './history.js'
 import {roomCount} from './room-count.js'
 
 // Everything the language model may read or decide for a trip. It sees aliases instead of ids and never sees
 // prices, rooms or paid placements. A real provider replaces FixtureModel.trip and must return these shapes.
 export const interests=['NATURE','CULTURE','ARCHITECTURE','SPIRITUAL','RELAX','SHOPPING'] as const
 export type TripAsk={version:'trip-v1',today:string,text:string,current:{checkIn:string|null,checkOut:string|null,guests:number|null},
-  hasPlan:boolean,places:{alias:string,name:string,tags:string[],outdoor:boolean}[]}
+  history?:Said[],hasPlan:boolean,places:{alias:string,name:string,tags:string[],outdoor:boolean}[]}
 export type TripWish={version:'trip-v1',intent:'PLAN'|'EDIT'|'OTHER',interests:string[],pace:'RELAXED'|'NORMAL'|'PACKED'|null,
   checkIn:string|null,checkOut:string|null,nights:number|null,guests:number|null,budgetVnd:number|null,budgetPer:'TRIP'|'PERSON',
   prefer:string[],avoid:string[],changeHotel:boolean}
-export type TripFacts={version:'trip-final-v1',text:string,pace:string,interests:string[],days:string[][]}
+export type TripFacts={version:'trip-final-v1',history?:Said[],text:string,pace:string,interests:string[],days:string[][]}
 export type TripPort=(input:TripAsk|TripFacts,signal:AbortSignal)=>Promise<unknown>
 
 export const object=(properties:Record<string,unknown>)=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
@@ -50,9 +51,12 @@ export function money(q:string){
   const n=decimal?(Number(digits.replace(',','.'))+(half?.5:0))*(unit==='k'?1000:1000000):Number(digits.replace(/[.,]/g,''))
   return Number.isSafeInteger(n)&&n>0&&n<=2147483647?n:null
 }
+/** "10-12/1", "từ 10 đến 12/1" and "10-12 tháng 1" name two days of one month. "30-2/1" starts in the month before. */
+const spelled=(q:string)=>q.replace(/\b(\d\d?) thang (\d\d?)\b/g,'$1/$2')
+  .replace(/\b(\d\d?) ?(?:-|–|—|den|toi) ?(?:ngay )?(\d\d?)\/(\d\d?)(\/\d{4})?\b/g,(all,a,b,m,y='')=>+a===+b||+a<1||+a>31?all:+a<+b?a+'/'+m+y+' '+b+'/'+m+y:a+'/'+(+m===1?12:+m-1)+(y?'/'+(+y.slice(1)-Number(+m===1)):'')+' '+b+'/'+m+y)
 /** Dates, nights and guests exactly as written. Shared by trips and room searches. */
 export function stayOf(q:string,today:string){
-  const dates=[...q.matchAll(/\b(\d\d?)\/(\d\d?)(?:\/(\d{4}))?\b/g)].map(([,d,m,y])=>{
+  const dates=[...spelled(q).matchAll(/\b(\d\d?)\/(\d\d?)(?:\/(\d{4}))?\b/g)].map(([,d,m,y])=>{
     const at=(year:string)=>year+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0')
     return y?at(y):at(today.slice(0,4))<today?at(String(+today.slice(0,4)+1)):at(today.slice(0,4))
   }).filter(d=>!Number.isNaN(Date.parse(d))&&new Date(d).toISOString().startsWith(d))
@@ -67,7 +71,7 @@ export const wantedText=(text:string)=>split(text).filter(clause=>!says(clause,d
 export function spoken(text:string){
   const q=normalize(text),number=/\d|\b(?:mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi)\b/.test(q)
   return {number,date:number||/\b(?:mai|kia|tuan|thang|chu nhat|tet|le|giang sinh|noel)\b/.test(q),
-    people:number||/\b(?:vo chong|gia dinh|bo me|cha me|cap doi|nguoi yeu|minh voi|minh va)\b/.test(q)}
+    people:number||/\b(?:vo chong|gia dinh|bo me|cha me|cap doi|nguoi yeu|minh voi|minh va|tre em|tre nho|ong ba|ba me|be|chau)\b/.test(q)}
 }
 /** Local stand-in for the model. The assistant also uses it when a real model fails, so trips keep working. */
 export function readTrip({text,today,current,hasPlan,places}:TripAsk):TripWish{

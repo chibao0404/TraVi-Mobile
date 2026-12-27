@@ -1,13 +1,15 @@
 import {useState} from 'react'
 import {Pressable,Text,View} from 'react-native'
 import {roomFor} from '../../domain/beds'
-import type {HotelRoom,Result} from '../../domain/catalog'
+import {type HotelRoom,picks,type Result} from '../../domain/catalog'
 import {attr,labels} from '../../shared/ui/labels'
 import {Rise} from '../../shared/ui/Rise'
 import {Photo} from '../../shared/ui/RoomPhoto'
 import {s} from '../../shared/ui/styles'
 import {c} from '../../shared/ui/tokens'
 import {Amenities} from './components/Amenities'
+import {Combos} from './components/Combos'
+import {Facilities,withoutFacilities} from './components/Facilities'
 import {HotelFacts} from './components/HotelFacts'
 import {Hero} from './components/Hero'
 import {Price} from './components/Price'
@@ -41,7 +43,7 @@ function About({text}:{text:string}){
   </View>
 }
 export function HotelPage({model,active}:{model:ExploreModel,active:Result['items'][number]}){
-  const {back,busy,cards,criteria,gate,go,hotel,hotelRooms,ids,inset,limitRoom,select,stale}=model
+  const {back,busy,cards,combos,criteria,nights,gate,go,hotel,hotelRooms,ids,inset,limitRoom,select,stale}=model
   const listed=cards.filter(item=>item.room.hotelId===active.room.hotelId&&!!hotel?.roomIds.includes(item.room.id))
   const card=(item:Result['items'][number])=><RoomCard key={item.room.id} item={item} feedback={limitRoom===item.room.id&&<RoomLimit/>} selected={ids.includes(item.room.id)}
     toggle={()=>select(item.room.id)} save={busy||stale?undefined:()=>gate('save',[item.room.id])} open={()=>change({page:'room',roomId:item.room.id,ready:false})}/>
@@ -49,15 +51,18 @@ export function HotelPage({model,active}:{model:ExploreModel,active:Result['item
   const all=[...active.room.images,...(hotelRooms??[]).flatMap(x=>x.room.images)],outside=all.filter(i=>!!hotel&&i.alt.startsWith(hotel.name))
   const building=outside.filter((i,n)=>outside.findIndex(x=>x.alt===i.alt)===n)
   const photos=outside.length?[...building,...active.room.images.filter(i=>!outside.includes(i))]:active.room.images
+  const about=hotel?.description?withoutFacilities(hotel.description,hotel.facilities):''
   return <><Hero images={photos} inset={inset} back={back}/>{hotel?.id===active.room.hotelId&&<>
     <View style={[s.line,{gap:8,paddingBottom:18,marginTop:-38,marginHorizontal:-inset,padding:inset,borderTopLeftRadius:26,borderTopRightRadius:26,backgroundColor:c.canvas}]}>
       <PageNotes model={model}/>
       <Text accessibilityRole="header" style={s.title}>{hotel.name}</Text>
       <Amenities rooms={hotelRooms?.map(x=>x.room)??[active.room]}/>
       <HotelFacts hotel={hotel}/>
-      {!!hotel.description&&<About key={hotel.id} text={hotel.description}/>}
+      <Facilities key={'f'+hotel.id} names={hotel.facilities}/>
+      {!!about&&<About key={hotel.id} text={about}/>}
     </View>
     <RoomWeather model={model} kind="hotel" id={hotel.id}/>
+    {!!combos?.length&&!listed.length&&<Combos items={combos} alone rooms={undefined} guests={criteria?.guests??0} nights={nights} book={busy||stale?undefined:item=>gate('quote',item.rooms.map(r=>r.room.id),picks(item))}/>}
     <Text accessibilityRole="header" style={s.name}>Tất cả phòng{hotelRooms?' ('+hotelRooms.length+')':''}</Text>
     {hotelRooms?hotelRooms.map((entry,i)=>{
       const item=listed.find(x=>x.room.id===entry.room.id)

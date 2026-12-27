@@ -1,17 +1,30 @@
 \chapter{Kết luận và khuyến nghị}
 \section{Kết luận}
-Đồ án đã xây dựng TraVi, ứng dụng giúp khách tìm phòng, xem thời tiết, lên lịch trình và đặt phòng trong cùng một nơi. Các mục tiêu về đặt phòng, giá theo ngày, cá nhân hóa và trợ lý lập lịch trình đã được thực hiện và có kiểm thử tự động.
+Đồ án đã xây dựng TraVi, ứng dụng giúp khách tìm phòng, xem thời tiết, lên lịch trình, đặt phòng và theo dõi kỳ ở trong cùng một nơi. Ứng dụng chạy trên Android với máy chủ và cơ sở dữ liệu thật, gồm 299 khách sạn, 1.123 loại phòng ở 55 địa điểm. Sáu mục tiêu ở Chương 1 đều đã được thực hiện, trong đó phần đa nền tảng mới kiểm chứng trên Android.
 
-Về kỹ thuật, nhóm rút ra hai bài học. Thứ nhất, việc chống bán quá số phòng phải do giao dịch và khóa dòng trong cơ sở dữ liệu bảo đảm, không thể chỉ kiểm tra ở giao diện. Thứ hai, mô hình ngôn ngữ phù hợp để hiểu yêu cầu, còn các quyết định về giá, phòng và giờ cần được máy chủ kiểm soát.
+Về kỹ thuật, nhóm rút ra ba bài học:
+\begin{itemize}
+\item Việc chống bán quá số phòng phải do giao dịch và khóa dòng trong cơ sở dữ liệu bảo đảm, không thể chỉ kiểm tra ở giao diện.
+\item Mô hình ngôn ngữ phù hợp để hiểu yêu cầu. Giá, phòng và giờ cần do máy chủ quyết định. Cách chia này còn rẻ hơn: để mô hình chỉ đọc nhu cầu thay vì đọc cả danh mục phòng giảm 87\% chi phí mỗi lượt trong phép đo của nhóm.
+\item Dữ liệu thật làm lộ những lỗi mà dữ liệu nhỏ không cho thấy. Khi tăng từ 42 lên 299 khách sạn, danh sách tên gửi cho mô hình vượt giới hạn ở các thành phố lớn và nhóm phải ước lượng lại kích thước yêu cầu.
+\end{itemize}
 
-Hạn chế lớn nhất là dữ liệu phòng chưa đến từ khách sạn thật, chưa có thanh toán và xác minh tài khoản, và ứng dụng mới chạy trên Android.
+\section{Hạn chế}
+\begin{itemize}
+\item Chưa kết nối với khách sạn: số phòng mỗi đêm là giả định, đơn không có hiệu lực ngoài thực tế và chưa có thanh toán.
+\item Chưa xác minh email hoặc số điện thoại, chưa đẩy thông báo từ máy chủ.
+\item Trợ lý chưa trả lời câu hỏi về giờ nhận phòng, mới so sánh từng cặp phòng, và chưa có dữ liệu về ban công, bồn tắm hay điểm đánh giá.
+\item Lịch trình mới có ở 14 trong 55 địa điểm.
+\item Chưa chạy thử trên iOS, chưa kiểm thử tải và chưa khảo sát với người dùng thật.
+\end{itemize}
+
 \section{Khuyến nghị và hướng phát triển}
 \begin{enumerate}[label=(\arabic*)]
-\item \textbf{Đánh giá mô hình ngôn ngữ:} đo tỉ lệ hiểu đúng yêu cầu, thời gian và chi phí mỗi lượt.
-\item \textbf{Mở rộng lịch trình:} chia sẻ và sửa chung với bạn đồng hành, đồng bộ tự động với Google Calendar.
-\item \textbf{Thanh toán và dữ liệu phòng thật:} tích hợp cổng thanh toán và đối tác khách sạn.
-\item \textbf{Trang quản lý cho chủ khách sạn:} cập nhật giá, phòng và chiến dịch quảng cáo.
-\item \textbf{Xác minh tài khoản và thông báo từ máy chủ:} gửi email xác minh hoặc OTP, đẩy thông báo bằng Firebase Cloud Messaging.
-\item \textbf{Giọng nói và hình ảnh:} hoàn thiện phần đã có khung ở máy chủ.
-\item \textbf{Vận hành:} giám sát, sao lưu, kiểm thử tải và kiểm thử trên iOS.
+\item \textbf{Kết nối khách sạn:} cho khách sạn tự khai số phòng từng đêm và cập nhật giá, thay cho số phòng giả định. Đây là bước cần làm trước khi thanh toán.
+\item \textbf{Thanh toán và xác minh tài khoản:} tích hợp cổng thanh toán, gửi email xác minh hoặc OTP.
+\item \textbf{Thông báo từ máy chủ:} dùng Firebase Cloud Messaging để báo đơn, giá và thời tiết khi ứng dụng đang đóng.
+\item \textbf{Hoàn thiện trợ lý:} trả lời câu hỏi về chính sách từng khách sạn, so sánh nhiều phòng cùng lúc và đánh giá với bộ câu hỏi lớn hơn từ khách thật.
+\item \textbf{Mở rộng lịch trình:} thêm dữ liệu cho các địa điểm còn lại, chia sẻ lịch với bạn đồng hành.
+\item \textbf{Màn hình cho đối tác:} quản lý Flash Sale, chiến dịch quảng cáo và yêu cầu của khách.
+\item \textbf{Vận hành:} triển khai máy chủ, giám sát, sao lưu, kiểm thử tải và kiểm thử trên iOS.
 \end{enumerate}

@@ -2268,6 +2268,14 @@
                         "contextRevision": {
                           "type": "integer"
                         },
+                        "combos": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/RoomCombo"
+                          },
+                          "minItems": 1,
+                          "maxItems": 6
+                        },
                         "rooms": {
                           "type": "array",
                           "maxItems": 100,
@@ -12313,6 +12321,15 @@
           "demo"
         ],
         "properties": {
+          "facilities": {
+            "description": "Tiện ích của khách sạn, đúng chữ của nguồn dữ liệu.",
+            "type": "array",
+            "maxItems": 60,
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
           "latitude": {
             "description": "Vị trí công khai của khách sạn. App tự tính khoảng cách trên máy.",
             "anyOf": [
@@ -13965,6 +13982,33 @@
               }
             }
           },
+          "invalid": {
+            "description": "Vì sao trợ lý không trả lời câu này. Chỉ có khi status là REFUSED.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reason",
+              "title"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "OUT_OF_SCOPE",
+                  "CODING",
+                  "OTHER_PEOPLE_DATA",
+                  "SYSTEM_PROBE",
+                  "INAPPROPRIATE",
+                  "PERSONAL_DATA",
+                  "UNCLEAR"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 60
+              }
+            }
+          },
           "advice": {
             "type": "array",
             "maxItems": 6,
@@ -14122,6 +14166,10 @@
                 "type": "null"
               }
             ]
+          },
+          "criteria": {
+            "description": "Nhu cầu đã dùng để tìm phòng cho câu trả lời này. Có khi câu trả lời kèm phòng.",
+            "$ref": "#/components/schemas/Criteria"
           },
           "displayV1": {
             "type": "object",
@@ -16608,7 +16656,8 @@
                 "ARCHITECTURE",
                 "SPIRITUAL",
                 "RELAX",
-                "SHOPPING"
+                "SHOPPING",
+                "FLOWERS"
               ]
             },
             "maxItems": 3

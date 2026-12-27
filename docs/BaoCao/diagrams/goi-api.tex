@@ -1,0 +1,35 @@
+\begin{tikzpicture}
+\node[hop,text width=2.1cm,font=\scriptsize,minimum height=8mm] (assistant) at (1.42,0) {assistant};
+\node[hop,text width=2.1cm,font=\scriptsize,minimum height=8mm] (home) at (4.26,0) {home};
+\node[hop,text width=2.1cm,font=\scriptsize,minimum height=8mm] (notices) at (7.10,0) {notices};
+\node[hop,text width=2.1cm,font=\scriptsize,minimum height=8mm] (partner) at (9.94,0) {partner};
+\node[hop,text width=2.1cm,font=\scriptsize,minimum height=8mm] (media) at (12.78,0) {media};
+\node[hop,text width=1.75cm,font=\scriptsize,minimum height=8mm] (trips) at (1.18,-2.2) {trips};
+\node[hop,text width=1.75cm,font=\scriptsize,minimum height=8mm] (bookings) at (3.55,-2.2) {bookings};
+\node[hop,text width=1.75cm,font=\scriptsize,minimum height=8mm] (stays) at (5.92,-2.2) {stays};
+\node[hop,text width=1.75cm,font=\scriptsize,minimum height=8mm] (pw) at (8.28,-2.2) {price-watch};
+\node[hop,text width=1.75cm,font=\scriptsize,minimum height=8mm] (ads) at (10.65,-2.2) {ads};
+\node[hop,text width=1.75cm,font=\scriptsize,minimum height=8mm] (profile) at (13.02,-2.2) {profile};
+\node[hop,text width=1.75cm,font=\scriptsize,minimum height=8mm] (weather) at (1.18,-4.4) {weather};
+\node[hop,text width=1.75cm,font=\scriptsize,minimum height=8mm] (catalog) at (3.55,-4.4) {catalog};
+\node[hop,text width=1.75cm,font=\scriptsize,minimum height=8mm] (pricing) at (5.92,-4.4) {pricing};
+\node[hop,text width=1.75cm,font=\scriptsize,minimum height=8mm] (flash) at (8.28,-4.4) {flash-sales};
+\node[hop,text width=1.75cm,font=\scriptsize,minimum height=8mm] (contexts) at (10.65,-4.4) {contexts};
+\node[hop,text width=1.75cm,font=\scriptsize,minimum height=8mm] (images) at (13.02,-4.4) {images};
+\node[hop,text width=3.5cm,font=\scriptsize,minimum height=8mm] (identity) at (2.37,-6.6) {identity: Guard, Identity};
+\node[hop,text width=3.5cm,font=\scriptsize,minimum height=8mm] (devices) at (7.10,-6.6) {devices};
+\node[hop,text width=3.5cm,font=\scriptsize,minimum height=8mm] (core) at (11.83,-6.6) {core: giao dịch, hợp đồng, lỗi, tiền tệ};
+
+\begin{scope}[on background layer]
+\node[nhom,fit=(assistant)(home)(media),label={[font=\scriptsize\bfseries,anchor=south west]above left:}] {};
+\node[nhom,fit=(trips)(bookings)(profile)] {};
+\node[nhom,fit=(weather)(images)] {};
+\node[nhom,fit=(identity)(core)] (nen) {};
+\end{scope}
+\node[font=\scriptsize\bfseries,rotate=90] at (-.75,0) {Điều phối};\node[font=\scriptsize\bfseries,rotate=90] at (-.75,-2.2) {Nghiệp vụ};\node[font=\scriptsize\bfseries,rotate=90] at (-.75,-4.4) {Dữ liệu};\node[font=\scriptsize\bfseries,rotate=90] at (-.75,-6.6) {Nền};
+\draw[mui,dashed] (assistant)--(trips);\draw[mui,dashed] (assistant)--(bookings);\draw[mui,dashed] (assistant)--(ads);\draw[mui,dashed] (assistant)--(pw);
+\draw[mui,dashed] (partner)--(bookings);\draw[mui,dashed] (notices)--(bookings);
+\draw[mui,dashed] (trips)--(weather);\draw[mui,dashed] (trips)--(catalog);\draw[mui,dashed] (bookings)--(catalog);\draw[mui,dashed] (stays)--(catalog);\draw[mui,dashed] (ads)--(catalog);
+\draw[mui,dashed] (bookings)--(flash);\draw[mui,dashed] (pw)--(flash);\draw[mui,dashed] (pricing)--(flash);\draw[mui,dashed] (catalog)to[bend right=16](flash);
+\draw[mui,very thick] (7.1,-5.05)--node[right,font=\scriptsize]{mọi module dùng lớp nền}(7.1,-5.95);
+\end{tikzpicture}

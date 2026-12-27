@@ -1,0 +1,25 @@
+\begin{tikzpicture}
+\node[font=\footnotesize\bfseries] at (1.75,.35) {Khách};
+\node[font=\footnotesize\bfseries] at (5.3,.35) {Ứng dụng};
+\node[font=\footnotesize\bfseries] at (9.3,.35) {API};
+\node[font=\footnotesize\bfseries] at (13.1,.35) {Tiến trình nền};
+\draw (0,.75) rectangle (14.9,-14.1);\draw (0,0)--(14.9,0);\draw[gray] (3.5,.75)--(3.5,-14.1);\draw[gray] (7.1,.75)--(7.1,-14.1);\draw[gray] (11.3,.75)--(11.3,-14.1);
+\node[bd] (s) at (1.75,-.5) {};\node[hop,text width=2.8cm,font=\scriptsize] (a) at (1.75,-1.5) {Chọn phòng, bấm Đặt ngay};
+\node[hop,text width=2.8cm,font=\scriptsize] (b) at (5.3,-1.5) {Gửi mã phòng và nhu cầu};
+\node[hop,text width=2.8cm,font=\scriptsize] (c) at (9.3,-1.5) {Kiểm tra phòng, lưu báo giá 5 phút};
+\node[hop,text width=2.8cm,font=\scriptsize] (d) at (5.3,-3.0) {Hiện giá từng đêm, chính sách hủy};
+\node[hop,text width=2.8cm,font=\scriptsize] (e) at (1.75,-3.0) {Đồng ý chính sách, xác nhận};
+\node[hop,text width=2.8cm,font=\scriptsize] (f) at (5.3,-4.6) {Gửi mã báo giá kèm khóa chống trùng};
+\node[hop,text width=2.8cm,font=\scriptsize] (g) at (9.3,-4.6) {Khóa dòng tồn kho theo thứ tự};
+\node[qd] (h) at (9.3,-6.3) {Giá, phòng\\còn đúng?};
+\node[hop,text width=2.8cm,font=\scriptsize] (i) at (5.3,-6.3) {Báo giá đã đổi hoặc hết phòng};
+\node[hop,text width=2.8cm,font=\scriptsize] (j) at (9.3,-8.1) {Giữ phòng, tạo đơn PENDING, ghi outbox};
+\node[hop,text width=2.8cm,font=\scriptsize] (k) at (13.1,-8.1) {Nhận sự kiện, đọc cách trả lời của khách sạn};
+\node[qd] (l) at (13.1,-9.9) {Quá 10 phút?};
+\node[hop,text width=2.8cm,font=\scriptsize] (m) at (13.1,-11.7) {CONFIRMED hoặc REJECTED};
+\node[hop,text width=2.8cm,font=\scriptsize] (n) at (9.3,-9.9) {Từ chối đơn, trả phòng};
+\node[hop,text width=2.8cm,font=\scriptsize] (o) at (5.3,-11.7) {Nhận tín hiệu, đọc lại đơn};
+\node[hop,text width=2.8cm,font=\scriptsize] (p) at (1.75,-11.7) {Xem kết quả và tiến trình kỳ ở};
+\node[kt] (z) at (1.75,-13.3) {};\fill (z) circle (1.1mm);
+\draw[mui] (s)--(a);\draw[mui] (a)--(b);\draw[mui] (b)--(c);\draw[mui] (c)|-(9.3,-3)--(d);\draw[mui] (d)--(e);\draw[mui] (e)|-(f);\draw[mui] (f)--(g);\draw[mui] (g)--(h);\draw[mui] (h)--node[above,pos=.35]{Không}(i);\draw[mui] (h)--node[right]{Có}(j);\draw[mui] (j)--(k);\draw[mui] (k)--(l);\draw[mui] (l)--node[above]{Có}(n);\draw[mui] (l)--node[right]{Không}(m);\draw[mui] (m)--(o);\draw[mui] (n)|-(9.3,-11.2)-|($(o.north)+(.9,0)$);\draw[mui] (o)--(p);\draw[mui] (p)--(z);\draw[mui] (i.west)-|node[pos=.75,right]{xem lại}(e);
+\end{tikzpicture}

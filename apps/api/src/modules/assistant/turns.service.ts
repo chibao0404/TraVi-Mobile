@@ -66,7 +66,7 @@ export class TurnsService{
     if(!row)return missing()
     const patch=(row.validatedResponse as any)?.proposedPatch
     const proof=patch?await this.db.contextProposal.findFirst({where:{id:patch.proposalId,contextId:row.contextId,ownerId}}):null
-    return dto(row,proof?.appliedRevision)
+    return (await this.asked([dto(row,proof?.appliedRevision)],ownerId))[0]
   }
   async history(ownerId:string,contextId:string,limit:number,cursor?:string){
     if(!await this.db.searchContext.count({where:{id:contextId,ownerId}}))return missing()
@@ -77,7 +77,17 @@ export class TurnsService{
     const proposalOf=(row:{validatedResponse:unknown})=>(row.validatedResponse as any)?.proposedPatch?.proposalId
     const proposals=rows.map(proposalOf).filter(Boolean)
     const revisions=proposals.length?await this.db.contextProposal.findMany({where:{ownerId,contextId,id:{in:proposals}},select:{id:true,appliedRevision:true}}):[]
-    return {items:rows.slice(0,limit).map(x=>dto(x,revisions.find(r=>r.id===proposalOf(x))?.appliedRevision)),nextCursor:rows.length>limit?rows[limit-1].id:null}
+    const items=rows.slice(0,limit).map(x=>dto(x,revisions.find(r=>r.id===proposalOf(x))?.appliedRevision))
+    return {items:await this.asked(items,ownerId),nextCursor:rows.length>limit?rows[limit-1].id:null}
+  }
+  /** Adds the needs each answer was searched with, so an older hotel still opens with its own dates and guests. */
+  private async asked<T extends {response?:any}>(turns:T[],ownerId:string){
+    const ids=turns.flatMap(t=>t.response?.resultSetId??[])
+    const sets=ids.length?await this.db.resultSet.findMany({where:{id:{in:ids},ownerId},select:{id:true,criteria:true}}):[]
+    return turns.map(t=>{
+      const criteria=sets.find(s=>s.id===t.response?.resultSetId)?.criteria
+      return criteria?{...t,criteria}:t
+    })
   }
   async cancel(ownerId:string,id:string){
     await this.db.$transaction(async tx=>{

@@ -41,6 +41,21 @@ export function shownCards(answer:Shown):Card[]{
   const paid=answer.sponsored.map(x=>x.card)
   return [...paid,...rooms.filter(x=>!paid.some(p=>p.room.hotelId===x.room.hotelId))]
 }
+/** Changes the needs without asking and lets the app send the same message again. The change is saved with the answer. */
+export function moveNeeds(out:any,{id,ownerId,contextId,revision}:Asked,criteria:any,summary:string){
+  const proposalId=randomUUID()
+  out.summary=summary
+  out.proposedPatch={proposalId,baseRevision:revision,criteria,source:'CHAT',requiresConfirmation:false}
+  out.actions.push({type:'ASK_ASSISTANT',resourceId:id,label:'Tìm phòng'})
+  return async(tx:Tx)=>{await tx.contextProposal.create({data:{id:proposalId,contextId,ownerId,baseRevision:revision,criteria,source:'CHAT',expiresAt:new Date(Date.now()+300000)}})}
+}
+/** Earlier answers with rooms, newest first, each with the needs it was searched with. */
+export async function shownBefore(db:PrismaClient,{ownerId,contextId}:Asked){
+  const rows=await db.conversationTurn.findMany({where:{ownerId,contextId,state:'COMPLETED',expiresAt:{gt:new Date()}},orderBy:[{createdAt:'desc'},{id:'desc'}],take:30,select:{validatedResponse:true}})
+  const answers=rows.flatMap(r=>{const a=r.validatedResponse as Shown&{resultSetId?:string}|null,cards:Card[]=[...shownCards(a),...a?.trip?.alternatives?.map(x=>x.card)??[]];return cards.length?[{cards,set:a?.resultSetId}]:[]})
+  const sets=await db.resultSet.findMany({where:{ownerId,id:{in:answers.flatMap(a=>a.set??[])}},select:{id:true,criteria:true}})
+  return answers.map(a=>({cards:a.cards,criteria:sets.find(s=>s.id===a.set)?.criteria as any}))
+}
 /** Rooms of the newest answer, in the order the guest saw them. */
 export async function lastRooms(db:PrismaClient,{ownerId,contextId}:Asked){
   const rows=await db.conversationTurn.findMany({where:{ownerId,contextId,state:'COMPLETED',expiresAt:{gt:new Date()}},orderBy:[{createdAt:'desc'},{id:'desc'}],take:4,select:{validatedResponse:true}})

@@ -1,0 +1,32 @@
+\begin{tikzpicture}
+\node[bang,text width=2.75cm] (add) at (0,0) {\textbf{\texttt{ad\_daily}}\\ngày, lượt hiện, bấm, đặt};
+\node[bang,text width=2.75cm] (rest) at (3.9,0) {\textbf{\texttt{restaurant}}\\id, tên, món, giá, giờ mở};
+\node[bang,text width=2.75cm] (attr) at (7.8,0) {\textbf{\texttt{attraction}}\\id, tên, nhóm, giờ mở, vé};
+\node[bang,text width=2.75cm] (aimg) at (11.7,0) {\textbf{\texttt{attraction\_image}}\\ảnh, nguồn, giấy phép};
+\node[bang,text width=2.75cm] (adc) at (0,-2.2) {\textbf{\texttt{ad\_campaign}}\\id, bắt đầu, kết thúc};
+\node[bang,text width=2.75cm] (loc) at (3.9,-2.2) {\textbf{\texttt{location}}\\id, tên, tọa độ, múi giờ};
+\node[bang,text width=2.75cm] (pol) at (7.8,-2.2) {\textbf{\texttt{policy}}\\id, phiên bản, điều kiện hủy};
+\node[bang,text width=2.75cm] (fsn) at (11.7,-2.2) {\textbf{\texttt{flash\_sale\_night}}\\sale\_id, đêm áp dụng};
+\node[bang,text width=2.75cm] (hp) at (0,-4.4) {\textbf{\texttt{hotel\_partner}}\\user\_id, hotel\_id};
+\node[bang,text width=2.75cm] (hotel) at (3.9,-4.4) {\textbf{\texttt{hotel}}\\id, tên, sao, tiện ích, giờ nhận};
+\node[bang,text width=2.75cm] (room) at (7.8,-4.4) {\textbf{\texttt{room\_type}}\\id, tên, sức chứa, phiên bản};
+\node[bang,text width=2.75cm] (fs) at (11.7,-4.4) {\textbf{\texttt{flash\_sale}}\\giảm, khung giờ, số suất};
+\node[bang,text width=2.05cm] (rimg) at (-0.45,-7.2) {\textbf{\texttt{room\_image}}\\ảnh WebP, mã băm};
+\node[bang,text width=2.05cm] (rbed) at (2.05,-7.2) {\textbf{\texttt{room\_bed}}\\loại, số lượng};
+\node[bang,text width=2.05cm] (ratt) at (4.55,-7.2) {\textbf{\texttt{room\_attribute}}\\tiện nghi, nguồn};
+\node[bang,text width=2.05cm] (rpr) at (7.05,-7.2) {\textbf{\texttt{room\_pricing}}\\giá gốc, mức tăng};
+\node[bang,text width=2.05cm] (rate) at (9.55,-7.2) {\textbf{\texttt{rate\_day}}\\ngày, giá, thuế, phí};
+\node[bang,text width=2.05cm] (inv) at (12.05,-7.2) {\textbf{\texttt{inventory\_day}}\\ngày, tổng, giữ, bán};
+\draw (adc)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(add);
+\draw (hotel)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(adc);
+\draw (loc)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(rest);
+\draw (loc)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(attr);
+\draw (attr)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(aimg);
+\draw (loc)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(hotel);
+\draw (pol)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(room);
+\draw (hotel)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(room);
+\draw (hotel)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(hp);
+\draw (room)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(fs);
+\draw (fs)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(fsn);
+\draw (room.south)--node[nl,pos=.5]{1}(7.8,-5.8);\draw (-.45,-5.8)--(12.05,-5.8);\draw (rimg.north|-0,-5.8)--node[nl]{n}(rimg.north);\draw (rbed.north|-0,-5.8)--node[nl]{n}(rbed.north);\draw (ratt.north|-0,-5.8)--node[nl]{n}(ratt.north);\draw (rpr.north|-0,-5.8)--node[nl]{1}(rpr.north);\draw (rate.north|-0,-5.8)--node[nl]{n}(rate.north);\draw (inv.north|-0,-5.8)--node[nl]{n}(inv.north);
+\end{tikzpicture}

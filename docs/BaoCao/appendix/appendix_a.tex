@@ -1,11 +1,12 @@
 \chapter{Danh sách API}
-Bảng \ref{tab:api-all} liệt kê 64 thao tác trong hợp đồng API của TraVi. Mọi đường dẫn bắt đầu bằng \texttt{/api/v1}. ``Có phiên'' gồm cả khách vãng lai đã mở ứng dụng. Các thao tác về giọng nói, hình ảnh và tin đẩy mới có ở máy chủ, chưa có chức năng hoàn chỉnh trong ứng dụng.
+Bảng \ref{tab:api-all} liệt kê 72 thao tác trong hợp đồng API của TraVi. Mọi đường dẫn bắt đầu bằng \texttt{/api/v1}. ``Có phiên'' gồm cả khách vãng lai đã mở ứng dụng. Các thao tác về giọng nói, hình ảnh và tin đẩy mới có ở máy chủ, chưa có chức năng hoàn chỉnh trong ứng dụng.
 \begin{longtable}{|L{1.6cm}|L{5.8cm}|L{4.2cm}|L{2.2cm}|}
 \caption{Danh sách thao tác API}\label{tab:api-all}\\
 \hline\hd{Phương thức}&\hd{Đường dẫn}&\hd{Chức năng}&\hd{Quyền}\\\hline\endfirsthead
 \hline\hd{Phương thức}&\hd{Đường dẫn}&\hd{Chức năng}&\hd{Quyền}\\\hline\endhead
 \texttt{GET}&\texttt{/\allowbreak me}&Thông tin tài khoản&Có phiên\\\hline
 \texttt{GET}&\texttt{/\allowbreak home}&Gợi ý trang chủ&Có phiên\\\hline
+\texttt{GET}&\texttt{/\allowbreak home/\allowbreak suggestions}&Trang gợi ý tiếp theo&Có phiên\\\hline
 \texttt{POST}&\texttt{/\allowbreak trips/\allowbreak preview}&Xem thử lịch trình&Có phiên\\\hline
 \texttt{GET}&\texttt{/\allowbreak flash-sales}&Flash Sale theo khung giờ&Có phiên\\\hline
 \texttt{GET}&\texttt{/\allowbreak notices}&Danh sách thông báo&Có phiên\\\hline
@@ -42,6 +43,11 @@ Bảng \ref{tab:api-all} liệt kê 64 thao tác trong hợp đồng API của T
 \texttt{GET}&\texttt{/\allowbreak bookings}&Danh sách đơn&Đã đăng nhập\\\hline
 \texttt{GET}&\texttt{/\allowbreak bookings/\allowbreak \{id\}}&Đọc một đơn&Đã đăng nhập\\\hline
 \texttt{POST}&\texttt{/\allowbreak bookings/\allowbreak \{id\}/\allowbreak cancel}&Hủy đơn&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak bookings/\allowbreak \{id\}/\allowbreak requests}&Yêu cầu đã gửi khách sạn&Đã đăng nhập\\\hline
+\texttt{POST}&\texttt{/\allowbreak bookings/\allowbreak \{id\}/\allowbreak requests}&Gửi yêu cầu cho khách sạn&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak price-watches}&Phòng đang theo dõi giá&Đã đăng nhập\\\hline
+\texttt{POST}&\texttt{/\allowbreak price-watches}&Theo dõi giá một phòng&Đã đăng nhập\\\hline
+\texttt{DELETE}&\texttt{/\allowbreak price-watches/\allowbreak \{id\}}&Ngừng theo dõi giá&Đã đăng nhập\\\hline
 \texttt{GET}&\texttt{/\allowbreak weather}&Dự báo thời tiết&Công khai\\\hline
 \texttt{GET}&\texttt{/\allowbreak watches/\allowbreak \{id\}}&Đọc theo dõi thời tiết&Đã đăng nhập\\\hline
 \texttt{PUT}&\texttt{/\allowbreak watches/\allowbreak \{id\}}&Đặt theo dõi thời tiết&Đã đăng nhập\\\hline
@@ -67,5 +73,7 @@ Bảng \ref{tab:api-all} liệt kê 64 thao tác trong hợp đồng API của T
 \texttt{GET}&\texttt{/\allowbreak partner/\allowbreak flash-sales}&Flash Sale của đối tác&Đã đăng nhập\\\hline
 \texttt{POST}&\texttt{/\allowbreak partner/\allowbreak flash-sales}&Mở Flash Sale&Đã đăng nhập\\\hline
 \texttt{POST}&\texttt{/\allowbreak partner/\allowbreak flash-sales/\allowbreak \{id\}/\allowbreak withdraw}&Thu hồi Flash Sale&Đã đăng nhập\\\hline
+\texttt{GET}&\texttt{/\allowbreak partner/\allowbreak requests}&Yêu cầu của khách&Đã đăng nhập\\\hline
+\texttt{POST}&\texttt{/\allowbreak partner/\allowbreak requests/\allowbreak \{id\}/\allowbreak answer}&Trả lời yêu cầu&Đã đăng nhập\\\hline
 \texttt{GET}&\texttt{/\allowbreak images/\allowbreak \{id\}}&Tải ảnh&Công khai\\\hline
 \end{longtable}

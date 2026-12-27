@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "IE307 Compatibility",
+    "name": "TraVi",
     "slug": "travi-mobile",
     "scheme": "ie307",
-    "version": "0.0.1",
+    "version": "1.0.0",
     "android": {
       "package": "com.travi.ie307",
       "googleServicesFile": "./google-services.json"
@@ -33,15 +33,21 @@
         {
           "ios": {
             "useFrameworks": "static"
+          },
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
           }
         }
-      ]
+      ],
+      "./plugins/android-local-server"
     ],
     "owner": "johndanny",
     "extra": {
       "eas": {
         "projectId": "e2fce4f4-5631-4f26-b287-7805075cbe9b"
       }
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }

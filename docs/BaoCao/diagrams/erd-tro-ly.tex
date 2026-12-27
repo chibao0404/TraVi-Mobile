@@ -1,0 +1,28 @@
+\begin{tikzpicture}
+\node[bang,text width=2.75cm] (user) at (5.8,1.6) {\textbf{\texttt{app\_user}}\\id, firebase\_uid, email, loại};
+\node[bang,text width=2.05cm] (ctx) at (-0.45,-1.4) {\textbf{\texttt{search\_context}}\\nhu cầu, phiên bản};
+\node[bang,text width=2.05cm] (stay) at (2.05,-1.4) {\textbf{\texttt{stay}}\\kỳ ở, phiên bản};
+\node[bang,text width=2.05cm] (book) at (4.55,-1.4) {\textbf{\texttt{booking}}\\trạng thái, tiền};
+\node[bang,text width=2.05cm] (pw) at (7.05,-1.4) {\textbf{\texttt{price\_watch}}\\giá đầu, giá cuối};
+\node[bang,text width=2.05cm] (rk) at (9.55,-1.4) {\textbf{\texttt{request\_key}}\\khóa, mã băm};
+\node[bang,text width=2.05cm] (dev) at (12.05,-1.4) {\textbf{\texttt{device\_binding}}\\mã thiết bị};
+\node[bang,text width=2.05cm] (turn) at (-0.45,-3.7) {\textbf{\texttt{conversation\_ turn}}\\tin nhắn, trả lời};
+\node[bang,text width=2.05cm] (ww) at (2.05,-3.7) {\textbf{\texttt{weather\_watch}}\\đối tượng, bật tắt};
+\node[bang,text width=2.05cm] (br) at (4.55,-3.7) {\textbf{\texttt{booking\_ request}}\\loại, trả lời};
+\node[bang,text width=2.05cm] (fc) at (7.05,-3.7) {\textbf{\texttt{forecast\_ snapshot}}\\nguồn, các ngày};
+\node[bang,text width=2.05cm] (no) at (9.55,-3.7) {\textbf{\texttt{notification}}\\loại, nội dung};
+\node[bang,text width=2.05cm] (da) at (12.05,-3.7) {\textbf{\texttt{delivery\_ attempt}}\\trạng thái gửi};
+\node[bang,text width=2.05cm] (ev) at (-0.45,-6.6) {\textbf{\texttt{evidence}}\\loại, nguồn, dữ liệu};
+\node[bang,text width=2.05cm] (cp) at (2.05,-6.6) {\textbf{\texttt{context\_ \mbox{proposal}}}\\nhu cầu đề xuất};
+\node[bang,text width=2.05cm] (rs) at (4.55,-6.6) {\textbf{\texttt{result\_set}}\\kết quả đã xếp};
+\node[bang,text width=2.05cm] (mr) at (7.05,-6.6) {\textbf{\texttt{media\_request}}\\loại, kết quả};
+\draw (user.south)--node[nl]{1}(5.8,-.05);\draw (-.45,-.05)--(12.05,-.05);\draw (ctx.north|-0,-.05)--node[nl]{n}(ctx.north);\draw (stay.north|-0,-.05)--node[nl]{n}(stay.north);\draw (book.north|-0,-.05)--node[nl]{n}(book.north);\draw (pw.north|-0,-.05)--node[nl]{n}(pw.north);\draw (rk.north|-0,-.05)--node[nl]{n}(rk.north);\draw (dev.north|-0,-.05)--node[nl]{n}(dev.north);\draw (ctx)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(turn);
+\draw (stay)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(ww);
+\draw (book)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(ww);
+\draw (book)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(br);
+\draw (dev)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(da);
+\draw (no)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(da);
+\draw (fc)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(no);
+\draw (turn)--node[nl,pos=.22]{1}node[nl,pos=.78]{n}(ev);
+\draw (ww.south)--node[nl,pos=.5]{1}++(0,-.45)-|node[nl,pos=.93]{n}(no.south);\draw (ctx.west)--node[nl]{1}++(-.4,0)|-(7.05,-7.75);\draw (cp.south|-0,-7.75)--node[nl]{n}(cp.south);\draw (rs.south|-0,-7.75)--node[nl]{n}(rs.south);\draw (mr.south|-0,-7.75)--node[nl]{n}(mr.south);
+\end{tikzpicture}

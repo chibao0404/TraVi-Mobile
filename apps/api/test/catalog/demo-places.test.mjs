@@ -57,7 +57,8 @@ test('city guides cover every city outside Đà Lạt and name their source',()=
     assert.ok(guides.attractions.filter(x=>x.location===label).length>=7&&guides.restaurants.filter(x=>x.location===label).length>=5,label)
     for(const p of near)assert.ok(Math.abs(p.latitude-c.centerLatitude)<.3&&Math.abs(p.longitude-c.centerLongitude)<.3,p.name)
   }
-  assert.ok(all.every(x=>locations.some(l=>l.label===x.location)))
+  // Đà Lạt has its own seed file; only its added cafés and vegetarian places live here, without a stated price.
+  assert.ok(all.every(x=>locations.some(l=>l.label===x.location)||x.location==='Đà Lạt'&&x.priceMinVnd===null))
   for(const a of guides.attractions){
     assert.match(a.sources[0],/openstreetmap/);assert.ok(!a.ticketMaxVnd,'A paid ticket needs a page that states it')
     for(const [open,close] of a.openRanges??[])assert.ok(open<close,a.name)

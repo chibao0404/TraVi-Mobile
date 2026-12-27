@@ -5,11 +5,11 @@ import type {Context} from '../../../core/session/session'
 import {selectedPage} from '../../../data/selected-page'
 import {browse,comparison} from '../../../data/slices'
 import {store} from '../../../data/store'
-import type {RoomPick} from '../../../domain/catalog'
-import {signature} from '../../../domain/catalog'
+import {picks,type Result,signature} from '../../../domain/catalog'
 import {validateDraft} from '../../../domain/criteria'
 import {meta} from '../criteria-text'
-import {sync} from '../sync-context'
+import {borrowed,borrowNeeds,returnNeeds,sync} from '../sync-context'
+import type {StayCard} from '../stay-card'
 import {asksAgain,id,type Input,type Turn} from '../turn'
 import type {ChatState} from './useChatState'
 
@@ -28,7 +28,8 @@ export function useChatTurns(state:ChatState){
      try{
        const row=await session.request<Turn>('assistant/turns/'+active.id)
        if(!live||busy.current||!current(n)||ctx!==session.context||row.id!==active.id)return
-       list(old=>old.map(x=>x.id===row.id?row:x))
+       // The same step again changes nothing on screen.
+       list(old=>old.some(x=>x.id===row.id&&(row.state!=='PROCESSING'||x.state!==row.state||x.stage!==row.stage))?old.map(x=>x.id===row.id?row:x):old)
        if(row.state!=='PROCESSING'&&session.privateCache.get('chat.workflow')===row.id)session.privateCache.delete('chat.workflow')
        if(retry?.turnId===row.id&&row.state!=='PROCESSING'&&current(n)){
          await persist()
@@ -43,11 +44,17 @@ export function useChatTurns(state:ChatState){
    return ()=>{live=false;clearInterval(timer)}
  },[active?.id,online,ctx])
  async function send(n:number,again?:Input,phrase=text,context=session.context){
-   const criteria=validateDraft(store.getState().search.localDraft).criteria
    if(again?.lookupOnly)throw Error('obsolete')
    if(again&&again.contextId!==context?.id)throw Error('stale')
    if(conflict)throw Error('stale')
+   // The guest is back in the conversation, so it goes on from its own needs and not from the older hotel's.
+   if(!again&&context&&borrowed()){
+     const back=await returnNeeds(context,()=>current(n))
+     if(!current(n))return
+     if(back){context=back;setContext(back)}
+   }
    if(context?.expiresAt&&Date.parse(context.expiresAt)<=Date.now()){tick(Date.now());return}
+   const criteria=validateDraft(store.getState().search.localDraft).criteria
    if(!again&&context&&!context.scope.bookingId&&criteria&&signature(criteria)!==signature(context.criteria)){
      say('Nhu cầu trên biểu mẫu chưa đồng bộ. Hãy xác nhận ở Tìm phòng trước khi hỏi.');return
    }
@@ -110,17 +117,36 @@ export function useChatTurns(state:ChatState){
      follow.current=true;setRefresh({turnId:row.id,page})
    }
  }
- /** A combo is not in the list of single rooms. The server checks each of its rooms again for the quote. */
- async function detail(roomId:string,n:number,review:boolean,rooms?:RoomPick[]){
-   if(blocked||!ctx||session.context!==ctx||ctx.scope.bookingId)throw Error('stale')
+ /** Opens a suggested hotel, or its quote. The needs of that answer are used, so today's filters never stand in the way. */
+ async function detail(card:StayCard,n:number,review:boolean,asked?:Context['criteria']){
+   let own=ctx
+   const {room,hotelName,combo}=card,want=asked??own?.criteria
+   if(blocked||!own||!want||session.context!==own||own.scope.bookingId)throw Error('stale')
    const form=validateDraft(store.getState().search.localDraft).criteria
-   if(!form||signature(form)!==signature(ctx.criteria))throw Error('stale')
-   const page=await selectedPage(ctx,rooms?[]:[roomId],()=>current(n))
-   if(!current(n)||session.context!==ctx||ctx.expiresAt&&Date.parse(ctx.expiresAt)<=Date.now())return
-   const key=signature(ctx.criteria)
+   if(signature(want)!==signature(own.criteria)||!form||signature(form)!==signature(own.criteria)){
+     own=await borrowNeeds(own,want,()=>current(n))
+     if(!current(n)||session.context!==own)return
+     setContext(own)
+   }
+   let page:Result,found=!combo
+   try{page=await selectedPage(own,combo?[]:[room.id],()=>current(n))}catch(e){
+     if((e as Error).message!=='ROOM_NOT_IN_RESULTS')throw e
+     if(review){
+       const back=await returnNeeds(own,()=>current(n))
+       if(!current(n))return
+       if(back)setContext(back)
+       say('Phòng này không còn trống cho '+meta(own.criteria)+'.');return
+     }
+     found=false
+     page=await selectedPage(own,[],()=>current(n))
+   }
+   if(!current(n)||session.context!==own||own.expiresAt&&Date.parse(own.expiresAt)<=Date.now())return
+   const key=signature(own.criteria)
    store.dispatch(comparison.actions.choose({ids:[],fingerprint:key,resultSetId:page.resultSetId}))
-   store.dispatch(browse.actions.change({page:rooms?'results':'room',key,...(rooms?{}:{roomId}),contextId:ctx.id,result:page,dirty:false,ready:false,origin:'results',fromChat:!rooms&&!review}))
-   if(review)quote(roomId,rooms)
+   // A combo, or a room that is no longer free, opens the hotel with every room and its state.
+   store.dispatch(browse.actions.change({page:review&&combo?'results':found?'room':'hotel',key,...(review&&combo?{}:{roomId:room.id}),card:found||review?undefined:{room,hotelName},hotelFirst:!found&&!review,
+     contextId:own.id,result:page,dirty:false,ready:false,origin:'results',fromChat:!review}))
+   if(review)quote(room.id,combo&&picks(combo))
    else home()
  }
  return {apply,detail,send}

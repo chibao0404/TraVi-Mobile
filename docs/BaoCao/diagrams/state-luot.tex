@@ -1,0 +1,8 @@
+\begin{tikzpicture}[st/.style={draw,rounded corners=6pt,align=center,font=\footnotesize\setstretch{1.0},minimum height=8mm,inner sep=5pt,fill=brand!6}]
+\node[bd] (s) at (-1.7,0) {};
+\node[st] (a) at (0,0) {RECEIVED};\node[st] (b) at (2.9,0) {PLANNING};\node[st] (c) at (6.1,0) {RETRIEVING};\node[st] (d) at (9.4,0) {COMPOSING};
+\begin{scope}[on background layer]\node[nhom,fit=(a)(b)(c)(d),label={[font=\footnotesize\bfseries]above:PROCESSING}] (g) {};\end{scope}
+\node[st] (o) at (9.4,-2.4) {COMPLETED};\node[st] (f) at (6.1,-2.4) {FAILED};\node[st] (t) at (2.9,-2.4) {STALE};\node[st] (x) at (0,-2.4) {CANCELLED};
+\draw[mui] (s)--(a);\draw[mui] (a)--(b);\draw[mui] (b)--(c);\draw[mui] (c)--(d);
+\draw[mui] (d)--node[right]{lưu câu trả lời}(o);\draw[mui] (g.south-|f)--node[right]{quá 35 giây}(f);\draw[mui] (g.south-|t)--node[right]{nhu cầu đã đổi}(t);\draw[mui] (g.south-|x)--node[right]{khách bấm Dừng}(x);
+\end{tikzpicture}

@@ -24,8 +24,8 @@ test('server time is exact when PostgreSQL itself runs on +7',async t=>{
   })
 })
 test('cancellation closes at midnight +7 on the arrival date',()=>{
-  const at=new Date(),row={id:'x',status:'CONFIRMED',checkIn:new Date('2027-01-12'),pendingExpiresAt:null,createdAt:at,updatedAt:at,
-    policySnapshot:{cancelConfirmed:true},roomType:{hotel:{location:{timezone:'Asia/Bangkok'}}}}
+  const at=new Date(),row={id:'x',status:'CONFIRMED',checkIn:new Date('2027-01-12'),checkOut:new Date('2027-01-13'),pendingExpiresAt:null,createdAt:at,updatedAt:at,
+    policySnapshot:{cancelConfirmed:true},roomType:{name:'Room',capacity:2,roomImage:[],hotel:{name:'Hotel',checkInTime:new Date('1970-01-01T14:00:00Z'),checkOutTime:new Date('1970-01-01T12:00:00Z'),location:{timezone:'Asia/Bangkok'}}}}
   const allowed=now=>bookingView(row,new Date(now)).cancelAllowed
   assert.equal(allowed('2027-01-11T20:00:00+07:00'),true)
   assert.equal(allowed('2027-01-11T23:59:59+07:00'),true)

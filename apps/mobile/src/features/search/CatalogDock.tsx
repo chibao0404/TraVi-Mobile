@@ -1,8 +1,9 @@
 import {useEffect,useState} from 'react'
 import {Text,View} from 'react-native'
 import {useSelector} from 'react-redux'
+import {vnd} from '../../core/i18n/vi'
 import type {State} from '../../data/store'
-import {canCompare} from '../../domain/catalog'
+import {canCompare,picks} from '../../domain/catalog'
 import {Action} from '../../shared/ui/Action'
 import {Motion} from '../../shared/ui/Motion'
 import {s} from '../../shared/ui/styles'
@@ -35,6 +36,13 @@ export function CatalogDock({gate,scroll,busy=false}:Pick<ExploreProps,'gate'|'s
     return <View style={[s.dock,{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:9}]}>
       <View style={{flex:1}}><Text numberOfLines={1} style={s.label}>{best.room.name}</Text><Price price={best.price}/></View>
       <Action solid title="Xem phòng" onPress={()=>change({page:'room',roomId:best.room.id,ready:false})}/>
+    </View>
+  }
+  const group=view.combos?.[0]
+  if(page==='hotel'&&group){
+    return <View style={[s.dock,{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:9}]}>
+      <View style={{flex:1}}><Text numberOfLines={1} style={s.label}>{group.rooms.map(r=>r.quantity+' × '+r.room.name).join(' + ')}</Text><Text style={s.price}>{vnd(group.totalVnd)}</Text></View>
+      <Action solid title={'Đặt '+group.roomCount+' phòng'} loading={ordering} disabled={ordering} onPress={()=>{ask(true);gate('quote',group.rooms.map(r=>r.room.id),picks(group))}}/>
     </View>
   }
   if(page!=='room'||!card)return null

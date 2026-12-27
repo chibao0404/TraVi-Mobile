@@ -1,0 +1,24 @@
+\begin{tikzpicture}
+\node[hop,text width=3.6cm] (ui) at (0,0) {\textbf{Giao diện}\\ Expo Router, React Native};
+\node[hop,text width=3.6cm] (st) at (0,-1.9) {\textbf{Trạng thái, gọi API}\\ Redux Toolkit, RTK Query};
+\node[hop,text width=3.6cm] (se) at (0,-3.8) {\textbf{Phiên và bộ nhớ máy}\\ Firebase SDK, SecureStore};
+\node[hop,text width=3.9cm] (api) at (6.1,-.4) {\textbf{API NestJS}\\ REST, Socket.IO, cổng 3000};
+\node[hop,text width=3.9cm] (wk) at (6.1,-3.2) {\textbf{Worker}\\ pg-boss, tiến trình riêng};
+\node[draw,cylinder,shape border rotate=90,aspect=.18,align=center,font=\footnotesize\setstretch{1.0},text width=3.4cm,minimum height=1.6cm] (pg) at (6.1,-5.9) {\textbf{PostgreSQL 18}\\ 48 bảng, hàng đợi};
+\node[hop,text width=2.6cm] (fb) at (12.2,.6) {Firebase\\ Authentication};
+\node[hop,text width=2.6cm] (ds) at (12.2,-1.2) {DeepSeek};
+\node[hop,text width=2.6cm] (om) at (12.2,-3.0) {Open-Meteo};
+\node[hop,text width=2.6cm] (im) at (12.2,-5.9) {Kho ảnh WebP\\ trên đĩa máy chủ};
+\begin{scope}[on background layer]
+\node[nhom,fit=(ui)(st)(se),label={[font=\footnotesize\bfseries]above:Ứng dụng di động}] {};
+\node[nhom,fit=(api)(wk),label={[font=\footnotesize\bfseries]above:Máy chủ}] {};
+\end{scope}
+\draw[mui] (ui)--(st);\draw[mui] (st)--(se);
+\draw[mui] (st.east)--node[above,sloped,pos=.5]{HTTPS, JSON}(api.west);
+\draw[mui,dashed] ($(api.west)+(0,-.15)$)--node[below,sloped,pos=.55]{Socket.IO}($(st.east)+(0,-.2)$);
+\draw[mui] (api.east)--(fb.west);\draw[mui] (api.east)--(ds.west);\draw[mui] (api.east)--(om.west);
+\draw[mui] (wk)--node[right,align=left]{nhận việc,\\ ghi kết quả}(pg);
+\draw[mui,<->] (api.west)++(0,-.3)-- ++(-.35,0)|-node[pos=.25,left]{SQL}(pg.west);
+\draw[mui] (api.east)++(0,-.3)-- ++(.45,0)|-node[pos=.75,above]{đọc ảnh}(im.west);
+\draw[mui] (se.south)|-node[pos=.3,right]{}(0,-7.3)-|node[pos=.2,above]{đăng nhập, lấy token}(14.4,-3)|-(fb.east);
+\end{tikzpicture}

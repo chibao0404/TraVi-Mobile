@@ -1,0 +1,24 @@
+\begin{tikzpicture}
+\tikzset{tt/.style={draw,circle,align=center,font=\scriptsize\setstretch{1.0},text width=1.75cm,inner sep=1pt,fill=brand!8},kho/.style={align=center,font=\scriptsize\setstretch{1.0},text width=2.9cm,inner sep=4pt,append after command={(\tikzlastnode.north west)edge[-](\tikzlastnode.north east)(\tikzlastnode.south west)edge[-](\tikzlastnode.south east)}}}
+\node[hop,minimum height=1.4cm,text width=1.7cm] (k) at (0,-4.6) {\textbf{Khách}};
+\node[tt] (p1) at (4.2,0) {1. Xác thực, hồ sơ};
+\node[tt] (p2) at (4.2,-2.3) {2. Tìm phòng, gợi ý};
+\node[tt] (p3) at (4.2,-4.6) {3. Báo giá, đặt, hủy};
+\node[tt] (p4) at (4.2,-6.9) {4. Trợ lý, lịch trình};
+\node[tt] (p5) at (4.2,-9.2) {5. Thời tiết, thông báo};
+\node[kho] (d1) at (9.1,0) {D1 Người dùng, hồ sơ};
+\node[kho] (d2) at (9.1,-2.3) {D2 Danh mục, giá, tồn kho};
+\node[kho] (d3) at (9.1,-4.6) {D3 Báo giá, đơn, outbox};
+\node[kho] (d4) at (9.1,-6.9) {D4 Hội thoại, lịch trình};
+\node[kho] (d5) at (9.1,-9.2) {D5 Dự báo, tin nhắn};
+\node[hop,text width=1.7cm] (fb) at (13.5,.9) {Firebase};
+\node[hop,text width=1.7cm] (llm) at (13.5,-5.7) {DeepSeek};
+\node[hop,text width=1.7cm] (om) at (13.5,-10.2) {Open-Meteo};
+\draw[mui,<->] (k)--node[above,sloped]{token, hồ sơ}(p1);\draw[mui,<->] (k)--node[above,sloped]{nhu cầu, phòng}(p2);\draw[mui,<->] (k)--node[above]{đặt, trạng thái}(p3);
+\draw[mui,<->] (k)--node[below,sloped]{câu hỏi, trả lời}(p4);\draw[mui,<->] (k)--node[below,sloped]{ngày ở, tin}(p5);
+\draw[mui,<->] (p1)--(d1);\draw[mui] (d2)--node[above]{phòng, giá}(p2);\draw[mui,<->] (p3)--(d3);\draw[mui,<->] (p4)--(d4);\draw[mui,<->] (p5)--(d5);
+\draw[mui,<->] (p3)--node[above,sloped,pos=.6]{giữ, trả phòng}(d2);\draw[mui] (d2)to[out=205,in=25]node[below,sloped,pos=.78]{phòng}(p4);\draw[mui] (d5)--node[above,sloped,pos=.35]{dự báo}(p4);\draw[mui] (d3)to[out=215,in=35]node[above,sloped,pos=.25]{đơn}(p5);
+\draw[mui,<->] (p1)|-node[above,pos=.75]{kiểm tra token}(fb);
+\draw[mui,<->] (p4.east)++(0,.18)to[out=18,in=180]node[above,sloped,pos=.7]{mong muốn}(llm.west);
+\draw[mui] (om)-|node[above,pos=.25]{dự báo 16 ngày}(p5);
+\end{tikzpicture}

@@ -1,0 +1,32 @@
+\begin{tikzpicture}
+\draw[rounded corners=4pt,fill=black!3] (-3.3,1.0) rectangle (3.3,-7.74);\node[font=\small\bfseries] at (0,0.73) {Hệ thống TraVi};
+\node[uc] (UC-01) at (0,0.00) {UC-01 Đăng ký};
+\node[uc] (UC-02) at (0,-1.02) {UC-02 Đăng nhập};
+\node[uc] (UC-03) at (0,-2.04) {UC-03 Tìm và lọc phòng};
+\node[uc] (UC-04) at (0,-3.06) {UC-04 Xem chi tiết phòng};
+\node[uc] (UC-16) at (0,-4.08) {UC-16 Xem dự báo thời tiết};
+\node[uc] (UC-19) at (0,-5.10) {UC-19 Tìm, so sánh phòng bằng chat};
+\node[uc] (UC-09) at (0,-6.12) {UC-09 Tạo lịch trình bằng chat};
+\node[uc] (UC-10) at (0,-7.14) {UC-10 Chỉnh lịch trình bằng chat};
+\pic at (-6.6,-2.45) {nguoi};\node[font=\footnotesize,align=center,text width=2.6cm] (g) at (-6.6,-3.95) {Khách\\vãng lai};
+\draw (-6.15,-3.00)--(UC-01.west);
+\draw (-6.15,-3.00)--(UC-02.west);
+\draw (-6.15,-3.00)--(UC-03.west);
+\draw (-6.15,-3.00)--(UC-04.west);
+\draw (-6.15,-3.00)--(UC-16.west);
+\draw (-6.15,-3.00)--(UC-19.west);
+\draw (-6.15,-3.00)--(UC-09.west);
+\draw (-6.15,-3.00)--(UC-10.west);
+\node[hop,text width=2.5cm] (fb) at (6.6,-0.50) {«hệ thống ngoài»\\ Firebase};
+\draw (fb.west)--(UC-01.east);
+\draw (fb.west)--(UC-02.east);
+\node[hop,text width=2.5cm] (om) at (6.6,-3.90) {«hệ thống ngoài»\\ Open-Meteo};
+\draw (om.west)--(UC-16.east);
+\draw (om.west)--(UC-09.east);
+\node[hop,text width=2.5cm] (llm) at (6.6,-6.30) {«hệ thống ngoài»\\ LLM (DeepSeek)};
+\draw (llm.west)--(UC-19.east);
+\draw (llm.west)--(UC-09.east);
+\draw (llm.west)--(UC-10.east);
+\pic at (-6.6,-5.75) {nguoi};\node[font=\footnotesize,align=center,text width=2.8cm] (m) at (-6.6,-7.2) {Khách đã đăng nhập};\draw[-{Triangle[open]}] (-6.6,-5.5)--(-6.6,-4.3);
+\draw[mui,dashed] (UC-10.north)--node[right,font=\tiny]{«extend»}(UC-09.south);
+\end{tikzpicture}

@@ -1,0 +1,15 @@
+\begin{tikzpicture}
+\node[bd] (s) at (0,0) {};
+\node[hop,text width=5.2cm] (a) at (0,-1.0) {Nhận tin nhắn, lưu lượt, trả mã lượt ngay};
+\node[qd] (b) at (0,-2.5) {Hỏi về đơn,\\ thời tiết kỳ ở?};\node[hop,text width=4.1cm] (b1) at (5.7,-2.5) {Đọc đơn, dự báo của chính khách};
+\node[qd] (c) at (0,-4.4) {So sánh,\\ theo dõi giá?};\node[hop,text width=4.1cm] (c1) at (5.7,-4.4) {So giá thật hoặc lưu theo dõi};
+\node[qd] (d) at (0,-6.3) {Lịch trình?};\node[hop,text width=4.1cm] (d1) at (5.7,-6.3) {LLM đọc mong muốn, bộ xếp lịch chọn nơi và giờ};
+\node[qd] (e) at (0,-8.1) {Tìm phòng?};\node[hop,text width=4.1cm] (e1) at (5.7,-8.1) {LLM đọc mong muốn, máy chủ lọc và chấm điểm phòng};
+\node[hop,text width=5.2cm] (f) at (0,-9.7) {Bộ luật từ khóa: trả lời, hỏi lại hoặc từ chối};
+\node[hop,text width=5.2cm] (g) at (0,-11.2) {Kiểm tra nhu cầu chưa đổi, lưu câu trả lời};
+\node[kt] (z) at (0,-12.4) {};\fill (z) circle (1.1mm);
+\node[hop,text width=2.3cm,fill=orange!15] (x) at (11,-7.2) {LLM lỗi hoặc sai khuôn: dùng bộ đọc theo luật};
+\draw[mui] (s)--(a);\draw[mui] (a)--(b);\draw[mui] (b)--node[above]{Có}(b1);\draw[mui] (b)--node[right]{Không}(c);\draw[mui] (c)--node[above]{Có}(c1);\draw[mui] (c)--node[right]{Không}(d);\draw[mui] (d)--node[above]{Có}(d1);\draw[mui] (d)--node[right]{Không}(e);\draw[mui] (e)--node[above]{Có}(e1);\draw[mui] (e)--node[right]{Không}(f);\draw[mui] (f)--(g);\draw[mui] (g)--(z);
+\draw[mui,dashed] (d1.east)--(x.north west);\draw[mui,dashed] (e1.east)--(x.south west);
+\coordinate (q) at (8.6,0);\draw (b1.east)-|(8.6,-11.2);\draw (c1.east)--(c1.east-|q);\draw ($(d1.east)+(0,-.25)$)--($(d1.east-|q)+(0,-.25)$);\draw ($(e1.east)+(0,-.25)$)--($(e1.east-|q)+(0,-.25)$);\draw[mui] (8.6,-11.2)--(g.east);
+\end{tikzpicture}

@@ -1,0 +1,65 @@
+\chapter{Từ điển dữ liệu}
+Bảng \ref{tab:tudien} mô tả các trường chính của 29 bảng quan trọng nhất trong 48 bảng nghiệp vụ. Các cột kỹ thuật như thời điểm tạo, thời điểm sửa được lược bỏ.
+\begin{longtable}{|L{4.2cm}|L{2.2cm}|c|L{5.8cm}|}
+\caption{Từ điển dữ liệu của các bảng chính}\label{tab:tudien}\\
+\hline\hd{Trường}&\hd{Kiểu}&\hd{Bắt buộc}&\hd{Mô tả}\\\hline\endfirsthead
+\hline\hd{Trường}&\hd{Kiểu}&\hd{Bắt buộc}&\hd{Mô tả}\\\hline\endhead
+\multicolumn{4}{|l|}{\textbf{\texttt{app\_user}}: người dùng}\\*\hline
+id&uuid&Có&Khóa chính\\\hline firebase\_uid&text&Có&Mã người dùng ở Firebase\\\hline kind&text&Có&Loại tài khoản\\\hline email&text&Không&Email\\\hline created\_at&timestamptz&Có&Thời điểm tạo\\\hline notices\_seen\_at&timestamptz&Không&Lần xem thông báo gần nhất\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{room\_type}}: loại phòng}\\*\hline
+id&uuid&Có&Khóa chính\\\hline hotel\_id&uuid&Có&Khách sạn\\\hline name&text&Có&Tên loại phòng\\\hline capacity&int&Có&Số khách tối đa\\\hline policy\_id&uuid&Có&Chính sách hủy\\\hline version&int&Có&Phiên bản dữ liệu\\\hline active&boolean&Có&Còn hiển thị\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{inventory\_day}}: số phòng từng đêm}\\*\hline
+room\_id&uuid&Có&Phòng, thuộc khóa chính\\\hline date&date&Có&Đêm ở, thuộc khóa chính\\\hline capacity&int&Có&Tổng số phòng\\\hline held&int&Có&Đang giữ\\\hline confirmed&int&Có&Đã xác nhận\\\hline version&int&Có&Phiên bản\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{quote}}: báo giá}\\*\hline
+id&uuid&Có&Khóa chính\\\hline owner\_id&uuid&Có&Người dùng\\\hline room\_id&uuid&Có&Phòng\\\hline check\_in, check\_out&date&Có&Ngày nhận, trả phòng\\\hline guests&int&Có&Số khách\\\hline total\_vnd&bigint&Có&Tổng tiền\\\hline policy\_snapshot&jsonb&Có&Chính sách lúc báo giá\\\hline expires\_at&timestamptz&Có&Hết hiệu lực\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{booking}}: đơn đặt phòng}\\*\hline
+id&uuid&Có&Khóa chính\\\hline owner\_id&uuid&Có&Người đặt\\\hline quote\_id&uuid&Có&Báo giá đã dùng\\\hline status&text&Có&PENDING, CONFIRMED, CANCELLED, REJECTED\\\hline total\_vnd&bigint&Có&Tổng tiền\\\hline price\_snapshot&jsonb&Có&Giá lúc đặt\\\hline pending\_expires\_at&timestamptz&Không&Hạn xử lý\\\hline version&int&Có&Phiên bản\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{flash\_sale}}: chương trình giảm giá}\\*\hline
+id&uuid&Có&Khóa chính\\\hline room\_id&uuid&Có&Phòng giảm giá\\\hline starts\_at, ends\_at&timestamptz&Có&Thời gian bán\\\hline stay\_from, stay\_to&date&Có&Khoảng ngày ở\\\hline percent\_off&int&Có&Phần trăm giảm\\\hline quota, claimed&int&Có&Tổng suất và số đã dùng\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{attraction}}: điểm tham quan}\\*\hline
+id&uuid&Có&Khóa chính\\\hline name&text&Có&Tên điểm tham quan\\\hline tags&text[]&Có&Nhóm sở thích\\\hline outdoor&boolean&Có&Ngoài trời\\\hline visit\_minutes&int&Có&Thời gian tham quan\\\hline open\_ranges&jsonb&Không&Giờ mở cửa, trống là chưa rõ\\\hline ticket\_min\_vnd, ticket\_max\_vnd&bigint&Không&Giá vé, trống là chưa rõ\\\hline sources&text[]&Có&Nguồn kiểm chứng\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{guest\_profile}}: hồ sơ khách}\\*\hline
+owner\_id&uuid&Có&Người dùng, khóa chính\\\hline display\_name&text&Không&Họ tên, tối đa 60 ký tự\\\hline phone&text&Không&Số điện thoại 10 số\\\hline city\_ids&uuid[]&Có&Nơi muốn đến, tối đa 5\\\hline attributes&text[]&Có&Tiện nghi mong muốn\\\hline version&int&Có&Phiên bản\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{saved\_trip}}: lịch trình đã lưu}\\*\hline
+id&uuid&Có&Khóa chính\\\hline owner\_id&uuid&Có&Người lưu\\\hline turn\_id&uuid&Có&Câu trả lời gốc, mỗi câu lưu một lần\\\hline title&text&Có&Tên lịch trình\\\hline check\_in, check\_out&date&Có&Ngày đi và ngày về\\\hline plan&jsonb&Có&Lịch theo ngày và chi phí\\\hline version&int&Có&Phiên bản\\\hline calendar\_hash&text&Không&Mã băm của đường dẫn tệp lịch\\\hline calendar\_expires\_at&timestamptz&Không&Hạn của đường dẫn\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{location}}: nơi đến}\\*\hline
+id&uuid&Có&Khóa chính\\\hline label&text&Có&Tên hiển thị\\\hline timezone&text&Có&Múi giờ, dùng khi tính ngày nhận phòng\\\hline latitude, longitude&float8&Có&Tọa độ\\\hline center\_name&text&Không&Tên điểm trung tâm\\\hline cover\_image\_id&uuid&Không&Ảnh đại diện\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{hotel}}: khách sạn}\\*\hline
+id&uuid&Có&Khóa chính\\\hline location\_id&uuid&Có&Nơi đến\\\hline name, address&text&Có&Tên và địa chỉ\\\hline check\_in\_time, check\_out\_time&time&Có&Giờ nhận và trả phòng\\\hline latitude, longitude&float8&Không&Tọa độ, trống nếu chưa kiểm chứng\\\hline booking\_mode&text&Có&Cách khách sạn trả lời đơn mới\\\hline version&int&Có&Phiên bản\\\hline stars&int&Không&Hạng sao, trống là chưa rõ\\\hline facilities&text[]&Có&Tiện ích của khách sạn\\\hline center\_road\_km&float8&Không&Quãng đường tới trung tâm\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{policy}}: chính sách hủy}\\*\hline
+id, version&uuid, int&Có&Khóa chính\\\hline summary&text&Có&Nội dung hiện cho khách\\\hline cancel\_pending&bool&Có&Cho hủy khi đơn đang chờ\\\hline cancel\_confirmed&bool&Có&Cho hủy khi đơn đã xác nhận\\\hline cancel\_before\_ local\_time&time&Có&Giờ địa phương trong chính sách\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{room\_attribute}}: tiện nghi của phòng}\\*\hline
+room\_id, attribute&uuid, text&Có&Phòng và tên tiện nghi\\\hline value&bool&Không&Có, không, hoặc trống nếu chưa rõ\\\hline provenance&text&Có&Loại nguồn\\\hline source\_note&text&Có&Ghi chú nguồn\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{room\_pricing}}: giá gốc của phòng}\\*\hline
+room\_id&uuid&Có&Phòng\\\hline base\_vnd&bigint&Có&Giá gốc mỗi đêm\\\hline weekday\_percent&int[]&Có&Mức tăng theo từng thứ trong tuần\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{holiday}}: ngày lễ}\\*\hline
+date&date&Có&Ngày\\\hline name&text&Có&Tên ngày lễ\\\hline surcharge\_percent&int&Có&Mức tăng giá\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{rate\_day}}: giá theo ngày}\\*\hline
+room\_id, date&uuid, date&Có&Phòng và đêm ở\\\hline base\_vnd&bigint&Có&Tiền phòng\\\hline tax\_vnd, fee\_vnd&bigint&Có&Thuế và phí\\\hline version&int&Có&Tăng khi giá đổi, để phát hiện báo giá cũ\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{restaurant}}: quán ăn}\\*\hline
+id&uuid&Có&Khóa chính\\\hline location\_id&uuid&Có&Nơi đến\\\hline name, cuisine&text&Có&Tên và loại món\\\hline price\_min\_vnd, price\_max\_vnd&bigint&Có&Khoảng giá ước tính\\\hline open\_time, close\_time&time&Có&Giờ mở cửa\\\hline latitude, longitude&float8&Không&Tọa độ\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{search\_context}}: nhu cầu tìm phòng}\\*\hline
+id&uuid&Có&Khóa chính\\\hline owner\_id&uuid&Có&Người tìm\\\hline revision&int&Có&Tăng mỗi khi nhu cầu đổi\\\hline criteria&jsonb&Có&Nơi đến, ngày, số khách, điều kiện\\\hline scope&jsonb&Có&Phạm vi đang tìm\\\hline expires\_at&timestamptz&Có&Hạn sử dụng\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{stay}}: kỳ ở đã lưu}\\*\hline
+id&uuid&Có&Khóa chính\\\hline owner\_id&uuid&Có&Người lưu\\\hline label&text&Có&Tên kỳ ở\\\hline revision&int&Có&Phiên bản\\\hline criteria&jsonb&Có&Nhu cầu lúc lưu\\\hline linked\_booking\_id&uuid&Không&Đơn đặt phòng liên quan\\\hline deleted\_at&timestamptz&Không&Thời điểm xóa\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{quote\_night}}: giá từng đêm trong báo giá}\\*\hline
+quote\_id, date&uuid, date&Có&Báo giá và đêm ở\\\hline base\_vnd, tax\_vnd, fee\_vnd&bigint&Có&Tiền phòng, thuế, phí\\\hline rate\_version&int&Có&Phiên bản giá lúc báo\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{booking\_night}}: phòng đã giữ theo từng đêm}\\*\hline
+booking\_id&uuid&Có&Đơn đặt phòng\\\hline room\_id, date&uuid, date&Có&Phòng và đêm ở\\\hline quantity&int&Có&Số phòng\\\hline allocation&text&Có&Tình trạng giữ phòng\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{request\_key}}: khóa chống gửi trùng}\\*\hline
+owner\_id, operation, key&uuid, text, text&Có&Người gửi, thao tác và khóa\\\hline request\_hash&text&Có&Mã băm nội dung yêu cầu\\\hline state&text&Có&Trạng thái xử lý\\\hline response\_json&jsonb&Không&Kết quả để trả lại khi gửi trùng\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{outbox}}: sự kiện chờ gửi}\\*\hline
+id&uuid&Có&Khóa chính\\\hline event\_type&text&Có&Loại sự kiện\\\hline aggregate\_id&uuid&Có&Đối tượng liên quan\\\hline payload&jsonb&Có&Nội dung\\\hline dispatched\_at&timestamptz&Không&Thời điểm đã gửi\\\hline attempt\_count&int&Có&Số lần thử\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{conversation\_turn}}: lượt hỏi đáp với trợ lý}\\*\hline
+id&uuid&Có&Khóa chính\\\hline owner\_id, context\_id&uuid&Có&Người hỏi và nhu cầu đang dùng\\\hline state&text&Có&Trạng thái xử lý\\\hline user\_text&text&Không&Tin nhắn của khách\\\hline validated\_response&jsonb&Không&Câu trả lời đã kiểm tra\\\hline error\_code&text&Không&Mã lỗi nếu có\\\hline expires\_at&timestamptz&Có&Hạn lưu\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{forecast\_snapshot}}: dự báo thời tiết đã lưu}\\*\hline
+id&uuid&Có&Khóa chính\\\hline location\_id&uuid&Có&Nơi đến\\\hline source&text&Có&Nguồn dữ liệu\\\hline fetched\_at&timestamptz&Có&Thời điểm lấy\\\hline days&jsonb&Có&Dự báo từng ngày\\\hline expires\_at&timestamptz&Có&Hạn sử dụng\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{price\_watch}}: theo dõi giá}\\*\hline
+id&uuid&Có&Khóa chính\\\hline owner\_id, room\_id&uuid&Có&Người theo dõi và phòng\\\hline check\_in, check\_out&date&Có&Kỳ ở\\\hline start\_vnd, last\_vnd&bigint&Có&Giá lúc bắt đầu và lần kiểm tra gần nhất\\\hline last\_left&int&Có&Số phòng còn lại\\\hline notice\_kind&text&Không&Loại tin: giảm giá, sắp hết, hết phòng\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{booking\_request}}: yêu cầu gửi khách sạn}\\*\hline
+id&uuid&Có&Khóa chính\\\hline booking\_id&uuid&Có&Đơn liên quan\\\hline kind&text&Có&Nhận sớm, trả muộn, thêm giường, đổi ngày, hỗ trợ\\\hline message&text&Có&Nội dung khách đã xem và gửi\\\hline status&text&Có&OPEN, ACCEPTED, DECLINED\\\hline reply&text&Không&Lời nhắn của khách sạn\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{room\_bed}}: giường của phòng}\\*\hline
+room\_id&uuid&Có&Phòng\\\hline type&text&Có&Loại giường\\\hline count&int&Có&Số giường\\\hline option&int&Có&Phương án giường, khi phòng có nhiều cách chọn\\\hline
+\multicolumn{4}{|l|}{\textbf{\texttt{ad\_campaign}}: chiến dịch quảng cáo}\\*\hline
+id, hotel\_id&uuid&Có&Chiến dịch và khách sạn\\\hline starts\_at, ends\_at&timestamptz&Có&Thời gian chạy\\\hline active&bool&Có&Đang bật\\\hline
+\end{longtable}

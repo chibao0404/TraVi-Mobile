@@ -1,0 +1,5 @@
+\begin{tikzpicture}[st/.style={draw,rounded corners=6pt,align=center,font=\footnotesize\setstretch{1.0},minimum height=8mm,inner sep=5pt,fill=brand!6}]
+\node[bd] (s) at (-2.2,0) {};\node[st] (a) at (0,0) {Sắp mở};\node[st] (b) at (4.6,0) {Đang mở};\node[st] (c) at (9.8,0) {Hết suất};\node[st] (w) at (2.3,-2.2) {Đã thu hồi};\node[st] (e) at (7.2,-2.2) {Kết thúc};
+\draw[mui] (s)--node[above]{tạo}(a);\draw[mui] (a)--node[above]{tới giờ mở}(b);\draw[mui] (b.15)--node[above]{claimed = quota}(c.167);\draw[mui] (c.193)--node[below]{đơn bị hủy, trả suất}(b.345);
+\draw[mui] (a)--node[left]{thu hồi}(w);\draw[mui] (b)--node[right,pos=.7,xshift=3pt]{thu hồi}(w);\draw[mui] (b)--node[above right,pos=.6,inner sep=0]{hết giờ}(e);\draw[mui] (c)--node[right,pos=.6,xshift=3pt]{hết giờ}(e);
+\end{tikzpicture}

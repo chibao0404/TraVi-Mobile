@@ -14,13 +14,13 @@ export function Amenities({rooms}:{rooms:Pick<Room,'attributes'|'beds'|'capacity
   // The limit belongs to one room, never to the whole hotel.
   const sizes=rooms.map(r=>r.capacity),least=Math.min(...sizes),most=Math.max(...sizes)
   const items:[MaterialDesignIconsIconName,string][]=[['account-multiple-outline','Phòng tối đa '+(least<most?least+'–':'')+most+' khách'],...(beds?[['bed-double-outline',beds]] as [MaterialDesignIconsIconName,string][]:[]),...has.map(k=>[attrIcon[k],attr[k]] as [MaterialDesignIconsIconName,string])]
-  return <View style={styles.grid}>
-    {items.map(([icon,text])=><View key={text} accessible accessibilityLabel={text} style={styles.item}>
-      <Icon name={icon} size={19} color={c.brand}/><Text style={styles.text}>{text}</Text>
+  return <View style={grid.grid}>
+    {items.map(([icon,text])=><View key={text} accessible accessibilityLabel={text} style={grid.item}>
+      <Icon name={icon} size={19} color={c.brand}/><Text style={grid.text}>{text}</Text>
     </View>)}
   </View>
 }
-const styles=StyleSheet.create({
+export const grid=StyleSheet.create({
   grid:{flexDirection:'row',flexWrap:'wrap',gap:8},
   item:{flexDirection:'row',alignItems:'center',gap:8,flexBasis:'46%',flexGrow:1,paddingHorizontal:9,paddingVertical:8,borderRadius:14,backgroundColor:c.surfaceSubtle},
   text:{flexShrink:1,fontSize:13,lineHeight:18,fontWeight:'500',color:c.textPrimary}

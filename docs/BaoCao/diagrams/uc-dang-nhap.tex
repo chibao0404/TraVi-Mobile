@@ -1,0 +1,37 @@
+\begin{tikzpicture}
+\draw[rounded corners=4pt,fill=black!3] (-3.3,1.0) rectangle (3.3,-10.799999999999999);\node[font=\small\bfseries] at (0,0.73) {Hệ thống TraVi};
+\node[uc] (UC-11) at (0,0.00) {UC-11 Khai hồ sơ và sở thích};
+\node[uc] (UC-05) at (0,-1.02) {UC-05 Lưu kỳ ở};
+\node[uc] (UC-06) at (0,-2.04) {UC-06 Xem báo giá};
+\node[uc] (UC-07) at (0,-3.06) {UC-07 Đặt phòng};
+\node[uc] (UC-08) at (0,-4.08) {UC-08 Hủy đặt phòng};
+\node[uc] (UC-18) at (0,-5.10) {UC-18 Gửi yêu cầu cho khách sạn};
+\node[uc] (UC-15) at (0,-6.12) {UC-15 Mở và thu hồi Flash Sale};
+\node[uc] (UC-17) at (0,-7.14) {UC-17 Theo dõi giá phòng};
+\node[uc] (UC-14) at (0,-8.16) {UC-14 Xem thông báo};
+\node[uc] (UC-12) at (0,-9.18) {UC-12 Lưu và sửa lịch trình};
+\node[uc] (UC-13) at (0,-10.20) {UC-13 Xuất lịch trình sang lịch};
+\pic at (-6.6,-4.05) {nguoi};\node[font=\footnotesize,align=center,text width=2.6cm] (m) at (-6.6,-5.55) {Khách đã đăng nhập};
+\draw (-6.15,-4.60)--(UC-11.west);
+\draw (-6.15,-4.60)--(UC-05.west);
+\draw (-6.15,-4.60)--(UC-06.west);
+\draw (-6.15,-4.60)--(UC-07.west);
+\draw (-6.15,-4.60)--(UC-08.west);
+\draw (-6.15,-4.60)--(UC-18.west);
+\draw (-6.15,-4.60)--(UC-17.west);
+\draw (-6.15,-4.60)--(UC-14.west);
+\draw (-6.15,-4.60)--(UC-12.west);
+\draw (-6.15,-4.60)--(UC-13.west);
+\pic at (6.6,-4.85) {nguoi};\node[font=\footnotesize,align=center,text width=2.6cm] (dt) at (6.6,-6.35) {Đối tác khách sạn};
+\draw (6.15,-5.40)--(UC-18.east);
+\draw (6.15,-5.40)--(UC-15.east);
+\node[hop,text width=2.5cm] (tn) at (6.6,-3.00) {«tiến trình»\\ Tiến trình nền};
+\draw (tn.west)--(UC-07.east);
+\node[hop,text width=2.5cm] (tn2) at (6.6,-7.90) {«tiến trình»\\ Tiến trình nền};
+\draw (tn2.west)--(UC-17.east);
+\draw (tn2.west)--(UC-14.east);
+\node[hop,text width=2.5cm] (gc) at (6.6,-10.20) {«hệ thống ngoài»\\ Ứng dụng lịch};
+\draw (gc.west)--(UC-13.east);
+\draw[mui,dashed] (UC-07.north)--node[right,font=\tiny]{«include»}(UC-06.south);
+\draw[mui,dashed] (UC-13.north)--node[right,font=\tiny]{«extend»}(UC-12.south);
+\end{tikzpicture}

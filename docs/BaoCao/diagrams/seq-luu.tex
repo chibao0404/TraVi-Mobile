@@ -1,0 +1,17 @@
+\begin{tikzpicture}
+\node[hop,text width=2.5cm] (p0) at (0.00,0) {Khách};\draw[dashed,gray] (p0.south)--(0.00,-7.89);
+\node[hop,text width=2.5cm] (p1) at (4.47,0) {Ứng dụng};\draw[dashed,gray] (p1.south)--(4.47,-7.89);
+\node[hop,text width=2.5cm] (p2) at (8.93,0) {Máy chủ};\draw[dashed,gray] (p2.south)--(8.93,-7.89);
+\node[hop,text width=2.5cm] (p3) at (13.40,0) {PostgreSQL};\draw[dashed,gray] (p3.south)--(13.40,-7.89);
+\draw[mui] (0.00,-1.00)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Lưu lịch trình}(4.47,-1.00);
+\draw[mui] (4.47,-1.70)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Mã câu trả lời}(8.93,-1.70);
+\draw[mui] (8.93,-2.40)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Đọc câu trả lời của khách}(13.40,-2.40);
+\draw[mui] (8.93,-3.10)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Lưu bản sao, phiên bản 1}(13.40,-3.10);
+\draw[mui,dashed] (8.93,-3.80)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Lịch đã lưu}(4.47,-3.80);
+\draw[mui] (0.00,-4.50)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Đổi thứ tự điểm đến}(4.47,-4.50);
+\draw[mui] (4.47,-5.20)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Thứ tự mới, phiên bản}(8.93,-5.20);
+\draw[mui] (8.93,-5.90)--++(.45,0)--++(0,-.28)--++(-.45,0);
+\node[font=\scriptsize,anchor=west,fill=white,inner sep=1pt] at (9.48,-6.04) {Tính lại giờ và chi phí};
+\draw[mui] (8.93,-6.74)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Lưu nếu phiên bản khớp}(13.40,-6.74);
+\draw[mui,dashed] (8.93,-7.44)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Lịch mới, phiên bản 2}(4.47,-7.44);
+\end{tikzpicture}

@@ -1,0 +1,30 @@
+\begin{tikzpicture}
+\node[hop,text width=5.2cm,font=\scriptsize,minimum height=8mm] (route) at (3.55,0) {app: các đường dẫn Expo Router};
+\node[hop,text width=5.2cm,font=\scriptsize,minimum height=8mm] (shell) at (10.65,0) {shell: khung, thanh tab, điều hướng};
+\node[hop,text width=1.45cm,font=\scriptsize,minimum height=8mm] (f1) at (1.01,-1.95) {home};
+\node[hop,text width=1.45cm,font=\scriptsize,minimum height=8mm] (f2) at (3.04,-1.95) {search};
+\node[hop,text width=1.45cm,font=\scriptsize,minimum height=8mm] (f3) at (5.07,-1.95) {flash-sale};
+\node[hop,text width=1.45cm,font=\scriptsize,minimum height=8mm] (f4) at (7.10,-1.95) {stays};
+\node[hop,text width=1.45cm,font=\scriptsize,minimum height=8mm] (f5) at (9.13,-1.95) {bookings};
+\node[hop,text width=1.45cm,font=\scriptsize,minimum height=8mm] (f6) at (11.16,-1.95) {requests};
+\node[hop,text width=1.45cm,font=\scriptsize,minimum height=8mm] (f7) at (13.19,-1.95) {price-watch};
+\node[hop,text width=1.45cm,font=\scriptsize,minimum height=8mm] (g1) at (1.01,-3.15) {assistant};
+\node[hop,text width=1.45cm,font=\scriptsize,minimum height=8mm] (g2) at (3.04,-3.15) {trips};
+\node[hop,text width=1.45cm,font=\scriptsize,minimum height=8mm] (g3) at (5.07,-3.15) {weather};
+\node[hop,text width=1.45cm,font=\scriptsize,minimum height=8mm] (g4) at (7.10,-3.15) {notices};
+\node[hop,text width=1.45cm,font=\scriptsize,minimum height=8mm] (g5) at (9.13,-3.15) {onboarding};
+\node[hop,text width=1.45cm,font=\scriptsize,minimum height=8mm] (g6) at (11.16,-3.15) {auth};
+\node[hop,text width=1.45cm,font=\scriptsize,minimum height=8mm] (g7) at (13.19,-3.15) {account};
+\node[hop,text width=5.2cm,font=\scriptsize,minimum height=8mm] (shared) at (3.55,-5.2) {shared: thành phần giao diện, biểu mẫu tìm};
+\node[hop,text width=5.2cm,font=\scriptsize,minimum height=8mm] (data) at (10.65,-5.2) {data: store, RTK Query};
+\node[hop,text width=5.2cm,font=\scriptsize,minimum height=8mm] (core) at (3.55,-7.0) {core: phiên, máy chủ, vị trí, ngôn ngữ};
+\node[hop,text width=5.2cm,font=\scriptsize,minimum height=8mm] (domain) at (10.65,-7.0) {domain: kiểu dữ liệu zod, luật thuần};
+
+\begin{scope}[on background layer]
+\node[nhom,fit=(f1)(f7)(g1)(g7)] (fe) {};
+\end{scope}
+\node[font=\scriptsize\bfseries,rotate=90] at (-.8,-2.55) {features};
+\draw[mui,dashed] (route)--(shell);\draw[mui,dashed] (shell.south)--(shell.south|-fe.north);
+\draw[mui,dashed] (shared.north|-fe.south)--(shared.north);\draw[mui,dashed] (data.north|-fe.south)--(data.north);
+\draw[mui,dashed] (shared)--(core);\draw[mui,dashed] (shared)--(domain);\draw[mui,dashed] (data)--(core);\draw[mui,dashed] (data)--(domain);
+\end{tikzpicture}

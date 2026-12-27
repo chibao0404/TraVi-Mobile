@@ -12,15 +12,17 @@ const kinds:[RequestKind,RegExp,string][]=[
   ['EXTRA_BED',/\bgiuong phu\b|\bthem (?:mot |1 )?(?:giuong|nem|noi)\b|\b(?:noi|cui) (?:em be|tre em|cho be)\b/,'xin giường phụ'],
   ['DATE_CHANGE',/\b(?:doi|chuyen|lui|hoan) (?:lai |sang )?(?:ngay|lich)\b|\bdoi ky o\b/,'xin đổi ngày']]
 const cancel=/\bhuy\b|\bhoan (?:tien|lai tien|phi)\b|\bphi huy\b|\bchinh sach\b/
+/** "Mình muốn hủy đơn" is about an order. "Có hủy miễn phí không?" is about the rooms being looked at. */
+const cancelling=(q:string)=>/\bhuy (?:\S+ ){0,2}(?:don|dat phong|phong (?:da|vua) dat|booking)\b/.test(q)&&!/\bchinh sach\b|\b(?:khong|dung) huy\b/.test(q)
 const kindOf=(q:string)=>kinds.find(([,rule])=>rule.test(q))
 /** Questions about a booking. Without a booking open only clear requests count, so room searches keep their path. */
 export function bookingText(text:string,open:boolean){
   const q=normalize(text),kind=kindOf(q)
-  return open?!!kind||cancel.test(q):!!kind&&(kind[0]==='SUPPORT'||/\b(?:don|dat phong|da dat|phong da dat)\b/.test(q))
+  return open?!!kind||cancel.test(q):cancelling(q)||!!kind&&(kind[0]==='SUPPORT'||/\b(?:don|dat phong|da dat|phong da dat)\b/.test(q))
 }
 /** Answers from the booking's own policy, or prepares a request. The guest reads it and sends it; nothing leaves here by itself. */
-export async function answerBooking(t:Asked&{bookingId:string|null},{db,phase}:Pick<ChatDeps,'db'|'phase'>){
-  const {id,ownerId,contextId,text}=t,q=normalize(text),out=emptyAnswer(t),kind=kindOf(q)
+export async function answerBooking(t:Asked&{bookingId:string|null},{db,phase}:Pick<ChatDeps,'db'|'phase'>,/** From the model's structure; null asks about cancelling. */given?:RequestKind|'CANCEL'|null){
+  const {id,ownerId,contextId,text}=t,q=normalize(text),out=emptyAnswer(t),kind=given===undefined?kindOf(q):kinds.find(([k])=>k===given)
   const finish=(evidence?:{version:number,resourceId:string})=>phase('DONE',async tx=>{
     if(evidence&&!await tx.booking.count({where:{id:evidence.resourceId,ownerId,version:evidence.version}}))throw Error('STALE_BOOKING')
     for(const {version,...e} of out.evidence)await tx.evidence.create({data:{...e,turnId:id,resourceVersion:version}})
@@ -31,7 +33,7 @@ export async function answerBooking(t:Asked&{bookingId:string|null},{db,phase}:P
   const rows=await db.booking.findMany({where:{ownerId,...(t.bookingId?{id:t.bookingId}:live)},include:{...detail,roomType:{select:{name:true,hotel:{select:{name:true,location:{select:{timezone:true}}}}}}},take:2})
   if(rows.length!==1){
     out.status='NEEDS_INPUT'
-    out.summary=rows.length?'Bạn có nhiều đơn đặt phòng. Bạn bấm phần ngữ cảnh ở đầu trang, chọn đơn cần hỗ trợ rồi nhắn lại nhé.':'Bạn chưa có đơn đặt phòng nào đang hoạt động để gửi yêu cầu cho khách sạn.'
+    out.summary=rows.length?'Bạn có nhiều đơn đặt phòng. Bạn bấm phần ngữ cảnh ở đầu trang, chọn đơn cần hỗ trợ rồi nhắn lại nhé.':kind?'Bạn chưa có đơn đặt phòng nào đang hoạt động để gửi yêu cầu cho khách sạn.'+(kind[0]==='SUPPORT'?' Bạn nhắn điều cần hỏi, mình hỗ trợ ngay tại đây.':''):'Bạn chưa có đơn đặt phòng nào đang hoạt động.'
     await finish()
     return true
   }

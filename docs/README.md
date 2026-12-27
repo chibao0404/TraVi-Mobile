@@ -53,3 +53,4 @@ For approved product work use the owner's external 4_TraVi_Implementation_Final_
 | Quality and operations | [Scripts](../package.json), [mock harness](../scripts/sl00-ci), [API tests](../apps/api), runbook and compatibility matrix |
 | Historical claims | [SHA map](SL00_History_Map.csv), [inventory](Repository_Inventory.csv), release manifest and external SL00-original.bundle in RC1 |
 | Delivery and review | [Standards validation](Agent_Engineering_Standards.md), [Git policy](../CONTRIBUTING.md) |
+- [Kịch bản kiểm thử Trợ lý](Kich_Ban_Tro_Ly.md)

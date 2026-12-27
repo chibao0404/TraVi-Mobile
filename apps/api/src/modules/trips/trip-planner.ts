@@ -12,7 +12,9 @@ type Card=Awaited<ReturnType<typeof rank>>[number]
 /** Builds one trip from verified places and the rooms it is given. Shared by the API and the assistant. */
 export async function planTrip(tx:Prisma.TransactionClient,q:TripRequest,label:string,forecast:Awaited<ReturnType<WeatherService['get']>>,rooms:Card[],wanted:ReadonlySet<string>=new Set()){
   const rain=new Map(forecast.days.map(d=>[d.date,d.rainProbabilityPct]))
-  const {sights,food}=await placesIn(tx,{locationId:q.locationId,active:true,id:{notIn:q.excludeIds}})
+  const {sights,food,drinks,meatless}=await placesIn(tx,{locationId:q.locationId,active:true,id:{notIn:q.excludeIds}})
+  // A guest who asked for a vegetarian place eats vegetarian at every meal. Nobody else is sent to one unasked.
+  const diet=[...meatless].some(id=>wanted.has(id)),meals=food.filter(p=>drinks.has(p.id)||wanted.has(p.id)||meatless.has(p.id)===diet)
   // No verified places here yet, so refuse instead of returning an empty trip.
   if(!sights.length&&!await tx.attraction.count({where:{locationId:q.locationId,active:true}}))fail(422,'OUT_OF_SCOPE','locationId')
   const cost=(c:Card)=>c.price.totalVnd,budget=q.budgetTotalVnd
@@ -23,7 +25,7 @@ export async function planTrip(tx:Prisma.TransactionClient,q:TripRequest,label:s
   if(q.roomId&&!chosen)fail(409,'AVAILABILITY_CHANGED')
   const plan=async(card:Card|undefined,skip:ReadonlySet<string>=new Set())=>{
     const stay=card&&await tx.hotel.findUniqueOrThrow({where:{id:card.room.hotelId}}),open=<T extends Place>(list:T[])=>list.filter(p=>!skip.has(p.id))
-    return schedule(q,open(sights),open(food),stay?{latitude:stay.latitude,longitude:stay.longitude,checkIn:minutes(time(stay.checkInTime)),checkOut:minutes(time(stay.checkOutTime))}:null,rain,wanted)
+    return schedule(q,open(sights),open(meals),stay?{latitude:stay.latitude,longitude:stay.longitude,checkIn:minutes(time(stay.checkInTime)),checkOut:minutes(time(stay.checkOutTime))}:null,rain,wanted,drinks)
   }
   let days=await plan(chosen)
   if(budget!==null&&chosen){
@@ -75,6 +77,6 @@ export async function placesIn(tx:Prisma.TransactionClient,where:{locationId:str
     openRanges:a.openRanges as string[][]|null,priceMinVnd:a.ticketMinVnd===null?null:money(a.ticketMinVnd),priceMaxVnd:a.ticketMaxVnd===null?null:money(a.ticketMaxVnd),
     checkedOn:a.checkedOn.toISOString().slice(0,10),sources:a.sources,images:photos(a.attractionImage),outdoor:a.outdoor,visitMinutes:a.visitMinutes,priority:a.priority}))
   const food:Place[]=tables.map(r=>({id:r.id,name:r.name,address:r.address,description:r.description,tags:[],latitude:r.latitude,longitude:r.longitude,
-    openRanges:[[time(r.openTime),time(r.closeTime)]],priceMinVnd:money(r.priceMinVnd),priceMaxVnd:money(r.priceMaxVnd),checkedOn:null,sources:[],images:photos(r.restaurantImage)}))
-  return {sights,food}
+    openRanges:[[time(r.openTime),time(r.closeTime)]],priceMinVnd:r.priceMinVnd===null?null:money(r.priceMinVnd),priceMaxVnd:r.priceMaxVnd===null?null:money(r.priceMaxVnd),checkedOn:null,sources:[],images:photos(r.restaurantImage)}))
+  return {sights,food,drinks:new Set(tables.filter(r=>r.drink).map(r=>r.id)),meatless:new Set(tables.filter(r=>r.tags.includes('VEGETARIAN')).map(r=>r.id))}
 }

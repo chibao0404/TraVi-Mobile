@@ -5,6 +5,7 @@ import {useSelector} from 'react-redux'
 import {session} from '../core/session/native'
 import type {Flow,OpenFlow} from '../data/bookings.api'
 import {issueQuote} from '../data/issue-quote'
+import {keepSearch} from '../data/search-memory'
 import {catalog} from '../data/locations.api'
 import {browse,comparison,initial,search} from '../data/slices'
 import {changeScope,type State,store} from '../data/store'
@@ -126,6 +127,8 @@ export function useShell({page='home',auth,stayId,editing,flow,resource,previous
   }
   const form=useSelector((s:State)=>s.search.localDraft)
   const view=useSelector((s:State)=>s.browse)
+  // Combos of the search and of the hotel that is open.
+  const groups=[...view.result?.combos??[],...view.combos??[]]
   const routeKey=page==='home'?[view.page,view.roomId,view.result?.resultSetId].join(':'):resource??stayId??page
   const resumePosition=useRef(memory.position.offsets?.[page])
   const savedTop=resumePosition.current?.key===routeKey?resumePosition.current.y:0
@@ -260,7 +263,7 @@ export function useShell({page='home',auth,stayId,editing,flow,resource,previous
       try{await boot()}finally{
         if(page==='home'&&pendingAction){
           const active=validateDraft(form).criteria
-          const target=active&&syncStatus!=='unsynced'&&resume(pendingAction,active,pendingAction.action==='save'?pendingAction.selectedRoomIds:[...view.result?.items.map(r=>r.room.id)??[],...view.result?.combos?.flatMap(x=>x.rooms.map(r=>r.room.id))??[]])
+          const target=active&&syncStatus!=='unsynced'&&resume(pendingAction,active,pendingAction.action==='save'?pendingAction.selectedRoomIds:[...view.result?.items.map(r=>r.room.id)??[],...groups.flatMap(x=>x.rooms.map(r=>r.room.id))])
           store.dispatch(comparison.actions.remember(null))
           if(target){
             if(session.user?.kind==='REGISTERED'&&target.action==='save'&&target.selectedRoomIds.length)setReview(target.selectedRoomIds)
@@ -271,6 +274,7 @@ export function useShell({page='home',auth,stayId,editing,flow,resource,previous
       }
     },warm)
     const reg=AppState.addEventListener('change',state=>{
+      if(state!=='active')void keepSearch()
       if(state==='active'&&session.bind)void session.bind(session.port.uid()).catch(()=>{})
       if(state==='active')void session.detach().then(ok=>{if(ok)notify(old=>old==='auth.pending'?'':old)}).catch(()=>{})
     })
@@ -285,7 +289,7 @@ export function useShell({page='home',auth,stayId,editing,flow,resource,previous
   function gate(action:Intent['action'],selected= view.page==='room'&&view.roomId?[view.roomId]:ids,rooms?:RoomPick[]){
     void run(async()=>{
       if(!view.result||store.getState().comparison.resultSetId!==view.result.resultSetId||
-        !selected.length||(rooms?!view.result.combos?.some(x=>JSON.stringify(picks(x))===JSON.stringify(rooms)):selected.some(id=>!view.result!.items.some(item=>item.room.id===id)))||!session.context||view.dirty||view.contextId!==session.context?.id||view.result.contextRevision!==session.context.revision||Date.parse(view.result.expiresAt)<=Date.now()){store.dispatch(browse.actions.change({dirty:true}));return}
+        !selected.length||(rooms?!groups.some(x=>JSON.stringify(picks(x))===JSON.stringify(rooms)):selected.some(id=>!view.result!.items.some(item=>item.room.id===id)))||!session.context||view.dirty||view.contextId!==session.context?.id||view.result.contextRevision!==session.context.revision||Date.parse(view.result.expiresAt)<=Date.now()){store.dispatch(browse.actions.change({dirty:true}));return}
       const criteria=checked()
       if(registered){if(action==='save')setReview(selected);else await (rooms?issueQuote(selected[0],transaction,undefined,rooms):issueQuote(selected[0],transaction));return}
       store.dispatch(comparison.actions.remember({action,...(rooms?{rooms}:{}),sourceRoute:'home',selectedRoomIds:selected,scroll:scroll.current,
@@ -319,7 +323,7 @@ export function useShell({page='home',auth,stayId,editing,flow,resource,previous
     transaction('booking',latest.linkedBookingId)
   }
   const reason=pendingAction?.action==='save'?'auth.saveReason':pendingAction?.action==='quote'?'auth.quoteReason':'auth.accountReason'
-  const selectedNames=pendingAction?.rooms?view.result?.combos?.find(x=>JSON.stringify(picks(x))===JSON.stringify(pendingAction.rooms))?.rooms.map(r=>r.quantity+' × '+r.room.name).join(' · '):view.result?.items.filter(x=>pendingAction?pendingAction.selectedRoomIds.includes(x.room.id):ids.includes(x.room.id)||x.room.id===view.roomId).map(x=>x.room.name).join(' · ')
+  const selectedNames=pendingAction?.rooms?groups.find(x=>JSON.stringify(picks(x))===JSON.stringify(pendingAction.rooms))?.rooms.map(r=>r.quantity+' × '+r.room.name).join(' · '):view.result?.items.filter(x=>pendingAction?pendingAction.selectedRoomIds.includes(x.room.id):ids.includes(x.room.id)||x.room.id===view.roomId).map(x=>x.room.name).join(' · ')
   return {auth,boot,busy,canReadStays,close,conflict,detailReady,dialog,editing,errors,fail,failure,flow,form,gate,go,
     inner,inputs,leave,leaveNotice,list,login,logout,message,notify,offlineOwner,online,open,openNotice,openProfile,origin,page,permission,previous,
     reason,registered,requireSearch,resource,restoreScroll,routeKey,resumePosition,returnToSearch,review,route,run,savedTop,scopeVersion,

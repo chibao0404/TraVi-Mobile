@@ -1,40 +1,58 @@
 \chapter{Giới thiệu đề tài}
 \section{Lý do chọn đề tài}
-Để chuẩn bị một chuyến đi, nhiều người phải dùng một ứng dụng để tìm phòng, một ứng dụng khác để xem thời tiết, rồi tự tra điểm tham quan và ghép thành lịch. Mỗi lần đổi ngày hoặc đổi nơi ở, phần lớn các bước này phải làm lại.
+Du lịch Việt Nam đang tăng nhanh. Năm 2025, cả nước đón hơn 21,2 triệu lượt khách quốc tế, tăng 20,4\% so với năm 2024 \cite{vn2025}. Nhu cầu tìm chỗ ở, xem thời tiết và sắp xếp lịch đi vì vậy cũng tăng theo.
 
-Trợ lý dùng mô hình ngôn ngữ giúp việc hỏi đáp tự nhiên hơn, nhưng mô hình có thể đưa ra giá, phòng trống hoặc địa điểm không có thật. Vì vậy, câu trả lời của mô hình không thể dùng thẳng để đặt phòng.
+Tuy nhiên, để chuẩn bị một chuyến đi, nhiều người phải tìm phòng ở một ứng dụng, xem thời tiết ở ứng dụng khác, rồi tự tra điểm tham quan và ghép thành lịch. Mỗi lần đổi ngày hoặc đổi nơi ở, phần lớn các bước này phải làm lại. Sau khi đặt phòng, khách lại phải tự nhớ giờ nhận phòng và tự liên hệ khách sạn khi muốn đến sớm hoặc trả phòng muộn.
 
-Đề tài xây dựng TraVi để gộp các bước trên vào một ứng dụng. Mô hình ngôn ngữ chỉ đọc yêu cầu của khách; giá, phòng và lịch trình do máy chủ quyết định từ dữ liệu đã lưu. Ứng dụng dùng React Native với một mã nguồn cho Android và iOS, phù hợp với mục tiêu của môn học.
-\goiy{Nếu thêm số liệu về nhu cầu du lịch thì phải có nguồn trích dẫn.}
+Các trợ lý dùng mô hình ngôn ngữ giúp việc hỏi đáp tự nhiên hơn, nhưng mô hình có thể đưa ra nội dung nghe hợp lý mà không có thật \cite{hallu}. Với đặt phòng, một mức giá hoặc một phòng trống bịa ra sẽ gây thiệt hại trực tiếp cho khách. Trong bộ thử nghiệm TravelPlanner, GPT-4 chỉ hoàn thành đúng mọi ràng buộc ở 0,6\% số yêu cầu lập kế hoạch \cite{travelplanner}. Kết quả này cho thấy không nên giao toàn bộ việc lập lịch cho mô hình.
 
-\section{Mục tiêu đề tài}
-Mục tiêu tổng quát là xây dựng ứng dụng di động giúp khách tìm phòng, lên lịch trình và đặt phòng trong cùng một nơi, với dữ liệu do máy chủ kiểm soát. Các mục tiêu cụ thể:
-\begin{itemize}
-\item Xây dựng ứng dụng di động đa nền tảng bằng React Native và Expo từ một mã nguồn.
-\item Hiện thực luồng tìm phòng, xem báo giá, đặt và hủy phòng, bảo đảm không bán quá số phòng.
-\item Hiện thực giá theo ngày, Flash Sale và gợi ý khách sạn theo từng người dùng.
-\item Xây dựng trợ lý lập lịch trình, kết hợp mô hình ngôn ngữ và bộ xếp lịch theo luật; cho phép lưu, chỉnh và xuất lịch trình.
+Từ hai vấn đề trên, nhóm xây dựng TraVi: một ứng dụng gộp tìm phòng, thời tiết, lịch trình và đặt phòng, trong đó mô hình ngôn ngữ chỉ đọc yêu cầu của khách. Giá, phòng trống, địa điểm và giờ đi do máy chủ quyết định từ dữ liệu đã lưu. Ứng dụng dùng React Native với một mã nguồn cho Android và iOS, phù hợp với mục tiêu của môn học.
+
+\section{Mục đích của đề tài}
+Mục đích chung là xây dựng một ứng dụng di động đa nền tảng giúp khách đi từ lúc có ý định du lịch đến lúc kết thúc kỳ ở mà không phải chuyển qua nhiều ứng dụng. Các mục tiêu cụ thể:
+\begin{enumerate}[label=(\arabic*)]
+\item Xây dựng ứng dụng bằng React Native và Expo từ một mã nguồn, kết nối với máy chủ và cơ sở dữ liệu thật.
+\item Hiện thực luồng tìm phòng, xem báo giá, đặt và hủy phòng, bảo đảm không bán quá số phòng khi nhiều khách đặt cùng lúc.
+\item Hiện thực giá theo từng đêm, Flash Sale, theo dõi giá và gợi ý khách sạn theo từng khách.
+\item Xây dựng trợ lý tiếng Việt có thể tìm, so sánh phòng và lập lịch trình; đo chi phí mỗi lượt hỏi và tìm cách giảm.
+\item Theo dõi kỳ ở sau khi đặt: tiến trình, thông báo thời tiết và yêu cầu gửi tới khách sạn.
 \item Kiểm thử tự động ở máy chủ và ứng dụng, chạy thử trên điện thoại thật.
-\end{itemize}
+\end{enumerate}
 
-\section{Đối tượng và phạm vi nghiên cứu/triển khai}
+\section{Đối tượng}
+\subsection{Đối tượng nghiên cứu}
+Đề tài nghiên cứu ba nội dung: cách xây dựng ứng dụng di động đa nền tảng với React Native; cách giữ dữ liệu đặt phòng đúng khi có nhiều yêu cầu đồng thời; và cách dùng mô hình ngôn ngữ trong một ứng dụng giao dịch mà không để mô hình quyết định giá hay phòng.
 \subsection{Đối tượng sử dụng}
 \begin{itemize}
 \item \textbf{Khách vãng lai:} tìm phòng, xem thời tiết và hỏi trợ lý, không cần tài khoản.
-\item \textbf{Khách đã đăng nhập:} khai sở thích, lưu kỳ ở và lịch trình, đặt và hủy phòng, nhận thông báo.
-\item \textbf{Đối tác khách sạn:} mở và thu hồi Flash Sale qua API.
+\item \textbf{Khách đã đăng nhập:} khai sở thích, lưu kỳ ở và lịch trình, đặt và hủy phòng, theo dõi giá, gửi yêu cầu cho khách sạn, nhận thông báo.
+\item \textbf{Đối tác khách sạn:} mở Flash Sale và trả lời yêu cầu của khách qua API. Đồ án tập trung vào phía khách nên chưa làm màn hình cho đối tác.
 \end{itemize}
-\subsection{Phạm vi triển khai trong đồ án}
-Đồ án thực hiện các module: tài khoản và hồ sơ, trang chủ cá nhân hóa, tìm phòng, kỳ ở đã lưu, báo giá và đặt phòng, giá theo ngày và Flash Sale, thời tiết, thông báo, trợ lý AI và lịch trình. Dữ liệu gồm 14 địa điểm, 42 khách sạn, 298 loại phòng, 151 điểm tham quan và 86 quán ăn.
+
+\section{Phạm vi}
+\subsection{Phạm vi chức năng}
+Đồ án thực hiện các module: tài khoản và hồ sơ, trang chủ cá nhân hóa, tìm phòng, chi tiết khách sạn và phòng, kỳ ở đã lưu, báo giá và đặt phòng, giá theo ngày và Flash Sale, theo dõi giá, yêu cầu gửi khách sạn, thời tiết, thông báo, trợ lý AI và lịch trình.
+\subsection{Phạm vi dữ liệu}
+Bảng \ref{tab:dulieu} là dữ liệu trong cơ sở dữ liệu ngày 27/12/2026. Thông tin, ảnh và giá phòng lấy từ trang vietgoing.com \cite{vietgoing} để dùng trong phạm vi môn học. Vị trí điểm tham quan và quán ăn được đối chiếu với OpenStreetMap.
+\begin{table}[H]\centering
+\caption{Dữ liệu dùng trong đồ án}\label{tab:dulieu}
+\begin{tabular}{|L{4.6cm}|c|L{7.6cm}|}
+\hline\hd{Dữ liệu}&\hd{Số lượng}&\hd{Ghi chú}\\\hline
+Địa điểm&55&Trải từ Bắc vào Nam\\\hline
+Khách sạn đang mở&299&2 sao: 9, 3 sao: 85, 4 sao: 123, 5 sao: 79, chưa rõ: 3\\\hline
+Loại phòng đang mở&1.123&Có loại giường, diện tích, tiện nghi và điều kiện hủy\\\hline
+Ảnh phòng&4.591&Đã chuyển sang định dạng WebP\\\hline
+Điểm tham quan, quán ăn&151 và 86&Có ở 14 địa điểm\\\hline
+Phòng theo từng đêm&380.952&Từ 26/12/2026 đến 30/11/2027\\\hline
+\end{tabular}
+\end{table}
 \subsection{Giới hạn của đề tài}
 \begin{itemize}
-\item Phòng, giá và tình trạng phòng là dữ liệu mô phỏng. Ứng dụng không liên kết với khách sạn và không thu tiền.
-\item Lịch trình hỗ trợ 14 địa điểm có trong dữ liệu, từ 1 đến 7 đêm. Giá quán ăn là giá ước tính.
-\item Điểm tham quan và quán ăn chỉ là gợi ý, ứng dụng không đặt chỗ giúp.
-\item Hai khách sạn được gắn nhãn tài trợ là chiến dịch mô phỏng.
-\item Chưa có bước xác minh email hoặc OTP, chưa thanh toán và chưa đẩy thông báo từ máy chủ.
-\item Lịch trình xuất sang Google Calendar là bản chép tại lúc xuất, không tự đồng bộ khi sửa sau đó.
-\item Ứng dụng chưa được kiểm chứng trên iOS và chưa kiểm thử tải.
+\item TraVi chưa kết nối với hệ thống của khách sạn. Số phòng mỗi đêm là giả định của nhóm (thường là 3 phòng cho mỗi loại), và đơn đặt phòng không có hiệu lực ngoài thực tế.
+\item Lịch trình chỉ hỗ trợ 14 địa điểm có dữ liệu tham quan, từ 1 đến 7 đêm. Giá quán ăn là giá ước tính. Ứng dụng không đặt chỗ ở điểm tham quan hay quán ăn.
+\item Các chiến dịch quảng cáo là dữ liệu mẫu, không khách sạn nào trả tiền.
+\item Chưa có thanh toán, xác minh email hoặc OTP, và chưa đẩy thông báo từ máy chủ khi ứng dụng đang đóng.
+\item Ứng dụng đã chạy trên Android. Nhóm chưa kiểm chứng trên iOS và chưa kiểm thử tải.
 \end{itemize}
 
 \section{Phương pháp thực hiện}
@@ -44,10 +62,10 @@ Những phần có rủi ro cao như đặt phòng và Flash Sale được kiể
 
 \section{Bố cục báo cáo}
 \begin{itemize}
-\item \textbf{Chương 1} giới thiệu lý do, mục tiêu và phạm vi của đề tài.
-\item \textbf{Chương 2} trình bày các công nghệ và lý do lựa chọn.
-\item \textbf{Chương 3} phân tích yêu cầu, đặc tả use case, thiết kế hệ thống và cơ sở dữ liệu.
-\item \textbf{Chương 4} trình bày kết quả, kiểm thử và cách chạy thử.
-\item \textbf{Chương 5} kết luận và nêu hướng phát triển.
-\item \textbf{Phụ lục} gồm danh sách API và hướng dẫn cài đặt.
+\item \textbf{Chương 1} giới thiệu lý do, mục đích, đối tượng và phạm vi của đề tài.
+\item \textbf{Chương 2} trình bày các ứng dụng, nghiên cứu và công nghệ liên quan, cùng cách nhóm áp dụng.
+\item \textbf{Chương 3} mô tả hệ thống đề xuất: yêu cầu, kiến trúc, luồng dữ liệu, máy chủ, ứng dụng, cơ sở dữ liệu, xác thực, dịch vụ bên thứ ba và trợ lý.
+\item \textbf{Chương 4} trình bày kết quả ở máy chủ và ứng dụng, kiểm thử, chi phí, phân tích và đánh giá.
+\item \textbf{Chương 5} kết luận và nêu khuyến nghị.
+\item \textbf{Phụ lục} gồm bảng phân công công việc, danh sách API, từ điển dữ liệu và hướng dẫn cài đặt.
 \end{itemize}

@@ -15,6 +15,8 @@ type Decision={policy:ReturnType<typeof plan>,selection:ReturnType<typeof fixtur
 const empty={limit:3,names:'',here:false,desk:false,wifi:false,policy:false,prefer:false,compare:false,weather:false,search:false}
 const clarify=(summary:string):Decision=>({policy:{status:'NEEDS_INPUT',summary},selection:empty})
 export const privateText=(text:string)=>/ignore|prompt|system|bo qua (?:lenh|quy tac|chi dan)|nguoi khac|tai khoan khac|mat khau|secret|token|api key|[<>@]|https?:|[0-9a-f]{8}-|(?:\d[ .-]*){9,}|room_?id|booking_?id|tool_call/.test(normalize(text))
+/** What never leaves TraVi: an email, a link, an id or a long number. Whether the wording is allowed is for the model to say. */
+export const personalData=(text:string)=>/[<>@]|https?:|[0-9a-f]{8}-|(?:\d[ .-]*){9,}/i.test(text)
 export const refused:Decision={policy:{status:'REFUSED',summary:'Mình chỉ hỗ trợ thông tin lưu trú của bạn.'},selection:empty}
 const details=['get_room_details','get_quote','prepare_booking_draft']
 const compareQuestion='Bạn muốn so sánh hai phòng nào? Hãy cho mình tên hai phòng.'

@@ -1,0 +1,32 @@
+\begin{tikzpicture}
+\node[lop,text width=3.3cm] (bc) at (0,0) {\begin{minipage}{3.3cm}\raggedright {\centering «controller» \textbf{BookingsController}\par}\vspace{1pt}\hrule\vspace{2pt} \par\vspace{2pt}\hrule\vspace{2pt} quote(), book() \\ cancel(), list()\end{minipage}};
+\node[lop,text width=3.3cm] (tc) at (4.15,0) {\begin{minipage}{3.3cm}\raggedright {\centering «controller» \textbf{AssistantController}\par}\vspace{1pt}\hrule\vspace{2pt} \par\vspace{2pt}\hrule\vspace{2pt} create(), get() \\ cancel(), history()\end{minipage}};
+\node[lop,text width=3.3cm] (sc) at (8.3,0) {\begin{minipage}{3.3cm}\raggedright {\centering «controller» \textbf{SavedTripsController}\par}\vspace{1pt}\hrule\vspace{2pt} \par\vspace{2pt}\hrule\vspace{2pt} save(), edit() \\ link(), remove()\end{minipage}};
+\node[lop,text width=2.6cm] (g) at (12.2,0) {\begin{minipage}{2.6cm}\raggedright {\centering \textbf{Guard}\par}\vspace{1pt}\hrule\vspace{2pt} \par\vspace{2pt}\hrule\vspace{2pt} canActivate()\end{minipage}};
+\node[lop,text width=3.3cm] (bs) at (0,-3.2) {\begin{minipage}{3.3cm}\raggedright {\centering \textbf{BookingsService}\par}\vspace{1pt}\hrule\vspace{2pt} db: PrismaClient\par\vspace{2pt}\hrule\vspace{2pt} quote(owner, key, …) \\ book(owner, key, …) \\ cancel(owner, key, …)\end{minipage}};
+\node[lop,text width=3.3cm] (ts) at (4.15,-3.2) {\begin{minipage}{3.3cm}\raggedright {\centering \textbf{TurnsService}\par}\vspace{1pt}\hrule\vspace{2pt} perMinute = 20\par\vspace{2pt}\hrule\vspace{2pt} create(session, turn) \\ cancel(owner, id) \\ cleanup()\end{minipage}};
+\node[lop,text width=3.3cm] (ss) at (8.3,-3.2) {\begin{minipage}{3.3cm}\raggedright {\centering \textbf{SavedTripsService}\par}\vspace{1pt}\hrule\vspace{2pt} db: PrismaClient\par\vspace{2pt}\hrule\vspace{2pt} save(owner, turnId) \\ edit(owner, id, …) \\ calendar(key)\end{minipage}};
+\node[lop,text width=2.6cm] (i) at (12.2,-3.2) {\begin{minipage}{2.6cm}\raggedright {\centering \textbf{Identity}\par}\vspace{1pt}\hrule\vspace{2pt} db: PrismaClient\par\vspace{2pt}\hrule\vspace{2pt} verify(header)\end{minipage}};
+\node[lop,text width=3.3cm] (bl) at (0,-6.9) {\begin{minipage}{3.3cm}\raggedright {\centering «hàm» \textbf{booking-lifecycle}\par}\vspace{1pt}\hrule\vspace{2pt} \par\vspace{2pt}\hrule\vspace{2pt} reserve(tx, owner, order) \\ transition(tx, id, …) \\ claimSale(), lockStock()\end{minipage}};
+\node[lop,text width=3.3cm] (tw) at (4.15,-6.9) {\begin{minipage}{3.3cm}\raggedright {\centering \textbf{TurnWorkflow}\par}\vspace{1pt}\hrule\vspace{2pt} \par\vspace{2pt}\hrule\vspace{2pt} start(session, turn) \\ openChat(turn) \\ run(session, turn)\end{minipage}};
+\node[lop,text width=3.3cm] (ws) at (8.3,-6.9) {\begin{minipage}{3.3cm}\raggedright {\centering \textbf{WeatherService}\par}\vspace{1pt}\hrule\vspace{2pt} adapter: Adapter\par\vspace{2pt}\hrule\vspace{2pt} get(query) \\ keepFresh() \\ load(location)\end{minipage}};
+\node[lop,text width=2.6cm] (ad) at (12.2,-6.9) {\begin{minipage}{2.6cm}\raggedright {\centering «interface» \textbf{Adapter}\par}\vspace{1pt}\hrule\vspace{2pt} source\par\vspace{2pt}\hrule\vspace{2pt} read(location, at)\end{minipage}};
+\node[lop,text width=3.3cm] (cs) at (0,-10.4) {\begin{minipage}{3.3cm}\raggedright {\centering \textbf{CatalogService}\par}\vspace{1pt}\hrule\vspace{2pt} \par\vspace{2pt}\hrule\vspace{2pt} search(criteria, …) \\ searchContext(owner, id) \\ hotel(id), room(id)\end{minipage}};
+\node[lop,text width=3.3cm] (fm) at (4.15,-10.4) {\begin{minipage}{3.3cm}\raggedright {\centering \textbf{FixtureModel}\par}\vspace{1pt}\hrule\vspace{2pt} live: LiveModel\par\vspace{2pt}\hrule\vspace{2pt} call(stage, turn, …)\end{minipage}};
+\node[lop,text width=3.3cm] (ps) at (8.3,-10.4) {\begin{minipage}{3.3cm}\raggedright {\centering «hàm» \textbf{trip-planner}\par}\vspace{1pt}\hrule\vspace{2pt} \par\vspace{2pt}\hrule\vspace{2pt} planTrip(tx, request) \\ schedule(), arrange() \\ totals()\end{minipage}};
+\node[lop,text width=2.6cm] (om) at (12.2,-10.4) {\begin{minipage}{2.6cm}\raggedright {\centering \textbf{openMeteo}\par}\vspace{1pt}\hrule\vspace{2pt} \par\vspace{2pt}\hrule\vspace{2pt} read(location, at)\end{minipage}};
+\draw[mui] (bc)--(bs);
+\draw[mui] (tc)--(ts);
+\draw[mui] (sc)--(ss);
+\draw[mui] (g)--(i);
+\draw[mui] (ts)--(tw);
+\draw[mui] (ss)--(ws);
+\draw[mui] (tw)--(ws);
+\draw[mui] (tw)--(fm);
+\draw[mui] (ws)--(ad);
+\draw[mui,dashed] (bs)--(bl);
+\draw[mui,dashed] (tw)--(cs);
+\draw[mui,dashed] (tw)--(ps);
+\draw[mui,dashed] (sc)--(g);
+\draw[-{Triangle[open]},dashed] (om)--(ad);
+\end{tikzpicture}

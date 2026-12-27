@@ -1,0 +1,18 @@
+\begin{tikzpicture}
+\node[hop,text width=3.4cm] (app) at (0,0) {Ứng dụng TraVi\\ (bản phát triển)};
+\node[hop,text width=3.4cm] (api) at (6.1,.9) {node: API\\ cổng 3000};
+\node[hop,text width=3.4cm] (wk) at (6.1,-.7) {node: Worker};
+\node[hop,text width=3.4cm] (mt) at (10.1,.9) {Metro\\ cổng 8081};
+\node[hop,text width=3.4cm] (em) at (10.1,-.7) {Auth Emulator\\ cổng 9099};
+\node[hop,text width=3.4cm] (pg) at (6.1,-2.3) {PostgreSQL 18};
+\node[hop,text width=3.4cm] (im) at (10.1,-2.3) {Thư mục ảnh WebP};
+\node[hop,text width=3.4cm] (ds) at (6.1,-5.0) {api.deepseek.com};
+\node[hop,text width=3.4cm] (om) at (10.1,-5.0) {api.open-meteo.com};
+\begin{scope}[on background layer]
+\node[nhom,fit=(app),label={[font=\footnotesize\bfseries,align=center]above:«thiết bị»\\Điện thoại Android 17}] {};
+\node[nhom,fit=(api)(wk)(mt)(em)(pg)(im),label={[font=\footnotesize\bfseries]above:«thiết bị» Máy tính phát triển, Linux}] (pc) {};
+\node[nhom,fit=(ds)(om),label={[font=\footnotesize\bfseries]below:Internet}] (net) {};
+\end{scope}
+\draw[mui] (app.east)--node[above,align=center]{adb reverse}node[below,align=center]{3000, 8081,\\ 9099}(pc.west|-app.east);
+\draw[mui] (pc.south)--node[right]{HTTPS, khóa chỉ ở máy chủ}(net.north);
+\end{tikzpicture}

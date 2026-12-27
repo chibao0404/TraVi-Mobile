@@ -1,43 +1,71 @@
-\chapter{Các công nghệ sử dụng}
+\chapter{Nghiên cứu và công nghệ liên quan}
+Chương này trình bày ngắn gọn những ứng dụng, nghiên cứu và công nghệ có ảnh hưởng trực tiếp tới thiết kế của TraVi. Mỗi mục nêu nội dung chính và cách nhóm áp dụng.
 
-\section{Nền tảng và ngôn ngữ phát triển}
-React Native cho phép viết giao diện bằng React và hiển thị bằng thành phần gốc của Android và iOS \cite{rn}. TraVi dùng React Native 0.86 cùng Expo SDK 57. Expo cung cấp sẵn công cụ đóng gói và các thư viện truy cập tính năng của máy như vị trí và thông báo \cite{expo}. Nhóm chọn cách này để dùng một mã nguồn cho cả hai nền tảng.
+\section{Các ứng dụng đặt phòng có liên quan}
+Nhóm khảo sát ba ứng dụng quen thuộc với khách Việt Nam. Thông tin lấy từ thông cáo và trang giới thiệu công khai, đọc trong tháng 12/2026. Nhóm không có quyền dùng các trợ lý đang thử nghiệm giới hạn nên không đánh giá chất lượng câu trả lời của chúng.
 
-Toàn bộ mã nguồn viết bằng TypeScript 5.9 và nằm trong một kho pnpm gồm \texttt{apps/mobile}, \texttt{apps/api}, \texttt{apps/worker} và \texttt{packages}. Ứng dụng và máy chủ dùng chung một ngôn ngữ và một bản mô tả API.
+\textbf{Agoda} mở thử nghiệm công khai có giới hạn cho trợ lý AI từ ngày 14/9/2026. Trợ lý này giúp khách đi từ ý tưởng tới chuyến đi có thể đặt được \cite{agoda-ai}. Đến ngày 30/10/2026, trợ lý có mặt ở 21 thị trường, dựa trên hơn 6 triệu chỗ ở \cite{agoda-21}. Đây là sản phẩm gần nhất với hướng của TraVi.
 
-\section{Điều hướng màn hình}
-Expo Router tạo màn hình theo cấu trúc tệp trong thư mục \texttt{app} \cite{expo-router}. TraVi có bốn tab chính. Các trang chi tiết như báo giá, đơn đặt phòng và lịch trình dùng đường dẫn có tham số, ví dụ \texttt{/quotes/[id]}, nên thông báo có thể mở thẳng đúng trang.
+\textbf{Booking.com} ra mắt AI Trip Planner từ tháng 6/2023 và phát triển cùng OpenAI. Ứng dụng này còn có bộ lọc thông minh và phần hỏi đáp về chỗ ở, nhưng chỉ mở ở một số quốc gia \cite{booking-ai}.
 
-\section{Quản lý trạng thái và gọi API}
-Redux Toolkit giữ trạng thái chung của ứng dụng. RTK Query, một phần của thư viện này, gọi API, lưu tạm kết quả và tải lại khi dữ liệu thay đổi \cite{rtk}. Nhờ vậy các màn hình không phải tự viết phần chờ, báo lỗi và tránh gọi trùng.
+\textbf{Traveloka} có trợ lý hỗ trợ khách hàng IVAN và tính năng báo giá vé máy bay \cite{traveloka}. Nhóm chưa tìm thấy công bố về trợ lý lập lịch trình bằng mô hình ngôn ngữ của Traveloka.
 
-\section{Biểu mẫu}
-React Hook Form xử lý biểu mẫu đăng nhập và đăng ký \cite{rhf}. Thư viện kiểm tra dữ liệu và gắn lỗi vào đúng trường mà không phải vẽ lại cả màn hình ở mỗi lần gõ.
+\begin{longtable}{|L{2cm}|L{2.6cm}|L{2.6cm}|L{2.5cm}|L{3cm}|}
+\caption{So sánh TraVi với các ứng dụng liên quan}\label{tab:doithu}\\
+\hline\hd{Tiêu chí}&\hd{Agoda}&\hd{Booking.com}&\hd{Traveloka}&\hd{TraVi}\\\hline\endfirsthead
+\hline\hd{Tiêu chí}&\hd{Agoda}&\hd{Booking.com}&\hd{Traveloka}&\hd{TraVi}\\\hline\endhead
+Trợ lý hội thoại&Có, đang thử nghiệm giới hạn&Có, ở một số quốc gia&Hỗ trợ khách hàng&Tìm, so sánh phòng và lập lịch trình bằng tiếng Việt\\\hline
+Lập lịch theo giờ mở cửa, quãng đường, mưa&Chưa tìm thấy công bố&Chưa tìm thấy công bố&Chưa tìm thấy công bố&Có, máy chủ tính theo luật\\\hline
+Theo dõi giá&Không khảo sát&Không khảo sát&Có, cho vé máy bay&Có, theo phòng và kỳ ở\\\hline
+Nguồn phòng&Hơn 6 triệu chỗ ở, kết nối thật&Kết nối thật, toàn cầu&Kết nối thật&299 khách sạn, chưa kết nối khách sạn\\\hline
+Thanh toán&Có&Có&Có&Chưa có\\\hline
+Điểm mạnh&Nguồn phòng lớn, trợ lý đặt được chuyến đi&Có trợ lý sớm, nhiều công cụ quanh chỗ ở&Đủ vé, phòng và dịch vụ ở Đông Nam Á&Lịch trình kiểm tra được, phòng và thời tiết nằm cùng một nơi\\\hline
+Điểm yếu&Trợ lý chưa mở rộng cho mọi khách&Trợ lý giới hạn theo quốc gia&Trợ lý thiên về hỗ trợ&Dữ liệu nhỏ, chưa giao dịch thật\\\hline
+\end{longtable}
+
+TraVi không cạnh tranh về nguồn phòng. Điểm khác biệt nằm ở ba chỗ: (1) mỗi khách sạn trợ lý gợi ý đều kèm lý do và điểm còn thiếu so với yêu cầu, lấy từ dữ liệu; (2) lịch trình gắn với phòng, giờ mở cửa, quãng đường và dự báo mưa của đúng ngày đi; (3) sau khi đặt, khách theo dõi kỳ ở và gửi yêu cầu cho khách sạn ngay trong ứng dụng.
+
+\section{Nghiên cứu về mô hình ngôn ngữ trong lập kế hoạch}
+Mô hình ngôn ngữ lớn hiểu được nhiều cách diễn đạt khác nhau, nhưng có hai hạn chế liên quan trực tiếp tới đề tài. Thứ nhất là hiện tượng bịa thông tin: nội dung trôi chảy nhưng không đúng hoặc không có nguồn \cite{hallu}. Thứ hai là khó giữ nhiều ràng buộc cùng lúc. TravelPlanner thử các mô hình với yêu cầu du lịch có ngân sách, nơi ở và phương tiện; mô hình tốt nhất trong thử nghiệm khi đó, GPT-4, chỉ đạt 0,6\% kế hoạch thỏa mọi ràng buộc \cite{travelplanner}.
+
+\textbf{Cách áp dụng.} TraVi chia việc rõ ràng. Mô hình chuyển câu nói thành dữ liệu có khuôn cố định; máy chủ kiểm tra khuôn, bỏ con số không có trong câu của khách, rồi tự tìm phòng và xếp lịch bằng luật. TraVi dùng DeepSeek qua API \cite{deepseek}. Khi mô hình lỗi, một bộ đọc theo từ khóa sẽ thay thế, nên trợ lý không ngừng hoạt động.
+
+\section{Phát triển ứng dụng đa nền tảng với React Native và Expo}
+React Native cho phép viết giao diện bằng React và hiển thị bằng thành phần gốc của Android và iOS \cite{rn}. Expo bổ sung công cụ đóng gói và các thư viện truy cập tính năng của máy như vị trí, thông báo và bộ nhớ an toàn \cite{expo}. Expo Router tạo màn hình theo cấu trúc tệp trong thư mục \texttt{app} \cite{expo-router}.
+
+\textbf{Cách áp dụng.} TraVi dùng React Native 0.86 và Expo SDK 57, viết bằng TypeScript. Ứng dụng có bốn tab; các trang như báo giá, đơn đặt phòng và lịch trình có đường dẫn riêng, ví dụ \texttt{/quotes/[id]}, nên một thông báo có thể mở đúng trang. Mã nguồn ứng dụng, máy chủ và tiến trình nền nằm chung một kho pnpm và dùng chung bản mô tả API.
+
+\section{Quản lý trạng thái và biểu mẫu}
+Redux Toolkit giữ trạng thái chung. RTK Query, một phần của thư viện này, gọi API, lưu tạm kết quả và tải lại khi dữ liệu thay đổi \cite{rtk}. React Hook Form quản lý dữ liệu và lỗi của biểu mẫu \cite{rhf}.
+
+\textbf{Cách áp dụng.} RTK Query dùng cho dữ liệu đọc nhiều như khách sạn, thông báo và lịch trình đã lưu. Mỗi lần khách đổi nhu cầu, phiên bản nhu cầu tăng thêm một, nhờ đó ứng dụng bỏ qua kết quả của lần tìm cũ đến muộn. React Hook Form dùng ở đăng nhập và đăng ký.
 
 \section{Máy chủ NestJS}
-NestJS tổ chức máy chủ thành các module, controller và service \cite{nest}. TraVi dùng NestJS 11 để cung cấp REST API. Lớp guard kiểm tra token trước khi yêu cầu tới phần nghiệp vụ. Socket.IO báo cho ứng dụng khi trạng thái đơn đặt phòng thay đổi.
+NestJS tổ chức máy chủ thành module, controller và service, có guard chạy trước khi yêu cầu tới phần nghiệp vụ \cite{nest}.
 
-\section{Cơ sở dữ liệu PostgreSQL và Prisma}
-Đặt phòng cần giao dịch: trừ số phòng và tạo đơn phải cùng thành công hoặc cùng thất bại. PostgreSQL hỗ trợ giao dịch và khóa dòng, nên hai khách không thể cùng giữ phòng cuối \cite{pg}. Đây là lý do nhóm chọn cơ sở dữ liệu quan hệ thay cho cơ sở dữ liệu tài liệu.
+\textbf{Cách áp dụng.} TraVi chia máy chủ theo nghiệp vụ như \texttt{catalog}, \texttt{bookings}, \texttt{assistant} và \texttt{trips}. Guard kiểm tra token ở mọi API cần phiên. Socket.IO báo cho ứng dụng khi trạng thái đơn thay đổi.
 
-Prisma 7 mô tả cấu trúc bảng, quản lý các lần thay đổi và sinh kiểu dữ liệu cho TypeScript \cite{prisma}. Những chỗ cần khóa dòng dùng câu lệnh SQL trực tiếp.
+\section{PostgreSQL, Prisma và xử lý đồng thời}
+Đặt phòng cần giao dịch: giảm số phòng và tạo đơn phải cùng thành công hoặc cùng thất bại. PostgreSQL hỗ trợ giao dịch và khóa dòng, nên hai giao dịch không thể cùng sửa một dòng tồn kho \cite{pg}. Prisma mô tả cấu trúc bảng, quản lý migration và sinh kiểu dữ liệu cho TypeScript \cite{prisma}.
 
-\section{Xác thực bằng Firebase Authentication}
-Firebase Authentication quản lý mật khẩu và cấp token đăng nhập \cite{fb}. TraVi chỉ dùng Firebase cho việc xác thực; hồ sơ, đơn đặt phòng và lịch trình nằm ở PostgreSQL. Trong quá trình phát triển, nhóm dùng Auth Emulator chạy trên máy tính nên không cần tài khoản thật.
+\textbf{Cách áp dụng.} Khi đặt phòng, máy chủ khóa các dòng tồn kho của từng đêm theo một thứ tự cố định bằng \texttt{SELECT ... FOR UPDATE}. Thứ tự này giúp hai giao dịch không chờ lẫn nhau. Phần còn lại dùng truy vấn của Prisma.
 
-\section{Xử lý nền bằng pg-boss}
-pg-boss là hàng đợi công việc đặt ngay trong PostgreSQL \cite{pgboss}. Tiến trình nền của TraVi dùng nó để xử lý đơn đặt phòng, cho hết hạn đơn quá 10 phút và soạn thông báo thời tiết. Cách này không cần thêm một hệ thống hàng đợi riêng như Kafka, phù hợp với quy mô đồ án.
+\section{Hàng đợi công việc trong PostgreSQL}
+pg-boss là hàng đợi công việc đặt ngay trong PostgreSQL \cite{pgboss}. Kèm theo đó là mẫu outbox: sự kiện được ghi vào một bảng trong cùng giao dịch với dữ liệu, rồi tiến trình khác mới gửi đi. Nhờ vậy không có đơn nào được tạo mà bị quên xử lý.
 
-\section{Mô hình ngôn ngữ lớn}
-Mô hình ngôn ngữ lớn hiểu được nhiều cách nói khác nhau nhưng có thể đưa ra thông tin không có thật. TraVi gọi DeepSeek qua API \cite{deepseek} và yêu cầu trả về dữ liệu theo khuôn định sẵn. Máy chủ kiểm tra lại khuôn này và bỏ các con số khách không nhắc tới. Khi mô hình lỗi hoặc trả sai khuôn, một bộ đọc theo luật sẽ thay thế.
+\textbf{Cách áp dụng.} Tiến trình nền của TraVi nhận đơn mới từ outbox, cho hết hạn đơn quá 10 phút, soạn thông báo thời tiết và so giá các phòng khách đang theo dõi mỗi 5 phút. Nhóm không dùng Kafka vì quy mô hiện tại không cần thêm một hệ thống phải vận hành riêng.
 
-\section{Dữ liệu thời tiết}
-Open-Meteo cung cấp dự báo theo tọa độ \cite{om}. Máy chủ gọi API, lưu dự báo vào PostgreSQL và dùng lại cho nhiều khách. Dự báo được dùng ở màn hình thời tiết, khi xếp lịch trình và khi soạn thông báo.
+\section{Xác thực với Firebase Authentication}
+Firebase Authentication quản lý mật khẩu và cấp token đăng nhập \cite{fb}.
 
-\section{Định dạng lịch iCalendar}
-iCalendar là định dạng chung của các ứng dụng lịch \cite{ics}. TraVi xuất lịch trình thành tệp \texttt{.ics} theo định dạng này để có thể mở bằng Google Calendar mà không cần quyền truy cập tài khoản Google của khách.
+\textbf{Cách áp dụng.} TraVi chỉ dùng Firebase để xác thực. Hồ sơ, đơn đặt phòng và lịch trình nằm ở PostgreSQL. Khách mới được cấp phiên vãng lai; khi đăng ký, phiên này được nâng cấp nên nhu cầu đang tìm không bị mất. Khi phát triển, nhóm dùng Auth Emulator trên máy tính.
 
-\section{So sánh các phương án}
+\section{Dữ liệu thời tiết và định dạng lịch}
+Open-Meteo cung cấp dự báo theo tọa độ, tối đa 16 ngày \cite{om}. iCalendar là định dạng chung của các ứng dụng lịch \cite{ics}.
+
+\textbf{Cách áp dụng.} Máy chủ lấy dự báo, lưu vào PostgreSQL trong một giờ và dùng lại cho nhiều khách. Dự báo được dùng ở màn hình thời tiết, khi xếp lịch và khi soạn thông báo. Lịch trình được xuất thành tệp \texttt{.ics}, nên không cần xin quyền vào tài khoản Google của khách.
+
+\section{Các phương án công nghệ đã cân nhắc}
 Bảng \ref{tab:sosanh} tóm tắt những lựa chọn chính và lý do phù hợp với phạm vi của đồ án.
 \begin{longtable}{|L{2.5cm}|L{2.8cm}|L{3cm}|L{5.4cm}|}
 \caption{Các phương án công nghệ đã cân nhắc}\label{tab:sosanh}\\
@@ -51,7 +79,7 @@ Lập lịch trình&Bộ xếp lịch theo luật và LLM&Chỉ dùng LLM&Giờ,
 Đưa lịch sang Google Calendar&Tệp iCalendar&Google Calendar API&Không cần xin quyền vào tài khoản Google; đổi lại chưa tự đồng bộ\\\hline
 \end{longtable}
 
-\section{Tóm tắt liên hệ công nghệ với chức năng}
+\section{Tổng hợp công nghệ và chức năng áp dụng}
 \begin{longtable}{|L{4cm}|L{3cm}|L{7.4cm}|}
 \caption{Liên hệ công nghệ và các chức năng chính}\label{tab:congnghe}\\
 \hline\hd{Công nghệ}&\hd{Phiên bản}&\hd{Chức năng liên quan}\\\hline\endfirsthead
@@ -62,12 +90,15 @@ Expo Router&57.0.32&Tab, trang chi tiết, báo giá, đặt phòng\\\hline
 Redux Toolkit&2.16.0&Trạng thái ứng dụng, gọi API, bộ nhớ đệm\\\hline
 React Hook Form&7.93.0&Đăng nhập, đăng ký\\\hline
 Firebase Authentication&24.1.1 (thư viện RN)&Xác thực người dùng\\\hline
-NestJS&11.2.14&REST API và luật nghiệp vụ\\\hline
+NestJS&11.2.14&72 thao tác REST API và luật nghiệp vụ\\\hline
 PostgreSQL&18&Dữ liệu nghiệp vụ, khóa và giao dịch\\\hline
 Prisma&7.10.1&Schema, migration, truy vấn\\\hline
-pg-boss&12.43.0&Xử lý nền yêu cầu đặt phòng\\\hline
+pg-boss&12.43.0&Xử lý đơn, thông báo thời tiết, theo dõi giá\\\hline
 Socket.IO&4.8.4&Cập nhật trạng thái đặt phòng\\\hline
 Open-Meteo&--&Dự báo thời tiết theo ngày\\\hline
 DeepSeek&--&Đọc yêu cầu của khách trong khung chat\\\hline
 Jest&29.7.0&Kiểm thử giao diện\\\hline
 \end{longtable}
+
+\section{Tổng kết chương}
+Các ứng dụng lớn đã có trợ lý du lịch nhưng còn giới hạn người dùng hoặc phạm vi. Các nghiên cứu cho thấy mô hình ngôn ngữ chưa đủ tin cậy để tự lập kế hoạch và tự quyết định giá. Vì vậy, nhóm chọn cách kết hợp: mô hình đọc yêu cầu, máy chủ quyết định bằng dữ liệu. Chương 3 trình bày hệ thống theo cách này.

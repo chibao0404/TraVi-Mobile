@@ -6,7 +6,8 @@ import {staysApi} from './stays.api'
 
 export const store=configureStore({
   reducer:{stayApi:staysApi.reducer,browse:browse.reducer,search:search.reducer,comparison:comparison.reducer,api:catalog.reducer},
-  middleware:get=>get().concat(catalog.middleware,staysApi.middleware),
+  // These two checks run in development only and read the whole state after every action, up to 67 ms on the phone.
+  middleware:get=>get({serializableCheck:false,immutableCheck:false}).concat(catalog.middleware,staysApi.middleware),
   devTools:false
 })
 /** Name and photo of a room for lists. Quotes and bookings always check the room again on the server. */

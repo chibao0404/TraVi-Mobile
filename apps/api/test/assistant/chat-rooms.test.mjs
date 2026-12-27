@@ -8,9 +8,20 @@ import {Identity} from '../../dist/modules/identity/identity.service.js'
 import {schemas} from '../../dist/core/contract.js'
 import {seedCatalog} from '../../dist/seed/catalog-seed.js'
 import {seedDemoPlaces} from '../../dist/seed/demo-places.js'
+import {blankReading,complete} from '../../dist/modules/assistant/chat/reading.js'
 import {FixtureModel} from '../../dist/modules/assistant/model/model-gateway.js'
 import {valid} from '../../dist/modules/assistant/model/json-schema.js'
-import {areaOf,fixtureRoom,mergeWish,readRoom,roomSchema,roomText,withArea,withWords} from '../../dist/modules/assistant/chat/room-reader.js'
+import {earlier,meant} from '../../dist/modules/assistant/chat/history.js'
+import {pointsAt} from '../../dist/modules/assistant/chat/about-chat.js'
+import {noHotelsAt,unlistedPlace} from '../../dist/modules/assistant/chat/elsewhere.js'
+import {canonical} from '../../dist/modules/assistant/intent/language.js'
+import {stayOf} from '../../dist/modules/assistant/chat/trip-reader.js'
+import {afterAll,familyOf,freePrice,guestsBy,namedDay,perRoom,priceRange,talksDate,wantsBest} from '../../dist/modules/assistant/chat/stay-words.js'
+import {districtIn,goesTo,nearWords} from '../../dist/modules/assistant/chat/city-words.js'
+import {serviceOf} from '../../dist/modules/assistant/chat/service-chat.js'
+import {seaIn,seaOf,wantsSea} from '../../dist/modules/assistant/chat/sea-view.js'
+import {bandOf,outside} from '../../dist/modules/assistant/chat/distance-wish.js'
+import {freeText,amenityText,areaOf,fixtureRoom,mergeWish,moreText,readRoom,roomSchema,roomText,starsOf,withArea,withWords} from '../../dist/modules/assistant/chat/room-reader.js'
 import {facilitiesOf,listed} from '../../dist/modules/assistant/chat/facilities.js'
 import {fitRooms} from '../../dist/modules/assistant/chat/room-fit.js'
 
@@ -55,6 +66,12 @@ test('reader turns a message into wishes and leaves other topics alone',()=>{
   const merged=mergeWish(a,read('Rẻ hơn nữa được không?',true),'Rẻ hơn nữa được không?')
   assert.deepEqual([merged.near,merged.amenities,merged.cheapest,merged.capVnd],['p1',['desk'],true,1000000])
 })
+test('a star class is read as asked, and kept for the next question',()=>{
+  assert.deepEqual(['khách sạn 5 sao','tìm chỗ từ 4 sao','khach san 3 sao tro len','vì sao đắt','không sao'].map(starsOf),[{min:5,exact:true},{min:4,exact:false},{min:3,exact:false},undefined,undefined])
+  const text='Chỉ lấy khách sạn 5 sao có spa',wish=withWords({...read(text),missing:['5 sao']},ask(text))
+  assert.deepEqual([wish.stars,wish.missing,wish.facilities],[{min:5,exact:true},[],['spa']]);assert.equal(routes(text),true)
+  assert.deepEqual(mergeWish(wish,read('Rẻ hơn nữa được không?',true),'Rẻ hơn nữa được không?').stars,{min:5,exact:true})
+})
 test('facilities of the building are read from the guest words and checked against the source list',()=>{
   assert.deepEqual(facilitiesOf('Tìm khách sạn có bể bơi tại Đà Lạt'),['pool']);assert.deepEqual(facilitiesOf('khach san co ho boi va cho dau xe'),['pool','parking'])
   for(const text of ['không cần bể bơi','khách sạn gần Hồ Xuân Hương','phòng view biển','Tìm phòng'])assert.deepEqual(facilitiesOf(text),[],text)
@@ -63,6 +80,90 @@ test('facilities of the building are read from the guest words and checked again
   const a=ask('Tìm khách sạn có bể bơi và ban công'),wish=withWords({...readRoom(a),intent:'UNKNOWN',missing:['bể bơi','ban công']},a)
   assert.deepEqual([wish.intent,wish.facilities,wish.missing],['FIND',['pool'],['ban công']])
   const then=ask('rẻ hơn',true);assert.deepEqual(mergeWish(wish,withWords(readRoom(then),then),then.text).facilities,['pool'])
+})
+test('"thêm" asks for the next hotels, and a longer wish does not',()=>{
+  for(const text of ['thêm','Thêm nữa đi','khách sạn khác','xem thêm khách sạn','còn khách sạn nào khác không?','cho mình thêm vài khách sạn nữa','tiếp theo','them ks khac','còn nữa không'])assert.ok(moreText(text),text)
+  for(const text of ['thêm phòng','thêm 1 phòng','thêm chùa Linh Phước','có gì khác nhau','khách sạn khác có bể bơi','rẻ hơn','còn phòng không','2 khách'])assert.ok(!moreText(text),text)
+  assert.equal(routes('thêm',true),true);assert.equal(routes('thêm'),false)
+  // The words decide, whatever a model answered.
+  const then=ask('thêm',true),wish=withWords({...readRoom(then),intent:'UNKNOWN',another:false,missing:['thêm']},then)
+  assert.deepEqual([wish.intent,wish.another,wish.missing],['FIND',true,[]])
+})
+test('a distance in kilometres is read, measured from the right place and kept in a follow-up',()=>{
+  for(const [text,min,max] of [['Nếu cách trung tâm khoảng 3-4km thì sao?',3,4],['từ 3 đến 4,5 km',3,4.5],['dưới 2 cây số',null,2],['cách 500m',null,.5],['xa hơn 5km',5,null],['tầm 3 km thôi',2,4],['từ 5km trở lên',5,null],['5km trở lại',null,5]])assert.deepEqual(bandOf(text),{min,max},text)
+  for(const text of ['2 phòng 3 triệu','4 người 3 đêm','15/1 đến 17/1'])assert.equal(bandOf(text),undefined,text)
+  assert.deepEqual([outside({min:3,max:4},2),outside({min:3,max:4},3.5),outside({min:3,max:4},6)],[1,0,2])
+  const of=(text,has=true)=>{const a=ask(text,has);return withWords({...readRoom(a),intent:'UNKNOWN',near:null},a)},text='Nếu cách trung tâm khoảng 3-4km thì sao?',wish=of(text)
+  assert.deepEqual([wish.intent,wish.near,wish.band],['FIND','c0',{min:3,max:4}]);assert.equal(routes(text,true),true)
+  assert.deepEqual(mergeWish(wish,of('rẻ hơn'),'rẻ hơn').band,{min:3,max:4});assert.deepEqual(mergeWish(wish,of('dưới 2km'),'dưới 2km').band,{min:null,max:2})
+  const sea=of('cách biển 500m');assert.equal(sea.band,undefined);assert.deepEqual(sea.missing,['khoảng cách tới nơi bạn nêu'])
+})
+test('earlier messages help to read a new one but add no wish of their own',()=>{
+  const history=[{guest:'tìm phòng gần hồ',travi:'Đã gợi ý: 1. Golden Sun Hotel; 2. MerPerle Hotel'}]
+  for(const text of ['khách sạn đó có hồ bơi không','khách sạn thứ hai còn phòng không','như lúc nãy','merperle còn phòng không'])assert.equal(meant(text,history,'MerPerle Hotel'),true,text)
+  assert.equal(meant('tìm phòng có spa',history,'MerPerle Hotel'),false);assert.equal(meant('tìm phòng có spa',undefined,'MerPerle Hotel'),true)
+})
+test('a question about one suggested hotel is told apart from a new search',()=>{
+  for(const [text,at] of [['khách sạn thứ hai có bể bơi không?',1],['còn cái đầu tiên thì sao?',0],['chỗ số 3 cách trung tâm bao xa',2],['khách sạn cuối cùng mấy sao','last'],['khách sạn đó có spa không?','that'],['chỗ này có bãi đậu xe không','that'],
+    ['khách sạn có chỗ đậu xe không',null],['tìm chỗ khác có bàn làm việc',null],['các khách sạn đó cái nào có bể bơi?',null],['đặt khách sạn thứ hai',1],['chốt cái đầu tiên',0],['đặt khách sạn này luôn','that'],['đừng đặt khách sạn thứ hai',null],['khách sạn thứ mười có gì?',9],['phòng 2 người có bàn làm việc không',null],['cuối tuần này có phòng không',null]])assert.equal(pointsAt(text),at,text)
+})
+test('dates, people and prices in everyday words are read by the server',()=>{
+  const day=t=>namedDay(t,'2026-12-27')
+  assert.deepEqual(['tối nay','ngày mai','mùng 1 tết','mùng 3 tết','giao thừa','tết dương lịch','noel'].map(day),['2026-12-27','2026-12-28','2027-02-06','2027-02-08','2027-02-05','2027-01-01','2027-12-24'])
+  assert.equal(day('tìm phòng có hồ bơi'),null)
+  for(const t of ['tìm phòng tháng 2','ngày 31/2','dời sang tuần sau nữa','đổi ngày'])assert.ok(talksDate(t),t)
+  for(const t of ['tìm phòng 2 đêm','khách sạn thứ hai','gần trung tâm'])assert.ok(!talksDate(t),t)
+  for(const [t,n] of [['2 người lớn và 2 trẻ em',4],['2 vợ chồng với bé 3 tuổi',3],['gia đình mình gồm 2 vợ chồng, 2 bé 5 tuổi và 8 tuổi với ông bà nội, có thang máy cho ông bà',6],['mình đi một mình thôi',1],['mình đi với ba mẹ',3],['cho 4 người',null],['phòng cho bé',null],['tìm phòng',null]])assert.equal(familyOf(t),n,t)
+  assert.deepEqual(['mỗi phòng 2 người','2 người 1 phòng','4 người 2 phòng'].map(perRoom),[2,2,null])
+  assert.deepEqual(['thêm 2 người nữa','bớt 1 người','2 người'].map(guestsBy),[2,-1,null])
+  assert.deepEqual(priceRange('tầm 500k đến 1 triệu'),{floor:500000,cap:1000000});assert.deepEqual(priceRange('1-2 triệu'),{floor:1000000,cap:2000000});assert.deepEqual(priceRange('trên 1tr5'),{floor:1500000,cap:null})
+  for(const t of ['dưới 2 triệu','10-12/1','từ 10 đến 12/1','hơn 2 người'])assert.equal(priceRange(t),null,t)
+  assert.ok(freePrice('tiền không thành vấn đề')&&wantsBest('cho phòng xịn nhất'));assert.ok(!wantsBest('phòng rẻ nhất')&&!freePrice('giá không quá 2 triệu'))
+  assert.equal(afterAll('a thoi doi sang hue'),'doi sang hue');assert.equal(afterAll('thoi khong doi'),'thoi khong doi')
+})
+test('without a model, exact city and place names are still read',()=>{
+  const cities=['Nha Trang','Phan Thiết - Mũi Né','Cần Thơ','Huế','TP. Hồ Chí Minh']
+  for(const [t,c] of [['khách sạn ở Mũi Né',1],['đổi sang Huế',3],['khách sạn ở Sài Gòn',4]])assert.equal(goesTo(t,cities),cities[c],t)
+  for(const t of ['khách sạn cần chỗ đậu xe','Ciao Sài Gòn còn phòng không','khách sạn có hồ bơi'])assert.equal(goesTo(t,cities),undefined,t)
+  for(const [t,n] of [['gần sân bay Tân Sơn Nhất','sân bay Tân Sơn Nhất'],['khách sạn gần chợ Bến Thành giá rẻ','chợ Bến Thành'],['gan cho da lat ngay 12/1','cho da lat'],['tìm khách sạn không ở gần chợ',undefined],['gần đây',undefined],['gần biển',undefined],['gần trung tâm nhất',undefined],['tìm phòng',undefined]])assert.equal(nearWords(t),n,t)
+  assert.equal(districtIn('khách sạn ở quận 1'),'quận 1');assert.equal(districtIn('quán ăn ngon'),undefined)
+})
+test('questions about the service are told apart from a search',()=>{
+  for(const [t,topic] of [['cảm ơn bạn','THANKS'],['ok','ACK'],['👍','ACK'],['bạn làm được gì?','HELP'],['chưa biết đi đâu','WHERE'],['phòng ở theo giờ','HOURLY'],['mấy giờ nhận phòng?','TIMES'],['có mã giảm giá không?','CODE'],['hôm nay có khuyến mãi gì không?','SALE'],['thanh toán như thế nào?','PAY'],
+    ['hoàn tiền mất bao lâu?','REFUND'],['giữ phòng giúp mình đến tối nhé','HOLD'],['mình đã đặt những phòng nào rồi?','ORDERS'],['số điện thoại khách sạn là gì?','CONTACT'],['nên chọn cái nào?','CHOOSE'],['số mình là 0901234567','PHONE_GIVEN'],['thôi khỏi','STOP'],['không cần nữa','STOP'],['bạn trả lời sai rồi','SORRY'],['đặt vé máy bay đi Đà Lạt','TICKET'],['tìm khách sạn ở Đà Lạt và xem thời tiết luôn','BOTH']])assert.equal(serviceOf(t),topic,t)
+  for(const t of ['không cần bể bơi nữa','tìm khách sạn có bể bơi','ok tìm ở Huế','có hủy miễn phí không?','khách sạn nào rẻ nhất','dưới 100.000.000 đồng','đừng giữ phòng','phòng 2 người'])assert.equal(serviceOf(t),null,t)
+})
+test('a wish can be taken back',()=>{
+  const old={...read('tìm phòng có bàn làm việc'),facilities:['pool','spa']}
+  for(const text of ['không cần bể bơi nữa','bỏ điều kiện hồ bơi','không có bể bơi cũng được'])assert.deepEqual(mergeWish(old,withWords(read(text,true),ask(text,true)),text).facilities,['spa'],text)
+  assert.deepEqual(mergeWish(old,read('không cần bàn làm việc'),'không cần bàn làm việc').amenities,[]);assert.deepEqual(mergeWish(old,read('gần hồ'),'gần hồ').facilities,['pool','spa'])
+  assert.equal(routes('không cần bể bơi nữa',true),true)
+})
+test('two days of one month are both read',()=>{
+  const at=t=>{const {checkIn,checkOut}=stayOf(canonical(t),'2026-12-27');return [checkIn,checkOut]}
+  for(const t of ['ngày 10-12/1','10–12/1','từ 10 đến 12/1','ngày 10 đến ngày 12/1','10 tới 12 tháng 1','10-12 tháng 1','10/1-12/1','10-12/1/2027'])assert.deepEqual(at(t),['2027-01-10','2027-01-12'],t)
+  assert.deepEqual(at('30-2/1'),['2026-12-30','2027-01-02']);assert.deepEqual(at('ngày 12/1'),['2027-01-12',null])
+})
+test('a place without hotels is recognised, and nothing else is suggested',()=>{
+  const names=['Vũng Tàu','Đà Lạt']
+  assert.equal(unlistedPlace('khách sạn ở Hồ Tràm view biển',names),'Hồ Tràm');assert.equal(unlistedPlace('khach san ho tram',names),'Hồ Tràm')
+  for(const t of ['khách sạn ở Vũng Tàu','khách sạn gần hồ','khách sạn trạm dừng'])assert.equal(unlistedPlace(t,names),undefined,t)
+  assert.equal(unlistedPlace('ở Hồ Tràm',[...names,'Hồ Tràm']),undefined)
+  assert.equal(noHotelsAt('Hồ Tràm'),'TraVi chưa có khách sạn ở Hồ Tràm. Bạn muốn tìm ở nơi nào khác không?')
+})
+test('a sea view is taken from the name of the room only',()=>{
+  for(const [name,view] of [['Deluxe Sea View','full'],['Family Seaview','full'],['Premium Oceanview','full'],['Double View Biển','full'],['Phòng 1 giường đôi hướng biển Deluxe','full'],['Executive Suite Oceanfront','full'],['Deluxe Partial Ocean View','partial'],
+    ['Deluxe Ocean',null],['Deluxe Golden Bay King/Twin',null],['Triple City View',null],['Phòng Gỗ',null]])assert.equal(seaIn(name),view,name)
+  const one=name=>({room:{name}});assert.equal(seaOf({...one('Sea View'),combo:{rooms:[one('Sea View'),one('City View')]}}),null);assert.equal(seaOf({...one('Sea View'),combo:{rooms:[one('Sea View'),one('Partial Sea View')]}}),'partial')
+  for(const text of ['phòng view biển','khách sạn hướng biển','phòng nhìn ra biển','phong sea view'])assert.ok(wantsSea(text)&&routes(text),text)
+  for(const text of ['khách sạn gần biển','phòng view hồ','không cần view biển nữa'])assert.ok(!wantsSea(text),text)
+  const text='tìm phòng view biển có ban công',wish=withWords({...read(text),missing:['view biển','ban công']},ask(text));assert.deepEqual([wish.sea,wish.missing],[true,['ban công']])
+  assert.equal(mergeWish(wish,read('rẻ hơn',true),'rẻ hơn').sea,true);assert.equal(mergeWish(wish,read('không cần view biển nữa',true),'không cần view biển nữa').sea,undefined)
+})
+test('a wish for an amenity searches rooms, with or without the word find',()=>{
+  for(const text of ['Ưu tiên phòng có bàn làm việc','có cái nào có bàn làm việc không?','là có cái nào có bàn làm việc? tiêu chí ở đâu bạn tìm ra?']){
+    assert.equal(amenityText(text),true,text);assert.equal(freeText(ask(text,false),[]),true,text);assert.deepEqual(readRoom(ask(text,false)).amenities,['desk'],text)}
+  assert.equal(freeText(ask('phòng này có bàn làm việc không',false),[]),false);assert.equal(amenityText('chính sách hủy thế nào'),false)
 })
 test('surroundings are read from the guest words only',()=>{
   const of=x=>{const a=areaOf(x);return [a.nature,a.far]}
@@ -232,6 +333,63 @@ test('assistant reads the message, adds the profile, then searches',async t=>{
     // Without a number, a group too big for one room still gets a combo instead of an empty answer.
     const many=await guest({guests:9}),big=ok(await many.say('Khách sạn nào gần Hồ Xuân Hương?'));assert.ok(big.roomCards.length&&big.roomCards.every(x=>x.combo.roomCount>1),big.summary)
   })
+  await t.test('the model reads the conversation so far, and a question about one suggested hotel is answered about that hotel',async()=>{
+    const g=await guest(),asks=[];model.room=async input=>{asks.push(structuredClone(input));return fixtureRoom(input)}
+    const list=ok(await g.say('Khách sạn nào gần Hồ Xuân Hương?')),names=[...(list.sponsored??[]).map(x=>x.card),...list.roomCards].map(x=>x.hotelName)
+    assert.equal(asks[0].history,undefined);assert.ok(names.length>1)
+    const one=ok(await g.say('khách sạn thứ hai có spa không?'))
+    assert.equal(asks.length,1);assert.ok(one.summary.includes(names[1]),one.summary);assert.equal(one.about,undefined);assert.deepEqual(one.roomCards.map(x=>x.hotelName),[names[1]])
+    const other=ok(await g.say('còn cái đầu tiên thì sao?'));assert.ok(other.summary.includes(names[0])&&/spa/.test(other.summary),other.summary)
+    const next=ok(await g.say('tìm khách sạn có bàn làm việc'));assert.ok(/gần Hồ Xuân Hương/.test(next.summary),next.summary)
+    assert.deepEqual(asks[1].history.map(x=>x.guest),['Khách sạn nào gần Hồ Xuân Hương?','khách sạn thứ hai có spa không?','còn cái đầu tiên thì sao?'])
+    assert.ok(asks[1].history[0].travi.includes(names[1]))
+    // Another guest's words, prices, ids and who pays never reach the model.
+    assert.ok(!/[0-9a-f]{8}-[0-9a-f]{4}|₫|tài trợ|campaign/i.test(JSON.stringify(asks[1].history)))
+    const h=await guest();await h.say('Khách sạn nào gần Hồ Xuân Hương?');assert.equal(asks.at(-1).history,undefined)
+    const row={id:randomUUID(),ownerId:g.id,contextId:g.ctx.id};for(const big of [9000,11900])assert.ok(JSON.stringify(await earlier(db,row,{x:'a'.repeat(big)})).length<12000-big+50)
+    model.room=fixtureRoom
+  })
+  await t.test('a place without hotels is said so, and the next message keeps the dates and guests',async()=>{
+    const text='mình muốn tìm khách sạn ở Hồ Tràm, view biển cho 3 khách vào ngày 10-12/1'
+    // The live model answered like this: the place under "near", by name.
+    const stray=async input=>/Hồ Tràm/.test(input.text)?{...await fixtureRoom(input),elsewhere:null,near:'Hồ Tràm'}:fixtureRoom(input)
+    for(const port of [fixtureRoom,stray]){
+      model.room=port
+      const g=await guest(),r=ok(await g.say(text))
+      assert.match(r.summary,/chưa có khách sạn ở Hồ Tràm/);assert.equal(r.status,'NEEDS_INPUT');assert.ok(!r.proposedPatch&&!r.roomCards.length&&!r.warnings.length);assert.equal(r.held,undefined)
+      const next=ok(await g.say('tìm ở Đà Lạt')),patch=next.proposedPatch.criteria
+      assert.equal(patch.guests,3);assert.match(patch.checkIn,/-01-10$/);assert.match(patch.checkOut,/-01-12$/)
+    }
+    model.room=fixtureRoom
+  })
+  await t.test('no room with a sea view is an answer, not a reason to offer other rooms',async()=>{
+    const g=await guest(),r=ok(await g.say('Tìm phòng view biển'))
+    assert.match(r.summary,/Không có phòng nào còn trống ở Đà Lạt .*ghi hướng biển/);assert.deepEqual([r.roomCards.length,r.sponsored?.length??0,r.status],[0,0,'NEEDS_INPUT'])
+    assert.ok(ok(await g.say('không cần view biển nữa')).roomCards.length)
+  })
+  await t.test('settling on a hotel opens its quote and books nothing; earlier wishes survive a change of guests',async()=>{
+    const g=await guest();ok(await g.say('Tìm khách sạn có bể bơi'))
+    assert.match(ok(await g.say('mấy giờ nhận phòng?')).summary,/nhận phòng từ \d\d:\d\d/)
+    const list=ok(await g.say('rẻ hơn'));assert.match(list.summary,/có bể bơi/)
+    const picked=ok(await g.say('đặt cái đầu tiên cho mình'));assert.equal(picked.roomCards.length,1);assert.match(picked.summary,/Bấm "Đặt ngay"/);assert.ok(picked.actions.some(a=>a.type==='REVIEW_QUOTE'))
+    assert.equal(ok(await g.say('tìm phòng ngày 31/2')).status,'NEEDS_INPUT')
+  })
+  await t.test('with a model the structure decides, not the words',async()=>{
+    const g=await guest(),say=async(text,filled)=>{model.read=async()=>complete(blankReading,filled);return ok(await g.say(text))}
+    // The words match none of the local rules. Only the structure says what they mean.
+    const code=await say('zzz một',{question_valid:false,invalid_reason:'CODING'})
+    assert.deepEqual([code.status,code.invalid.reason,code.invalid.title,code.roomCards.length],['REFUSED','CODING','Yêu cầu lập trình',0])
+    const mail=await say('a@b.com',{intent:'SEARCH'});assert.equal(mail.invalid.reason,'PERSONAL_DATA')
+    const pool=await say('zzz hai',{intent:'SEARCH',wants:{facilities:['pool']}})
+    assert.ok(pool.roomCards.length&&/có bể bơi/.test(pool.summary),pool.summary)
+    const about=await say('zzz ba',{intent:'ABOUT',picks:[1],asks:['ADDRESS']});assert.match(about.summary,/ ở /);assert.equal(about.roomCards.length,1)
+    const hello=await say('zzz bốn',{intent:'SERVICE',service_topic:'PAY'});assert.match(hello.summary,/chưa thu tiền/)
+    const moved=await say('zzz năm',{intent:'SEARCH',guests:{change:1}});assert.equal(moved.proposedPatch.criteria.guests,3)
+    // A structure that does not fit is not used. The local reader answers instead.
+    model.read=async()=>({...blankReading,intent:'BOOK_NOW'})
+    assert.ok(ok(await (await guest()).say('Khách sạn nào gần Hồ Xuân Hương?')).roomCards.length)
+    model.read=undefined
+  })
   await t.test('a wrong, failing or lying model cannot reach the guest, and it never sees the profile',async()=>{
     const wish=read('Khách sạn nào gần Hồ Xuân Hương?'),seen=[]
     for(const [name,port] of Object.entries({broken:async()=>({hello:1}),down:async()=>{throw Error('503')},
@@ -242,6 +400,39 @@ test('assistant reads the message, adds the profile, then searches',async t=>{
     }
     for(const w of seen){assert.ok(!/[0-9a-f]{8}-[0-9a-f]{4}|₫|totalVnd|tài trợ|campaign|saved|wants/i.test(w));assert.ok(Buffer.byteLength(w)<4096,String(Buffer.byteLength(w)))}
     model.room=fixtureRoom
+  })
+  await t.test('star class filters, shown rooms can be compared, and a group over the limit is told so',async()=>{
+    const ids=(await db.hotel.findMany({where:{locationId:dalat.id,roomType:{some:{active:true}}},select:{id:true,stars:true},orderBy:{id:'asc'}}))
+    await db.hotel.updateMany({where:{id:{in:ids.slice(0,Math.ceil(ids.length/2)).map(x=>x.id)}},data:{stars:5}})
+    const five=new Set((await db.hotel.findMany({where:{stars:5},select:{id:true}})).map(x=>x.id)),g=await guest(),r=ok(await g.say('Tìm khách sạn 5 sao'))
+    assert.ok(r.roomCards.length&&/5 sao/.test(r.summary)&&!/chưa có dữ liệu/.test(r.summary),r.summary)
+    assert.ok([...r.roomCards,...(r.sponsored??[]).map(x=>x.card)].every(x=>five.has(x.room.hotelId)))
+    const pair=ok(await g.say('So sánh giúp mình các phòng này'));assert.equal(pair.roomCards.length,2,pair.summary)
+    assert.equal(ok(await g.say('So sánh hai phòng này')).roomCards.length,2)
+    assert.match(ok(await g.say('Rẻ hơn nữa được không?')).summary,/5 sao/)
+    const many=ok(await g.say('Tìm phòng cho 50 người gần Hồ Xuân Hương'));assert.equal(many.status,'NEEDS_INPUT');assert.match(many.summary,/tối đa 20 khách/)
+    for(const x of ids)await db.hotel.update({where:{id:x.id},data:{stars:x.stars}})
+  })
+  await t.test('"thêm" walks through every hotel once, then says that is all, and an older answer keeps its own needs',async()=>{
+    const g=await guest(),seen=[],hotels=r=>[...(r.sponsored??[]).map(x=>x.card),...r.roomCards].map(x=>x.room.hotelId)
+    let r=ok(await g.say('Khách sạn nào gần Hồ Xuân Hương?'))
+    const total=+/Có (\d+) khách sạn/.exec(r.summary)[1],asks=['thêm','khách sạn khác','xem thêm khách sạn nữa','còn nữa không']
+    assert.match(r.summary,/nhắn "thêm"/);seen.push(...hotels(r))
+    for(let i=0;i<12;i++){
+      r=ok(await g.say(asks[i%4]));const now=hotels(r)
+      assert.ok(!now.some(h=>seen.includes(h)),'repeated hotel');seen.push(...now)
+      if(!now.length)break
+      assert.match(r.summary,/gần Hồ Xuân Hương/);assert.match(r.summary,new RegExp('Đây là '+now.length+' khách sạn tiếp theo'))
+    }
+    // Hotels that miss a wish come after every one that meets them all, and say what is missing.
+    assert.ok(seen.length>=total);assert.equal(hotels(r).length,0);assert.match(r.summary,/đã xem hết khách sạn/)
+    const moved=await call(g.key,'contexts/'+g.ctx.id,'PATCH',{expectedRevision:g.ctx.revision,criteria:{...criteria,guests:1,checkIn:day(8),checkOut:day(9)},scope,source:'FORM',proposalId:null})
+    assert.equal(moved.status,200,JSON.stringify(moved))
+    const rows=(await call(g.key,'contexts/'+g.ctx.id+'/turns')).data.items,old=rows.find(x=>x.response.roomCards.length)
+    assert.deepEqual([old.criteria.checkIn,old.criteria.guests],[criteria.checkIn,2]);assert.deepEqual(errors(schemas.Turn,old),[])
+    assert.equal((await call(g.key,'assistant/turns/'+old.id)).data.criteria.checkOut,criteria.checkOut)
+    const one=(await call(g.key,'hotels/'+old.response.roomCards[0].room.hotelId)).data;assert.ok(Array.isArray(one.facilities))
+    assert.ok(!('pointSource' in one)&&!('bookingMode' in one)&&!('stars' in one))
   })
   await t.test('a paid hotel must meet the message, and server notes stay on the server',async()=>{
     const g=await guest(),r=await g.say('Tìm phòng dưới 900k mỗi đêm có giường đôi'),v=ok(r)

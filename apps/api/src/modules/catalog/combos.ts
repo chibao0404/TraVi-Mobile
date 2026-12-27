@@ -93,10 +93,10 @@ function view(x:Order,guests:number){
       return {room:card.room,quantity,guests,totalVnd,...(percentOff?{percentOff,originalTotalVnd}:{})}})}
 }
 /** All rooms share one hotel and one cancellation policy, so they can be one order. */
-async function orders(tx:Tx,c:Criteria,ownerId?:string|null){
+async function orders(tx:Tx,c:Criteria,ownerId?:string|null,hotelId?:string){
   if(c.rooms===1||!c.rooms&&c.guests<minGuests)return []
   const hotels=new Map<string,Offer[]>()
-  for(const x of await supply(tx,c,ownerId))hotels.set(group(x.card),[...hotels.get(group(x.card))??[],x])
+  for(const x of (await supply(tx,c,ownerId)).filter(x=>!hotelId||x.card.room.hotelId===hotelId))hotels.set(group(x.card),[...hotels.get(group(x.card))??[],x])
   const found=[...hotels.values()].flatMap(types=>{
     const all=mixes(c.guests,types.map(x=>({capacity:x.card.room.capacity,stock:x.stock})),c.rooms)
       .flatMap(mix=>order(c,types.flatMap((offer,i)=>mix[i]?[{offer,quantity:mix[i]}]:[]))??[])
@@ -111,6 +111,8 @@ async function orders(tx:Tx,c:Criteria,ownerId?:string|null){
 }
 /** Suggested combos for the search page. */
 export const combos=async(tx:Tx,c:Criteria,ownerId?:string|null)=>(await orders(tx,c,ownerId)).slice(0,limit).map(x=>view(x,c.guests))
+/** Ways to house the group in one hotel, for its page. */
+export const hotelCombos=async(tx:Tx,c:Criteria,hotelId:string,ownerId?:string|null)=>(await orders(tx,c,ownerId,hotelId)).slice(0,limit).map(x=>view(x,c.guests))
 /** A combo in the shape of one room card: the first room stands for it and the price is for the whole order.
  * Only facts that are the same in every room are kept. One card per hotel and policy. */
 export type ComboCard=Card&{combo?:ReturnType<typeof view>}

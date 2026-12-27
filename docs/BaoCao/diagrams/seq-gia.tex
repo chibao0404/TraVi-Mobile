@@ -1,0 +1,17 @@
+\begin{tikzpicture}
+\node[hop,text width=2.1cm] (p0) at (0.00,0) {Khách};\draw[dashed,gray] (p0.south)--(0.00,-7.19);
+\node[hop,text width=2.1cm] (p1) at (3.35,0) {Ứng dụng};\draw[dashed,gray] (p1.south)--(3.35,-7.19);
+\node[hop,text width=2.1cm] (p2) at (6.70,0) {API};\draw[dashed,gray] (p2.south)--(6.70,-7.19);
+\node[hop,text width=2.1cm] (p3) at (10.05,0) {PostgreSQL};\draw[dashed,gray] (p3.south)--(10.05,-7.19);
+\node[hop,text width=2.1cm] (p4) at (13.40,0) {Worker};\draw[dashed,gray] (p4.south)--(13.40,-7.19);
+\draw[mui] (0.00,-1.00)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Bấm Theo dõi giá}(3.35,-1.00);
+\draw[mui] (3.35,-1.70)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Phòng, ngày ở}(6.70,-1.70);
+\draw[mui] (6.70,-2.40)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Lưu giá và số phòng}(10.05,-2.40);
+\draw[mui] (13.40,-3.10)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Mỗi 5 phút: đọc giá, tồn}(10.05,-3.10);
+\draw[mui] (13.40,-3.80)--++(-.45,0)--++(0,-.28)--++(.45,0);
+\node[font=\scriptsize,anchor=east,fill=white,inner sep=1pt] at (12.85,-3.94) {So với lần trước};
+\draw[mui] (13.40,-4.64)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Ghi tin giảm giá, sắp hết}(10.05,-4.64);
+\draw[mui] (3.35,-5.34)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{GET /notices}(6.70,-5.34);
+\draw[mui,dashed] (6.70,-6.04)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Tin mới}(3.35,-6.04);
+\draw[mui,dashed] (3.35,-6.74)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Mở đúng phòng và ngày}(0.00,-6.74);
+\end{tikzpicture}

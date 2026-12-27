@@ -9,6 +9,7 @@ import {c,motionMs} from '../../shared/ui/tokens'
 import {WatchToggle} from '../price-watch/WatchToggle'
 import {Amenities} from './components/Amenities'
 import {Hero} from './components/Hero'
+import {Facilities} from './components/Facilities'
 import {HotelFacts} from './components/HotelFacts'
 import {CompareToggle} from './components/RoomCard'
 import {Notice,PageNotes,RoomLimit,RoomWeather,StayInfo} from './components/SearchParts'
@@ -38,7 +39,7 @@ export function RoomPage({model,active}:{model:ExploreModel,active:Item}){
       <StayInfo model={model}/>
       <Action outline title={active.hotelName+' · '+(form.label??placeName(form.locationId)??'Điểm đến')} icon="chevron-right" onPress={()=>go('hotel')}/>
       {!!form.checkIn&&!!form.checkOut&&<WatchToggle roomId={detail.id} checkIn={form.checkIn} checkOut={form.checkOut}/>}
-      {hotel?.id===active.room.hotelId&&<HotelFacts hotel={hotel}/>}
+      {hotel?.id===active.room.hotelId&&<><HotelFacts hotel={hotel}/><Facilities key={hotel.id} names={hotel.facilities}/></>}
     </View>
     <View style={[s.line,{gap:9,paddingBottom:16}]}>
     <Text style={s.name}>Thông tin phòng</Text>

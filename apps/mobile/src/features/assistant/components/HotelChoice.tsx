@@ -22,7 +22,7 @@ export function HotelChoice({items,current,opened,pick}:{items:Alternative[],cur
         const {room,hotelName,price}=card,photo=catalogImage(room)
         return <View key={room.id} style={styles.item}>
           <View style={{flexDirection:'row',gap:8}}>
-            {photo&&<Image accessibilityLabel={photo.alt} source={imageSource(photo.id,photo.version)} style={styles.photo}/>}
+            {photo&&<Image resizeMethod="resize" accessibilityLabel={photo.alt} source={imageSource(photo.id,photo.version)} style={styles.photo}/>}
             <View style={{flex:1,gap:2}}>
               <Text style={s.label}>{hotelName}</Text>
               <Text style={s.note}>{comboText(card.combo)||room.name}</Text>

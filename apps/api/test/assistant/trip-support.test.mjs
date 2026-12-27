@@ -6,7 +6,7 @@ import {schemas} from '../../dist/core/contract.js'
 import {openDatabase} from '../../dist/core/database.js'
 import {Identity} from '../../dist/modules/identity/identity.service.js'
 import {bookingText} from '../../dist/modules/assistant/chat/booking-chat.js'
-import {compareText,namesIn} from '../../dist/modules/assistant/chat/compare-chat.js'
+import {compareText,hotelsIn,namesIn,pointed} from '../../dist/modules/assistant/chat/compare-chat.js'
 import {basicTips,reject,sift} from '../../dist/modules/assistant/chat/weather-tips.js'
 import {namedStay,stayWeatherText} from '../../dist/modules/assistant/chat/weather-chat.js'
 import {FixtureModel} from '../../dist/modules/assistant/model/model-gateway.js'
@@ -35,6 +35,13 @@ test('each question goes to its own path',()=>{
   for(const [text,name,want] of [['vi sao intercontinental dat hon','InterContinental Danang Sun Peninsula',true],['novotel danang','Novotel Danang Premier Han River',true],['gan bien','Khách sạn Biển Ngọc Quy Nhơn',false],
     ['khach san bien ngoc','Khách sạn Biển Ngọc Quy Nhơn',true],['intercontinental','Hotel Continental Saigon',false],['khach san da lat','Empress Hotel Đà Lạt',false],['ky nghi','Kỳ Hòa Hotel',false]])assert.equal(namesIn(text,name),want,text+' / '+name)
   for(const [text,want] of [['Theo dõi giá phòng này',true],['Báo mình khi giảm giá',true],['Theo dõi thời tiết',false],['Đừng theo dõi giá nữa',false],['Tìm phòng giảm giá',false]])assert.equal(watchText(text),want,text)
+})
+test('a comparison finds the hotels meant and the places pointed at',()=>{
+  const h=(name,l)=>({id:name,name,locationId:l,location:{label:l}}),all=[h('Golden Era Hotel Vũng Tàu','VT'),h('Golden Sun Hotel Đà Lạt','DL'),h('MerPerle Đà Lạt Hotel','DL'),h('Golden Boutique Hotel Măng Đen','MD')]
+  const names=(q,seen=[])=>hotelsIn(q,all,'HA',new Set(seen)).map(x=>x.name)
+  assert.deepEqual(names('so sanh golden sun voi merperle'),['Golden Sun Hotel Đà Lạt','MerPerle Đà Lạt Hotel']);assert.deepEqual(names('merperle voi golden sun'),['MerPerle Đà Lạt Hotel','Golden Sun Hotel Đà Lạt'])
+  assert.deepEqual(names('golden va merperle',['Golden Boutique Hotel Măng Đen'])[0],'Golden Boutique Hotel Măng Đen')
+  for(const [q,want] of [['so sanh 2 phong dau tien di',[0,1]],['so sanh phong 1 va 3',[0,2]],['so sanh cai dau voi cai cuoi',[0,4]],['so sanh 2 phong cuoi',[3,4]],['so sanh hai khach san nay',[]]])assert.deepEqual(pointed(q,5),want,q)
 })
 test('weather proposals are checked against forecast, opening hours and the saved trip',()=>{
   const d=(alias,rain,more={})=>({alias,date:'2027-01-0'+alias[1],rain,minC:15,maxC:24,heavy:false,from:'08:00',to:'20:00',...more})
@@ -124,6 +131,26 @@ test('budget, comparison, price watch and hotel requests use real rows',async t=
     const up=await g.say('Nâng hạng phòng giúp mình')
     if(up.roomCards.length){assert.equal(up.roomCards[0].room.hotelId,up.roomCards[1].room.hotelId);assert.ok(up.roomCards[0].price.totalVnd>up.roomCards[1].price.totalVnd)}
     else assert.match(up.summary,/không còn hạng phòng nào/)
+  })
+  await t.test('combos of an earlier answer are compared and their hotel opens with its combos, also after the city changed',async()=>{
+    const g=await guest(),six={...criteria,guests:10}
+    g.ctx=await open(g.key,scope,six)
+    const list=await g.say('Tìm khách sạn gần trung tâm'),shown=[...(list.sponsored??[]).map(x=>x.card),...list.roomCards]
+    assert.ok(shown.length>1&&shown.every(x=>x.combo),JSON.stringify(shown.map(x=>x.hotelName)))
+    const check=(r,want)=>{assert.equal(r.roomCards.length,2,r.summary);assert.ok(r.roomCards.every(x=>x.combo));assert.deepEqual(r.roomCards.map(x=>x.hotelName).sort(),want.map(x=>x.hotelName).sort());assert.match(r.summary,/đủ chỗ cho 10 khách/)}
+    check(await g.say('so sánh 2 phòng đầu tiên đi'),shown.slice(0,2))
+    // An answer with one hotel in between is no list to compare.
+    assert.equal((await g.say('Khách sạn '+shown[1].hotelName+' thế nào?')).roomCards.length,1)
+    check(await g.say('so sánh giúp mình'),shown.slice(0,2))
+    const page=(await call(g.key,'contexts/'+g.ctx.id+'/hotels/'+shown[0].room.hotelId+'/rooms')).data
+    assert.ok(page.rooms.length);assert.ok(page.combos.every(x=>x.hotelName===shown[0].hotelName&&x.guests===10));assert.ok(page.combos.some(x=>x.totalVnd===shown[0].price.totalVnd))
+    // Another city now. Asking again goes back to the needs of that answer by itself.
+    const other=await db.location.findFirstOrThrow({where:{id:{not:dalat.id}}}),patch=async body=>{const r=await call(g.key,'contexts/'+g.ctx.id,'PATCH',{expectedRevision:g.ctx.revision,scope,...body});assert.equal(r.status,200,JSON.stringify(r));g.ctx=r.data}
+    await patch({criteria:{...six,locationId:other.id,guests:2},source:'FORM',proposalId:null})
+    const ask='So sánh '+shown[0].hotelName+' với '+shown[1].hotelName,back=await g.say(ask)
+    assert.equal(back.proposedPatch.requiresConfirmation,false);assert.deepEqual([back.proposedPatch.criteria.locationId,back.proposedPatch.criteria.guests],[dalat.id,10])
+    await patch({criteria:back.proposedPatch.criteria,source:'CHAT_CONFIRMED',proposalId:back.proposedPatch.proposalId})
+    check(await g.say(ask),shown.slice(0,2))
   })
   await t.test('a price watch follows real rates and stock, and belongs to its guest',async()=>{
     const g=await guest(),other=await guest(),visitor=await guest('GUEST'),[card]=await search(g)

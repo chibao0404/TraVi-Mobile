@@ -1,0 +1,14 @@
+\begin{tikzpicture}
+\tikzset{every node/.append style={}}
+\node[bd] (s) at (0,0) {};
+\node[hop,text width=5cm] (a) at (0,-1.1) {Nhập nơi đến, ngày, số khách};
+\node[qd] (b) at (0,-2.6) {Hợp lệ?};\node[hop,text width=3.4cm] (e) at (5.6,-2.6) {Báo lỗi tại trường nhập};
+\node[hop,text width=5cm] (d) at (0,-4.2) {Lọc theo điều kiện bắt buộc và phòng trống mọi đêm};
+\node[qd] (f) at (0,-5.9) {Một phòng\\đủ chỗ?};\node[hop,text width=3.4cm] (g) at (5.6,-5.9) {Ghép phòng cùng khách sạn};
+\node[qd] (h) at (0,-7.9) {Có kết quả?};\node[hop,text width=3.4cm] (i) at (5.6,-7.9) {Báo không có phòng, gợi ý đổi điều kiện};
+\node[hop,text width=5cm] (k) at (0,-9.4) {Xếp hạng, hiện 20 phòng đầu};
+\node[qd] (m) at (0,-10.9) {Cuộn gần hết?};\node[hop,text width=3.4cm] (n) at (5.6,-10.9) {Tự tải 20 phòng tiếp theo};
+\node[kt] (z) at (0,-12.4) {};\fill (z) circle (1.1mm);
+\draw[mui] (s)--(a);\draw[mui] (a)--(b);\draw[mui] (b)--node[above]{Không}(e);\draw[mui] (e)|-(a);\draw[mui] (b)--node[right]{Có}(d);\draw[mui] (d)--(f);\draw[mui] (f)--node[above]{Không}(g);\draw[mui] (f)--node[right]{Có}(h);\draw[mui] (g.south)|-(0,-6.95);
+\draw[mui] (h)--node[above]{Không}(i);\draw[mui] (h)--node[right]{Có}(k);\draw[mui] (k)--(m);\draw[mui] (m)--node[above]{Có}(n);\draw[mui] (n)|-(k);\draw[mui] (m)--node[right]{Không}(z);\draw[mui] (i.east)-- ++(.5,0)|-(z);
+\end{tikzpicture}

@@ -1,0 +1,18 @@
+\begin{tikzpicture}
+\node[hop,text width=2.1cm] (p0) at (0.00,0) {Khách};\draw[dashed,gray] (p0.south)--(0.00,-7.33);
+\node[hop,text width=2.1cm] (p1) at (3.35,0) {Ứng dụng};\draw[dashed,gray] (p1.south)--(3.35,-7.33);
+\node[hop,text width=2.1cm] (p2) at (6.70,0) {Firebase};\draw[dashed,gray] (p2.south)--(6.70,-7.33);
+\node[hop,text width=2.1cm] (p3) at (10.05,0) {Máy chủ};\draw[dashed,gray] (p3.south)--(10.05,-7.33);
+\node[hop,text width=2.1cm] (p4) at (13.40,0) {PostgreSQL};\draw[dashed,gray] (p4.south)--(13.40,-7.33);
+\draw[mui] (0.00,-1.00)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Email, mật khẩu}(3.35,-1.00);
+\draw[mui] (3.35,-1.70)--++(.45,0)--++(0,-.28)--++(-.45,0);
+\node[font=\scriptsize,anchor=west,fill=white,inner sep=1pt] at (3.90,-1.84) {Kiểm tra định dạng};
+\draw[mui] (3.35,-2.54)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Tạo tài khoản}(6.70,-2.54);
+\draw[mui,dashed] (6.70,-3.24)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Token}(3.35,-3.24);
+\draw[mui] (3.35,-3.94)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Yêu cầu kèm token}(10.05,-3.94);
+\draw[mui] (10.05,-4.64)--++(.45,0)--++(0,-.28)--++(-.45,0);
+\node[font=\scriptsize,anchor=west,fill=white,inner sep=1pt] at (10.60,-4.78) {Kiểm tra token};
+\draw[mui] (10.05,-5.48)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Tạo người dùng}(13.40,-5.48);
+\draw[mui,dashed] (10.05,-6.18)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Thông tin tài khoản}(3.35,-6.18);
+\draw[mui,dashed] (3.35,-6.88)--node[above=1pt,font=\scriptsize,inner sep=1pt,fill=white]{Mở bước khai hồ sơ}(0.00,-6.88);
+\end{tikzpicture}
