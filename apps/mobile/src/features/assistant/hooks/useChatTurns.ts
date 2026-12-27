@@ -119,7 +119,7 @@ export function useChatTurns(state:ChatState){
    if(!current(n)||session.context!==ctx||ctx.expiresAt&&Date.parse(ctx.expiresAt)<=Date.now())return
    const key=signature(ctx.criteria)
    store.dispatch(comparison.actions.choose({ids:[],fingerprint:key,resultSetId:page.resultSetId}))
-   store.dispatch(browse.actions.change({page:rooms?'results':'room',key,...(rooms?{}:{roomId}),contextId:ctx.id,result:page,dirty:false,ready:false,origin:'results'}))
+   store.dispatch(browse.actions.change({page:rooms?'results':'room',key,...(rooms?{}:{roomId}),contextId:ctx.id,result:page,dirty:false,ready:false,origin:'results',fromChat:!rooms&&!review}))
    if(review)quote(roomId,rooms)
    else home()
  }

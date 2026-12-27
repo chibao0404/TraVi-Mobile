@@ -21,7 +21,10 @@ export async function allow():Promise<Permission>{
   return permission()
 }
 async function prepare(api:typeof Api){
-  api.setNotificationHandler({handleNotification:async()=>({shouldShowBanner:true,shouldShowList:true,shouldPlaySound:false,shouldSetBadge:false})})
+  // Android never lets a notice without sound or vibration pop up over the screen: it goes straight to the tray.
+  api.setNotificationHandler({handleNotification:async()=>({shouldShowBanner:true,shouldShowList:true,shouldPlaySound:true,shouldSetBadge:false,
+    // Some phones look at this and not at the channel when they decide what pops up.
+    priority:api.AndroidNotificationPriority.HIGH})})
   if(Platform.OS==='android')await api.setNotificationChannelAsync(channel,{name:'Thời tiết và chuyến đi',importance:api.AndroidImportance.HIGH})
 }
 let queue=Promise.resolve()
@@ -32,16 +35,19 @@ export function deliver(feed:NoticeFeed,current:()=>boolean){
     const api=await load()
     await prepare(api)
     const wanted=new Set(feed.upcoming.map(x=>x.id))
-    for(const {identifier} of await api.getAllScheduledNotificationsAsync())
-      if(identifier.startsWith('weather:')&&!wanted.has(identifier))await api.cancelScheduledNotificationAsync(identifier)
+    for(const {identifier,trigger} of await api.getAllScheduledNotificationsAsync()){
+      // Some phones hold a due notice back until the app opens. It is about to show, so it must not be removed here.
+      const at=(trigger as {value?:number}|null)?.value,due=typeof at==='number'&&at<=Date.now()
+      if(identifier.startsWith('weather:')&&!wanted.has(identifier)&&!due)await api.cancelScheduledNotificationAsync(identifier)
+    }
     for(const {id,title,body,at} of feed.upcoming)if(Date.parse(at)>Date.now())
-      await api.scheduleNotificationAsync({identifier:id,content:{title,body,data:{bookingId:null}},trigger:{type:api.SchedulableTriggerInputTypes.DATE,date:new Date(at),channelId:channel}})
+      await api.scheduleNotificationAsync({identifier:id,content:{title,body,priority:api.AndroidNotificationPriority.HIGH,data:{bookingId:null}},trigger:{type:api.SchedulableTriggerInputTypes.DATE,date:new Date(at),channelId:channel}})
     const shown:string[]=JSON.parse(await session.port.load(shownKey)??'[]')
     const fresh=feed.items.filter(x=>x.unread&&(x.kind==='WEATHER_ALERT'||x.kind==='SEVERE_WEATHER')&&!shown.includes(x.id))
     if(!fresh.length)return
     await session.port.save(shownKey,JSON.stringify([...shown,...fresh.map(x=>x.id)].slice(-remember)))
     for(const {id,title,body,bookingId} of fresh)
-      await api.scheduleNotificationAsync({identifier:id,content:{title,body,data:{bookingId}},trigger:Platform.OS==='android'?{channelId:channel}:null})
+      await api.scheduleNotificationAsync({identifier:id,content:{title,body,priority:api.AndroidNotificationPriority.HIGH,data:{bookingId}},trigger:Platform.OS==='android'?{channelId:channel}:null})
   }).catch(()=>{})
   queue=next
   return next

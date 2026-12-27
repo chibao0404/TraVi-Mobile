@@ -16,12 +16,12 @@ export function Stays(props:StaysProps){
   const {back,busy,current,deleting,draft,error,exitScreen,leave,leaving,load,mode,mutate,offline,recover,recovery,
     route,stayId,valid}=model
   if(!valid())return <Text>Phiên đã thay đổi. Vui lòng đăng nhập lại.</Text>
-  if(stayId&&!current)return <View style={{gap:12}}>
+  if(stayId&&!current)return <View style={{gap:9}}>
     <Text accessibilityRole="alert">{busy?'Đang mở kỳ lưu trú…':error||'Kỳ lưu trú không còn khả dụng.'}</Text>
     <Action title="Về danh sách" onPress={()=>route?.()}/>
     {!busy&&<Action title="Tải lại" onPress={()=>void load()}/>}
   </View>
-  return <View style={{gap:14}}>
+  return <View style={{gap:10}}>
     {current&&<StackHeader title={mode==='edit'?'Sửa kỳ lưu trú':current.label} busy={busy} back={back}/>}
     {leaving&&<ConfirmDialog title="Rời màn hình sửa?" action="Rời màn hình" keep="Tiếp tục sửa" busy={busy} cancel={()=>leave(false)} confirm={exitScreen}>
       <Text style={s.note}>Thay đổi chưa lưu sẽ mất. Bản nháp đã lưu trên thiết bị vẫn được giữ.</Text>

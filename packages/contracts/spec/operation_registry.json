@@ -18,6 +18,15 @@
     "idempotency": false
   },
   {
+    "operationId": "listHomeSuggestions",
+    "method": "GET",
+    "path": "/api/v1/home/suggestions",
+    "access": "session",
+    "request": "",
+    "response": "HomePage",
+    "idempotency": false
+  },
+  {
     "operationId": "previewTrip",
     "method": "POST",
     "path": "/api/v1/trips/preview",
@@ -51,6 +60,96 @@
     "access": "session",
     "request": "NoticeSeen",
     "response": "NoticeFeed",
+    "idempotency": false
+  },
+  {
+    "operationId": "getProfile",
+    "method": "GET",
+    "path": "/api/v1/profile",
+    "access": "registered",
+    "request": "",
+    "response": "Profile",
+    "idempotency": false
+  },
+  {
+    "operationId": "saveProfile",
+    "method": "PUT",
+    "path": "/api/v1/profile",
+    "access": "registered",
+    "request": "ProfileInput",
+    "response": "Profile",
+    "idempotency": false
+  },
+  {
+    "operationId": "listTrips",
+    "method": "GET",
+    "path": "/api/v1/trips",
+    "access": "registered",
+    "request": "",
+    "response": "SavedTripPage",
+    "idempotency": false
+  },
+  {
+    "operationId": "saveTrip",
+    "method": "POST",
+    "path": "/api/v1/trips",
+    "access": "registered",
+    "request": "TripSave",
+    "response": "SavedTrip",
+    "idempotency": false
+  },
+  {
+    "operationId": "getTrip",
+    "method": "GET",
+    "path": "/api/v1/trips/{id}",
+    "access": "registered",
+    "request": "",
+    "response": "SavedTrip",
+    "idempotency": false
+  },
+  {
+    "operationId": "editTrip",
+    "method": "PUT",
+    "path": "/api/v1/trips/{id}",
+    "access": "registered",
+    "request": "TripEdit",
+    "response": "SavedTrip",
+    "idempotency": false
+  },
+  {
+    "operationId": "deleteTrip",
+    "method": "DELETE",
+    "path": "/api/v1/trips/{id}",
+    "access": "registered",
+    "request": "",
+    "response": "Ack",
+    "idempotency": false
+  },
+  {
+    "operationId": "listTripPlaces",
+    "method": "GET",
+    "path": "/api/v1/trips/{id}/places",
+    "access": "registered",
+    "request": "",
+    "response": "TripChoices",
+    "idempotency": false
+  },
+  {
+    "operationId": "linkTripCalendar",
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/calendar",
+    "access": "registered",
+    "request": "",
+    "response": "CalendarLink",
+    "idempotency": false
+  },
+  {
+    "operationId": "getTripCalendar",
+    "method": "GET",
+    "path": "/api/v1/trips/calendar/{key}",
+    "access": "public",
+    "request": "",
+    "response": "binary",
     "idempotency": false
   },
   {
@@ -310,7 +409,7 @@
     "method": "POST",
     "path": "/api/v1/assistant/turns/{id}/sponsored-click",
     "access": "session",
-    "request": "",
+    "request": "SponsoredClick",
     "response": "Ack",
     "idempotency": false
   },
@@ -483,6 +582,69 @@
     "access": "public",
     "request": "",
     "response": "binary",
+    "idempotency": false
+  },
+  {
+    "operationId": "listPriceWatches",
+    "method": "GET",
+    "path": "/api/v1/price-watches",
+    "access": "registered",
+    "request": "",
+    "response": "PriceWatchList",
+    "idempotency": false
+  },
+  {
+    "operationId": "addPriceWatch",
+    "method": "POST",
+    "path": "/api/v1/price-watches",
+    "access": "registered",
+    "request": "PriceWatchInput",
+    "response": "PriceWatch",
+    "idempotency": false
+  },
+  {
+    "operationId": "stopPriceWatch",
+    "method": "DELETE",
+    "path": "/api/v1/price-watches/{id}",
+    "access": "registered",
+    "request": "",
+    "response": "PriceWatchList",
+    "idempotency": false
+  },
+  {
+    "operationId": "listBookingRequests",
+    "method": "GET",
+    "path": "/api/v1/bookings/{id}/requests",
+    "access": "registered",
+    "request": "",
+    "response": "HotelRequestList",
+    "idempotency": false
+  },
+  {
+    "operationId": "sendBookingRequest",
+    "method": "POST",
+    "path": "/api/v1/bookings/{id}/requests",
+    "access": "registered",
+    "request": "BookingRequestInput",
+    "response": "HotelRequest",
+    "idempotency": false
+  },
+  {
+    "operationId": "listPartnerRequests",
+    "method": "GET",
+    "path": "/api/v1/partner/requests",
+    "access": "registered",
+    "request": "",
+    "response": "PartnerRequestList",
+    "idempotency": false
+  },
+  {
+    "operationId": "answerPartnerRequest",
+    "method": "POST",
+    "path": "/api/v1/partner/requests/{id}/answer",
+    "access": "registered",
+    "request": "PartnerAnswer",
+    "response": "HotelRequest",
     "idempotency": false
   }
 ]

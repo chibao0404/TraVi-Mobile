@@ -9,7 +9,7 @@ import {c} from '../../../shared/ui/tokens'
 
 function Line({icon,text}:{icon:MaterialDesignIconsIconName,text:string}){
   return <View style={{flexDirection:'row',gap:8,alignItems:'flex-start'}}>
-    <Icon name={icon} size={20} color={c.textSecondary}/><Text style={[s.note,{flex:1}]}>{text}</Text>
+    <Icon name={icon} size={18} color={c.textSecondary}/><Text style={[s.note,{flex:1}]}>{text}</Text>
   </View>
 }
 /** Address, distance to the city centre and to the guest. The first visit asks for location access. */

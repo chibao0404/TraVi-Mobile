@@ -3,7 +3,7 @@ import {discount,flashView,runningSales} from '../flash-sales/flash-sale.rules.j
 import type {Tx} from '../../core/transaction.js'
 import {include,room} from './catalog.view.js'
 import type {Criteria} from './criteria.js'
-import {center,distance} from './geo.js'
+import {distance,toCenter} from './geo.js'
 
 export async function rank(tx:Tx,c:Criteria,ownerId?:string|null,withSales=true){
   const date={gte:new Date(c.checkIn),lt:new Date(c.checkOut)}
@@ -32,7 +32,7 @@ export async function rank(tx:Tx,c:Criteria,ownerId?:string|null,withSales=true)
         ['wood_material','large_window','minimalist_style'].includes(attribute)))unknown.push(attribute)
       else (a.value===value?matched:unmatched).push(attribute)
     }
-    return [{room:room(r),hotelName:r.hotel.name,distanceToCenterKm:distance(center(r.hotel.location),r.hotel),
+    return [{room:room(r),hotelName:r.hotel.name,distanceToCenterKm:toCenter(r.hotel.location,r.hotel),
       ...(c.near?{near:{label:c.near.label,distanceKm:distance(c.near,r.hotel)}}:{}),availabilityCheckedAt:stamp,matched,unmatched,unknown,
       price:{currency:'VND',includesTaxAndFees:'YES',pricedAt:stamp,nights,totalVnd,
         ...(sale?{flashSale:flashView(sale,money(r.rateDay.reduce((sum,d)=>sum+gross(d),0n)),

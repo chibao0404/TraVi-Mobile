@@ -12,7 +12,7 @@ export function StayEditor({model}:{model:StaysModel}){
   const {budgetInput,busy,calendar,chooseDate,compare,conflict,current,dateError,draft,draftKey,edit,initialDraft,
     issues,offline,saveEdit,submitted,validate,warn,write}=model
   if(!current||!draft)return null
-  return <View style={{gap:14}}>
+  return <View style={{gap:10}}>
     {conflict&&<View style={s.panel}>
       <Text style={s.label}>Bản mới trên máy chủ</Text><Summary criteria={conflict}/>
       <Text style={s.label}>Bản nháp của bạn</Text>

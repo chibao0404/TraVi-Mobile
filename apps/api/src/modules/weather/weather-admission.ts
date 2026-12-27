@@ -2,6 +2,7 @@ import {createHash,randomUUID} from 'node:crypto'
 import {closeSync,existsSync,fsyncSync,openSync,readFileSync,writeFileSync} from 'node:fs'
 import {homedir} from 'node:os'
 import {join} from 'node:path'
+import {cloudAuth} from '../identity/firebase.js'
 import {fixture,openMeteo} from './weather.adapters.js'
 
 const endpoint='https://api.open-meteo.com/v1/forecast'
@@ -118,7 +119,8 @@ export function profile(env:NodeJS.ProcessEnv){
   if(flag===undefined||flag==='false')return fixture()
   requireGate(flag==='true'&&!env.CI&&!env.GITHUB_ACTIONS&&!env.NODE_TEST_CONTEXT&&
     env.NODE_ENV==='development'&&env.BIND_HOST==='127.0.0.1'&&env.PORT==='3000'&&
-    env.FIREBASE_AUTH_EMULATOR_HOST==='127.0.0.1:9099'&&['academic-local','demo'].includes(env.WEATHER_PROFILE??''))
+    (env.FIREBASE_AUTH_EMULATOR_HOST==='127.0.0.1:9099'||env.WEATHER_PROFILE==='demo'&&cloudAuth(env))&&
+    ['academic-local','demo'].includes(env.WEATHER_PROFILE??''))
   if(env.WEATHER_PROFILE==='demo')return demoWeather()
   const db=new URL(env.DATABASE_URL??'')
   requireGate(db.protocol==='postgresql:'&&db.hostname==='127.0.0.1'&&db.pathname==='/ie307_sl00_test'&&

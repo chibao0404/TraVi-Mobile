@@ -10,8 +10,10 @@ import {browse,comparison,initial,search} from '../data/slices'
 import {changeScope,type State,store} from '../data/store'
 import {picks,type RoomPick} from '../domain/catalog'
 import {validateDraft} from '../domain/criteria'
+import type {NoticeTarget} from '../domain/notice'
 import {type Intent,resume} from '../domain/pending-action'
 import type {Stay} from '../domain/stay'
+import {turnBack} from '../shared/ui/turn'
 import {memory} from './route-memory'
 import {start,verified} from './shell-start'
 import {type Tab,usePublishTabs} from './TabBar'
@@ -26,6 +28,7 @@ export function useShell({page='home',auth,stayId,editing,flow,resource,previous
   const router=useRouter()
   if(memory.position.generation!==session.generation)memory.position={generation:session.generation}
   const transaction:OpenFlow=(next,id,prior)=>{
+    memory.position.notice=undefined
     if(next==='booking'&&id&&stayId)memory.position.linked={booking:id,stay:stayId}
     else if(next!=='booking'||memory.position.linked?.booking!==id)memory.position.linked=undefined
     if(!memory.position.linked&&next!=='quote')memory.position.booked=true
@@ -39,7 +42,40 @@ export function useShell({page='home',auth,stayId,editing,flow,resource,previous
     }else store.dispatch(browse.actions.clear())
     go('home')
   }
+  const keepPlace=()=>{memory.position.offsets={...memory.position.offsets,[page]:{key:routeKey,y:scroll.current}}}
+  /** Opens what a notice is about and remembers the tab it was read on, so Back returns there. */
+  function openNotice({bookingId,weather,stay}:NoticeTarget){
+    const from=page as Tab,{booked}=memory.position
+    if(bookingId){
+      keepPlace()
+      transaction('booking',bookingId)
+      memory.position.notice={page:from,target:bookingId,booked}
+    }else if(weather){
+      keepPlace()
+      const next=new Date(Date.parse(weather.date)+86400000).toISOString().slice(0,10)
+      router.push({pathname:'/weather',params:{locationId:weather.locationId,checkIn:weather.date,checkOut:next}})
+    }else if(stay){
+      // The watched rooms are listed under trips, with the price of the last check.
+      if(page!=='trips'){keepPlace();go('trips')}
+    }else{
+      memory.position.notice={page:from,target:'sale'}
+      store.dispatch(browse.actions.change({page:'sale',saleSlot:undefined,ready:false}))
+      if(page!=='home'){keepPlace();go('home')}
+    }
+  }
+  const openProfile=()=>router.replace({pathname:'/onboarding',params:{from:'account'}})
+  function leaveNotice(target?:string){
+    const notice=memory.position.notice
+    if(!notice||notice.target!==target)return false
+    memory.position.notice=undefined
+    if(notice.page===page)return false
+    if(target!=='sale')memory.position.booked=notice.booked
+    go(notice.page)
+    return true
+  }
   function leave(){
+    turnBack()
+    if(flow==='booking'&&leaveNotice(resource))return
     if(flow==='quote'){
       const origin=session.privateCache.get('chat.quoteReturn') as {id:string,context?:typeof session.context}|undefined
       session.privateCache.delete('chat.quoteReturn')
@@ -63,8 +99,7 @@ export function useShell({page='home',auth,stayId,editing,flow,resource,previous
       if(tab===page){resetScope(n=>n+1);validate(false);requireSearch(false);notify('');return}
     }
     if(tab==='home'&&view.page!=='start')store.dispatch(browse.actions.change({page:'start'}))
-    memory.position.offsets={...memory.position.offsets,[page]:{key:routeKey,y:scroll.current}}
-
+    keepPlace()
     if(page==='home'&&view.page==='results')store.dispatch(browse.actions.change({scroll:scroll.current}))
     if(tab==='account'&&page!=='stays'&&page!=='account')memory.position.from=page
     go(tab)
@@ -102,7 +137,14 @@ export function useShell({page='home',auth,stayId,editing,flow,resource,previous
     if(page==='stays'&&!flow&&!stayReady.current)return
     resumePosition.current=undefined
     list.current?.scrollTo({y:saved.y,animated:false})
+    // A long page can report its height before the phone has laid it out. Then the first move stops at the old end.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(scroll.current<saved.y-1)list.current?.scrollTo({y:saved.y,animated:false})}))
   }
+  useEffect(()=>{
+    // The sale page belongs to the search tab. Leaving that tab closes it.
+    if(page!=='home'&&view.page==='sale')store.dispatch(browse.actions.change({page:'start'}))
+  },[])
+  useEffect(()=>{if(page==='home'&&view.page==='start')memory.position.notice=undefined},[view.page])
   const detailReady=useRef(false),stayReady=useRef(false)
   const inner=page==='home'&&view.page!=='start'
   const ids=useSelector((s:State)=>s.comparison.ids)
@@ -153,6 +195,7 @@ export function useShell({page='home',auth,stayId,editing,flow,resource,previous
   const canReadStays=(page==='stays'||page==='trips')&&(registered||offlineOwner)
   const stayOffline=canReadStays&&message==='common.offline'
   function close(){
+    turnBack()
     open(null);notify('')
     if(auth)go(pendingAction?'home':'account')
     if(!auth)store.dispatch(comparison.actions.remember(null))
@@ -160,6 +203,7 @@ export function useShell({page='home',auth,stayId,editing,flow,resource,previous
   useEffect(()=>{
     const back=BackHandler.addEventListener('hardwareBackPress',()=>{
       if(busy)return true
+      turnBack()
       if(flow){leave();return true}
       if(auth||dialog==='logout'){close();return true}
       if(stayId&&!canReadStays){go('stays');return true}
@@ -256,7 +300,9 @@ export function useShell({page='home',auth,stayId,editing,flow,resource,previous
     const status=await session.login(dialog==='new',email.trim(),password,criteria)
     const needsReview=!criteria||status==='unsynced'
     store.dispatch(search.actions.sync({context:session.context??null,status:criteria?status??'ready':'invalid'}))
-    go(pending||needsReview?'home':'account')
+    // A new account answers a few questions first. A room waiting to be saved or quoted continues on the search page after that.
+    if(dialog==='new')router.replace('/onboarding')
+    else go(pending||needsReview?'home':'account')
   }
   async function logout(){
     close();store.dispatch(browse.actions.clear());select([]);store.dispatch(search.actions.reset());store.dispatch(catalog.util.resetApiState())
@@ -275,8 +321,8 @@ export function useShell({page='home',auth,stayId,editing,flow,resource,previous
   const reason=pendingAction?.action==='save'?'auth.saveReason':pendingAction?.action==='quote'?'auth.quoteReason':'auth.accountReason'
   const selectedNames=pendingAction?.rooms?view.result?.combos?.find(x=>JSON.stringify(picks(x))===JSON.stringify(pendingAction.rooms))?.rooms.map(r=>r.quantity+' × '+r.room.name).join(' · '):view.result?.items.filter(x=>pendingAction?pendingAction.selectedRoomIds.includes(x.room.id):ids.includes(x.room.id)||x.room.id===view.roomId).map(x=>x.room.name).join(' · ')
   return {auth,boot,busy,canReadStays,close,conflict,detailReady,dialog,editing,errors,fail,failure,flow,form,gate,go,
-    inner,inputs,leave,list,login,logout,message,notify,offlineOwner,online,open,origin,page,permission,previous,
-    reason,registered,requireSearch,resource,restoreScroll,resumePosition,returnToSearch,review,route,run,savedTop,scopeVersion,
+    inner,inputs,leave,leaveNotice,list,login,logout,message,notify,offlineOwner,online,open,openNotice,openProfile,origin,page,permission,previous,
+    reason,registered,requireSearch,resource,restoreScroll,routeKey,resumePosition,returnToSearch,review,route,run,savedTop,scopeVersion,
     scroll,select,selectedNames,separate,set,setReview,showErrors,stale,stayId,stayOffline,stayReady,sync,syncStatus,
     tabbed,transaction,validate,view,viewBooking}
 }

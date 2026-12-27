@@ -89,7 +89,7 @@ Lịch trình gợi ý: `POST /api/v1/trips/preview`, hiện chỉ có Đà Lạ
 
 **Khoảng cách tới trung tâm.** Tính từ tọa độ mỗi lần đọc (`apps/api/src/modules/catalog/geo.ts`: đường chim bay × 1,4), không lưu số km. Trung tâm là một địa danh trong `location.center_*`, vị trí khách sạn ở `hotel.latitude/longitude`, nguồn ở `hotel.point_source`. `NULL` là chưa rõ vị trí, app không hiện khoảng cách. Dữ liệu © OpenStreetMap contributors, nằm trong `Demo_Attractions.json`.
 
-**Khách sạn tài trợ (mô phỏng).** Bảng `ad_campaign` quyết định khách sạn nào chạy, `ad_daily` đếm lượt hiện, bấm và đặt theo ngày, không chứa thông tin cá nhân. Đặt `active=false` để tắt. Mỗi câu trả lời có tối đa một thẻ, luôn có nhãn và phải thỏa tiêu chí của khách.
+**Khách sạn tài trợ (mô phỏng).** Bảng `ad_campaign` quyết định khách sạn nào chạy, `ad_daily` đếm lượt hiện, bấm và đặt theo ngày, không chứa thông tin cá nhân. Đặt `active=false` để tắt. Mỗi câu trả lời có tối đa ba thẻ ở đầu danh sách, luôn có nhãn và phải thỏa tiêu chí của khách.
 
 **Flash Sale do khách sạn đăng.** Mỗi khách sạn demo có một tài khoản đối tác trong bảng. Đối tác đăng sale qua `POST /api/v1/partner/flash-sales`, chưa có màn hình riêng. Ảnh phòng và ảnh thành phố cũng do API trả về, app không giữ danh sách ảnh riêng.
 

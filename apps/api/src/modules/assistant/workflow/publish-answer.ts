@@ -1,12 +1,12 @@
-import {publishAd} from '../../ads/ads.service.js'
+import {publishAds} from '../../ads/ads.service.js'
 import {processing} from '../turn.store.js'
-import type {Ad} from './read-rooms.js'
+import type {Ads} from './read-rooms.js'
 import type {Review} from './review-plan.js'
 import type {Plan} from './rule-plan.js'
 import type {Turn} from './turn-state.js'
 
 /** Last check and publication in one transaction. Any fact that changed since it was read stops the answer. */
-export async function publishAnswer(turn:Turn,safe:any,{originTurn,referencedSet}:Plan,flow:Review['flow'],ad:Ad){
+export async function publishAnswer(turn:Turn,safe:any,{originTurn,referencedSet}:Plan,flow:Review['flow'],ads:Ads){
   const {id,ownerId,contextId,revision,request,scope,semantic,actionMode,phase}=turn
   await phase('DONE',async tx=>{
     for(const source of new Set(actionMode?[request.parentTurnId,originTurn].filter(Boolean):[])){
@@ -33,7 +33,7 @@ export async function publishAnswer(turn:Turn,safe:any,{originTurn,referencedSet
       const ordered=current?.roomIds
       if(!Array.isArray(ordered)||safe.roomCards.some((card:any)=>!ordered.includes(card.room.id)))throw Error('RESULT_SET_EXPIRED')
     }
-    if(ad&&safe.roomCards.length&&await publishAd(tx,ad))safe.sponsored=ad
+    if(ads.length&&safe.roomCards.length)safe.sponsored=await publishAds(tx,ads)
     const patch=safe.proposedPatch
     if(patch)await tx.contextProposal.create({data:{id:patch.proposalId,contextId,ownerId,baseRevision:revision,criteria:patch.criteria,
       source:'CHAT',expiresAt:new Date(Date.now()+300000)}})

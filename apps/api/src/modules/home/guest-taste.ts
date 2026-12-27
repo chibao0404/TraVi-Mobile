@@ -7,7 +7,8 @@ const add=(map:Map<string,number>,key:string|undefined,n:number)=>{if(key)map.se
 export const share=(map:Map<string,number>,key:string)=>(map.get(key)??0)/Math.max(1,...map.values())
 
 /** What this guest's own searches, saved rooms and live bookings say about them. Shared by the home page and the
- * assistant. It stays on the server: the language model never receives it, and nothing extra is stored. */
+ * assistant, with the cities and wishes from their profile. Budget and guests come only from searches. It stays on the server: the
+ * language model never receives it. */
 export async function guestTaste(tx:Tx,ownerId:string){
   const searches=await tx.resultSet.findMany({where:{ownerId},orderBy:{expiresAt:'desc'},take:20,select:{criteria:true}})
   const home={select:{hotel:{select:{id:true,locationId:true}}}} as const
@@ -23,6 +24,9 @@ export async function guestTaste(tx:Tx,ownerId:string){
     if(c.budgetTotalVnd&&nights>0)budget??=c.budgetTotalVnd/nights
     if(c.guests)guests??=c.guests
   })
+  const profile=await tx.guestProfile.findUnique({where:{ownerId},select:{cityIds:true,attributes:true}})
+  for(const id of profile?.cityIds??[])add(cities,id,1)
+  for(const k of profile?.attributes??[])add(wants,k,1)
   const saved=new Set<string>(),booked=new Set<string>()
   for(const {roomType:{hotel}} of stays.flatMap(s=>s.stayCandidate)){saved.add(hotel.id);add(cities,hotel.locationId,1)}
   for(const {roomType:{hotel}} of bookings){booked.add(hotel.id);add(cities,hotel.locationId,1)}

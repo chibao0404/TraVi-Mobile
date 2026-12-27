@@ -33,3 +33,6 @@ apps/mobile/GoogleService-Info.plist
 __pycache__/
 *.pyc
 *.tsbuildinfo
+
+# Hotel data and photos copied by apps/api/scripts/import-hotels.mjs
+/data/

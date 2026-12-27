@@ -17,14 +17,15 @@ export const bookings=staysApi.enhanceEndpoints({addTagTypes:['Booking','Quote']
           guard()
           if(kind==='list'){
             const items:Booking[]=[]
+            let asOf:string|undefined
             let cursor:string|null=null
             do{
-              const page:{items:Booking[],nextCursor:string|null}=await session.request('bookings?limit=50'+(cursor?'&cursor='+encodeURIComponent(cursor):''))
+              const page:{items:Booking[],nextCursor:string|null}=await session.request('bookings?limit=50'+(cursor?'&cursor='+encodeURIComponent(cursor):''),'GET',undefined,undefined,t=>{asOf=t})
               guard()
               items.push(...page.items)
               cursor=page.nextCursor
             }while(cursor)
-            return {data:{items}}
+            return {data:{items,asOf}}
           }
           if(!id||!/^[0-9a-f-]{36}$/i.test(id))throw Error('NOT_FOUND')
           if(kind==='quote'){

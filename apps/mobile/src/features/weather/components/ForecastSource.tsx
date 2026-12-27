@@ -17,8 +17,8 @@ export function ForecastSource({f,reload}:{f:Forecast,reload:()=>void}){
       {f.source==='OPEN_METEO'&&<Action title="Open-Meteo · CC BY 4.0" onPress={()=>void Linking.openURL('https://open-meteo.com/')}/>}
     </View>
     <Pressable accessibilityRole="button" onPress={()=>reload()}
-      style={({pressed})=>[w.row,{minHeight:48,minWidth:48,paddingHorizontal:6,opacity:pressed?.65:1,flexWrap:'wrap'}]}>
-      <Icon name="refresh" size={20} color={c.brand}/><Text style={[s.label,{color:c.brand}]}>Tải lại</Text>
+      style={({pressed})=>[w.row,{minHeight:40,minWidth:48,paddingHorizontal:6,opacity:pressed?.65:1,flexWrap:'wrap'}]}>
+      <Icon name="refresh" size={18} color={c.brand}/><Text style={[s.label,{color:c.brand}]}>Tải lại</Text>
     </Pressable>
   </View>
 }

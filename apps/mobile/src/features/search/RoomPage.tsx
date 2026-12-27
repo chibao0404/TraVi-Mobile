@@ -6,6 +6,7 @@ import {labels} from '../../shared/ui/labels'
 import {Motion} from '../../shared/ui/Motion'
 import {s} from '../../shared/ui/styles'
 import {c,motionMs} from '../../shared/ui/tokens'
+import {WatchToggle} from '../price-watch/WatchToggle'
 import {Amenities} from './components/Amenities'
 import {Hero} from './components/Hero'
 import {HotelFacts} from './components/HotelFacts'
@@ -36,9 +37,10 @@ export function RoomPage({model,active}:{model:ExploreModel,active:Item}){
       {limitRoom===detail.id&&<RoomLimit/>}
       <StayInfo model={model}/>
       <Action outline title={active.hotelName+' · '+(form.label??placeName(form.locationId)??'Điểm đến')} icon="chevron-right" onPress={()=>go('hotel')}/>
+      {!!form.checkIn&&!!form.checkOut&&<WatchToggle roomId={detail.id} checkIn={form.checkIn} checkOut={form.checkOut}/>}
       {hotel?.id===active.room.hotelId&&<HotelFacts hotel={hotel}/>}
     </View>
-    <View style={[s.line,{gap:12,paddingBottom:16}]}>
+    <View style={[s.line,{gap:9,paddingBottom:16}]}>
     <Text style={s.name}>Thông tin phòng</Text>
     {!!detail.description&&<Text style={s.note}>{detail.description}</Text>}
     <Amenities rooms={[detail]}/>
@@ -46,7 +48,7 @@ export function RoomPage({model,active}:{model:ExploreModel,active:Item}){
     <MatchSummary item={active}/>
     <RoomWeather model={model} kind="room" id={detail.id}/>
     </View>
-    <View style={{gap:8,backgroundColor:c.surfaceSubtle,padding:16,borderRadius:16}}>
+    <View style={{gap:8,backgroundColor:c.surfaceSubtle,padding:12,borderRadius:16}}>
     <Text style={s.name}>Chính sách</Text>
     {detail.policy.summary.split('\n').map(line=><Text key={line} style={s.note}>{line}</Text>)}
     </View>

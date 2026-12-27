@@ -14,7 +14,7 @@ export function dto({validatedResponse,...row}:any,appliedRevision?:number|null)
    if(Date.parse(patch.expiresAt)<=Date.now()&&appliedRevision==null)validatedResponse.proposedPatch=null
  }
  // The tap and booking marks are for counting only.
- if(validatedResponse?.sponsored)validatedResponse.sponsored={campaignId:validatedResponse.sponsored.campaignId,card:validatedResponse.sponsored.card}
+ if(validatedResponse?.sponsored)validatedResponse.sponsored=[validatedResponse.sponsored].flat().map(({clickedAt:_c,bookedAt:_b,...ad}:any)=>ad)
  if(validatedResponse?.finder)delete validatedResponse.finder
  const displayV1=validatedResponse?.displayV1
  if(!displayV1)return {...row,response:validatedResponse}

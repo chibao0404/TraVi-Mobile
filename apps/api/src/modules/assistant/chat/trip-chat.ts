@@ -1,11 +1,13 @@
+import {aboutHotels,cardFit} from './highlights.js'
 import type {Prisma,PrismaClient} from '@prisma/client'
+import {facilitiesOf,facilityLabel,listed} from './facilities.js'
 import {randomUUID} from 'node:crypto'
 import {matches,schemas} from '../../../core/contract.js'
 import {inCity} from '../../catalog/criteria.js'
-import {publishAd,sponsor} from '../../ads/ads.service.js'
+import {publishAds,sponsor} from '../../ads/ads.service.js'
 import type {ComboCard} from '../../catalog/combos.js'
 import {type Alternative,similarHotels} from '../../trips/similar-hotels.js'
-import {planTrip} from '../../trips/trip-planner.js'
+import {type Plan,planTrip} from '../../trips/trip-planner.js'
 import type {WeatherService} from '../../weather/weather.service.js'
 import {privateText} from '../intent/intent.js'
 import {normalize} from '../intent/language.js'
@@ -17,7 +19,6 @@ import {noteSchema,readTrip,safeNote,says,spoken,type TripAsk,type TripWish,want
 
 type Tx=Prisma.TransactionClient
 type Cards=ComboCard[]
-type Plan=Awaited<ReturnType<typeof planTrip>>
 /** Saved with the answer so a later message can change this trip instead of starting over. */
 export type ChatTrip={plan:Plan,note:string|null,preferIds:string[],excludeIds:string[],alternatives?:Alternative[],choosing?:boolean}
 type Turn={id:string,ownerId:string,contextId:string,revision:number,text:string,criteria:any,independent:boolean,previous:ChatTrip|null}
@@ -82,7 +83,7 @@ export async function answerTrip(t:Turn,{db,model,weather,search,phase}:Deps){
   const request:TripAsk={version:'trip-v1',today,text,current:{checkIn:c.checkIn,checkOut:c.checkOut,guests:c.guests},hasPlan:!!previous,
     places:known.map(({name,tags,outdoor},i)=>({alias:'p'+(i+1),name,tags,outdoor}))}
   // A hotel named after "chọn" or "đổi sang" replaces the current one. The button sends exactly this wording.
-  const spots=await db.hotel.findMany({where:{locationId:place.id},select:{id:true,name:true,latitude:true,longitude:true},orderBy:{id:'asc'}}),said0=normalize(text)
+  const spots=await db.hotel.findMany({where:{locationId:place.id},select:{id:true,name:true,latitude:true,longitude:true,facilities:true},orderBy:{id:'asc'}}),said0=normalize(text)
   const picked=previous&&/\b(?:chon|doi sang|doi qua|chuyen sang|lay)\b/.test(said0)?
     spots.filter(h=>said0.includes(normalize(h.name))).sort((a,b)=>b.name.length-a.name.length)[0]??null:null
   const button=!!picked&&said0==='chon '+normalize(picked.name)+' cho lich trinh'
@@ -144,7 +145,9 @@ export async function answerTrip(t:Turn,{db,model,weather,search,phase}:Deps){
     if(!match.length)missing.push(label)
     else if(!match.some(p=>prefer.includes(p.id)))prefer.push(match.sort((a,b)=>Number(prefer.includes(a.id))-Number(prefer.includes(b.id))||normalize(a.cuisine).search(fits)-normalize(b.cuisine).search(fits))[0].id)
   }
-  const unread=!!previous&&!aboutRooms&&!picked&&wish.intent==='EDIT'&&!prefer.length&&!avoid.length&&!wish.changeHotel&&!wish.interests.length&&!wish.pace&&wish.budgetVnd===null
+  // "Khách sạn có bể bơi" is about the hotel of the trip. Without a word for the hotel it may be about a place to visit.
+  const wanted=/\b(?:khach san|cho o|cho nghi|resort|homestay)\b/.test(said0)?facilitiesOf(liked):[]
+  const unread=!wanted.length&&!!previous&&!aboutRooms&&!picked&&wish.intent==='EDIT'&&!prefer.length&&!avoid.length&&!wish.changeHotel&&!wish.interests.length&&!wish.pace&&wish.budgetVnd===null
   const preferIds=[...new Set([...(base?.preferIds??[]).filter(x=>!avoid.includes(x)),...prefer])]
   // "Cheaper" is checked against real prices here. A model only says that the guest wants another hotel.
   const old=base?.plan.lodging,wantsLess=!!old&&/\bre hon\b|\btiet kiem hon\b|\bbot mac\b/.test(normalize(text))
@@ -154,16 +157,19 @@ export async function answerTrip(t:Turn,{db,model,weather,search,phase}:Deps){
   const offered=taken.length?previous?.alternatives?.find(a=>a.card.room.hotelId===picked!.id)?.card.room.id:old?.room.id
   // Asking for another hotel shows a choice and changes nothing yet. The hotel moves when the guest picks one,
   // when a new budget is given, or when it is full.
-  const keep=taken.length?taken:wish.budgetVnd===null&&same.length?same:found.items,rooms=keep.some(x=>x.room.id===offered)?keep.filter(x=>x.room.id===offered):keep
+  const equipped=wanted.length?found.items.filter(x=>wanted.every(k=>listed(spots.find(h=>h.id===x.room.hotelId)?.facilities??[],k))):[],already=equipped.filter(x=>x.room.hotelId===old?.room.hotelId)
+  const keep=taken.length?taken:equipped.length?already.length?already:equipped:wish.budgetVnd===null&&same.length?same:found.items,rooms=keep.some(x=>x.room.id===offered)?keep.filter(x=>x.room.id===offered):keep
   const excludeIds=[...new Set([...(base?.excludeIds??[]).filter(x=>!prefer.includes(x)),...avoid.filter(x=>!prefer.includes(x))])].filter(x=>!spots.some(h=>h.id===x))
   const total=wish.budgetVnd===null?null:wish.budgetVnd*(wish.budgetPer==='PERSON'?next.guests:1)
   // Rooms keep every filter of the current search, so the suggested room is one the guest can really book.
   const forecast=await weather.get({locationId:place.id,checkIn:next.checkIn,checkOut:next.checkOut})
   const q={locationId:place.id,checkIn:next.checkIn,checkOut:next.checkOut,guests:next.guests,budgetTotalVnd:total??base?.plan.costs.budgetTotalVnd??null,
     interests:wish.interests.length?[...new Set(wish.interests)]:base?.plan.interests??[],pace:wish.pace??base?.plan.pace??'NORMAL',roomId:null,excludeIds}
-  const {plan,ad}=await db.$transaction(async tx=>{
+  const {plan,ads}=await db.$transaction(async tx=>{
     const plan=await planTrip(tx,q,place.label,forecast,rooms,new Set(preferIds))
-    return {plan,ad:await sponsor(tx,found.items,plan.lodging?[plan.lodging.room.hotelId]:[])}
+    // The hotel of the plan goes first with its own room: when it pays, its card carries the label too.
+    const fits=wanted.length?equipped:found.items,own=plan.lodging&&fits.some(x=>x.room.hotelId===plan.lodging!.room.hotelId)?[plan.lodging as (typeof fits)[number]]:[]
+    return {plan,ads:await sponsor(tx,[...own,...fits],()=>wanted.map(k=>k==='beach'?'Gần biển':'Có '+facilityLabel(k)))}
   },{isolationLevel:'RepeatableRead'})
   if(!await phase('COMPOSING'))return
   let note:string|null=null
@@ -173,11 +179,13 @@ export async function answerTrip(t:Turn,{db,model,weather,search,phase}:Deps){
   }catch{/* The plan is complete without a note. */}
   if(!await phase('VALIDATING'))return
   const placed=new Set(plan.days.flatMap(d=>d.items).flatMap(i=>i.place?.id??[])),left=known.filter(p=>prefer.includes(p.id)&&!placed.has(p.id)).map(p=>p.name)
-  const {lodging}=plan
+  const {lodging}=plan,{budgetTotalVnd:budget,extraMaxVnd}=plan.costs,high=(lodging?.price.totalVnd??0)+extraMaxVnd
   // Shown behind "Đổi khách sạn", so the guest sees them at once. Prices are from the same search as the plan.
   const alternatives=lodging?similarHotels(cheaper.length?cheaper:found.items,lodging,new Map(spots.map(h=>[h.id,h]))):[]
   const choosing=wish.changeHotel&&!picked&&!!old&&lodging?.room.hotelId===old.room.hotelId
   out.summary=['Lịch trình '+(nights+1)+' ngày '+nights+' đêm ở '+plan.label+' cho '+plan.guests+' khách'+((lodging as ComboCard|null)?.combo?', '+(lodging as ComboCard).combo!.roomCount+' phòng cùng khách sạn':'')+(plan.costs.budgetTotalVnd?', ngân sách '+vnd(plan.costs.budgetTotalVnd)+' cho cả chuyến':'')+'.',
+    budget&&lodging?high<=budget?'Tính ở mức chi cao nhất hết '+vnd(high)+', còn dư '+vnd(budget-high)+'.':'Ở mức chi cao nhất hết '+vnd(high)+', vượt '+vnd(high-budget)+'.':'',
+    wanted.length&&!taken.length&&found.items.length?equipped.length?'Khách sạn '+wanted.map(k=>(k==='beach'?'':'có ')+facilityLabel(k)).join(', ')+'.':'Chưa có khách sạn trống nào được xác nhận '+wanted.map(k=>(k==='beach'?'':'có ')+facilityLabel(k)).join(', ')+'.':'',
     missing.length?'TraVi chưa có nơi nào về '+missing.join(', ')+'.':'',
     unread&&!missing.length?'Mình chưa nhận ra thay đổi cụ thể nên giữ nguyên lịch. Bạn nhắn tên nơi muốn thêm hoặc bỏ nhé.':'',
     left.length?'Chưa xếp được '+left.join(', ')+' vì không khớp giờ hoặc quá xa.':'',
@@ -189,12 +197,13 @@ export async function answerTrip(t:Turn,{db,model,weather,search,phase}:Deps){
   out.resultSetId=found.resultSetId
   if(lodging){
     out.roomCards=[lodging]
+    const fit=cardFit(lodging.room.id,(await aboutHotels(db,[lodging.room.hotelId])).get(lodging.room.hotelId),[])
+    if(fit.highlights.length)out.fit=[fit]
     const key=randomUUID()
     out.evidenceRefs.push(key)
     out.evidence.push({id:key,kind:'CATALOG',resourceId:lodging.room.id,version:lodging.room.version,excerpt:lodging.price.totalVnd+' ₫ · Toàn kỳ',observedAt:new Date().toISOString()})
     out.actions.push({type:'OPEN_ROOM',resourceId:lodging.room.id,label:'Chi tiết'},{type:'REVIEW_QUOTE',resourceId:lodging.room.id,label:'Đặt phòng · '+vnd(lodging.price.totalVnd)})
   }
-  if(ad)out.sponsored=ad
   await publish(async tx=>{
     const set=await tx.resultSet.findFirst({where:{id:out.resultSetId,ownerId,contextId,contextRevision:revision,expiresAt:{gt:new Date()}}})
     if(!set||lodging&&!(set.roomIds as string[]).includes(lodging.room.id))throw Error('RESULT_SET_EXPIRED')
@@ -202,6 +211,6 @@ export async function answerTrip(t:Turn,{db,model,weather,search,phase}:Deps){
       if(!await tx.roomType.count({where:{id:e.resourceId,active:true,version}}))throw Error('STALE_ROOM')
       await tx.evidence.create({data:{...e,turnId:id,resourceVersion:version}})
     }
-    if(ad&&!await publishAd(tx,ad))delete out.sponsored
+    if(ads.length)out.sponsored=await publishAds(tx,ads)
   })
 }

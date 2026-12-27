@@ -2,8 +2,9 @@ import {Injectable} from '@nestjs/common'
 import {PrismaClient} from '@prisma/client'
 import {randomUUID} from 'node:crypto'
 import {invalid,missing} from '../../core/http.js'
-import {clock,mutate} from '../../core/transaction.js'
+import {clock,mutate,transaction} from '../../core/transaction.js'
 import {reserve,transition} from './booking-lifecycle.js'
+import {type RequestInput,requestsOf,sendRequest} from './booking-requests.js'
 import {bookingView,detail,nights,quoteView} from './booking.view.js'
 import {issue} from './quote-issue.js'
 
@@ -34,6 +35,8 @@ export class BookingsService{
     if(!row)return missing()
     return {booking:bookingView(row,await clock(this.db)),version:row.version}
   }
+  requests(ownerId:string,id:string){return requestsOf(this.db,ownerId,id)}
+  send(ownerId:string,id:string,input:RequestInput){return transaction(this.db,tx=>sendRequest(tx,ownerId,id,input))}
   /** Tells the app what happened to a request whose answer it never received. */
   async outcome(ownerId:string,operation:string,key:string){
     const row=await this.db.requestKey.findUnique({where:{ownerId_operation_key:{ownerId,operation,key}}})

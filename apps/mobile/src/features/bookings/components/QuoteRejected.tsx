@@ -11,7 +11,7 @@ import type {TransactionsModel} from '../useTransactions'
 export function QuoteRejected({model}:{model:TransactionsModel}){
   const {back,blocked,error,latest,open,q,refreshing,reject,rejected,renewable,report,requote,search,separate,sheet,
     showSheet,valid}=model
-  return <View style={{gap:14}}>
+  return <View style={{gap:10}}>
     <StackHeader title="Báo giá" busy={refreshing} back={back}/>
     <View style={s.panel}>
       <Text accessibilityLiveRegion="polite" style={s.name}>{errors[rejected]}</Text>

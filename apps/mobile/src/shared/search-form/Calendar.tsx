@@ -16,8 +16,8 @@ export function Calendar({form,set,offer}:{form:Form,set:(v:Form)=>void,offer?:O
   const {width,fontScale}=useWindowDimensions()
   const first=new Date(month),offset=(first.getUTCDay()+6)%7
   const days=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate()
-  // Seven columns fit the sheet. Height keeps the 48 touch size when a narrow phone needs slimmer cells.
-  const size=Math.max(Math.floor((width-32)/7),Math.ceil(fontScale*26)),height=Math.max(offer?56:48,size)
+  // Seven columns fit the sheet. Height keeps an easy touch size when a narrow phone needs slimmer cells.
+  const size=Math.max(Math.floor((width-32)/7),Math.ceil(fontScale*26)),height=Math.max(offer?50:40,size-4)
   const {checkIn:a,checkOut:b}=form
   const [prices,keep]=useState<Record<string,CalendarDay>>({}),[failed,fail]=useState(false),[retry,reload]=useState(0)
   const room=offer?.room,shown=month.slice(0,7)

@@ -93,7 +93,7 @@ test('refused and degraded guidance carry no implicit transition',async()=>{
  request.mockResolvedValueOnce({items:['DEGRADED','REFUSED'].map((status,i)=>({...row,id:String(i),response:{...answer,status}})),nextCursor:null})
  mount()
  expect(await screen.findByText('Chưa có kết quả mới')).toBeTruthy()
- expect(screen.queryByText('Đặt phòng này')).toBeNull()
+ expect(screen.queryByText('Đặt phòng ngay')).toBeNull()
  expect(request).toHaveBeenCalledTimes(1)
 })
 test('foreign action cannot activate a booking evidence link',async()=>{
@@ -254,7 +254,7 @@ test('L06-01 history never borrows current dates, guests or action authority',as
  request.mockResolvedValue(page({...row,contextRevision:0,response}))
  mount()
  expect(await screen.findByText('Giá ghi nhận theo tiêu chí trước đó')).toBeTruthy()
- expect(screen.queryByText('Đặt phòng này')).toBeNull()
+ expect(screen.queryByText('Đặt phòng ngay')).toBeNull()
  expect(request).toHaveBeenCalledTimes(1)
 })
 test('U06-04 both cursors past 50, exact booking link, no duplicate rows',async()=>{
@@ -391,7 +391,7 @@ test('D01 D02 D03 D06 U02 server snapshot survives remount without quote or tech
    view.unmount();session.privateCache.clear()
    mount()
    await screen.findByText('Phòng Gỗ')
-   expect(screen.queryByText('Đặt phòng này')).toBeNull()
+   expect(screen.queryByText('Đặt phòng ngay')).toBeNull()
    await act(async()=>fireEvent.press(screen.getAllByLabelText('Sao chép')[1]))
    const value=setString.mock.calls[0][0]
    for(const fact of ['4 khách','Phòng Gỗ','1.800.000','tiêu chí cũ','Chưa giữ phòng'])expect(value).toContain(fact)
@@ -415,7 +415,7 @@ test('D04 old snapshot past result TTL on current revision',async()=>{
  mount()
  await screen.findByText('Phòng Gỗ')
  for(const text of ['Kết quả đã cũ','Kết quả đã cũ · Tìm lại'])expect(screen.getByText(text)).toBeTruthy()
- expect(screen.queryByText('Đặt phòng này')).toBeNull()
+ expect(screen.queryByText('Đặt phòng ngay')).toBeNull()
  expect(screen.queryByText('Ngữ cảnh đã hết hạn')).toBeNull()
 })
 
@@ -496,7 +496,7 @@ test.each([
  expect(await screen.findByText(summary)).toBeTruthy()
  expect(screen.queryByText('Kiểm tra nhu cầu')).toBeNull()
  expect(screen.queryByText('Xác nhận và tiếp tục')).toBeNull()
- expect(screen.queryByText('Đặt phòng này')).toBeNull()
+ expect(screen.queryByText('Đặt phòng ngay')).toBeNull()
  expect(request).toHaveBeenCalledTimes(1)
  expect(session.context).toBe(x)
 })
@@ -549,7 +549,7 @@ test('D02 two consecutive confirmations keep the first receipt and result withou
  expect(reads).toBe(2)
  expect(screen.getByText('Phòng cũ')).toBeTruthy()
  expect(screen.getByText('Phản hồi theo tiêu chí cũ')).toBeTruthy()
- expect(screen.queryByText('Đặt phòng này')).toBeNull()
+ expect(screen.queryByText('Đặt phòng ngay')).toBeNull()
 })
 
 test.each(['clarify','review','explicit'])('112-T01 poll sort %s enforces confirmation boundary',async mode=>{
@@ -587,7 +587,7 @@ describe('trip and paid hotel',()=>{
    costs:{lodgingVnd:2830000,extraMinVnd:100000,extraMaxVnd:300000,unknownPrices:1,budgetTotalVnd:5000000},
    days:[{date:'2090-12-20',rainProbabilityPct:40,items:[item('Dinh I'),item('Thác Prenn',{notes:['PRICE_UNKNOWN'],reasons:[]})]}]}}
  const planned=(change={})=>({...row,createdAt:new Date().toISOString(),userText:'Lên lịch trình',response:{...answer,trip,resultSetId:'S',roomCards:[card('R','Phòng A')],
-   actions:[{type:'OPEN_ROOM',resourceId:'R'},{type:'REVIEW_QUOTE',resourceId:'R'}],sponsored:{campaignId:'C',card:card('Q','Phòng B')},...change}})
+   actions:[{type:'OPEN_ROOM',resourceId:'R'},{type:'REVIEW_QUOTE',resourceId:'R'}],sponsored:[{campaignId:'C',card:card('Q','Phòng B')}],...change}})
  const posts=()=>request.mock.calls.filter(([path,method])=>method==='POST'&&path==='assistant/turns').map(([,,body])=>body.text)
  const reply=(item:unknown)=>async(path:string,method?:string,body?:any)=>path==='assistant/turns'&&method==='POST'?
    {...row,id:body.turnId,contextId:'X',userText:body.text,state:'PROCESSING',stage:'RECEIVED',response:null}:path.includes('/turns')?page(item):{ok:true}
@@ -598,7 +598,7 @@ describe('trip and paid hotel',()=>{
   for(const text of ['Đi thong thả nhé.','Được tài trợ','Chưa rõ giá vé','Ngân sách hơi sát nếu chi ở mức cao.'])expect(screen.getByText(text)).toBeTruthy()
   expect(screen.getByText(/chỉ là gợi ý/)).toBeTruthy()
   // Two hotels can be booked. No place can.
-  expect(screen.getAllByText('Đặt phòng này')).toHaveLength(2)
+  expect(screen.getAllByText('Đặt phòng ngay')).toHaveLength(2)
   // The offered hotels come with the plan. The guest picks one of them.
   expect(screen.queryByText('Khách sạn C')).toBeNull()
   await act(async()=>fireEvent.press(screen.getByText('Đổi khách sạn')))
@@ -617,9 +617,63 @@ describe('trip and paid hotel',()=>{
   request.mockImplementation(reply(planned()))
   mount()
   await screen.findByText('Được tài trợ')
-  await act(async()=>fireEvent.press(screen.getAllByText('Đặt phòng này')[1]))
-  expect(request).toHaveBeenCalledWith('assistant/turns/turn/sponsored-click','POST')
+  await act(async()=>fireEvent.press(screen.getAllByText('Đặt phòng ngay')[0]))
+  expect(request).toHaveBeenCalledWith('assistant/turns/turn/sponsored-click','POST',{campaignId:'C'})
   expect(request.mock.calls.some(([path])=>path==='bookings'||path==='quotes')).toBe(false)
+ })
+ test('the hotel of a plan is labelled when it pays and still shows once',async()=>{
+  request.mockImplementation(reply(planned({sponsored:[{campaignId:'P',card:card('R','Phòng A')},{campaignId:'C',card:card('Q','Phòng B')}]})))
+  mount()
+  await screen.findByText('Dinh I')
+  expect(screen.getAllByText('Được tài trợ')).toHaveLength(2);expect(screen.getAllByText('Đặt phòng ngay')).toHaveLength(2)
+  await act(async()=>fireEvent.press(screen.getAllByText('Đặt phòng ngay')[0]))
+  expect(request).toHaveBeenCalledWith('assistant/turns/turn/sponsored-click','POST',{campaignId:'P'})
+ })
+ test('the steps show one at a time and a quick answer waits until they can be read',async()=>{
+  const {useThinking,Thinking}=require('../src/features/assistant/components/Thinking'),{Text}=require('react-native')
+  const Probe=({turn}:{turn:any})=>{const {thinking,at}=useThinking(turn);return thinking?<Thinking at={at}/>:<Text>Xong</Text>}
+  jest.useFakeTimers()
+  try{
+   const view=render(<Probe turn={{...row,state:'PROCESSING',stage:'RECEIVED'}}/>)
+   expect(screen.getByText('Đã nhận yêu cầu')).toBeTruthy()
+   view.rerender(<Probe turn={{...row,state:'PROCESSING',stage:'RETRIEVING'}}/>)
+   expect(screen.queryByText('Đang tra cứu')).toBeNull()
+   view.rerender(<Probe turn={{...row,state:'COMPLETED',stage:'DONE'}}/>)
+   for(let i=0;i<2;i++)act(()=>{jest.advanceTimersByTime(460)})
+   expect(screen.getByText('Đang tra cứu')).toBeTruthy();expect(screen.queryByText('Xong')).toBeNull()
+   act(()=>{jest.advanceTimersByTime(500)});expect(screen.getByText('Xong')).toBeTruthy()
+   view.unmount()
+   render(<Probe turn={{...row,state:'COMPLETED',stage:'DONE'}}/>);expect(screen.getByText('Xong')).toBeTruthy()
+  }finally{jest.useRealTimers()}
+ })
+ test('paid hotels come first with a label, each hotel shows once, and each tap names its own campaign',async()=>{
+  const size=jest.spyOn(require('react-native'),'useWindowDimensions').mockReturnValue({width:390,height:844,scale:3,fontScale:1})
+  const paid=(id:string,name:string)=>({campaignId:'C'+id,card:card(id,name),fit:{roomId:id,reasons:['Lý do '+name],misses:[],stars:5,cover:null}})
+  const actions=['R','T'].flatMap(resourceId=>[{type:'OPEN_ROOM',resourceId},{type:'REVIEW_QUOTE',resourceId}])
+  // B is a normal result too, with another room.
+  request.mockImplementation(reply(planned({trip:undefined,roomCards:[card('R','A'),card('T','B')],actions,fit:[],sponsored:[paid('P','B'),paid('Q','D')]})))
+  mount()
+  expect(await screen.findByText('Lý do B')).toBeTruthy()
+  expect(screen.getAllByText('Được tài trợ')).toHaveLength(2)
+  expect(screen.getAllByLabelText(/^Đặt ngay /).map(x=>x.props.accessibilityLabel)).toEqual(['B','D','A'].map(x=>'Đặt ngay Khách sạn '+x))
+  await act(async()=>fireEvent.press(screen.getByLabelText('Chi tiết Khách sạn D')))
+  expect(request).toHaveBeenCalledWith('assistant/turns/turn/sponsored-click','POST',{campaignId:'CQ'})
+  size.mockRestore()
+ })
+ test('several hotels stand side by side with their own class, facility and buttons',async()=>{
+  const both=[card('R','A'),card('T','B')],actions=['R','T'].flatMap(resourceId=>[{type:'OPEN_ROOM',resourceId},{type:'REVIEW_QUOTE',resourceId}])
+  const cover={id:'00000000-0000-4000-8000-000000000001',version:1,alt:'Khách sạn A · Ảnh 1'}
+  const size=jest.spyOn(require('react-native'),'useWindowDimensions').mockReturnValue({width:390,height:844,scale:3,fontScale:1})
+  request.mockImplementation(reply(planned({trip:undefined,sponsored:undefined,roomCards:both,actions,fit:[{roomId:'R',reasons:['Có bể bơi trong nhà'],misses:[],highlights:['Giáp biển','Spa','Phòng gym','Quầy bar'],stars:4,cover},{roomId:'T',reasons:['Có bể bơi ngoài trời'],misses:[],stars:null,cover:null}]})))
+  mount()
+  expect(await screen.findByText('Có bể bơi trong nhà')).toBeTruthy()
+  // Four lines at most, so the last one gives way to what the guest asked for.
+  for(const text of ['Giáp biển','Spa','Phòng gym'])expect(screen.getByText(text)).toBeTruthy()
+  expect(screen.queryByText('Quầy bar')).toBeNull()
+  expect(screen.getByLabelText('Khách sạn 4 sao')).toBeTruthy();expect(screen.getByLabelText('Khách sạn A · Ảnh 1')).toBeTruthy()
+  expect(screen.queryAllByLabelText(/^Khách sạn \d sao$/)).toHaveLength(1)
+  for(const name of ['A','B'])for(const what of ['Chi tiết','Đặt ngay'])expect(screen.getByLabelText(what+' Khách sạn '+name)).toBeTruthy()
+  size.mockRestore()
  })
  test('each room says why it fits and what it does not meet, and a search confirmation names the search',async()=>{
   const found=planned({trip:undefined,sponsored:undefined,fit:[{roomId:'R',reasons:['Cách Hồ Xuân Hương khoảng 0,8 km'],misses:['Chưa xác nhận có bàn làm việc']}]})
@@ -627,7 +681,7 @@ describe('trip and paid hotel',()=>{
   const view=mount()
   expect(await screen.findByText('Cách Hồ Xuân Hương khoảng 0,8 km')).toBeTruthy()
   expect(screen.getByText('Chưa xác nhận có bàn làm việc')).toBeTruthy()
-  expect(screen.getByText('Đặt phòng này')).toBeTruthy()
+  expect(screen.getByText('Đặt phòng ngay')).toBeTruthy()
   view?.unmount()
   request.mockImplementation(reply({...row,createdAt:new Date().toISOString(),userText:'Khách sạn nào ở Đà Nẵng?',response:{...answer,actions:[{type:'ASK_ASSISTANT',resourceId:'turn',label:'Tìm phòng'}],
     proposedPatch:{proposalId:'P',baseRevision:1,criteria:{...x.criteria,guests:3},requiresConfirmation:true,expiresAt:new Date(Date.now()+200000).toISOString()}}}))
@@ -638,7 +692,7 @@ describe('trip and paid hotel',()=>{
   request.mockImplementation(reply({...planned(),createdAt:new Date(Date.now()-400000).toISOString()}))
   mount()
   await screen.findByText('Dinh I')
-  expect(screen.queryByText('Đặt phòng này')).toBeNull()
+  expect(screen.queryByText('Đặt phòng ngay')).toBeNull()
   expect(screen.queryByText('Được tài trợ')).toBeNull()
   await act(async()=>fireEvent.press(screen.getByText('Cập nhật lịch và giá')))
   expect(posts()).toEqual(['Lên lịch trình'])

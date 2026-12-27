@@ -7,9 +7,14 @@ import {host,origin} from '../server'
 import {type Port,Session,transport} from './session'
 
 let configured=false
+// Set when Metro bundles the app. The installed build must carry the google-services.json of the same project.
+export const cloud=process.env.EXPO_PUBLIC_SL00_FIREBASE_MODE==='cloud'
 function local(){
-  if(!__DEV__||getApp().options.projectId!=='demo-ie307-sl00'||
-     process.env.EXPO_PUBLIC_SL00_FIREBASE_MODE==='cloud')throw Error('fixture')
+  if(cloud){
+    if(getApp().options.projectId!==process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID)throw Error('fixture')
+    return getAuth()
+  }
+  if(!__DEV__||getApp().options.projectId!=='demo-ie307-sl00')throw Error('fixture')
   const auth=getAuth()
   if(!configured){
     // The library turns 127.0.0.1 into 10.0.2.2, which only an Android emulator can reach. On a phone 0.0.0.0 is the

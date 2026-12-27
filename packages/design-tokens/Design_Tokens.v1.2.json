@@ -4,8 +4,8 @@
   "theme": {
     "canvas": "#FFFFFF",
     "surface": "#FFFFFF",
-    "textPrimary": "#222222",
-    "textSecondary": "#645C59",
+    "textPrimary": "#3D1C26",
+    "textSecondary": "#7A686D",
     "brand": "#C81847",
     "brandPressed": "#A31337",
     "brandTint": "#FFF0F2",
@@ -38,8 +38,8 @@
       "android": "Roboto"
     },
     "screenTitle": {
-      "size": 26,
-      "lineHeight": 32,
+      "size": 22,
+      "lineHeight": 28,
       "weight": 700
     },
     "primaryControl": {
@@ -48,8 +48,8 @@
       "weight": 600
     },
     "roomTitle": {
-      "size": 19,
-      "lineHeight": 24,
+      "size": 16,
+      "lineHeight": 21,
       "weight": 700
     },
     "roomCaption": {
@@ -82,7 +82,7 @@
     },
     "contentInset": {
       "ios": 20,
-      "android": 16
+      "android": 12
     },
     "largeTextSpecimenWidths": [
       320,
@@ -91,6 +91,7 @@
       430
     ],
     "minimumTouchHeight": 48,
+    "controlHeight": 40,
     "composer": {
       "height": 84,
       "controlsHeight": 48,

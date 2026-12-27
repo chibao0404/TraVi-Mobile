@@ -6,18 +6,20 @@ type Point={latitude:number|null,longitude:number|null}
 export type Place=Point&{id:string,name:string,address:string,description:string|null,tags:string[],openRanges:string[][]|null,
   priceMinVnd:number|null,priceMaxVnd:number|null,checkedOn:string|null,sources:string[],images:{id:string,alt:string,url:string}[]}
 export type Sight=Place&{outdoor:boolean,visitMinutes:number,priority:number}
-type Item={kind:'CHECK_IN'|'CHECK_OUT'|'ATTRACTION'|'MEAL',start:string,end:string,travelMinutes:number|null,distanceKm:number|null,
+export type Item={kind:'CHECK_IN'|'CHECK_OUT'|'ATTRACTION'|'MEAL',start:string,end:string,travelMinutes:number|null,distanceKm:number|null,
   bookable:boolean,place:Place|null,reasons:string[],notes:string[]}
+export type TripDay={date:string,rainProbabilityPct:number|null,items:Item[]}
 type Hotel=Point&{checkIn:number,checkOut:number}
 const DAY=86400000
-const rainy=60
-const clock=(n:number)=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
+export const rainy=60
+export const clock=(n:number)=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
 export const minutes=(s:string)=>+s.slice(0,2)*60+ +s.slice(3)
 const iso=(n:number)=>new Date(n).toISOString().slice(0,10)
 
 // 25 km/h in town, 40 km/h after 8 km, plus 5 minutes to park. Unknown distance reserves 20 minutes.
-const drive=(km:number|null)=>km===null?20:km<.2?5:Math.ceil((5+Math.min(km,8)/25*60+Math.max(0,km-8)/40*60)/5)*5
-const perHalf={RELAXED:1,NORMAL:2,PACKED:3},pause={RELAXED:30,NORMAL:15,PACKED:10}
+export const drive=(km:number|null)=>km===null?20:km<.2?5:Math.ceil((5+Math.min(km,8)/25*60+Math.max(0,km-8)/40*60)/5)*5
+const perHalf={RELAXED:1,NORMAL:2,PACKED:3}
+export const pause={RELAXED:30,NORMAL:15,PACKED:10}
 
 /** Pure scheduler: same input, same plan. It only uses the places it is given. */
 export function schedule(q:Pick<TripRequest,'checkIn'|'checkOut'|'interests'|'pace'>,sights:Sight[],food:Place[],hotel:Hotel|null,rain:Map<string,number|null>,wanted:ReadonlySet<string>=new Set()){

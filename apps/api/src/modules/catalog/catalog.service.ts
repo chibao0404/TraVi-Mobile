@@ -7,7 +7,7 @@ import {latestContinuation} from '../contexts/context.rules.js'
 import {include,place,room,time} from './catalog.view.js'
 import {comboCards,combos,type ComboCard} from './combos.js'
 import {type Criteria,invalid,uuid,validate} from './criteria.js'
-import {center,distance} from './geo.js'
+import {toCenter} from './geo.js'
 import {findPlaces} from './places.js'
 import {rank} from './ranking.js'
 
@@ -41,9 +41,9 @@ export class CatalogService{
       const hotel=await tx.hotel.findUnique({where:{id},include:{location:true,roomType:{where:{active:true},select:{id:true},orderBy:{id:'asc'},take:100}}})
       if(!hotel)return missing()
       // The coordinate source and the booking mode stay on the server.
-      const {roomType,location,locationId:_city,latitude,longitude,pointSource:_source,bookingMode:_mode,...data}=hotel
+      const {roomType,location,locationId:_city,latitude,longitude,pointSource:_source,bookingMode:_mode,centerRoadKm:_km,centerRoadSource:_road,facilities:_listed,stars:_stars,...data}=hotel
       // The position is public like the address. The app measures the guest's own distance on the phone.
-      return {...data,latitude,longitude,location:place(location),centerName:location.centerName,distanceToCenterKm:distance(center(location),{latitude,longitude}),
+      return {...data,latitude,longitude,location:place(location),centerName:location.centerName,distanceToCenterKm:toCenter(location,hotel),
         checkInTime:time(data.checkInTime),checkOutTime:time(data.checkOutTime),roomIds:roomType.map(r=>r.id)}
     })
   }
@@ -58,7 +58,9 @@ export class CatalogService{
       const priced=await rank(tx,{...criteria,locationId:hotel.locationId,guests:1,budgetTotalVnd:null,mandatory:[]},ownerId)
       const offers=new Map(priced.map(item=>[item.room.id,item]))
       const rows=await tx.roomType.findMany({where:{hotelId,active:true},include,orderBy:[{capacity:'asc'},{id:'asc'}],take:100})
-      return {contextRevision:ctx.revision,rooms:rows.map(row=>({room:room(row),offer:offers.get(row.id)??null}))}
+      // A reduced room must not hide below the ordinary ones.
+      const reduced=(id:string)=>Number(!!offers.get(id)?.price.flashSale)
+      return {contextRevision:ctx.revision,rooms:rows.sort((a,b)=>reduced(b.id)-reduced(a.id)).map(row=>({room:room(row),offer:offers.get(row.id)??null}))}
     })
   }
   room(id:string){

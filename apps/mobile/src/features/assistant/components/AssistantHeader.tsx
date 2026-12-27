@@ -18,10 +18,13 @@ export function AssistantHeader({chat}:{chat:AssistantModel}){
  return <View style={{gap:6}}>
    <AppHeader title="Trợ lý">{!!turns.length&&<Action title="" icon="delete-outline" label="Xóa lịch sử" onPress={()=>open('erase')}/>}</AppHeader>
    {feedback}
-   <Pressable accessibilityRole="button" accessibilityLabel="Đổi ngữ cảnh" accessibilityHint={[title,meta(x)].join('. ')} onPress={()=>void run(choose)}
-     style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:6,minHeight:44,opacity:pressed?.6:1})}>
-     <Text style={[s.label,{flexShrink:1}]}>{title}</Text><Icon name="chevron-down" color={c.textSecondary} size={22}/>
-     {!!ctx?.scope.bookingId&&<Text style={[s.note,{flex:1,textAlign:'right'}]}>Theo ngày đã đặt · Chỉ xem</Text>}
+   <Pressable accessibilityRole="button" accessibilityLabel="Đổi ngữ cảnh" hitSlop={6} accessibilityHint={[title,meta(x)].join('. ')} onPress={()=>void run(choose)}
+     style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:6,minHeight:34,opacity:pressed?.6:1})}>
+     <View style={{flexShrink:1}}>
+       <Text style={s.label}>{title}</Text>
+       {!!ctx?.scope.bookingId&&<Text style={s.note}>Theo ngày đã đặt · Chỉ xem</Text>}
+     </View>
+     <Icon name="chevron-down" color={c.textSecondary} size={19}/>
    </Pressable>
    {!keyboard&&<SearchFacts value={x??{}} open={own?kind=>{bind(undefined);open(kind)}:undefined}/>}
  </View>

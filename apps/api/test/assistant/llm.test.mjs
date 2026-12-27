@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {connect,liveModel,wire} from '../../dist/modules/assistant/model/live-model.js'
+import {connect,liveModel,steady,usageOf,wire} from '../../dist/modules/assistant/model/live-model.js'
 import {valid} from '../../dist/modules/assistant/model/json-schema.js'
 import {readRoom,roomSchema} from '../../dist/modules/assistant/chat/room-reader.js'
 const ask={version:'room-v1',today:'2026-12-26',text:'phòng có wifi',current:{city:'Đà Lạt',checkIn:null,checkOut:null,guests:2},hasResults:false,places:[],hotels:[],cities:[]}
@@ -46,4 +46,11 @@ test('DeepSeek gets the schema in words, gaps are filled, junk is refused and a 
   next=()=>Response.json({choices:[{finish_reason:'stop',message:{content:'   '}}]});await assert.rejects(m.room(ask,signal))
   next=()=>reply([1]);await assert.rejects(m.room(ask,signal),/PROVIDER/)
   await assert.rejects(m.room(ask,signal),/RATE/)
+})
+test('what stays the same goes first so the provider can reuse it, and its own token count is kept',async()=>{
+  let body;const m=connect({provider:'deepseek',key:'k',send:async(_,i)=>{body=JSON.parse(i.body);return reply(readRoom(ask),{usage:{total_tokens:120,prompt_tokens:100,completion_tokens:20}})}})
+  const wish=await m.room(ask,signal),sent=JSON.parse(body.messages[1].content)
+  assert.deepEqual(Object.keys(sent),['version','cities','places','hotels','today','hasResults','current','text']);assert.deepEqual(sent,ask)
+  assert.deepEqual(usageOf.get(wish),{input:100,output:20})
+  assert.deepEqual(Object.keys(steady({text:'x',days:[],version:'v'})),['version','days','text'])
 })

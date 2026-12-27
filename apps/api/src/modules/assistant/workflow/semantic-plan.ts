@@ -1,3 +1,4 @@
+import {shownCards} from '../chat/card-answer.js'
 import type {PrismaClient} from '@prisma/client'
 import {isDeepStrictEqual} from 'node:util'
 import {decide} from '../action/action-adapter.js'
@@ -34,7 +35,7 @@ export async function semanticPlan(db:PrismaClient,model:FixtureModel,turn:Turn,
     const members=Array.isArray(binding?.roomIds)?binding.roomIds.filter((v):v is string=>typeof v==='string'):[]
     // A valid Search page establishes scope, not proof of which cards the user saw.
     if(actionMode&&setId&&!binding)throw Error('NOT_VISIBLE')
-    const visible:string[]=actionMode&&!previousId?[]:previousId?(page?.items??response?.roomCards??[]).map((x:any)=>x.room.id):members
+    const visible:string[]=actionMode&&!previousId?[]:previousId?(page?.items??shownCards(response)).map((x:any)=>x.room.id):members
     const ids=visible.every(id=>members.includes(id))&&new Set(visible).size===visible.length?visible.slice(0,3):[]
     const rooms=ids.length?await db.roomType.findMany({where:{id:{in:ids},active:true,hotel:{locationId:c.locationId}},select:{id:true,name:true}}):[]
     const bound=ids.map(id=>rooms.find(room=>room.id===id)).filter((r):r is {id:string,name:string}=>!!r)

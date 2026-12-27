@@ -195,7 +195,8 @@ export class Session {
           .catch(error=>{check();throw error})
         check()
         if(r.status===401)continue
-        if(r.status===403){await this.clear();throw Error('FORBIDDEN')}
+        // A guest who manages no hotel is refused there, but is still signed in.
+        if(r.status===403){if(!path.startsWith('partner/'))await this.clear();throw Error('FORBIDDEN')}
         const reply=await r.json()
         check()
         if(!r.ok)throw Error(reply.error?.code??'protocol')
@@ -228,12 +229,25 @@ export class Session {
     this.privateCache.set(u.id,u)
     return u
   }
+  private entering?:Promise<void>
+  /** The home page and a first search can ask at the same moment. They share one guest sign-in. */
+  private enter(){
+    return this.entering??=this.port.anonymous().finally(()=>{this.entering=undefined})
+  }
+  /** Opens a guest session for a first visit. An expired account keeps its recovery data until it signs in again. */
+  async guest(){
+    if(!this.port.uid()){
+      if(await this.port.load('stayOwner'))throw Error('expired')
+      if(!this.port.uid())await this.enter()
+    }
+    if(!this.user)await this.identify()
+  }
   async sync(criteria:Criteria,stayId:string|null=this.origin&&!this.origin.update?this.origin.id:null){
     const epoch=this.scopeEpoch
     if(this.context&&(this.context.scope?.stayId??null)!==stayId)this.context=undefined
     if(!this.port.uid()){
       if(this.user)await this.clear()
-      await this.port.anonymous()
+      await this.enter()
     }
     if(!this.user)await this.identify()
     if(epoch!==this.scopeEpoch)throw Error('obsolete')

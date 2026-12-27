@@ -2,15 +2,14 @@ import {MaterialDesignIcons as Icon} from '@react-native-vector-icons/material-d
 import {AppState,Pressable,ScrollView,StyleSheet,Text,useWindowDimensions,View} from 'react-native'
 import {memo,useEffect,useRef,useState} from 'react'
 import {vnd} from '../../core/i18n/vi'
-import {session} from '../../core/session/native'
-import {type FlashFeed,type FlashItem,flashSchema} from '../../domain/catalog'
+import {useFlash} from '../../data/feeds.api'
+import type {FlashFeed,FlashItem} from '../../domain/catalog'
 import {Action} from '../../shared/ui/Action'
 import {HotelCard} from '../../shared/ui/HotelCard'
 import {s} from '../../shared/ui/styles'
 import {c} from '../../shared/ui/tokens'
 import {countdown} from './countdown'
 
-const cacheKey='home.flash'
 export const clock=(iso:string)=>new Intl.DateTimeFormat('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(iso))
 export function Countdown({until,offset,done,label}:{until:string,offset:number,done:()=>void,label:string}){
   const left=()=>Date.parse(until)-(Date.now()+offset)
@@ -38,28 +37,15 @@ export function SaleCard({item,width,live,start,open}:{item:FlashItem,width?:num
 }
 type Slot=FlashFeed['slots'][number]
 /** The stored feed, refreshed when the app returns and when a slot opens or ends. */
-export function useFlashFeed(busy:boolean,uid:string|null|undefined){
-  const [failed,fail]=useState(false),[attempt,again]=useState(0),[,loaded]=useState(0)
+export function useFlashFeed(busy:boolean){
+  const {data,failed,retry}=useFlash(busy),refresh=useRef(retry)
+  refresh.current=retry
   useEffect(()=>{
-    if(busy||!uid)return
-    let live=true
-    fail(false)
-    void session.request<unknown>('flash-sales').then(raw=>{
-      const feed=flashSchema.parse(raw)
-      if(uid!==session.port.uid())return
-      session.privateCache.set(cacheKey,{feed,offset:Date.parse(feed.serverTime)-Date.now()})
-      if(live)loaded(n=>n+1)
-    }).catch(()=>{if(live)fail(true)})
-    return ()=>{live=false}
-  },[busy,uid,attempt])
-  const retry=()=>again(n=>n+1)
-  useEffect(()=>{
-    const listener=AppState.addEventListener('change',state=>{if(state==='active')retry()})
+    const listener=AppState.addEventListener('change',state=>{if(state==='active')refresh.current()})
     return ()=>listener.remove()
   },[])
-  const cached=session.privateCache.get(cacheKey) as {feed:FlashFeed,offset:number}|undefined
-  const offset=cached?.offset??0,now=Date.now()+offset
-  return {failed,retry,offset,now,slots:cached?.feed.slots.filter(x=>Date.parse(x.endsAt)>now)}
+  const offset=data?.offset??0,now=Date.now()+offset
+  return {failed,retry,offset,now,slots:data?.feed.slots.filter(x=>Date.parse(x.endsAt)>now)}
 }
 export function SlotTabs({slots,active,now,inset,pick}:{slots:Slot[],active:Slot,now:number,inset:number,pick:(start:string)=>void}){
   return <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{marginHorizontal:-inset}} contentContainerStyle={{paddingHorizontal:inset,gap:8}}>
@@ -68,22 +54,22 @@ export function SlotTabs({slots,active,now,inset,pick}:{slots:Slot[],active:Slot
       return <Pressable key={x.startsAt} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>pick(x.startsAt)}
         style={[styles.slot,selected&&{backgroundColor:c.brandTint,borderColor:c.brand}]}>
         <Text style={[s.label,selected&&{color:c.brand}]}>{clock(x.startsAt)}</Text>
-        <Text style={{fontSize:13,color:selected?c.brand:c.textSecondary}}>{Date.parse(x.startsAt)<=now?'Đang diễn ra':'Sắp mở'}</Text>
+        <Text style={{fontSize:12,color:selected?c.brand:c.textSecondary}}>{Date.parse(x.startsAt)<=now?'Đang diễn ra':'Sắp mở'}</Text>
       </Pressable>
     })}
   </ScrollView>
 }
-export const FlashSale=memo(function FlashSale({busy,uid,inset,open,all}:{busy:boolean,uid:string|null|undefined,inset:number,open:(item:FlashItem)=>void,all:(start:string)=>void}){
+export const FlashSale=memo(function FlashSale({busy,inset,open,all}:{busy:boolean,inset:number,open:(item:FlashItem)=>void,all:(start:string)=>void}){
   const {width,fontScale}=useWindowDimensions()
-  const {failed,retry,slots,offset,now}=useFlashFeed(busy,uid),[picked,pick]=useState<string>()
+  const {failed,retry,slots,offset,now}=useFlashFeed(busy),[picked,pick]=useState<string>()
   if(!slots)return failed?<Action outline title="Tải lại Flash Sale" icon="refresh" onPress={retry}/>:null
   const slot=slots.find(x=>x.startsAt===picked)??slots[0]
   if(!slot)return null
   const live=Date.parse(slot.startsAt)<=now
-  return <View style={{gap:10,marginTop:8}}>
+  return <View style={{gap:8,marginTop:8}}>
     <View style={s.row}>
       <View style={{flexDirection:'row',alignItems:'center',gap:4}}>
-        <Icon name="flash" color={c.brand} size={24}/><Text accessibilityRole="header" style={s.name}>Flash Sale</Text>
+        <Icon name="flash" color={c.brand} size={20}/><Text accessibilityRole="header" style={s.name}>Flash Sale</Text>
       </View>
       <Countdown key={slot.startsAt+live} until={live?slot.endsAt:slot.startsAt} offset={offset} label={live?'Kết thúc sau':'Bắt đầu sau'} done={retry}/>
     </View>
@@ -92,22 +78,22 @@ export const FlashSale=memo(function FlashSale({busy,uid,inset,open,all}:{busy:b
       style={({pressed})=>[styles.more,pressed&&{opacity:.6}]}>
       <Text style={styles.moreText}>Xem chi tiết khung {clock(slot.startsAt)}</Text><Icon name="chevron-right" size={18} color={c.brand}/>
     </Pressable>
-    <ScrollView key={slot.startsAt} horizontal showsHorizontalScrollIndicator={false} style={{marginHorizontal:-inset}} contentContainerStyle={{paddingHorizontal:inset,paddingBottom:8,gap:12}}>
+    <ScrollView key={slot.startsAt} horizontal showsHorizontalScrollIndicator={false} style={{marginHorizontal:-inset}} contentContainerStyle={{paddingHorizontal:inset,paddingBottom:8,gap:9}}>
       {slot.items.map(item=><SaleCard key={item.id} item={item} live={live} start={clock(slot.startsAt)} open={()=>open(item)}
-        width={Math.min(width-inset*2,220*Math.max(1,Math.min(fontScale,1.4)))}/>)}
+        width={Math.min(width-inset*2,176*Math.max(1,Math.min(fontScale,1.4)))}/>)}
     </ScrollView>
   </View>
 })
 export const styles=StyleSheet.create({
   tag:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8},
-  chip:{paddingHorizontal:8,paddingVertical:3,borderRadius:8,overflow:'hidden',fontSize:13,fontWeight:'700',color:'white',backgroundColor:c.brand},
-  old:{fontSize:14,color:c.textSecondary,textDecorationLine:'line-through'},
-  now:{fontSize:16,fontWeight:'700',color:c.brand},
-  clock:{paddingHorizontal:8,paddingVertical:3,borderRadius:8,overflow:'hidden',fontSize:15,fontWeight:'700',fontVariant:['tabular-nums'],color:'white',backgroundColor:c.textPrimary},
-  slot:{minHeight:48,minWidth:96,paddingHorizontal:14,paddingVertical:6,alignItems:'center',justifyContent:'center',borderRadius:14,borderWidth:1,borderColor:c.divider},
+  chip:{paddingHorizontal:8,paddingVertical:3,borderRadius:8,overflow:'hidden',fontSize:12,fontWeight:'700',color:'white',backgroundColor:c.brand},
+  old:{fontSize:13,color:c.textSecondary,textDecorationLine:'line-through'},
+  now:{fontSize:14,fontWeight:'700',color:c.brand},
+  clock:{paddingHorizontal:8,paddingVertical:3,borderRadius:8,overflow:'hidden',fontSize:13,fontWeight:'700',fontVariant:['tabular-nums'],color:'white',backgroundColor:c.textPrimary},
+  slot:{minHeight:40,minWidth:80,paddingHorizontal:10,paddingVertical:6,alignItems:'center',justifyContent:'center',borderRadius:14,borderWidth:1,borderColor:c.divider},
   track:{height:6,borderRadius:3,overflow:'hidden',backgroundColor:c.brandTint,marginTop:4},
   fill:{height:6,borderRadius:3,backgroundColor:c.brand},
   more:{flexDirection:'row',alignItems:'center',alignSelf:'flex-end',minHeight:28},
-  moreText:{fontSize:13,fontWeight:'600',color:c.brand},
-  state:{fontSize:13,fontWeight:'600',color:c.textSecondary}
+  moreText:{fontSize:12,fontWeight:'600',color:c.brand},
+  state:{fontSize:12,fontWeight:'600',color:c.textSecondary}
 })

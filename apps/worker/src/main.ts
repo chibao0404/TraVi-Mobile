@@ -17,10 +17,12 @@ try {
     const {openDatabase}=await import(new URL('core/database.js',runtime).href)
     const {startJobs,scenario}=await import(new URL('modules/bookings/booking-jobs.js',runtime).href)
     const {startNoticeJobs}=await import(new URL('modules/notices/weather-notices.js',runtime).href)
+    const {startPriceJobs}=await import(new URL('modules/price-watch/price-check.js',runtime).href)
     const db=openDatabase(connectionString)
     try{
       const stop=await startJobs(db,queue)
       await startNoticeJobs(db,queue)
+      await startPriceJobs(db,queue)
       console.log('SL04 worker ready',scenario()??'booking mode of each hotel')
       await new Promise<void>(done=>{
         process.once('SIGINT',done)

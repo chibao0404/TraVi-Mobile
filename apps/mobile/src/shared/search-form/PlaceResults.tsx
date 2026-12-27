@@ -11,11 +11,11 @@ import type {Form} from './search-form'
 
 const kinds:Record<Place['kind'],[MaterialDesignIconsIconName,string]>={CITY:['city-variant-outline','Thành phố'],ATTRACTION:['map-marker-outline','Điểm tham quan'],
   HOTEL:['bed-outline','Khách sạn'],RESTAURANT:['silverware-fork-knife','Nhà hàng']}
-/** A city searches the whole city. Any other place also becomes the point to stay close to. */
+/** A city searches the whole city. Any other place also becomes the point to stay close to, and a hotel is opened itself. */
 export function around(form:Form,place:Place):Form{
-  const {near:_,...rest}=form,{latitude,longitude,name:label}=place
+  const {near:_,hotel:__,...rest}=form,{latitude,longitude,name:label}=place
   rememberPlaces([{id:place.locationId,label:place.locationLabel}])
-  return {...rest,locationId:place.locationId,label:place.locationLabel,...(place.kind==='CITY'?{}:{near:{latitude,longitude,label}})}
+  return {...rest,locationId:place.locationId,label:place.locationLabel,...(place.kind==='CITY'?{}:{near:{latitude,longitude,label}}),...(place.kind==='HOTEL'?{hotel:{id:place.id,name:label,...(place.sale?{sale:place.sale}:{})}}:{})}
 }
 /** Suggestions while typing. Picking one applies it at once. */
 export function PlaceResults({query,pick}:{query:string,pick:(place:Place)=>void}){
@@ -37,10 +37,11 @@ export function PlaceResults({query,pick}:{query:string,pick:(place:Place)=>void
   return <View>{found.items.map(place=>{
     const [icon,kind]=kinds[place.kind],where=place.address?.includes(place.locationLabel)?place.address:[place.address,place.locationLabel].filter(Boolean).join(', ')
     const detail=place.kind==='CITY'?kind:kind+' · '+where
-    return <Pressable key={place.kind+place.id} accessibilityRole="button" accessibilityLabel={place.name+', '+detail} onPress={()=>pick(place)}
-      style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:12,minHeight:60,paddingVertical:8,borderBottomWidth:1,borderColor:c.divider,opacity:pressed?.6:1})}>
-      <Icon name={icon} size={24} color={c.brand}/>
-      <View style={{flex:1}}><Text style={s.label}>{place.name}</Text><Text numberOfLines={1} style={s.note}>{detail}</Text></View>
+    return <Pressable key={place.kind+place.id} accessibilityRole="button" accessibilityLabel={place.name+', '+detail+(place.sale?', Flash Sale giảm '+place.sale.percentOff+' phần trăm':'')} onPress={()=>pick(place)}
+      style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:9,minHeight:50,paddingVertical:8,borderBottomWidth:1,borderColor:c.divider,opacity:pressed?.6:1})}>
+      <Icon name={icon} size={20} color={c.brand}/>
+      <View style={{flex:1}}><Text style={s.label}>{place.name}</Text><Text numberOfLines={1} style={s.note}>{detail}</Text>
+        {place.sale&&<Text numberOfLines={1} style={[s.note,{color:c.brand,fontWeight:'700'}]}>Flash Sale −{place.sale.percentOff}% · {place.sale.roomName}</Text>}</View>
     </Pressable>
   })}</View>
 }

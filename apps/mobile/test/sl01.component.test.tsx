@@ -4,7 +4,7 @@ import {act,render,fireEvent,screen,waitFor,within} from '@testing-library/react
 import {store} from '../src/data/store'
 import {catalog} from '../src/data/locations.api'
 import {comparison,search,browse} from '../src/data/slices'
-afterEach(()=>{store.dispatch(browse.actions.clear());store.dispatch(catalog.util.resetApiState());store.dispatch(search.actions.reset());store.dispatch(comparison.actions.choose({ids:[],fingerprint:''}));store.dispatch(comparison.actions.remember(null))})
+afterEach(()=>{store.dispatch(browse.actions.clear());store.dispatch(catalog.util.resetApiState());store.dispatch(bookings.util.resetApiState());store.dispatch(search.actions.reset());store.dispatch(comparison.actions.choose({ids:[],fingerprint:''}));store.dispatch(comparison.actions.remember(null))})
 import Screen from '../src/shell/Shell'
 import {TabBar} from '../src/shell/TabBar'
 // The root layout draws the bar next to the active route.
@@ -36,18 +36,18 @@ const edit=(value:object)=>act(async()=>{store.dispatch(search.actions.edit({...
 async function openResults(count=4){
   await edit({checkIn:'2090-06-25',checkOut:'2090-06-27',guests:'1'})
   await act(async()=>{fireEvent.press(screen.getByRole('button',{name:'Tìm phòng'}))})
-  expect(screen.getByText(new RegExp(count+" phòng"))).toBeTruthy()
+  expect(screen.getByText(new RegExp(count+"\\+? phòng"))).toBeTruthy()
 }
 jest.mock('socket.io-client',()=>({io:()=>({on(){return this},disconnect(){}})}))
 const replace=jest.fn()
-jest.mock('expo-router',()=>({useRouter:()=>({replace:mockRoute})}))
+jest.mock('expo-router',()=>({useRouter:()=>({replace:mockRoute,push:mockRoute})}))
 function mockRoute(url:string){replace(url)}
 jest.mock('../src/core/session/native',()=>({
   hydrate:jest.fn(async()=>{}),
   session:{privateCache:new Map(),generation:0,clear:jest.fn(),request:jest.fn(async()=>mockResult()),port:{uid:()=> 'fixture',signOut:async()=>{},send:async(path:string)=>({ok:true,json:async()=>({data:path.startsWith('rooms/')?mockRooms.find(r=>path.endsWith(r.id)):path.startsWith('hotels/')?{
     id:mockRooms[0].hotelId,name:'Cơ sở mẫu',description:null,address:'Đà Lạt',location:{label:'Đà Lạt'},
     checkInTime:'14:00',checkOutTime:'12:00',roomIds:mockRooms.slice(0,2).map(room=>room.id)
-  }:{items:[{id:'139b691a-1e30-5734-83cf-32e30503cf14',label:'Đà Lạt'}]}})})},
+  }:{items:[{id:'139b691a-1e30-5734-83cf-32e30503cf14',label:'Đà Lạt',timezone:'Asia/Ho_Chi_Minh'}],nextCursor:null}})})},
     logout:jest.fn(async()=>true),sync:jest.fn(async()=>{}),login:jest.fn(async()=>{}),detach:jest.fn(async()=>true)}
 }))
 jest.mock('expo-notifications',()=>({__esModule:true,getPermissionsAsync:async()=>({granted:false,status:'undetermined'})}))
@@ -90,7 +90,7 @@ test('public shell → one selection → gate → Back → registration preserve
   fireEvent.changeText(screen.getByLabelText('Xác nhận mật khẩu'),value)
   fireEvent.press(screen.getByRole('button',{name:'Tạo tài khoản'}))
   await waitFor(()=>expect(session.login).toHaveBeenCalledWith(true,'guest@example.test',expect.any(String),expect.objectContaining({guests:1})))
-  expect(replace).toHaveBeenCalledWith('/(tabs)/search')
+  expect(replace).toHaveBeenLastCalledWith('/onboarding')
 })
 
 test.each([0,1,2,3])('Back preserves %i selections across a return from account',async count=>{
@@ -145,7 +145,7 @@ test.each(['login','new'] as const)('direct %s sends the edited guest criteria',
   account.unmount()
   await authenticate(mode)
   expect(jest.mocked(session.login).mock.calls.at(-1)?.[3]).toEqual(guest)
-  expect(replace).toHaveBeenLastCalledWith('/account')
+  expect(replace).toHaveBeenLastCalledWith(mode==='new'?'/onboarding':'/account')
 })
 async function authenticate(mode:'login'|'new'){
   render(<Shell auth={mode}/>)
@@ -224,7 +224,7 @@ test('SL02 choose up to three and open comparison for a single period',async()=>
 
   expect(screen.getAllByText(/Chưa rõ · Bàn làm việc/)).toHaveLength(3)
   await act(async()=>{tap('Chọn Phòng Sáng')})
-  expect(screen.getByText('Xem báo giá')).toBeTruthy()
+  expect(screen.getByText('Đặt ngay')).toBeTruthy()
   tap('Quay lại')
   expect(screen.getByText('So sánh cùng kỳ')).toBeTruthy()
 })
@@ -479,7 +479,7 @@ test.each(['S04','S05'])('%s guest returns to requested room without auto-bookin
   fireEvent.press(screen.getByLabelText('Phòng Sáng'))
   if(origin==='S04')await act(async()=>{fireEvent.press(screen.getByLabelText('Mở Phòng Gỗ'))})
   else fireEvent.press(screen.getByText('So sánh · 2/3'))
-  await act(async()=>{fireEvent.press(screen.getByText(origin==='S04'?'Xem báo giá':'Báo giá · Phòng Gỗ'))})
+  await act(async()=>{fireEvent.press(screen.getByText(origin==='S04'?'Đặt ngay':'Đặt ngay · Phòng Gỗ'))})
   fireEvent.press(await screen.findByText('Đăng nhập'))
   expect(store.getState().comparison.pending?.selectedRoomIds).toEqual([mockRooms[0].id])
   view.unmount()
@@ -491,6 +491,25 @@ test.each(['S04','S05'])('%s guest returns to requested room without auto-bookin
     expect(store.getState().comparison.ids).toHaveLength(2)
     expect(store.getState().comparison.pending).toBeNull()
   }finally{issue.mockRestore();session.user=undefined}
+})
+
+test('Đặt ngay spins while the server checks, takes one press and comes back after a failure',async()=>{
+  const old=session.user;session.user={id:'owner',kind:'REGISTERED',email:null}
+  let finish=(_:Error)=>{}
+  const issue=jest.spyOn(require('../src/data/issue-quote'),'issueQuote').mockImplementation(()=>new Promise((_,no)=>{finish=no}))
+  try{
+    render(<Shell/>)
+    await act(async()=>{await Promise.resolve()})
+    await openResults()
+    await act(async()=>{fireEvent.press(screen.getByLabelText('Mở Phòng Gỗ'))})
+    await act(async()=>{fireEvent.press(screen.getByLabelText('Đặt ngay'))})
+    const button=screen.getByLabelText('Đặt ngay')
+    expect(button.props.accessibilityState).toMatchObject({busy:true,disabled:true});expect(screen.getByText('Đang kiểm tra…')).toBeTruthy()
+    await act(async()=>{fireEvent.press(button)})
+    expect(issue).toHaveBeenCalledTimes(1)
+    await act(async()=>{finish(Error('AVAILABILITY_CHANGED'))})
+    expect(screen.queryByText('Đang kiểm tra…')).toBeNull()
+  }finally{issue.mockRestore();session.user=old}
 })
 
 test.each(['ready','empty','retry'])('S12 sold out returns to fresh S02 %s with unchanged draft',async mode=>{
@@ -677,7 +696,7 @@ test('a restored search shows its own destination, and names match without accen
 
 describe('home lists',()=>{
   const item=(i:number,extra={})=>({room:mockRooms[i],hotelName:'Khách sạn '+i,location:{id:'2b0f7f0e-5f0a-4c62-9b0c-0d7c2f7f1a11',label:'Đà Nẵng'},
-    nightlyFromVnd:900000,reasons:['LOCATION'],matched:[],weeklyBookings:0,weeklySaves:0,...extra})
+    nightlyFromVnd:900000,reasons:['LOCATION'],matched:[],weeklyBookings:0,weeklySaves:0,cover:null,...extra})
   function feed(value:unknown){
     jest.mocked(session.request).mockImplementation((async(path:string)=>{
       if(path!=='home')return mockResult()
@@ -687,8 +706,23 @@ describe('home lists',()=>{
   }
   beforeEach(()=>session.privateCache.clear())
   afterEach(()=>{session.privateCache.clear();jest.mocked(session.request).mockImplementation((async()=>mockResult()) as typeof session.request)})
-  const data={personalized:true,recommended:[item(0)],hot:[item(1,{weeklyBookings:3}),item(2,{weeklySaves:2})]}
+  const data={personalized:true,recommended:[item(0)],hot:[item(1,{weeklyBookings:3}),item(2,{weeklySaves:2})],nextCursor:null}
 
+  test('coming back reuses the feeds, saving a stay refreshes suggestions and a new account starts empty',async()=>{
+    feed(data)
+    const calls=(path:string)=>jest.mocked(session.request).mock.calls.filter(x=>x[0]===path).length
+    jest.mocked(session.request).mockClear()
+    const first=render(<Shell/>);expect(await screen.findByText('Gợi ý cho bạn')).toBeTruthy()
+    const seen={home:calls('home'),sale:calls('flash-sales')};expect(seen.home).toBe(1)
+    first.unmount();render(<Shell/>)
+    expect(await screen.findByText('Gợi ý cho bạn')).toBeTruthy()
+    await act(async()=>{});expect(calls('home')).toBe(1);expect(calls('flash-sales')).toBeLessThanOrEqual(seen.sale+1)
+    await act(async()=>{store.dispatch(bookings.util.invalidateTags([{type:'Stay',id:'LIST'} as never]))})
+    await waitFor(()=>expect(calls('home')).toBe(2))
+    screen.unmount();store.dispatch(bookings.util.resetApiState())
+    feed(new Promise(()=>{}));render(<Shell/>)
+    expect(screen.queryByText('Gợi ý cho bạn')).toBeNull()
+  })
   test('shows reasons, real counts and never shows sample entries',async()=>{
     feed(data)
     render(<Shell/>)
@@ -719,6 +753,61 @@ describe('home lists',()=>{
     await act(async()=>{fireEvent.press(screen.getByLabelText(/^Khách sạn 0,/))})
     expect(session.sync).toHaveBeenCalledWith(expect.objectContaining({locationId:item(0).location.id,checkIn:'2090-06-25'}),null)
     expect(store.getState().browse).toMatchObject({page:'room',roomId:mockRooms[0].id})
+  })
+  describe('endless list',()=>{
+    const {ScrollView}=require('react-native')
+    const page=()=>screen.UNSAFE_getAllByType(ScrollView)[0]
+    const more=()=>jest.mocked(session.request).mock.calls.filter(([path])=>path.startsWith('home/suggestions')).map(([path])=>path)
+    const hotel=(i:number)=>item(i%mockRooms.length,{hotelName:'Nơi '+i,room:{...mockRooms[i%mockRooms.length],id:'00000000-0000-4000-8000-00000000000'+i}})
+    async function open(answer:(cursor:string)=>Promise<unknown>){
+      jest.mocked(session.request).mockImplementation((async(path:string)=>path==='home'?{...data,hot:[],recommended:[hotel(0)],nextCursor:'c1'}:
+        path.startsWith('home/suggestions')?answer(path.split('cursor=')[1]):mockResult()) as typeof session.request)
+      jest.mocked(session.request).mockClear()
+      render(<Shell/>)
+      fireEvent(page(),'layout',{nativeEvent:{layout:{x:0,y:0,width:390,height:800}}})
+      fireEvent(page(),'contentSizeChange',390,6000)
+      expect(await screen.findByLabelText(/^Nơi 0,/)).toBeTruthy()
+      await act(async()=>{await new Promise(done=>setTimeout(done,50))})
+    }
+    const scroll=(y:number)=>act(async()=>{fireEvent.scroll(page(),{nativeEvent:{contentOffset:{y}}})})
+
+    test('asks for the next page once near the end, shows loading, then says it is over',async()=>{
+      let send=(_:unknown)=>{}
+      await open(cursor=>cursor==='c1'?new Promise(done=>{send=done}):Promise.resolve({items:[hotel(2)],nextCursor:null}))
+      expect(more()).toEqual([])
+      await scroll(1000);expect(more()).toEqual([])
+      await scroll(4300);await scroll(4600);await scroll(5200)
+      expect(more()).toEqual(['home/suggestions?cursor=c1'])
+      expect(screen.getByText('Đang tải thêm khách sạn…')).toBeTruthy()
+      await act(async()=>{send({items:[hotel(1)],nextCursor:'c2'})})
+      expect(await screen.findByLabelText(/^Nơi 1,/)).toBeTruthy()
+      // Still at the end: the page after it comes without another scroll.
+      expect(await screen.findByLabelText(/^Nơi 2,/)).toBeTruthy()
+      expect(more()).toEqual(['home/suggestions?cursor=c1','home/suggestions?cursor=c2'])
+      expect(await screen.findByText('Bạn đã xem hết khách sạn.')).toBeTruthy()
+      await scroll(5100);expect(more()).toHaveLength(2)
+    })
+    test('a failed page keeps the hotels and waits for a tap',async()=>{
+      let broken=true
+      await open(async()=>{if(broken)throw Error('network');return {items:[hotel(1)],nextCursor:null}})
+      await scroll(5200)
+      const again=await screen.findByText('Tải tiếp khách sạn')
+      expect(screen.getByLabelText(/^Nơi 0,/)).toBeTruthy()
+      await scroll(5100);await scroll(5200);expect(more()).toHaveLength(1)
+      broken=false
+      await act(async()=>{fireEvent.press(again)})
+      expect(await screen.findByLabelText(/^Nơi 1,/)).toBeTruthy()
+    })
+    test('an old cursor starts a new list by itself',async()=>{
+      await open(async()=>{throw Error('RESULT_SET_EXPIRED')})
+      const homes=()=>jest.mocked(session.request).mock.calls.filter(([path])=>path==='home').length
+      expect(homes()).toBe(1)
+      await scroll(5200)
+      await waitFor(()=>expect(homes()).toBeGreaterThan(1))
+      expect(screen.queryByText('Tải tiếp khách sạn')).toBeNull()
+      expect(screen.getByLabelText(/^Nơi 0,/)).toBeTruthy()
+      screen.unmount()
+    })
   })
   test('a failed load keeps search usable and can retry',async()=>{
     feed(Error('network'))
@@ -754,8 +843,8 @@ test('returning to the search tab keeps the scroll position',async()=>{
 test('the device gets coming notices once, drops old ones and shows a warning a single time',async()=>{
   const api=require('expo-notifications'),{deliver}=require('../src/features/notices/device')
   const old={...api},saved:Record<string,string>={},port=session.port as any,was={load:port.load,save:port.save}
-  const scheduled:any[]=[{identifier:'weather:old'},{identifier:'other'}]
-  Object.assign(api,{getPermissionsAsync:async()=>({granted:true}),setNotificationHandler:jest.fn(),setNotificationChannelAsync:jest.fn(async()=>{}),AndroidImportance:{HIGH:4},SchedulableTriggerInputTypes:{DATE:'date'},
+  const scheduled:any[]=[{identifier:'weather:old'},{identifier:'weather:due',trigger:{value:Date.now()-1000}},{identifier:'other'}]
+  Object.assign(api,{getPermissionsAsync:async()=>({granted:true}),setNotificationHandler:jest.fn(),setNotificationChannelAsync:jest.fn(async()=>{}),AndroidImportance:{HIGH:4},AndroidNotificationPriority:{HIGH:'high'},SchedulableTriggerInputTypes:{DATE:'date'},
     getAllScheduledNotificationsAsync:async()=>scheduled,cancelScheduledNotificationAsync:jest.fn(async()=>{}),scheduleNotificationAsync:jest.fn(async()=>'')})
   port.load=async(k:string)=>saved[k]??null;port.save=async(k:string,v:string)=>{saved[k]=v}
   const at=new Date(Date.now()+3600000).toISOString()
@@ -766,6 +855,8 @@ test('the device gets coming notices once, drops old ones and shows a warning a 
     expect(api.cancelScheduledNotificationAsync.mock.calls).toEqual([['weather:old'],['weather:old']])
     const sent=api.scheduleNotificationAsync.mock.calls.map(([x]:any)=>x)
     expect(sent.map((x:any)=>x.identifier)).toEqual(['weather:next','weather:bad','weather:next'])
+    // A silent notice never pops up over the screen.
+    expect(await api.setNotificationHandler.mock.calls[0][0].handleNotification()).toMatchObject({shouldPlaySound:true,priority:'high'});expect(sent.every((x:any)=>x.content.priority==='high')).toBe(true)
     expect(sent[0].trigger).toMatchObject({type:'date',date:new Date(at)});expect(sent[1].content.data).toEqual({bookingId:'b'})
     api.scheduleNotificationAsync.mockClear()
     await deliver(feed,()=>false)
@@ -793,6 +884,40 @@ test('the bell counts unread notices, marks them seen and opens the booking',asy
     expect(screen.getByLabelText('Thông báo')).toBeTruthy()
   }finally{session.privateCache.clear();jest.mocked(session.request).mockImplementation((async()=>mockResult()) as typeof session.request)}
 })
+test('Back from an opened notice returns to the tab where it was read',async()=>{
+  const {memory}=require('../src/shell/route-memory'),{cameBack}=require('../src/shared/ui/turn'),at=new Date(Date.now()-120000).toISOString()
+  const row={kind:'BOOKING',title:'Đặt phòng đã được xác nhận',body:'Mẫu',at,unread:false,id:'booking:1',bookingId:'2b0f7f0e-5f0a-4c62-9b0c-0d7c2f7f1a13'}
+  const place='2b0f7f0e-5f0a-4c62-9b0c-0d7c2f7f1a11'
+  const items=[row,{...row,id:'sale:1',kind:'FLASH_SALE',title:'Flash Sale đang diễn ra',bookingId:null},
+    {...row,id:'weather:1',kind:'DAILY_WEATHER',title:'Thời tiết Đà Lạt',bookingId:null,weather:{locationId:place,date:'2026-12-31'}}]
+  jest.mocked(session.request).mockImplementation((async(path:string)=>path==='notices'?{items,upcoming:[],unread:0}:mockResult()) as typeof session.request)
+  const press=async(title:RegExp)=>{fireEvent.press(await screen.findByLabelText('Thông báo'));fireEvent.press(await screen.findByLabelText(title))}
+  try{
+    session.privateCache.clear();replace.mockClear()
+    const trips=render(<Shell page="trips"/>)
+    await press(/^Đặt phòng đã/)
+    await waitFor(()=>expect(replace).toHaveBeenCalledWith({pathname:'/bookings/[id]',params:{id:row.bookingId}}))
+    expect(memory.position.notice).toMatchObject({page:'trips',target:row.bookingId})
+    trips.unmount();replace.mockClear()
+    const booking=render(<Shell page="stays" flow="booking" resource={row.bookingId}/>)
+    await act(async()=>{});fireEvent.press((await screen.findAllByLabelText('Quay lại'))[0])
+    expect(replace).toHaveBeenCalledWith('/(tabs)/trips');expect(cameBack()).toBe(true)
+    booking.unmount();replace.mockClear()
+    const chat=render(<Shell page="trips"/>)
+    await press(/^Flash Sale đang/)
+    await waitFor(()=>expect(replace).toHaveBeenCalledWith('/(tabs)/search'))
+    expect(store.getState().browse.page).toBe('sale')
+    chat.unmount();replace.mockClear()
+    const home=render(<Shell/>)
+    fireEvent.press(await screen.findByLabelText('Quay lại'))
+    expect(replace).toHaveBeenCalledWith('/(tabs)/trips')
+    home.unmount();replace.mockClear()
+    render(<Shell page="trips"/>)
+    expect(store.getState().browse.page).toBe('start')
+    await press(/^Thời tiết Đà Lạt/)
+    await waitFor(()=>expect(replace).toHaveBeenCalledWith({pathname:'/weather',params:{locationId:place,checkIn:'2026-12-31',checkOut:'2027-01-01'}}))
+  }finally{screen.unmount();memory.position={generation:-1};store.dispatch(browse.actions.clear());session.privateCache.clear();jest.mocked(session.request).mockImplementation((async()=>mockResult()) as typeof session.request)}
+})
 test('typing a place searches around it, and picking a city clears the point',async()=>{
   const city={locationId:'2b0f7f0e-5f0a-4c62-9b0c-0d7c2f7f1a11',locationLabel:'Đà Nẵng'},at={latitude:16.06,longitude:108.24}
   const items=[{kind:'CITY',id:city.locationId,name:'Đà Nẵng',address:null,...city,...at},
@@ -814,6 +939,48 @@ test('typing a place searches around it, and picking a city clears the point',as
     await act(async()=>{fireEvent.press(town)})
     expect(store.getState().search.localDraft.near).toBeUndefined()
   }finally{send.mockRestore()}
+})
+
+test('typing a hotel name opens that hotel, even from the second page of results',async()=>{
+  const hotelId=mockRooms[0].hotelId,city={locationId:'2b0f7f0e-5f0a-4c62-9b0c-0d7c2f7f1a11',locationLabel:'Đà Nẵng'}
+  const items=[{kind:'HOTEL',id:hotelId,name:'InterContinental',address:'Sơn Trà',...city,latitude:16.1,longitude:108.3,
+    sale:{roomId:mockRooms[0].id,roomName:'Deluxe',percentOff:50,from:'2090-07-01',to:'2090-07-20',endsAt:new Date(Date.now()+3600000).toISOString()}}]
+  const before=session.port.send,send=jest.spyOn(session.port,'send')
+  send.mockImplementation((async(path:string,...rest:unknown[])=>path.startsWith('places?')?{ok:true,status:200,json:async()=>({data:{items}})}:(before as (...x:unknown[])=>unknown)(path,...rest)) as typeof session.port.send)
+  const other='2b0f7f0e-5f0a-4c62-9b0c-0d7c2f7f1a77'
+  jest.mocked(session.request).mockImplementation((async(path:string,_method?:string,body?:any)=>{
+    if(!path.endsWith('/search'))throw Error('network')
+    const all=mockResult(),[first]=all.items
+    return body.cursor?{...all,nextCursor:null}:{...all,nextCursor:'n',items:[{...first,room:{...first.room,id:other,hotelId:other}}]}
+  }) as typeof session.request)
+  try{
+    store.dispatch(search.actions.edit({...store.getState().search.localDraft,checkIn:'2090-06-25',checkOut:'2090-06-27',guests:'1'}))
+    render(<Shell/>)
+    await act(async()=>{})
+    fireEvent.press(screen.getByLabelText('Sửa điểm đến'))
+    fireEvent.changeText(screen.getByLabelText('Tìm địa điểm'),'intercon')
+    const hotel=await screen.findByLabelText(/^InterContinental, Khách sạn/)
+    await act(async()=>{fireEvent.press(hotel)})
+    await waitFor(()=>expect(store.getState().browse).toMatchObject({page:'hotel',hotelFirst:true,origin:'start'}))
+    const {result,roomId}=store.getState().browse
+    expect(result!.items.find(x=>x.room.id===roomId)!.room.hotelId).toBe(hotelId)
+    expect(store.getState().search.localDraft).toMatchObject({hotel:{id:hotelId},near:{label:'InterContinental'}})
+    expect(JSON.stringify(jest.mocked(session.request).mock.calls)).not.toContain('"hotel":{')
+    // Without dates the calendar comes next and keeps the hotel just picked.
+    screen.unmount()
+    await act(async()=>{store.dispatch(browse.actions.clear());store.dispatch(search.actions.reset())})
+    render(<Shell/>);await act(async()=>{})
+    fireEvent.press(screen.getByLabelText('Sửa điểm đến'))
+    fireEvent.changeText(screen.getByLabelText('Tìm địa điểm'),'intercon')
+    const again=await screen.findByLabelText(/^InterContinental, Khách sạn/)
+    await act(async()=>{fireEvent.press(again)})
+    // The calendar reads the prices of the room on sale.
+    await waitFor(()=>expect(jest.mocked(session.request).mock.calls.some(([path])=>path.startsWith('rooms/'+mockRooms[0].id+'/calendar?month=2090-07'))).toBe(true))
+    const days=screen.getAllByLabelText(/^\d{4}-\d\d-1[02]$/)
+    fireEvent.press(days[0]);fireEvent.press(days[1])
+    await act(async()=>{fireEvent.press(screen.getByLabelText('Áp dụng'))})
+    expect(jest.mocked(session.sync).mock.calls.at(-1)![0]).toMatchObject({locationId:city.locationId,near:{label:'InterContinental'}})
+  }finally{send.mockRestore();screen.unmount();store.dispatch(browse.actions.clear());store.dispatch(search.actions.reset());jest.mocked(session.request).mockImplementation((async()=>mockResult()) as typeof session.request)}
 })
 
 describe('flash sale',()=>{
@@ -989,4 +1156,18 @@ test('the guest limit is shown per room, with a range when the rooms differ',()=
   expect(view.getByText('Phòng tối đa 2–4 khách')).toBeTruthy()
   view.rerender(<Amenities rooms={[room(2),room(2)]}/>)
   expect(view.getByText('Phòng tối đa 2 khách')).toBeTruthy()
+  const king={capacity:3,attributes:[{attribute:'double_bed',value:true}],beds:[{type:'KING',count:1},{type:'SOFA',count:1}]},twin={capacity:2,attributes:[],beds:[{type:'SINGLE',count:2}]}
+  view.rerender(<Amenities rooms={[king]}/>)
+  expect(view.getByText('1 giường King và 1 sofa giường')).toBeTruthy();expect(view.queryByText('Giường đôi')).toBeNull()
+  view.rerender(<Amenities rooms={[king,twin]}/>)
+  expect(view.getByText('Giường King, đơn, sofa giường')).toBeTruthy()
+})
+
+test('the city list follows every page the server sends',async()=>{
+  const city=(n:number)=>({id:'139b691a-1e30-5734-83cf-32e30503cf'+n,label:'Thành phố '+n,timezone:'Asia/Ho_Chi_Minh'})
+  const send=jest.spyOn(session.port,'send').mockImplementation((async(path:string)=>({ok:true,json:async()=>({data:path.includes('cursor=')?{items:[city(12)],nextCursor:null}:{items:[city(11)],nextCursor:'next'}})})) as unknown as typeof session.port.send)
+  const {data}=await store.dispatch(catalog.endpoints.cities.initiate(undefined,{forceRefetch:true}))
+  expect(data?.map(x=>x.label)).toEqual(['Thành phố 11','Thành phố 12'])
+  expect(send.mock.calls.map(([path])=>path)).toEqual(['locations?limit=50','locations?limit=50&cursor=next'])
+  send.mockRestore()
 })

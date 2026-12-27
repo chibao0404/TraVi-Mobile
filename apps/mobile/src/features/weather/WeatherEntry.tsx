@@ -16,14 +16,14 @@ export function WeatherEntry({origin,choose,context}:Props){
   const status=f?(f.freshness==='STALE'?'Dự báo cũ · ':'')+coverage(f):'Xem dự báo'
   return <>
     <Pressable accessibilityRole="button" accessibilityLabel={['Xem thời tiết',label(origin),detail,status].join(' · ')}
-      onPress={()=>set(key)} style={({pressed})=>[w.card,w.row,{minHeight:56,opacity:pressed?.72:1}]}>
-      <View style={w.tile}><Icon name="weather-partly-cloudy" size={26} color={weather.slate}/></View>
+      onPress={()=>set(key)} style={({pressed})=>[w.card,w.row,{minHeight:48,opacity:pressed?.72:1}]}>
+      <View style={w.tile}><Icon name="weather-partly-cloudy" size={22} color={weather.slate}/></View>
       <View style={{flex:1,gap:4}}>
         <Text style={s.label}>Thời tiết kỳ nghỉ</Text>
         <Text style={w.small}>{detail}</Text>
-        <Text style={[s.label,{fontSize:14,color:f&&(f.freshness==='STALE'||f.coverage!=='FULL')?c.warning:weather.slate}]}>{status}</Text>
+        <Text style={[s.label,{fontSize:13,color:f&&(f.freshness==='STALE'||f.coverage!=='FULL')?c.warning:weather.slate}]}>{status}</Text>
       </View>
-      <Icon name="chevron-right" size={22} color={c.textSecondary}/>
+      <Icon name="chevron-right" size={19} color={c.textSecondary}/>
     </Pressable>
     {opened===key&&<Modal visible animationType="slide" onRequestClose={close}>
       <WeatherScreen origin={origin} context={context} back={close} choose={choose?()=>{close();choose()}:undefined}/>

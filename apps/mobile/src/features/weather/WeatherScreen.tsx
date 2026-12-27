@@ -18,8 +18,8 @@ export function WeatherScreen({origin:o,back,choose,context}:Props&{back:()=>voi
   const originLabel=context??(o.kind==='stay'?'Theo kỳ đã lưu':o.kind==='booking'?'Theo đặt phòng #'+o.id.slice(0,8).toUpperCase():
     o.kind==='public'?'Theo liên kết':'Theo ngày đang tìm')
   return <SafeAreaView style={{flex:1,backgroundColor:c.canvas}}>
-    <View style={{paddingHorizontal:16,paddingVertical:6}}><StackHeader title="Thời tiết" back={back}/></View>
-    <ScrollView contentContainerStyle={{paddingHorizontal:16,paddingTop:8,gap:14,paddingBottom:36}}>
+    <View style={{paddingHorizontal:12,paddingVertical:6}}><StackHeader title="Thời tiết" back={back}/></View>
+    <ScrollView contentContainerStyle={{paddingHorizontal:12,paddingTop:8,gap:10,paddingBottom:36}}>
       <View style={{gap:6}}>
         <Text accessibilityRole="header" style={s.title}>{label(o)}</Text>
         {dated&&<View style={w.row}><Icon name="calendar-blank-outline" size={17} color={c.textSecondary}/>
@@ -40,9 +40,9 @@ export function WeatherScreen({origin:o,back,choose,context}:Props&{back:()=>voi
         </>}
       {dated&&choose&&o.kind!=='booking'&&o.kind!=='public'&&
         <Action title={o.kind==='stay'?'Sửa ngày của kỳ lưu trú':'Đổi ngày'} icon="calendar-month-outline" onPress={choose}/>}
-      <View style={[w.row,{borderTopWidth:1,borderColor:c.divider,paddingTop:12}]}>
+      <View style={[w.row,{borderTopWidth:1,borderColor:c.divider,paddingTop:9}]}>
         <Icon name="bell-outline" size={18} color={c.textSecondary}/>
-        <Text style={[w.small,{flex:1}]}>Theo dõi thời tiết sẽ sớm có.</Text>
+        <Text style={[w.small,{flex:1}]}>Smart Notification báo khi kỳ nghỉ gặp thời tiết xấu.</Text>
       </View>
     </ScrollView>
   </SafeAreaView>

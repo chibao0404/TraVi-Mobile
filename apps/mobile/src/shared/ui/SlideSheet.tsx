@@ -46,7 +46,7 @@ export function SlideSheet({close,fill,busy=false,children}:{busy?:boolean,close
       <Outside busy={busy} close={()=>leave(close)}/>
       <Animated.View testID="slide-sheet" accessibilityViewIsModal onLayout={e=>enter(e.nativeEvent.layout.height)}
         style={{maxHeight:'90%',height:fill?'90%':undefined,backgroundColor:c.canvas,borderTopLeftRadius:28,borderTopRightRadius:28,
-          paddingTop:8,paddingHorizontal:16,paddingBottom:insets.bottom+8,transform:[{translateY:Animated.multiply(Animated.subtract(1,shown),travel)}]}}>
+          paddingTop:8,paddingHorizontal:12,paddingBottom:insets.bottom+8,transform:[{translateY:Animated.multiply(Animated.subtract(1,shown),travel)}]}}>
         {children(leave)}
       </Animated.View>
     </KeyboardAvoidingView>

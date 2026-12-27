@@ -8,6 +8,8 @@ import {Identity} from '../../dist/modules/identity/identity.service.js'
 import {distance} from '../../dist/modules/catalog/geo.js'
 import {inCity} from '../../dist/modules/catalog/criteria.js'
 import {seedCatalog} from '../../dist/seed/catalog-seed.js'
+import {bedText,sleeps} from '../../dist/modules/catalog/beds.js'
+import {seedDemoDetail} from '../../dist/seed/demo-detail.js'
 import {seedDemoPlaces} from '../../dist/seed/demo-places.js'
 
 const day=n=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(Date.now()+n*86400000)
@@ -40,6 +42,13 @@ test('places are found by typed words, and a search around one is sorted by dist
     assert(!(await find(hotel.name)).some(x=>x.id===hotel.id))
     await db.hotel.update({where:{id:hotel.id},data:{latitude:hotel.latitude,longitude:hotel.longitude}})
   })
+  await t.test('a long word with a slip still finds the hotel, a wrong place does not',async()=>{
+    const hotel=await db.hotel.findFirstOrThrow({where:{latitude:{not:null},roomType:{some:{active:true}}}}),name=hotel.name
+    await db.hotel.update({where:{id:hotel.id},data:{name:'InterContinental Bán Đảo'}})
+    assert.equal((await find('Intercontinential'))[0].id,hotel.id);assert.equal((await find('intercontinetal ban dao'))[0].id,hotel.id)
+    assert.deepEqual(await find('Intercontinential Grand Ho Tram'),[]);assert.deepEqual(await find('internacional'),[])
+    await db.hotel.update({where:{id:hotel.id},data:{name}})
+  })
   await t.test('bad queries are refused',async()=>{
     for(const q of ['places','places?q=','places?q='+'a'.repeat(81),'places?q=a&x=1'])assert.equal((await call(q)).status,400,q)
   })
@@ -66,5 +75,21 @@ test('places are found by typed words, and a search around one is sorted by dist
   await t.test('another city drops the point, the same city keeps it',()=>{
     const c={locationId:'a',near:{latitude:1,longitude:2,label:'x'},guests:2}
     assert.equal(inCity(c,'a'),c);assert.deepEqual(inCity(c,'b'),{locationId:'b',guests:2})
+  })
+  await t.test('every room says which beds it has, and the beds fit the guest limit and the photo',async()=>{
+    await db.roomBed.deleteMany()
+    await seedDemoPlaces(db,2);await seedDemoDetail(db,2)
+    const rooms=await db.roomType.findMany({where:{active:true},include:{roomBed:true,roomAttribute:true,roomImage:{where:{active:true}}}})
+    assert(rooms.length>200)
+    for(const r of rooms){
+      assert.equal(r.roomBed.reduce((n,b)=>n+b.count*sleeps[b.type],0),r.capacity,r.name);assert(r.capacity>1,r.name)
+      const has=k=>r.roomAttribute.find(a=>a.attribute===k).value===true,wide=r.roomBed.some(b=>['KING','QUEEN','DOUBLE'].includes(b.type))
+      assert.equal(has('double_bed'),wide,r.name);assert.equal(has('single_bed'),r.roomBed.some(b=>b.type==='SINGLE'),r.name)
+    }
+    const picked=rooms.find(r=>r.name==='Suite ban công'),shown=(await call('rooms/'+picked.id)).data
+    assert(matches(schemas.Room,shown));assert.equal(bedText(shown.beds),'1 giường King và 1 sofa giường')
+    await db.roomBed.update({where:{roomId_option_type:{roomId:picked.id,option:1,type:'SOFA'}},data:{count:2}})
+    await seedDemoDetail(db,2)
+    assert.equal((await db.roomBed.findFirst({where:{roomId:picked.id,type:'SOFA'}})).count,2)
   })
 })

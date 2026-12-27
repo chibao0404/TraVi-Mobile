@@ -14,14 +14,14 @@ const gap=(n:number)=>n===0?'Cùng mức giá':n<0?'Rẻ hơn '+vnd(-n):'Cao hơ
 /** Up to three hotels close to the current one. The guest picks which one replaces it. */
 export function HotelChoice({items,current,opened,pick}:{items:Alternative[],current:string,opened:boolean,pick?:(hotelName:string)=>void}){
   const [open,show]=useState(opened)
-  return <View style={{gap:10}}>
+  return <View style={{gap:8}}>
     <Action outline icon="bed-outline" title="Đổi khách sạn" expanded={open} disabled={!pick} onPress={()=>show(!open)}/>
     {open&&<View style={styles.box}>
       <Text accessibilityRole="header" style={s.label}>{items.length?'Khách sạn tương tự '+current:'Không còn khách sạn nào khác hợp nhu cầu này.'}</Text>
       {items.map(({card,priceDiffVnd,distanceKm})=>{
         const {room,hotelName,price}=card,photo=catalogImage(room)
         return <View key={room.id} style={styles.item}>
-          <View style={{flexDirection:'row',gap:10}}>
+          <View style={{flexDirection:'row',gap:8}}>
             {photo&&<Image accessibilityLabel={photo.alt} source={imageSource(photo.id,photo.version)} style={styles.photo}/>}
             <View style={{flex:1,gap:2}}>
               <Text style={s.label}>{hotelName}</Text>
@@ -38,8 +38,8 @@ export function HotelChoice({items,current,opened,pick}:{items:Alternative[],cur
   </View>
 }
 const styles=StyleSheet.create({
-  box:{borderWidth:1,borderColor:c.divider,borderRadius:18,padding:14,gap:12,backgroundColor:c.canvas},
-  item:{gap:10,borderTopWidth:1,borderColor:c.divider,paddingTop:12},
-  photo:{width:76,height:76,borderRadius:12},
-  small:{fontSize:14,lineHeight:20,color:c.textSecondary}
+  box:{borderWidth:1,borderColor:c.divider,borderRadius:18,padding:10,gap:9,backgroundColor:c.canvas},
+  item:{gap:8,borderTopWidth:1,borderColor:c.divider,paddingTop:9},
+  photo:{width:62,height:62,borderRadius:12},
+  small:{fontSize:13,lineHeight:18,color:c.textSecondary}
 })

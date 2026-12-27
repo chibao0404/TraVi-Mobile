@@ -1,6 +1,7 @@
 import type {PrismaClient} from '@prisma/client'
 import {sponsor} from '../../ads/ads.service.js'
 import {guestTaste} from '../../home/guest-taste.js'
+import {aboutHotels,cardFit} from '../chat/highlights.js'
 import {tasteFit} from '../chat/room-fit.js'
 import {privateText} from '../intent/intent.js'
 import {normalize} from '../intent/language.js'
@@ -8,12 +9,12 @@ import type {Draft} from './draft-answer.js'
 import type {Plan} from './rule-plan.js'
 import type {Turn} from './turn-state.js'
 
-export type Ad=Awaited<ReturnType<typeof sponsor>>
+export type Ads=Awaited<ReturnType<typeof sponsor>>
 type Wanted=Pick<Plan,'selection'|'selected'|'pair'|'referencedSet'>&{tool:string}
 /** Search, compare, details and price preview. Rooms come only from the guest's own search. Null stops a stale turn. */
-export async function readRooms(db:PrismaClient,turn:Turn,{out,evidence,action,clarify}:Draft,{tool,selection,selected,pair,referencedSet}:Wanted):Promise<{ad:Ad}|null>{
+export async function readRooms(db:PrismaClient,turn:Turn,{out,evidence,action,clarify}:Draft,{tool,selection,selected,pair,referencedSet}:Wanted):Promise<{ads:Ads}|null>{
   const {ownerId,contextId,revision,request,criteria:c,scope,semantic,independent,phase,search}=turn
-  let ad:Ad=null
+  let ads:Ads=[]
   let fitted:Map<string,ReturnType<typeof tasteFit>>|undefined
   const preview=['get_quote','prepare_booking_draft'].includes(tool)
   const sourceId=referencedSet??request.resultSetId
@@ -78,11 +79,14 @@ export async function readRooms(db:PrismaClient,turn:Turn,{out,evidence,action,c
         if(!preview)action('OPEN_ROOM',card.room.id,'Chi tiết')
         action('REVIEW_QUOTE',card.room.id,'Đặt phòng')
       }
-      if(fitted&&named.length<1)out.fit=out.roomCards.map((x:any)=>({roomId:x.room.id,reasons:fitted!.get(x.room.id)!.reasons.slice(0,3),misses:[]})).filter((x:any)=>x.reasons.length)
-      // Search answers may carry one labelled paid hotel, outside the results and hidden from the model.
+      if(fitted&&named.length<1){
+        const about=await aboutHotels(db,out.roomCards.map((x:any)=>x.room.hotelId))
+        out.fit=out.roomCards.map((x:any)=>cardFit(x.room.id,about.get(x.room.hotelId),fitted!.get(x.room.id)!.reasons)).filter((x:any)=>x.reasons.length||x.highlights.length)
+      }
+      // Search answers may carry labelled paid hotels, hidden from the model. The app shows them first and each hotel once.
       if(!semantic&&independent&&tool==='search_rooms'&&!selection.compare&&named.length<1)
-        ad=await sponsor(db,result.items,out.roomCards.map((x:any)=>x.room.hotelId))
+        ads=await sponsor(db,result.items,card=>fitted?.get(card.room.id)?.reasons??[])
     }
   }
-  return {ad}
+  return {ads}
 }

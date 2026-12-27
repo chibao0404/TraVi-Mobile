@@ -14,7 +14,7 @@ export function matches(rule:any, value:any):boolean {
       // An optional field may be missing, but a wrong value is refused like in a required one.
       && Object.keys(value).every(k=>Object.hasOwn(rule.properties,k)&&(value[k]===undefined||matches(rule.properties[k],value[k])))
       && rule.required.every((k:string)=>Object.hasOwn(value,k)&&matches(rule.properties[k],value[k]))
-    case 'array':return Array.isArray(value)&&value.length<=rule.maxItems&&value.every(v=>matches(rule.items,v))
+    case 'array':return Array.isArray(value)&&value.length<=rule.maxItems&&(!rule.uniqueItems||new Set(value).size===value.length)&&value.every(v=>matches(rule.items,v))
     case 'integer':return Number.isSafeInteger(value)&&value>=rule.minimum&&value<=rule.maximum
     case 'number':return Number.isFinite(value)&&value>=rule.minimum&&value<=rule.maximum
     case 'boolean':return typeof value==='boolean'
@@ -25,6 +25,7 @@ export function matches(rule:any, value:any):boolean {
         && new Date(value).toISOString().startsWith(value)
       if(rule.format==='date-time')return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/.test(value)&&Number.isFinite(Date.parse(value))
       if(rule.maxLength&&!rule.enum)return value.length>=(rule.minLength??0)&&value.length<=rule.maxLength
+        &&(!rule.pattern||new RegExp(rule.pattern).test(value))
       return rule.enum?.includes(value)===true
     default:return false
   }

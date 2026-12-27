@@ -10,11 +10,15 @@ import {browse} from '../../data/slices'
 import {store} from '../../data/store'
 import type {Booking,RequestIntent} from '../../domain/booking'
 import type {Criteria} from '../../domain/criteria'
+import {progress} from '../../domain/stay-progress'
 import type {Stay} from '../../domain/stay'
 import {errors} from './booking-text'
 
 export type TransactionsProps={separate?:(criteria:Criteria)=>void,latest?:(id:string)=>void,previous?:string,search?:(soldOut?:boolean)=>void,kind:Flow|'list',id?:string,open:OpenFlow,back:()=>void}
 export type TransactionsModel=ReturnType<typeof useTransactions>
+/** Reads the reply that just arrived, so a confirmed booking never schedules one more read. */
+const whilePending=(entry:{data?:unknown})=>
+  (entry.data as {items?:{status?:string}[]}|undefined)?.items?.some(x=>x.status==='PENDING')?10000:0
 /** Reads quotes and bookings, follows live changes, and sends each request at most once through the journal. */
 export function useTransactions({kind,id,open,separate,latest,back,search=back,previous}:TransactionsProps){
   const [reviewed,setReviewed]=useState<Stay>()
@@ -27,14 +31,12 @@ export function useTransactions({kind,id,open,separate,latest,back,search=back,p
   const [sending,wait]=useState(false)
   const [cancel,ask]=useState<Booking>()
   const [active,focus]=useState(AppState.currentState!=='background')
-  const [poll,setPoll]=useState(false)
   const locked=useRef(false),alive=useRef(true)
   const {uid,generation}=journal
   const skip=kind==='result'&&!id
   const {currentData:data,isError,error:failure,fulfilledTimeStamp,isFetching,refetch}=bookings.useRecordsQuery({kind,id,uid,generation},
-    {skip,refetchOnMountOrArgChange:true,pollingInterval:active&&poll?10000:0})
+    {skip,refetchOnMountOrArgChange:true,pollingInterval:active?whilePending:0})
   const prior=bookings.useRecordsQuery({kind:'quote',id:previous,uid,generation},{skip:!previous||kind!=='quote'}).currentData?.quote
-  useEffect(()=>{setPoll(!!data?.items.some(x=>x.status==='PENDING'))},[data])
   const valid=()=>alive.current&&generation===session.generation&&session.port.uid()===uid
   useEffect(()=>{
     alive.current=true
@@ -106,8 +108,17 @@ export function useTransactions({kind,id,open,separate,latest,back,search=back,p
     return ()=>{live=false}
   },[quoted,fulfilledTimeStamp])
   const row=data?.items[0],q=data?.quote
-  const ended=kind==='booking'&&row?.status==='CONFIRMED'&&!!row.criteria.checkOut&&
-    new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(data?.asOf??Date.now()))>=row.criteria.checkOut
+  // Stages follow the server's clock, also when the phone shows another time.
+  const drift=data?.asOf&&fulfilledTimeStamp?Date.parse(data.asOf)-fulfilledTimeStamp:0,[now,tick]=useState(Date.now)
+  const running=kind!=='quote'&&!!data?.items.some(x=>{const phase=progress(x,now+drift)?.phase;return phase&&phase!=='ENDED'})
+  useEffect(()=>{
+    if(!active||!running)return
+    tick(Date.now())
+    const timer=setInterval(()=>tick(Date.now()),60000)
+    return ()=>clearInterval(timer)
+  },[active,running,fulfilledTimeStamp])
+  const stage=(booking:Booking)=>progress(booking,Math.max(now,fulfilledTimeStamp??0)+drift)
+  const ended=kind==='booking'&&!!row&&stage(row)?.phase==='ENDED'
   const blocked=!!intent||intent===undefined||sending||isError||!active||refreshing
   async function requote(){
     if(!q||blocked||locked.current)return
@@ -131,5 +142,5 @@ export function useTransactions({kind,id,open,separate,latest,back,search=back,p
   const renewable=['QUOTE_CHANGED','QUOTE_EXPIRED'].includes(rejected)
   return {ask,back,blocked,cancel,data,ended,error,fulfilledTimeStamp,intent,isError,isFetching,kind,latest,offline,
     open,prior,q,refetch,refreshing,reject,rejected,renewable,report,requote,reviewed,row,search,sending,separate,
-    sheet,showSheet,skip,submit,valid}
+    sheet,showSheet,skip,stage,submit,valid}
 }

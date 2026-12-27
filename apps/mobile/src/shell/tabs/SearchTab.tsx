@@ -11,12 +11,12 @@ import {StatusNote} from '../components/StatusNote'
 import type {ShellModel} from '../useShell'
 
 export function SearchTab({model}:{model:ShellModel}){
-  const {boot,busy,detailReady,dialog,gate,go,inner,inputs,list,message,online,origin,requireSearch,restoreScroll,
+  const {boot,busy,detailReady,dialog,gate,go,inner,inputs,leaveNotice,list,message,online,origin,requireSearch,restoreScroll,
     route,run,savedTop,scopeVersion,scroll,separate,showErrors,stale,syncStatus,validate,view}=model
   const button=shellButton(busy)
   return <Rise on={view.page} gap={14}>
     {syncStatus==='unsynced'&&<Text accessibilityRole="alert">{t('home.unsynced')}</Text>}
-    <Explore key={scopeVersion} top={savedTop} separate={separate} stay={()=>route(origin?.id)} feedback={<>
+    <Explore key={scopeVersion} top={savedTop} separate={separate} leaveSale={()=>leaveNotice('sale')} chat={()=>go('chat')} stay={()=>route(origin?.id)} feedback={<>
       {dialog!=='gate'&&<StatusNote model={model}/>}
       {inner&&stale&&<Action outline title="Đối chiếu nhu cầu" onPress={()=>store.dispatch(browse.actions.change({page:'start',ready:false}))}/>}
       {!online&&!busy&&button('common.retry',()=>void run(boot))}

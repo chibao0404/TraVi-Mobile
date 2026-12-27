@@ -1,19 +1,24 @@
-import type {Prisma} from '@prisma/client'
+import {Prisma} from '@prisma/client'
+import {aboutHotels,cardFit,type RoomFit} from '../assistant/chat/highlights.js'
 import type {rank} from '../catalog/ranking.js'
 
 type Tx=Prisma.TransactionClient
 type Card=Awaited<ReturnType<typeof rank>>[number]
-export type Sponsored={campaignId:string,card:Card,clickedAt?:string,bookedAt?:string}
+export type Sponsored={campaignId:string,card:Card,fit?:RoomFit,clickedAt?:string,bookedAt?:string}
 const running=()=>({active:true,startsAt:{lte:new Date()},endsAt:{gt:new Date()}})
+/** Paid hotels stand first in an answer. The owner asks for two or three. Fewer show when fewer meet the guest's needs. */
+const places=3
 
-/** One paid hotel at most. It must already match the guest's own criteria, so money never beats fit.
- * The normal results stay in their own order, and a hotel shown there is not advertised again. */
-export async function sponsor(tx:Tx,eligible:Card[],shown:string[]):Promise<Sponsored|null>{
-  const cards=eligible.filter(c=>!shown.includes(c.room.hotelId))
-  if(!cards.length)return null
+/** Up to three paid hotels, best fit first. Each must already match the guest's own criteria, so money buys the place and never the match. */
+export async function sponsor(tx:Tx,eligible:Card[],why:(card:Card)=>string[]=()=>[]):Promise<Sponsored[]>{
+  const seen=new Set<string>(),cards=eligible.filter(c=>!seen.has(c.room.hotelId)&&!!seen.add(c.room.hotelId))
+  if(!cards.length)return []
   const paid=await tx.adCampaign.findMany({where:{...running(),hotelId:{in:cards.map(c=>c.room.hotelId)}},orderBy:{id:'asc'}})
-  const card=cards.find(c=>paid.some(p=>p.hotelId===c.room.hotelId))
-  return card?{campaignId:paid.find(p=>p.hotelId===card.room.hotelId)!.id,card}:null
+  const chosen=cards.filter(c=>paid.some(p=>p.hotelId===c.room.hotelId)).slice(0,places),ids=chosen.map(c=>c.room.hotelId)
+  if(!ids.length)return []
+  const about=await aboutHotels(tx,ids)
+  return chosen.map(card=>({campaignId:paid.find(p=>p.hotelId===card.room.hotelId)!.id,card,
+    fit:cardFit(card.room.id,about.get(card.room.hotelId),why(card))}))
 }
 async function count(tx:Tx,id:string,field:'impressions'|'clicks'|'bookings'){
   const [{today}]=await tx.$queryRaw<{today:Date}[]>`SELECT (clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS today`
@@ -21,29 +26,33 @@ async function count(tx:Tx,id:string,field:'impressions'|'clicks'|'bookings'){
   await tx.adDaily.createMany({skipDuplicates:true,data:[key]})
   await tx.adDaily.update({where:{campaignId_date:key},data:{[field]:{increment:1}}})
 }
-/** Called in the transaction that publishes the answer. A campaign that just ended is dropped. */
-export async function publishAd(tx:Tx,ad:Sponsored){
-  if(!await tx.adCampaign.count({where:{...running(),id:ad.campaignId}}))return false
-  await count(tx,ad.campaignId,'impressions')
-  return true
+/** Called in the transaction that publishes the answer. Returns the hotels to show: a campaign that just ended is dropped. */
+export async function publishAds(tx:Tx,ads:Sponsored[]){
+  const live=new Set((await tx.adCampaign.findMany({where:{...running(),id:{in:ads.map(a=>a.campaignId)}},select:{id:true}})).map(x=>x.id))
+  // One fixed order, so two answers never wait for each other's counters.
+  for(const id of [...live].sort())await count(tx,id,'impressions')
+  return ads.filter(a=>live.has(a.campaignId))
 }
-/** Counts one tap per answer. The mark lives on the owner's own turn and is erased with it. */
-export async function clickAd(tx:Tx,ownerId:string,turnId:string){
-  const rows=await tx.$queryRaw<{campaign:string}[]>`UPDATE conversation_turn
-    SET validated_response=jsonb_set(validated_response,'{sponsored,clickedAt}',to_jsonb(now()::text))
-    WHERE id=${turnId}::uuid AND owner_id=${ownerId}::uuid AND state='COMPLETED' AND expires_at>now()
-      AND validated_response->'sponsored'->>'campaignId' IS NOT NULL AND validated_response->'sponsored'->'clickedAt' IS NULL
-    RETURNING validated_response->'sponsored'->>'campaignId' AS campaign`
-  if(rows.length)await count(tx,rows[0].campaign,'clicks')
+const list=Prisma.sql`jsonb_array_elements(CASE WHEN jsonb_typeof(t.validated_response->'sponsored')='array' THEN t.validated_response->'sponsored' ELSE '[]'::jsonb END) WITH ORDINALITY a(ad,n)`
+type Place={id:string,n:number,campaign:string}
+/** The mark lives on the owner's own turn and is erased with it. Only the first one counts. */
+async function mark(tx:Tx,row:Place|undefined,field:'clickedAt'|'bookedAt',counter:'clicks'|'bookings'){
+  if(!row)return
+  const path=['sponsored',String(row.n),field]
+  if(await tx.$executeRaw`UPDATE conversation_turn SET validated_response=jsonb_set(validated_response,${path}::text[],to_jsonb(now()::text))
+    WHERE id=${row.id}::uuid AND validated_response#>${path}::text[] IS NULL`)await count(tx,row.campaign,counter)
 }
-/** A booking of the advertised hotel within a day of the tap counts once for its campaign. */
+/** Counts one tap per paid hotel in an answer. */
+export async function clickAd(tx:Tx,ownerId:string,turnId:string,campaignId:string){
+  const [row]=await tx.$queryRaw<Place[]>`SELECT t.id,(a.n-1)::int AS n,a.ad->>'campaignId' AS campaign FROM conversation_turn t,${list}
+    WHERE t.id=${turnId}::uuid AND t.owner_id=${ownerId}::uuid AND t.state='COMPLETED' AND t.expires_at>now() AND a.ad->>'campaignId'=${campaignId}`
+  await mark(tx,row,'clickedAt','clicks')
+}
+/** A booking of a paid hotel within a day of the tap counts once for its campaign. */
 export async function bookedAd(tx:Tx,ownerId:string,hotelId:string){
-  const rows=await tx.$queryRaw<{campaign:string}[]>`UPDATE conversation_turn
-    SET validated_response=jsonb_set(validated_response,'{sponsored,bookedAt}',to_jsonb(now()::text))
-    WHERE id=(SELECT id FROM conversation_turn WHERE owner_id=${ownerId}::uuid AND state='COMPLETED'
-      AND validated_response#>>'{sponsored,card,room,hotelId}'=${hotelId} AND validated_response->'sponsored'->'bookedAt' IS NULL
-      AND (validated_response->'sponsored'->>'clickedAt')::timestamptz>now()-interval '1 day'
-      ORDER BY created_at DESC LIMIT 1)
-    RETURNING validated_response->'sponsored'->>'campaignId' AS campaign`
-  if(rows.length)await count(tx,rows[0].campaign,'bookings')
+  const [row]=await tx.$queryRaw<Place[]>`SELECT t.id,(a.n-1)::int AS n,a.ad->>'campaignId' AS campaign FROM conversation_turn t,${list}
+    WHERE t.owner_id=${ownerId}::uuid AND t.state='COMPLETED' AND a.ad#>>'{card,room,hotelId}'=${hotelId} AND a.ad->'bookedAt' IS NULL
+      AND (a.ad->>'clickedAt')::timestamptz>now()-interval '1 day'
+    ORDER BY t.created_at DESC LIMIT 1`
+  await mark(tx,row,'bookedAt','bookings')
 }

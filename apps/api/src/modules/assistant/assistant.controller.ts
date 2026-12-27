@@ -31,8 +31,8 @@ export class AssistantController{
     return envelope({ok:true})
   }
   @Post('assistant/turns/:id/sponsored-click') @HttpCode(200)
-  async click(@Req() {user}:SignedIn,@Param('id') id:string){
-    await this.turns.click(user.id,resourceId(id))
+  async click(@Req() {user}:SignedIn,@Param('id') id:string,@Body() b:{campaignId?:string}){
+    await this.turns.click(user.id,resourceId(id),resourceId(b?.campaignId??''))
     return envelope({ok:true})
   }
   @Get('contexts/:id/turns')

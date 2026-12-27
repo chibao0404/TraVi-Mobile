@@ -30,7 +30,7 @@ export function Days({f}:{f:Forecast}){
           <View style={stack?{gap:4}:w.row}>
             <View style={[w.row,!stack&&{flex:1}]}>
               <View style={[w.tile,!day&&{backgroundColor:c.surfaceSubtle}]}>
-                <Icon name={symbols[description]??'minus-circle-outline'} size={26} color={day?weather.slate:c.textSecondary}/>
+                <Icon name={symbols[description]??'minus-circle-outline'} size={22} color={day?weather.slate:c.textSecondary}/>
               </View>
               <View style={{flex:1}}>
                 <Text style={s.label}>{day?description||'Chưa rõ trạng thái':'Chưa có dự báo cho ngày này'}</Text>

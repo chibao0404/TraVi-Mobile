@@ -20,7 +20,7 @@ export function StayList({model}:{model:StaysModel}){
     {!busy&&!error&&!rows.length&&!offline&&<><Text style={s.name}>Chưa có kỳ lưu trú đã lưu</Text><Action solid title="Tìm phòng" onPress={home}/></>}
     {rows.map(row=><View key={row.id} style={s.panel}><Text style={s.label}>{row.label}</Text>
       <Summary criteria={row.criteria}/>
-      <Text style={s.note}>{row.candidateRoomIds.length} phương án · {row.watchId?'Có theo dõi':'Chưa theo dõi'}</Text>
+      <Text style={s.note}>{row.candidateRoomIds.length} phương án{row.watchId?' · Có theo dõi thời tiết':''}</Text>
       {row.candidatesNeedRefresh&&<Recheck/>}
       <Action outline title="Xem chi tiết" disabled={busy} onPress={()=>void detail(row)}/></View>)}
     </>}

@@ -7,9 +7,9 @@ import {frame,label,row} from './presentation.styles'
 export function Source({title,detail,extra,choose,selected,confirmed}:{title:string,detail:string,extra?:string,choose:()=>void,selected:boolean,confirmed?:boolean}){
  return <Pressable accessibilityRole="radio" accessibilityState={{selected,checked:selected}}
    accessibilityLabel={title} accessibilityHint={[title,detail,extra].filter(Boolean).join('. ')}
-   onPress={choose} style={({pressed})=>[frame,row,{minHeight:52,padding:14,backgroundColor:selected||pressed?c.brandTint:c.canvas,
+   onPress={choose} style={({pressed})=>[frame,row,{minHeight:46,padding:10,backgroundColor:selected||pressed?c.brandTint:c.canvas,
     borderColor:selected?c.brand:c.divider}]}>
-   <Icon name={selected?'check-circle-outline':'radiobox-blank'} size={23} color={selected?c.brand:c.textSecondary}/>
+   <Icon name={selected?'check-circle-outline':'radiobox-blank'} size={20} color={selected?c.brand:c.textSecondary}/>
    <View style={{flex:1,gap:4}}><Text style={label}>{title}</Text>
     <Text style={[s.note,confirmed&&{color:c.success}]}>{detail}</Text>
     {!!extra&&<Text style={s.note}>{extra}</Text>}

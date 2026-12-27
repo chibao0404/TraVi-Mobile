@@ -6,6 +6,10 @@ import {matches,schemas} from '../../../core/contract.js'
 import {WeatherService} from '../../weather/weather.service.js'
 import {fixtureLocation} from '../action/fixture-location.js'
 import {answerRooms,openRooms} from '../chat/room-chat.js'
+import {answerBooking,bookingText} from '../chat/booking-chat.js'
+import {answerCompare,compareText} from '../chat/compare-chat.js'
+import {answerWatch,watchText} from '../chat/watch-chat.js'
+import {answerStayWeather,stayWeatherText} from '../chat/weather-chat.js'
 import {answerTrip,lastTrip} from '../chat/trip-chat.js'
 import {tripText} from '../chat/trip-reader.js'
 import {privateText} from '../intent/intent.js'
@@ -20,7 +24,7 @@ import {draftAnswer} from './draft-answer.js'
 import {followUp} from './follow-up.js'
 import {publishAnswer} from './publish-answer.js'
 import {readBooking} from './read-booking.js'
-import {type Ad,readRooms} from './read-rooms.js'
+import {type Ads,readRooms} from './read-rooms.js'
 import {readWeather} from './read-weather.js'
 import {reviewPlan} from './review-plan.js'
 import {rulePlan} from './rule-plan.js'
@@ -38,7 +42,11 @@ export class TurnWorkflow{
   async start(req:Session,request:TurnRequest,dispatch:FixtureModel['semantic']){
     try{
       try{await this.run(req,request,dispatch)}finally{dispatch?.finish?.(request.turnId)}
-    }catch{await this.degrade(req,request).catch(()=>{})}
+    }catch(e){
+      // The message only, never what the guest wrote.
+      if((e as Error).message!=='expired')console.warn('chat.turn_failed',(e as Error).name,(e as Error).message.split('\n')[0].slice(0,120))
+      await this.degrade(req,request).catch(()=>{})
+    }
   }
   private degrade(req:Session,b:TurnRequest){
     const {turnId:id,contextId}=b,ownerId=req.user.id
@@ -61,7 +69,7 @@ export class TurnWorkflow{
     const criteria=context.criteria as any,scope=context.scope as any
     const turn:Turn={id,ownerId,contextId,revision,request,criteria,scope,independent:!scope.stayId&&!scope.bookingId,
       dispatch,semantic:!!dispatch,actionMode:dispatch?.fixtureVersion==='action_v1',phase,
-      search:()=>this.catalog.searchContext(ownerId,contextId,{expectedRevision:revision,limit:20,cursor:null},true)}
+      search:()=>this.catalog.searchContext(ownerId,contextId,{expectedRevision:revision,limit:100,cursor:null},true)}
     if(!turn.semantic&&await this.openChat(turn))return
     const parent=await followUp(db,turn)
     if(turn.actionMode&&(!turn.independent||scope.roomId||scope.imageId||criteria.locationId!==fixtureLocation()||request.parentTurnId&&!parent.linked))throw Error('FIXTURE_SCOPE')
@@ -72,7 +80,7 @@ export class TurnWorkflow{
     if(!choice)return
     const {intent,selected,invoke}=choice
     const draft=draftAnswer(id,revision,intent),{out,action,clarify}=draft
-    let ad:Ad=null
+    let ads:Ads=[]
     if(intent.change){
       const changed={...criteria,...intent.change}
       if(scope.bookingId||!matches(schemas.Criteria,changed))clarify('Hãy mở Tìm phòng để chỉnh nhu cầu riêng.')
@@ -85,7 +93,7 @@ export class TurnWorkflow{
       else{
         const read=await readRooms(db,turn,draft,{...planned,selected,tool:intent.tool})
         if(!read)return
-        ad=read.ad
+        ads=read.ads
       }
     }
     if(out.status==='NEEDS_INPUT'&&!scope.bookingId&&!scope.stayId){
@@ -107,13 +115,19 @@ export class TurnWorkflow{
       safe.displayV1={criteria,resume:!!policy.resume||!!policy.change&&planned.selection.search,
         ...(slots?{slots,...(slots.guests?{guests:slots.guests}:{})}:policy.slots??{})}
     }
-    await publishAnswer(turn,safe,planned,flow,ad)
+    await publishAnswer(turn,safe,planned,flow,ads)
   }
   /** Rooms and trips in the guest's own words. True when this message was answered here. */
   private async openChat(turn:Turn){
     const {db,model,weather}=this,{id,ownerId,contextId,revision,request:{text},criteria,scope,independent,phase,search}=turn
     if(privateText(text)||injection.test(normalize(text)))return false
     const asked={id,ownerId,contextId,revision,text,criteria}
+    if(stayWeatherText(text,!!scope.bookingId)&&!bookingText(text,!!scope.bookingId)&&await answerStayWeather({...asked,bookingId:scope.bookingId??null},{db,model,weather,phase}))return true
+    if(bookingText(text,!!scope.bookingId)&&await answerBooking({...asked,bookingId:scope.bookingId??null},{db,phase}))return true
+    if(independent&&!scope.roomId&&text.length<=500){
+      if(watchText(text)&&await answerWatch(asked,{db,search,phase}))return true
+      if(compareText(text)&&await answerCompare(asked,{db,search,phase}))return true
+    }
     const trip=await lastTrip(db,ownerId,contextId)
     if(tripText(text,!!trip)){
       await answerTrip({...asked,independent,previous:trip},{db,model,weather,phase,search})

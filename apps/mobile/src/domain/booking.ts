@@ -12,4 +12,7 @@ type Snapshot={id:string,roomId:string,rooms?:{roomId:string,name:string,quantit
   policy:{summary:string,version:number,cancelPending:boolean,cancelConfirmed:boolean,cancelBeforeLocalTime:string}}
 export type Quote=Snapshot&{contextId:string,contextRevision:number,stayRevision:number|null,issuedAt:string,expiresAt:string}
 export type Booking=Snapshot&{version:number,status:'PENDING'|'CONFIRMED'|'CANCELLED'|'REJECTED',
-  pendingExpiresAt:string|null,cancelAllowed:boolean,cancelDeniedReason:string|null,updatedAt:string}
+  pendingExpiresAt:string|null,cancelAllowed:boolean,cancelDeniedReason:string|null,createdAt:string,updatedAt:string,
+  /** The hotel's own hours on the day of arrival and of departure. */
+  checkInAt:string,checkOutAt:string,
+  room?:{name:string,hotelName:string,capacity:number,imageId:string|null}}

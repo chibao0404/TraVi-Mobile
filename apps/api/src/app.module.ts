@@ -16,13 +16,15 @@ import {ImagesModule} from './modules/images/images.module.js'
 import {MediaModule} from './modules/media/media.module.js'
 import {NoticesModule} from './modules/notices/notices.module.js'
 import {PartnerModule} from './modules/partner/partner.module.js'
+import {PriceWatchModule} from './modules/price-watch/price-watch.module.js'
 import {PricingModule} from './modules/pricing/pricing.module.js'
+import {ProfileModule} from './modules/profile/profile.module.js'
 import {StaysModule} from './modules/stays/stays.module.js'
 import {TripsModule} from './modules/trips/trips.module.js'
 import {WeatherModule} from './modules/weather/weather.module.js'
 import {WeatherService} from './modules/weather/weather.service.js'
 
-@Module({imports:[HealthModule,IdentityModule,ContextsModule,DevicesModule,CatalogModule,PricingModule,FlashSalesModule,NoticesModule,PartnerModule,
+@Module({imports:[HealthModule,IdentityModule,ContextsModule,DevicesModule,CatalogModule,PricingModule,FlashSalesModule,NoticesModule,PartnerModule,PriceWatchModule,ProfileModule,
   HomeModule,ImagesModule,StaysModule,BookingsModule,TripsModule,AssistantModule,MediaModule]})
 class AppModule{}
 

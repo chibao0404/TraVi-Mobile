@@ -63,6 +63,17 @@ test('flash sale pricing, places and booking',async t=>{
     }
     assert.equal(await claimed(),0)
   })
+  await t.test('a hotel found by name tells its running sale, and lists the reduced room first',async()=>{
+    const {hotel}=await db.roomType.findUniqueOrThrow({where:{id:roomId},include:{hotel:true}})
+    await db.hotel.update({where:{id:hotel.id},data:{latitude:hotel.latitude??11.94,longitude:hotel.longitude??108.44}})
+    const found=async()=>(await call('places?q='+encodeURIComponent(hotel.name),undefined,null)).data.items.find(x=>x.id===hotel.id)
+    assert.deepEqual((await found()).sale,{roomId,roomName:(await db.roomType.findUniqueOrThrow({where:{id:roomId}})).name,percentOff:30,from:checkIn,to:checkOut,endsAt:sale.endsAt.toISOString()})
+    const {rooms}=(await call('contexts/'+contexts[0].id+'/hotels/'+hotel.id+'/rooms',undefined,0)).data
+    assert.equal(rooms[0].room.id,roomId)
+    for(const off of [{active:false},{claimed:1},{endsAt:new Date(Date.now()-1000)}]){
+      await set(off);assert.equal((await found()).sale,undefined);await set({active:true,claimed:0,endsAt:sale.endsAt})
+    }
+  })
   await t.test('outside the window or stay dates the normal price applies',async()=>{
     const cases=[{startsAt:new Date(Date.now()+hour/2)},{endsAt:new Date(Date.now()-hour/2)},{active:false},{claimed:1}]
     for(const change of cases){

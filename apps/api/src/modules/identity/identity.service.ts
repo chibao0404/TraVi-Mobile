@@ -1,9 +1,9 @@
 import {Injectable} from '@nestjs/common'
 import {PrismaClient} from '@prisma/client'
-import {getApps,initializeApp} from 'firebase-admin/app'
 import {getAuth} from 'firebase-admin/auth'
 import {randomUUID} from 'node:crypto'
 import {fail} from '../../core/http.js'
+import {firebaseApp} from './firebase.js'
 
 type User={id:string,kind:string,email:string|null}
 export type Session={user:User}
@@ -13,8 +13,8 @@ export class Identity {
   async verify(header?:string):Promise<User & {expiresAt:number}>{
     const token=header?.match(/^Bearer (\S+)$/i)?.[1]
     if(!token) return fail(401,'AUTH_REQUIRED')
-    if(process.env.FIREBASE_AUTH_EMULATOR_HOST!=='127.0.0.1:9099')return fail(503,'SERVICE_UNAVAILABLE')
-    const app=getApps().find(x=>x.name==='sl01')??initializeApp({projectId:'demo-ie307-sl00'},'sl01')
+    const app=firebaseApp()
+    if(!app)return fail(503,'SERVICE_UNAVAILABLE')
     const auth=getAuth(app)
     const claims=await auth.verifyIdToken(token,true).catch(()=>fail(401,'AUTH_REQUIRED'))
     const record=await auth.getUser(claims.uid).catch(()=>fail(401,'AUTH_REQUIRED'))

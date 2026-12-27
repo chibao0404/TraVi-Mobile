@@ -2,9 +2,8 @@ import {useState} from 'react'
 import {vnd} from '../../../core/i18n/vi'
 import {session} from '../../../core/session/native'
 import {blankScope,type Context} from '../../../core/session/session'
-import {changeScope,store} from '../../../data/store'
+import {changeScope,roomInfo,store} from '../../../data/store'
 import type {Booking} from '../../../domain/booking'
-import type {Room} from '../../../domain/catalog'
 import {formOf,validateDraft} from '../../../domain/criteria'
 import type {Stay} from '../../../domain/stay'
 import {meta,period,status} from '../criteria-text'
@@ -91,11 +90,9 @@ export function useChatSources(state:ChatState,chatHistory:ChatHistory,clarifica
          let link=booking.stayId?'Chưa tải được kỳ liên kết':'Đặt phòng độc lập'
          try{
            if(booking.roomId){
-             const room=await session.request<Room>('rooms/'+booking.roomId)
-             if(!live()||room.id!==booking.roomId)throw Error('obsolete')
-             const hotel=await session.request<{id:string,name:string}>('hotels/'+room.hotelId)
-             if(!live()||hotel.id!==room.hotelId)throw Error('obsolete')
-             label=room.name+' · '+hotel.name
+             const {room,hotel}=await roomInfo(booking.roomId)
+             if(!live())throw Error('obsolete')
+             label=room.name+' · '+hotel
            }
          }catch{if(!live())return}
          try{

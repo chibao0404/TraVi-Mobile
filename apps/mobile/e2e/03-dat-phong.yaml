@@ -1,0 +1,21 @@
+# Stops at the confirmation page, so no booking is made.
+appId: com.travi.ie307
+---
+- runFlow: open.yaml
+- runFlow: pick-hotel.yaml
+- scrollUntilVisible:
+    element: "Mở Phòng Deluxe cửa sổ lớn"
+- tapOn: "Mở Phòng Deluxe cửa sổ lớn"
+- extendedWaitUntil:
+    visible: "Đặt ngay"
+    timeout: 15000
+- tapOn: "Đặt ngay"
+- extendedWaitUntil:
+    visible: "Kiểm tra và đặt phòng"
+    timeout: 20000
+- assertVisible: "Tổng cộng"
+- scrollUntilVisible:
+    element: "Xác nhận đặt phòng"
+- assertVisible:
+    text: "Xác nhận đặt phòng"
+    enabled: false

@@ -28,7 +28,7 @@ export function usePublishTabs(next:Bar|undefined,onSelect:(tab:Tab)=>void){
   useLayoutEffect(()=>()=>{if(owner===me){owner=undefined;show()}},[])
 }
 
-const height=62,pad=4
+const height=52,pad=4
 const gap=(bottom:number)=>Math.max(bottom+4,16)
 /** Space a screen keeps free at its bottom edge for the floating bar. */
 export const useTabSpace=()=>gap(useSafeAreaInsets().bottom)+height+12
@@ -110,7 +110,7 @@ function Floating({active,busy}:Bar){
         // The brand layer follows the pill, so colour arrives with it instead of switching.
         const lit=at.interpolate({inputRange:[i-1,i,i+1],outputRange:[0,1,0],extrapolate:'clamp'})
         const layer=(color:string)=><>
-          <Icon name={icon} size={24} color={color}/>
+          <Icon name={icon} size={20} color={color}/>
           <Animated.Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.label,{color}]}>{t('nav.'+tab)}</Animated.Text>
         </>
         return <Pressable key={tab} accessibilityRole="tab" accessibilityLabel={t('nav.'+tab)}

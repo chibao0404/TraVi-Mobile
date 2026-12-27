@@ -13,5 +13,5 @@ export function Motion({children,ms}:{children:React.ReactNode,ms:number}){
     }).catch(()=>{})
     return ()=>{live=false;opacity.stopAnimation()}
   },[ms])
-  return <Animated.View style={{gap:12,opacity}}>{children}</Animated.View>
+  return <Animated.View style={{gap:9,opacity}}>{children}</Animated.View>
 }

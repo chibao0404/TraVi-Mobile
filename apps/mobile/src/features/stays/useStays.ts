@@ -10,6 +10,7 @@ import type {Room} from '../../domain/catalog'
 import {type Criteria,formOf,validateDraft} from '../../domain/criteria'
 import type {Stay} from '../../domain/stay'
 import {catalogImage} from '../../shared/ui/RoomPhoto'
+import {turnBack} from '../../shared/ui/turn'
 import {cacheKey,key,message,queryDetail,queryList} from './stay-queries'
 
 export type StaysProps={transaction?:OpenFlow,loaded?:()=>void,position?:{booked?:boolean},retry?:()=>void,stayId?:string,editing?:boolean,route?:(id?:string,edit?:boolean)=>void,recover?:()=>void,top?:()=>void,home:()=>void,chat:()=>void}
@@ -127,6 +128,7 @@ export function useStays({transaction,loaded,position,stayId,editing,route,recov
     return exitScreen()
   }
   function exitScreen(){
+    turnBack()
     leave(false)
     if(busy)return true
     warn('')

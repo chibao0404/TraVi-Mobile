@@ -222,21 +222,32 @@ test('assistant plans, edits, sells one room safely and labels paid hotels',asyn
     assert.deepEqual([row.state,row.response],['CANCELLED',null])
     model.trip=fixtureTrip
   })
-  await t.test('paid hotel: labelled, one at most, matches the guest, counted once, never outranks results',async()=>{
+  await t.test('paid hotels: three at most, each matches the guest and is counted once',async()=>{
     const total=async()=>(await db.adDaily.findMany()).reduce((a,d)=>({i:a.i+d.impressions,c:a.c+d.clicks,b:a.b+d.bookings}),{i:0,c:0,b:0})
+    // Every hotel of the city pays, so only the limit decides.
+    const city=await db.hotel.findMany({where:{locationId:(await db.hotel.findFirstOrThrow({where:{adCampaign:{some:{}},location:{label:'Đà Lạt'}}})).locationId}})
+    for(const h of city)if(!await db.adCampaign.count({where:{hotelId:h.id}}))await db.adCampaign.create({data:{id:randomUUID(),hotelId:h.id,startsAt:new Date(Date.now()-1000),endsAt:new Date(Date.now()+86400000)}})
     const paid=(await db.adCampaign.findMany()).map(c=>c.hotelId),g=await guest(),before=await total()
-    const found=ok(await g.say('Tìm phòng')),ad=found.sponsored
-    assert.ok(paid.includes(ad.card.room.hotelId)&&!found.roomCards.some(c=>c.room.hotelId===ad.card.room.hotelId))
+    const found=ok(await g.say('Tìm phòng')),ads=found.sponsored,[ad]=ads
     const organic=(await call(g.key,'contexts/'+g.ctx.id+'/search','POST',{expectedRevision:1,limit:20,cursor:null})).data.items
+    assert.equal(ads.length,Math.min(3,new Set(organic.map(c=>c.room.hotelId)).size));assert.ok(ads.length>1)
+    assert.equal(new Set(ads.map(a=>a.card.room.hotelId)).size,ads.length)
+    for(const a of ads){assert.ok(paid.includes(a.card.room.hotelId)&&organic.some(c=>c.room.id===a.card.room.id));assert.equal(a.fit.roomId,a.card.room.id)}
     assert.deepEqual(found.roomCards.map(c=>c.room.id),organic.slice(0,3).map(c=>c.room.id))
-    assert.equal((await total()).i,before.i+1)
-    assert.deepEqual(Object.keys(ad).sort(),['campaignId','card'])
+    assert.equal((await total()).i,before.i+ads.length)
+    assert.deepEqual(Object.keys(ad).sort(),['campaignId','card','fit'])
+    // In a trip the plan's own hotel is labelled too, with the very room of the plan.
+    const trip=ok(await (await guest()).say('Lên lịch trình Đà Lạt'));assert.equal(trip.sponsored.length,ads.length)
+    assert.equal(trip.sponsored[0].card.room.id,trip.roomCards[0].room.id);const seenAt=await total();before.i=seenAt.i-ads.length;before.c=seenAt.c
     // Only the owner can count a tap, and only once.
     const turn=found.turnId,stranger=await guest()
-    assert.equal((await call(null,'assistant/turns/'+turn+'/sponsored-click','POST')).status,401)
-    await call(stranger.key,'assistant/turns/'+turn+'/sponsored-click','POST');assert.equal((await total()).c,before.c)
-    for(let i=0;i<2;i++)assert.equal((await call(g.key,'assistant/turns/'+turn+'/sponsored-click','POST')).status,200)
+    assert.equal((await call(null,'assistant/turns/'+turn+'/sponsored-click','POST',{campaignId:ad.campaignId})).status,401)
+    await call(stranger.key,'assistant/turns/'+turn+'/sponsored-click','POST',{campaignId:ad.campaignId});assert.equal((await total()).c,before.c)
+    for(let i=0;i<2;i++)assert.equal((await call(g.key,'assistant/turns/'+turn+'/sponsored-click','POST',{campaignId:ad.campaignId})).status,200)
     assert.equal((await total()).c,before.c+1)
+    // Another hotel of the same answer has its own count. A campaign that was not shown has none.
+    await call(g.key,'assistant/turns/'+turn+'/sponsored-click','POST',{campaignId:ads[1].campaignId});assert.equal((await total()).c,before.c+2)
+    await call(g.key,'assistant/turns/'+turn+'/sponsored-click','POST',{campaignId:randomUUID()});assert.equal((await total()).c,before.c+2)
     // A real booking needs the guest's own quote and consent, then counts once.
     const quote=await call(g.key,'quotes','POST',{contextId:g.ctx.id,contextRevision:1,roomId:ad.card.room.id,stayId:null,expectedStayRevision:null})
     assert.equal(quote.status,201,JSON.stringify(quote.error))
@@ -245,7 +256,7 @@ test('assistant plans, edits, sells one room safely and labels paid hotels',asyn
     assert.deepEqual(errors({$ref:'#/Turn'},(await call(g.key,'assistant/turns/'+turn)).data),[])
     // Money never beats the guest's budget, and an ended campaign disappears.
     const cheap=Math.min(...organic.map(c=>c.price.totalVnd)),low=ok(await (await guest({budgetTotalVnd:cheap})).say('Tìm phòng'))
-    assert.ok(!low.sponsored||low.sponsored.card.price.totalVnd<=cheap)
+    assert.ok((low.sponsored??[]).every(a=>a.card.price.totalVnd<=cheap))
     await db.adCampaign.updateMany({data:{active:false}})
     const none=await guest(),count=(await total()).i
     assert.equal(ok(await none.say('Tìm phòng')).sponsored,undefined);assert.equal(ok(await none.say('Lên lịch trình Đà Lạt')).sponsored,undefined)

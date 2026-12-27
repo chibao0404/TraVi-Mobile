@@ -19,7 +19,7 @@ export function Summary({f,offline}:{f:Forecast,offline?:boolean}){
   ].filter(Boolean).join(' ')
   return <View accessibilityLiveRegion="polite" style={[w.card,warning&&{backgroundColor:c.warningTint}]}>
     <View style={w.row}>
-      <Icon name={offline?'cloud-off-outline':stale?'clock-outline':warning?'alert-outline':'calendar-month-outline'} size={23} color={warning?c.warning:weather.slate}/>
+      <Icon name={offline?'cloud-off-outline':stale?'clock-outline':warning?'alert-outline':'calendar-month-outline'} size={20} color={warning?c.warning:weather.slate}/>
       <Text style={[s.label,{flex:1},warning&&{color:c.warning}]}>{stale||offline?'Dự báo cũ · ':''}{coverage(f)}</Text>
     </View>
     {!!f.days.length&&<View style={{flexDirection:'row',gap:rows.length<=14?5:0}}>

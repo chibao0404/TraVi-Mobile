@@ -26,12 +26,14 @@ export function whereText(x:{near?:{label:string,distanceKm:number|null},distanc
   return n===null?'Chưa rõ khoảng cách tới '+label:n<.1?'Ngay tại '+label:'Cách '+label+' khoảng '+n.toLocaleString('vi-VN')+' km'
 }
 export const placesSchema=z.object({items:z.array(z.object({kind:z.enum(['CITY','ATTRACTION','HOTEL','RESTAURANT']),id,name:z.string(),address:z.string().nullable(),
-  locationId:id,locationLabel:z.string(),latitude:z.number(),longitude:z.number()})).max(10)})
+  locationId:id,locationLabel:z.string(),latitude:z.number(),longitude:z.number(),
+  /** The best Flash Sale running there now. */
+  sale:z.object({roomId:id,roomName:z.string(),percentOff:integer,from:z.string(),to:z.string(),endsAt:time}).optional()})).max(10)})
 export type Place=z.infer<typeof placesSchema>['items'][number]
 export const hotelSchema=z.object({id,name:z.string(),description:z.string().nullable(),address:z.string(),
   location:z.object({label:z.string()}),latitude:z.number().nullish(),longitude:z.number().nullish(),checkInTime:z.string(),checkOutTime:z.string(),roomIds:z.array(id),centerName:z.string().nullish(),distanceToCenterKm:km})
 export const roomSchema=z.object({id,hotelId:id,name:z.string(),description:z.string().nullable(),version:integer,
-  capacity:integer,active:z.boolean(),images:z.array(z.object({id,roomId:id,alt:z.string(),version:integer})),
+  capacity:integer,beds:z.array(z.object({type:z.enum(['KING','QUEEN','DOUBLE','SINGLE','SOFA']),count:integer,option:integer.optional()})).optional(),active:z.boolean(),images:z.array(z.object({id,roomId:id,alt:z.string(),version:integer})),
   policy:z.object({id,version:integer,summary:z.string()}),
   attributes:z.array(z.object({attribute:z.string(),value:z.boolean().nullable(),provenance:z.enum(['CATALOG_VERIFIED','CURATED_VISUAL','UNKNOWN'])}))
 }).refine(r=>r.images.every(i=>i.roomId===r.id))
@@ -55,8 +57,11 @@ export type RoomPick={roomId:string,quantity:number}
 export const picks=(x:Combo):RoomPick[]=>x.rooms.map(r=>({roomId:r.room.id,quantity:r.quantity}))
 export const resultSchema=z.object({resultSetId:id,contextRevision:integer,items:z.array(card).max(20),combos:z.array(combo).max(6).optional(),expiresAt:time,nextCursor:z.string().nullable()})
 const homeItem=z.object({room:roomSchema,hotelName:z.string(),location:z.object({id,label:z.string()}),nightlyFromVnd:integer,
-  reasons:z.array(z.enum(['LOCATION','PREFERENCE','BUDGET','SAVED'])),matched:z.array(z.string()),weeklyBookings:integer,weeklySaves:integer})
-export const homeSchema=z.object({personalized:z.boolean(),recommended:z.array(homeItem).max(8),hot:z.array(homeItem).max(8)})
+  reasons:z.array(z.enum(['LOCATION','PREFERENCE','BUDGET','SAVED'])),matched:z.array(z.string()),weeklyBookings:integer,weeklySaves:integer,highlights:z.array(z.string()).max(4).optional(),
+  cover:z.object({id,version:integer.min(1),alt:z.string()}).nullable()})
+export const homeSchema=z.object({personalized:z.boolean(),recommended:z.array(homeItem).max(8),hot:z.array(homeItem).max(8),nextCursor:z.string().nullable()})
+/** The hotels after the first page. */
+export const homePageSchema=z.object({items:z.array(homeItem).max(8),nextCursor:z.string().nullable()})
 const flashItem=z.object({id,room:roomSchema,hotelName:z.string(),location:z.object({id,label:z.string()}),percentOff:integer,
   originalNightlyVnd:integer,nightlyFromVnd:integer,stayFrom:z.string(),stayTo:z.string(),nights:z.array(z.string()),quota:integer.min(1),remaining:integer,booked:z.boolean()})
 export const flashSchema=z.object({serverTime:time,slots:z.array(z.object({startsAt:time,endsAt:time,items:z.array(flashItem).min(1).max(10)})).max(4)})
@@ -86,7 +91,7 @@ export function validResult(value:unknown,criteria:Criteria){
   }catch{return false}
 }
 export type Page='start'|'sale'|'results'|'compare'|'room'|'hotel'
-export type Browse={refreshResults?:boolean,ready?:boolean,page:Page,origin:'start'|'sale'|'results'|'compare',saleSlot?:string,result?:Result,roomId?:string,offer?:{roomId:string,price:Result['items'][number]['price']|null},scroll:number,key?:string,dirty:boolean,contextId?:string}
+export type Browse={/** The hotel page was opened first, by its name. */hotelFirst?:boolean,refreshResults?:boolean,ready?:boolean,page:Page,origin:'start'|'sale'|'results'|'compare',/** The room was opened from the assistant, so Back returns there. */fromChat?:boolean,saleSlot?:string,result?:Result,roomId?:string,offer?:{roomId:string,price:Result['items'][number]['price']|null},scroll:number,key?:string,dirty:boolean,contextId?:string}
 export const start:Browse={page:'start',origin:'results',scroll:0,dirty:false}
 export function toggle(ids:string[],id:string){
   return ids.includes(id)?ids.filter(x=>x!==id):ids.length===3?ids:[...ids,id]

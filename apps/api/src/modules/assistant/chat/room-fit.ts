@@ -1,10 +1,11 @@
 import {distance} from '../../catalog/geo.js'
 import type {ComboCard} from '../../catalog/combos.js'
+import {facilityLabel,listed} from './facilities.js'
 import {share,type Taste} from '../../home/guest-taste.js'
 import type {RoomWish} from './room-reader.js'
 
 export type Card=ComboCard
-export type Spot={name:string,latitude:number|null,longitude:number|null}
+export type Spot={name:string,latitude:number|null,longitude:number|null,facilities?:string[]}
 export type Fit={card:Card,reasons:string[],misses:string[],score:number,km:number|null,place:number}
 export const labels:Record<string,string>={wifi:'Wi-Fi',desk:'bàn làm việc',double_bed:'giường đôi',single_bed:'giường đơn',large_window:'cửa sổ lớn',
   wood_material:'chất liệu gỗ',minimalist_style:'phong cách tối giản'}
@@ -13,7 +14,7 @@ const nearKm=3
 const farKm=3
 /** Natural sights and the centre of the city, for wishes about the surroundings. */
 export type Around={nature:Spot[],centre:Spot}
-const has=(card:Card,key:string)=>card.room.attributes.find(a=>a.attribute===key)?.value===true
+export const has=(card:Card,key:string)=>card.room.attributes.find(a=>a.attribute===key)?.value===true
 const nightly=(card:Card)=>card.price.totalVnd/card.price.nights.length
 
 /** The guest's own history. It only breaks ties between rooms that answer the message equally well. */
@@ -21,7 +22,9 @@ export function tasteFit(card:Card,taste:Taste){
   const reasons:string[]=[],liked=[...taste.wants.keys()].filter(k=>labels[k]&&has(card,k)).sort((a,b)=>share(taste.wants,b)-share(taste.wants,a)||a.localeCompare(b))
   let score=2*liked.reduce((n,k)=>n+share(taste.wants,k),0)/Math.max(1,taste.wants.size)
   if(taste.saved.has(card.room.hotelId)){score+=1;reasons.push('Bạn đã lưu nơi này')}
-  if(liked.length)reasons.push('Có '+labels[liked[0]]+' như bạn hay tìm')
+  // Every hotel has Wi-Fi, so naming it says nothing.
+  const telling=liked.find(k=>k!=='wifi')
+  if(telling)reasons.push('Có '+labels[telling]+' như bạn hay tìm')
   if(taste.budget!==undefined){
     if(nightly(card)<=taste.budget){score+=1;reasons.push('Vừa mức giá bạn hay chọn')}
     else score-=Math.min(1,nightly(card)/taste.budget-1)
@@ -48,6 +51,10 @@ export function fitRooms(cards:Card[],wish:RoomWish,taste:Taste,spots:Map<string
         if(far)(out>=farKm?reasons:misses).push(say('trung tâm',out))
       }
       place=out===null?999:(green?.n??0)-(far?out:0)
+    }
+    for(const key of wish.facilities??[]){
+      const name=listed(spot?.facilities??[],key)
+      name?reasons.push(/^(gần|giáp)/i.test(name)?name:'Có '+name[0].toLowerCase()+name.slice(1)):misses.push('Chưa xác nhận '+(key==='beach'?'':'có ')+facilityLabel(key))
     }
     for(const key of wish.amenities)has(card,key)?reasons.push('Có '+labels[key]):misses.push('Chưa xác nhận có '+labels[key])
     if(wish.cancellable)card.room.policy.cancelConfirmed?reasons.push('Hủy được trước ngày nhận phòng'):misses.push('Không hủy được sau khi xác nhận')

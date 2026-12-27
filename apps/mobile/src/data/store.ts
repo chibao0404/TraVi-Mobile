@@ -9,6 +9,10 @@ export const store=configureStore({
   middleware:get=>get().concat(catalog.middleware,staysApi.middleware),
   devTools:false
 })
+/** Name and photo of a room for lists. Quotes and bookings always check the room again on the server. */
+export const roomInfo=(id:string)=>store.dispatch(catalog.endpoints.room.initiate(id,{subscribe:false})).unwrap()
+/** The city list, read once and then reused by the search sheet and onboarding. */
+export const cityList=()=>store.dispatch(catalog.endpoints.cities.initiate(undefined,{subscribe:false})).unwrap()
 // In-memory only, scoped to this authenticated generation.
 const drafts=new Map<string,{form:typeof initial,revision?:number}>()
 export function changeScope(origin?:import('../core/session/session').SearchOrigin,copy?:typeof initial){

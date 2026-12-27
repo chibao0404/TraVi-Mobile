@@ -1,0 +1,8 @@
+# Opens the installed development build on the local Metro server.
+appId: com.travi.ie307
+---
+- stopApp
+- openLink: ie307://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081
+- extendedWaitUntil:
+    visible: "Tìm phòng"
+    timeout: 60000

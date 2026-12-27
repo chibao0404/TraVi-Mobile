@@ -16,7 +16,8 @@ jest.mock('../src/core/session/native',()=>({session:{privateCache:new Map(),ver
 const id='a'.repeat(36)
 const row={id,roomId:'r',criteria:{checkIn:'2090-01-01',checkOut:'2090-01-02',guests:1},
   price:{totalVnd:123,nights:[{date:'2090-01-01',baseVnd:120,taxVnd:2,feeVnd:1,totalVnd:123}]},
-  policy:{version:4,summary:'Chính sách mẫu'},contextRevision:7,status:'CONFIRMED',version:2,cancelAllowed:true,updatedAt:new Date().toISOString()}
+  policy:{version:4,summary:'Chính sách mẫu'},contextRevision:7,status:'CONFIRMED',version:2,cancelAllowed:true,createdAt:'2026-01-01T00:00:00Z',updatedAt:new Date().toISOString(),
+  checkInAt:'2090-01-01T07:00:00.000Z',checkOutAt:'2090-01-02T05:00:00.000Z'}
 const open=jest.fn()
 function mount(kind:'quote'|'booking',ttl=300000){
   ;(session.request as jest.Mock).mockImplementation(async(path,method,_body,_key,clock)=>{
@@ -154,6 +155,7 @@ test('foreground pending polls without socket events and stops on confirmation',
   let reads=0
   ;(session.request as jest.Mock).mockImplementation(async(path:string)=>{
     if(path.startsWith('rooms/'))throw Error('network')
+    if(path.endsWith('/requests'))return {items:[]}
     if(path.startsWith('bookings/'))return {...row,status:++reads===1?'PENDING':'CONFIRMED'}
     throw Error('unexpected')
   })
@@ -223,4 +225,43 @@ test('reviewed scope determines quote pair even with identical criteria and late
     await expect(issueQuote('r',open)).rejects.toThrow('CONTEXT_STALE')
     expect(request.mock.calls.map(c=>c[0])).toEqual(['stays/X','stays/X'])
   }finally{Object.assign(session,{context:undefined,origin:undefined})}
+})
+
+test('a booking moves through its stages with the clock',()=>{
+  const {progress}=require('../src/domain/stay-progress')
+  // 14:00 on 29/12 to 12:00 on 31/12 in Vietnam.
+  const b={status:'CONFIRMED',createdAt:'2026-12-25T07:00:00Z',checkInAt:'2026-12-29T07:00:00Z',checkOutAt:'2026-12-31T05:00:00Z'},at=(time:string,x=b)=>progress(x,Date.parse(time))
+  expect(at('2026-12-27T07:00:00Z')).toMatchObject({phase:'UPCOMING',title:'Còn 2 ngày nữa là nhận phòng',done:.5})
+  expect(at('2026-12-29T06:30:00Z')).toMatchObject({phase:'ARRIVAL',note:'Nhận phòng từ 14:00, còn 30 phút.'})
+  expect(at('2026-12-29T07:00:00Z')).toMatchObject({phase:'STAYING',title:'Bạn đang trong kỳ nghỉ · Đêm 1/2',done:2/3})
+  expect(at('2026-12-30T02:00:00Z')).toMatchObject({phase:'STAYING',title:'Bạn đang trong kỳ nghỉ · Đêm 2/2',note:'Trả phòng trước 12:00, 31/12 · Còn 1 ngày 3 giờ.'})
+  expect(at('2026-12-31T04:59:00Z')).toMatchObject({phase:'DEPARTURE',title:'Hôm nay bạn trả phòng'})
+  expect(at('2026-12-31T05:00:00Z')).toMatchObject({phase:'ENDED',done:1})
+  expect(at('2026-12-27T07:00:00Z',{...b,status:'PENDING'})).toMatchObject({phase:'WAITING',done:0})
+  for(const status of ['CANCELLED','REJECTED'])expect(at('2026-12-30T02:00:00Z',{...b,status})).toBeNull()
+})
+test('the booking page shows the stay while it runs and offers the next search after it',async()=>{
+  const search=jest.fn(),hour=3600000,when=(h:number)=>new Date(Date.now()+h*hour).toISOString()
+  const show=(from:number,to:number,extra={})=>{
+    jest.mocked(session.request).mockImplementation((async(path:string,_m?:string,_b?:unknown,_k?:string,clock?:(t:string)=>void)=>{
+      if(path.startsWith('rooms/'))throw Error('network')
+      clock?.(new Date().toISOString())
+      return path.endsWith('/requests')?{items:[]}:{...row,cancelAllowed:false,createdAt:when(-200),checkInAt:when(from),checkOutAt:when(to),...extra}
+    }) as typeof session.request)
+    store.dispatch(bookings.util.resetApiState())
+    render(<Provider store={store}><Transactions kind="booking" id={id} open={open} back={jest.fn()} search={search}/></Provider>)
+  }
+  show(-30,40)
+  expect(await screen.findByText(/^Đang lưu trú · #/)).toBeTruthy()
+  expect(screen.getByText(/^Bạn đang trong kỳ nghỉ · Đêm/)).toBeTruthy()
+  expect(screen.getByRole('progressbar',{name:'Tiến trình: Đang ở'}).props.accessibilityValue.now).toBeGreaterThan(66)
+  screen.unmount()
+  show(-60,-1)
+  expect(await screen.findByText(/^Đã kết thúc · #/)).toBeTruthy()
+  expect(screen.getByText('Kỳ lưu trú đã kết thúc')).toBeTruthy()
+  expect(screen.queryByText('Hủy đặt phòng')).toBeNull()
+  fireEvent.press(screen.getByText('Tìm phòng cho chuyến sau'));expect(search).toHaveBeenCalled()
+  screen.unmount()
+  show(-30,40,{status:'CANCELLED'})
+  expect(await screen.findByText(/^Đã hủy · #/)).toBeTruthy();expect(screen.queryByRole('progressbar')).toBeNull()
 })

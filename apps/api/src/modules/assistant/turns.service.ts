@@ -96,7 +96,7 @@ export class TurnsService{
       await tx.conversationTurn.updateMany({where:{...where,...processing},data:{state:'CANCELLED',stage:'DONE'}})
     })
   }
-  click(ownerId:string,id:string){return this.db.$transaction(tx=>clickAd(tx,ownerId,id))}
+  click(ownerId:string,id:string,campaignId:string){return this.db.$transaction(tx=>clickAd(tx,ownerId,id,campaignId))}
   /** Clears what was said. The turns stay as empty rows, so usage counting stays right. */
   async erase(ownerId:string,contextId:string){
     await this.db.$transaction(async tx=>{

@@ -1,8 +1,9 @@
-import {Modal,Text,View} from 'react-native'
+import {ActivityIndicator,Modal,Text,View} from 'react-native'
 import {requestId} from '../../data/booking-journal'
 import {Action} from '../../shared/ui/Action'
 import {StackHeader} from '../../shared/ui/Headers'
 import {s} from '../../shared/ui/styles'
+import {c} from '../../shared/ui/tokens'
 import {BookingCard} from './components/BookingCard'
 import {BookingDetail} from './components/BookingDetail'
 import {CancelBooking} from './components/CancelBooking'
@@ -22,11 +23,12 @@ export function Transactions(props:TransactionsProps){
     <Action title="Quay lại" onPress={back}/>
   </View>
   if(kind==='quote'&&rejected)return <QuoteRejected model={model}/>
-  return <View style={{gap:14}}>
-    {kind!=='list'&&<StackHeader busy={sending} title={kind==='quote'?'Báo giá':kind==='result'?'Kết quả yêu cầu':'Chi tiết đặt phòng'} back={back}/>}
+  return <View style={{gap:10}}>
+    {kind!=='list'&&<StackHeader busy={sending} title={kind==='quote'?'Kiểm tra và đặt phòng':kind==='result'?'Kết quả yêu cầu':'Chi tiết đặt phòng'} back={back}/>}
     {sending&&kind==='quote'&&<Modal visible transparent onRequestClose={()=>{}}>
-      <View accessibilityViewIsModal style={{flex:1,backgroundColor:'rgba(0,0,0,0.48)',justifyContent:'center',padding:20}}>
+      <View accessibilityViewIsModal style={{flex:1,backgroundColor:'rgba(0,0,0,0.48)',justifyContent:'center',padding:16}}>
         <View style={s.panel}>
+          <ActivityIndicator color={c.brand}/>
           <Text accessibilityLiveRegion="polite" style={s.name}>Đang gửi yêu cầu đặt phòng…</Text>
           <Text style={s.note}>Đang kiểm tra lại giá và tình trạng phòng.</Text>
         </View>
@@ -48,7 +50,7 @@ export function Transactions(props:TransactionsProps){
       send={()=>void submit({operation:'CREATE_BOOKING',key:requestId(),body:{quoteId:q.id,contextRevision:q.contextRevision,acceptedPolicyVersion:q.policy.version}})}/>}
     {kind==='list'&&data&&!data.items.length&&<Text style={s.note}>Bạn chưa đặt phòng nào.</Text>}
     {kind==='list'&&!isError&&<Action outline title="Tải lại" disabled={isFetching} onPress={()=>void refetch()}/>}
-    {data?.items.map(item=>kind==='list'?<BookingCard item={item} key={item.id} retry={fulfilledTimeStamp} open={open}/>:<BookingDetail key={item.id} item={item} model={model}/>)}
+    {data?.items.map(item=>kind==='list'?<BookingCard item={item} stage={model.stage(item)} key={item.id} retry={fulfilledTimeStamp} open={open}/>:<BookingDetail key={item.id} item={item} model={model}/>)}
     {cancel&&<CancelBooking booking={cancel} model={model}/>}
   </View>
 }

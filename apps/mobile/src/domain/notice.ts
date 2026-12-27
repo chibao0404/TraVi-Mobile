@@ -1,10 +1,14 @@
 import {z} from 'zod'
 
-export const noticeSchema=z.object({items:z.array(z.object({id:z.string(),kind:z.enum(['BOOKING','TRIP','FLASH_SALE','DAILY_WEATHER','WEATHER_ALERT','SEVERE_WEATHER']),title:z.string(),body:z.string(),
-  at:z.string(),unread:z.boolean(),bookingId:z.string().nullable()})).max(30),
+export const noticeSchema=z.object({items:z.array(z.object({id:z.string(),kind:z.enum(['BOOKING','TRIP','FLASH_SALE','DAILY_WEATHER','WEATHER_ALERT','SEVERE_WEATHER','PRICE','REQUEST']),title:z.string(),body:z.string(),
+  at:z.string(),unread:z.boolean(),bookingId:z.string().nullable(),
+  weather:z.object({locationId:z.string(),date:z.string()}).nullish(),
+  stay:z.object({roomId:z.string(),checkIn:z.string(),checkOut:z.string()}).nullish()})).max(30),
   upcoming:z.array(z.object({id:z.string(),title:z.string(),body:z.string(),at:z.string()})).max(5),unread:z.number().int().nonnegative()})
 export type NoticeFeed=z.infer<typeof noticeSchema>
 export type Notice=NoticeFeed['items'][number]
+/** What a pressed notice leads to. */
+export type NoticeTarget=Pick<Notice,'bookingId'>&Partial<Pick<Notice,'kind'|'weather'|'stay'>>
 const vietnam=7*3600000,day=86400000
 /** Hours within a day, then "Hôm qua", days up to a week, then dd/mm/yy. Days follow the Vietnamese calendar. */
 export function ago(iso:string,now=Date.now()){

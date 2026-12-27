@@ -35,6 +35,22 @@ for(const register of [false,true])test('returnTo / '+(register?'register':'exis
   assert.equal(JSON.stringify(calls).includes('never-forward'),false)
   assert.deepEqual(JSON.parse(calls[2].body),{criteria,scope:{bookingId:null,stayId:null,roomId:null,imageId:null,imageVersion:null}})
 })
+test('a first visit opens one guest session and an expired account keeps its recovery data',async()=>{
+  const {session,port}=fixture()
+  let entered=0
+  const anonymous=port.anonymous
+  port.anonymous=async()=>{entered++;await anonymous()}
+  await port.signOut()
+  await Promise.all([session.guest(),session.guest(),session.sync({...draft,checkIn:'2026-12-25',checkOut:'2026-12-27'})])
+  assert.equal(entered,1)
+  assert.equal(session.user.id,'guest')
+  const other=fixture()
+  await other.port.signOut()
+  other.vault.set('stayOwner','A').set('booking.A','pending')
+  await assert.rejects(other.session.guest(),/expired/)
+  assert.equal(other.vault.get('booking.A'),'pending')
+  assert.equal(other.port.uid(),null)
+})
 test('returnTo validates source, selection, fingerprint and scroll',()=>{
   const ids=['a','b','c','d']
   for(let i=0;i<=3;i++){
@@ -299,6 +315,15 @@ test('F01 token network failure preserves session and 403 does not',async()=>{
   assert.ok(!vault.get('stays.v1.A'))
 })
 
+test('a guest who manages no hotel stays signed in when the partner list is refused',async()=>{
+  const {session,port}=fixture()
+  await session.identify()
+  port.send=async()=>Response.json({},{status:403})
+  await assert.rejects(session.request('partner/requests'),/FORBIDDEN/)
+  assert.equal(session.user?.kind,'REGISTERED')
+  await assert.rejects(session.request('stays'),/FORBIDDEN/)
+  assert.equal(session.user,undefined)
+})
 test('G1 scope epoch rejects late context A even after A → B → A with equal criteria',async()=>{
   const {session,port}=fixture()
   await session.identify()

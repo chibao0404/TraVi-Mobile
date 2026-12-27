@@ -1,10 +1,10 @@
 import {createSlice,type PayloadAction} from '@reduxjs/toolkit'
 import type {Context} from '../core/session/session'
-import {type Browse,type Filter,start} from '../domain/catalog'
+import {type Browse,type Filter,type Place,start} from '../domain/catalog'
 import type {Near} from '../domain/criteria'
 import type {Intent} from '../domain/pending-action'
 
-export const initial:{checkIn:string,checkOut:string,guests:string,budgetTotalVnd:string,filters?:Filter,near?:Near,locationId?:string,label?:string}={checkIn:'',checkOut:'',guests:'2',budgetTotalVnd:''}
+export const initial:{checkIn:string,checkOut:string,guests:string,budgetTotalVnd:string,filters?:Filter,near?:Near,hotel?:{id:string,name:string,sale?:Place['sale']},locationId?:string,label?:string}={checkIn:'',checkOut:'',guests:'2',budgetTotalVnd:''}
 const empty={localDraft:initial,serverContext:null as Context|null,syncStatus:'idle'}
 export const search=createSlice({name:'search',initialState:empty,reducers:{
   edit:(state,a:PayloadAction<typeof initial>)=>{state.localDraft=a.payload},

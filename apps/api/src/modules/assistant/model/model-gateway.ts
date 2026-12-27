@@ -3,9 +3,11 @@ import {PrismaClient} from '@prisma/client'
 import {randomUUID} from 'node:crypto'
 import {fixtureRoom,type RoomPort} from '../chat/room-reader.js'
 import {fixtureTrip,type TripPort} from '../chat/trip-reader.js'
+import {fixtureWeather,type WeatherPort} from '../chat/weather-tips.js'
 import {fixtureSemantic} from '../intent/semantic.js'
 import {active,lockAdmission,occupied} from './admission.js'
 import {fixtureAccount,fixtureRates,microUsd,reserve,settle} from './budget.js'
+import {usageOf} from './live-model.js'
 import {type AssistantPort,checkFinal,localPort} from './local-model.js'
 
 const model='openai/gpt-oss-120b'
@@ -21,11 +23,13 @@ export class FixtureModel{
  constructor(private db:PrismaClient){}
  provider:AssistantPort=localPort
  transport:Port=async(stage,data:any,signal)=>stage==='planner'&&data.version==='lodging-v2'
-   ?fixtureSemantic(data):data.version?.startsWith('trip-')?this.trip(data,signal):data.version==='room-v1'?this.room(data,signal):this.provider[stage](data,signal)
+   ?fixtureSemantic(data):data.version?.startsWith('trip-')?this.trip(data,signal):data.version==='room-v1'?this.room(data,signal):data.version==='weather-v1'?this.tips(data,signal):this.provider[stage](data,signal)
  // The one place to plug in a real model for trips. Its output is validated and can never set prices or book.
  trip:TripPort=fixtureTrip
  // Same for room searches: it only turns a message into wishes.
  room:RoomPort=fixtureRoom
+ // Same for the weather of a booked stay: it proposes, the server checks and words the answer.
+ tips:WeatherPort=fixtureWeather
  /** Name of the real model behind trip and room, for the usage ledger. */
  live?:{model:string,pricing:string}
  async call(stage:Stage,id:string,ownerId:string,revision:number,input:any,guard:()=>Promise<unknown>,dispatch=this.semantic){
@@ -33,7 +37,7 @@ export class FixtureModel{
    if(blocked())throw Error('BREAKER')
    const callNumber=stage==='planner'?1:2
    const partition=input
-   const trip=!!input.version?.startsWith('trip-')||input.version==='room-v1'
+   const trip=!!input.version?.startsWith('trip-')||input.version==='room-v1'||input.version==='weather-v1'
    const semantic=input.version==='plan-context-v3'||input.version==='compose-context-v3'
    // Use UTF-8 estimates for fixtures without measured usage. Reservations stay unchanged.
    const inputTokens=Buffer.byteLength(JSON.stringify(partition))
@@ -77,11 +81,11 @@ export class FixtureModel{
        :this.transport(stage,structuredClone(partition),cancel.signal))
        .finally(()=>{if(active.get(ownerId)===id)active.delete(ownerId)})
      const result=await Promise.race([attempt,timeout])
-     const count=measured??Buffer.byteLength(JSON.stringify(result))
+     const real=result&&typeof result==='object'?usageOf.get(result):undefined,count=measured??real?.output??Buffer.byteLength(JSON.stringify(result))
      if(count>maxOutput||Date.now()>=until)throw Error('LIMIT')
      await this.db.$transaction(async tx=>{
        const actual=microUsd({input:inputTokens,output:count},fixtureRates)
-       const r=await tx.usageLedger.updateMany({where:{...key,state:'RESERVED'},data:{state:'SETTLED',outputTokens:count,actualMicroUsd:actual}})
+       const r=await tx.usageLedger.updateMany({where:{...key,state:'RESERVED'},data:{state:'SETTLED',...(real?{inputTokens:real.input}:{}),outputTokens:count,actualMicroUsd:actual}})
        if(!r.count)throw Error('EXPIRED')
        await settle(tx,at,fixtureAccount,held,actual)
      })

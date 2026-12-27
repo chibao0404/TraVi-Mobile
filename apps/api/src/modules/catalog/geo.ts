@@ -7,4 +7,6 @@ export function distance(a:Point|null,b:Point){
   return Math.round(2*6371*Math.asin(Math.sqrt(x))*1.4*10)/10
 }
 type City={centerName:string|null,centerLatitude:number|null,centerLongitude:number|null}
+/** The measured road distance when there is one, otherwise the estimate. */
+export const toCenter=(city:City,hotel:Point&{centerRoadKm:number|null})=>hotel.centerRoadKm??distance(center(city),hotel)
 export const center=(city:City):Point&{name:string|null}=>({name:city.centerName,latitude:city.centerLatitude,longitude:city.centerLongitude})

@@ -33,9 +33,9 @@ function ComboCard({item,nights,book}:{item:Combo,nights:number,book?:()=>void})
 export function Combos({items,alone,rooms,guests,nights,book}:{rooms?:number,items:Combo[],alone:boolean,guests:number,nights:number,book?:(item:Combo)=>void}){
   if(!items.length)return null
   const from=Math.min(...items.map(x=>x.totalVnd))
-  return <View style={{gap:12}}>
-    {alone?<View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{flexDirection:'row',gap:10,backgroundColor:c.danger,borderRadius:16,padding:14}}>
-      <Icon name="account-group-outline" size={26} color="white"/>
+  return <View style={{gap:9}}>
+    {alone?<View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{flexDirection:'row',gap:8,backgroundColor:c.danger,borderRadius:16,padding:10}}>
+      <Icon name="account-group-outline" size={22} color="white"/>
       <View style={{flex:1,gap:4}}>
         <Text style={[s.label,{color:'white'}]}>Không có phòng đơn lẻ nào phù hợp cho {guests} khách</Text>
         <Text style={[s.note,{color:'white'}]}>Bạn có thể ghép nhiều phòng cùng khách sạn, từ {vnd(from)} cả kỳ. Đặt trọn trong một đơn.</Text>

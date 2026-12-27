@@ -4,7 +4,7 @@ import {AccessibilityInfo,Animated,AppState,Modal,Pressable,ScrollView,StyleShee
 import {useEffect,useRef,useState} from 'react'
 import {session} from '../../core/session/native'
 import {allow,deliver,onTap,permission,type Permission} from './device'
-import {ago,type Notice,type NoticeFeed,noticeSchema} from '../../domain/notice'
+import {ago,type Notice,type NoticeFeed,noticeSchema,type NoticeTarget} from '../../domain/notice'
 import {Action} from '../../shared/ui/Action'
 import {Outside} from '../../shared/ui/SlideSheet'
 import {s} from '../../shared/ui/styles'
@@ -12,10 +12,10 @@ import {c} from '../../shared/ui/tokens'
 
 const native={useNativeDriver:true},cacheKey='notices',fresh=30000
 type Cached={feed:NoticeFeed,at:number}
-const icons:Record<Notice['kind'],MaterialDesignIconsIconName>={BOOKING:'bed-outline',TRIP:'calendar-clock-outline',FLASH_SALE:'flash',DAILY_WEATHER:'weather-partly-cloudy',WEATHER_ALERT:'weather-pouring',SEVERE_WEATHER:'alert'}
+const icons:Record<Notice['kind'],MaterialDesignIconsIconName>={BOOKING:'bed-outline',TRIP:'calendar-clock-outline',FLASH_SALE:'flash',DAILY_WEATHER:'weather-partly-cloudy',WEATHER_ALERT:'weather-pouring',SEVERE_WEATHER:'alert',PRICE:'tag-arrow-down-outline',REQUEST:'message-reply-text-outline'}
 const spring=(value:Animated.Value,toValue:number,stiffness:number,damping:number)=>Animated.spring(value,{toValue,stiffness,damping,mass:1,...native})
 /** The bell squeezes under the finger and springs back. The list grows out of it and settles with a small bounce. */
-export function NoticeBell({open}:{open:(notice:Pick<Notice,'bookingId'>)=>void}){
+export function NoticeBell({open}:{open:(notice:NoticeTarget)=>void}){
   const inset=useSafeAreaInsets(),{width}=useWindowDimensions(),uid=session.port.uid()
   const [shown,show]=useState(false),[failed,fail]=useState(false),[,loaded]=useState(0),[device,setDevice]=useState<Permission>()
   const press=useRef(new Animated.Value(0)).current,ring=useRef(new Animated.Value(0)).current,grow=useRef(new Animated.Value(0)).current
@@ -83,7 +83,7 @@ export function NoticeBell({open}:{open:(notice:Pick<Notice,'bookingId'>)=>void}
     <Pressable accessibilityRole="button" accessibilityLabel={unread?'Thông báo, '+unread+' chưa đọc':'Thông báo'} accessibilityState={{expanded:shown}} hitSlop={6}
       onPressIn={()=>{if(!reduced.current)spring(press,1,500,30).start()}} onPressOut={()=>{if(!reduced.current)spring(press,0,320,9).start()}} onPress={toggle}>
       <Animated.View style={[styles.bell,{transform:[{scale:press.interpolate({inputRange:[0,1],outputRange:[1,.8]})}]}]}>
-        <Animated.View style={{transform:[{rotate:ring.interpolate({inputRange:[-1,1],outputRange:['-18deg','18deg']})}]}}><Icon name="bell-outline" size={23} color={c.textPrimary}/></Animated.View>
+        <Animated.View style={{transform:[{rotate:ring.interpolate({inputRange:[-1,1],outputRange:['-18deg','18deg']})}]}}><Icon name="bell-outline" size={20} color={c.textPrimary}/></Animated.View>
         {!!unread&&<Text maxFontSizeMultiplier={1.2} style={styles.count}>{unread>9?'9+':unread}</Text>}
       </Animated.View>
     </Pressable>
@@ -92,7 +92,7 @@ export function NoticeBell({open}:{open:(notice:Pick<Notice,'bookingId'>)=>void}
       <Outside close={()=>close()}/>
       <Animated.View accessibilityViewIsModal style={[styles.panel,{top:inset.top+60,width:panel,opacity:grow.interpolate({inputRange:[0,.4],outputRange:[0,1],extrapolate:'clamp'}),
         transform:[{scale:grow.interpolate({inputRange:[0,1],outputRange:[.25,1]})}]}]}>
-        <View style={[s.row,{flexWrap:'nowrap',paddingLeft:6}]}><Text accessibilityRole="header" style={{fontSize:16,fontWeight:'700',color:c.textPrimary}}>Thông báo</Text><Action title="" icon="close" label="Đóng thông báo" onPress={()=>close()}/></View>
+        <View style={[s.row,{flexWrap:'nowrap',paddingLeft:6}]}><Text accessibilityRole="header" style={{fontSize:14,fontWeight:'700',color:c.textPrimary}}>Thông báo</Text><Action title="" icon="close" label="Đóng thông báo" onPress={()=>close()}/></View>
         {device&&device!=='granted'&&<Pressable accessibilityRole="button" onPress={()=>void enable()} style={({pressed})=>[styles.enable,pressed&&{opacity:.6}]}>
           <Icon name="bell-ring-outline" size={19} color={c.brand}/><Text style={[styles.title,{flex:1,color:c.brand}]}>Bật thông báo trên máy</Text>
         </Pressable>}
@@ -110,13 +110,13 @@ export function NoticeBell({open}:{open:(notice:Pick<Notice,'bookingId'>)=>void}
   </>
 }
 const styles=StyleSheet.create({
-  bell:{width:44,height:44,borderRadius:22,alignItems:'center',justifyContent:'center',backgroundColor:c.canvas,borderWidth:1,borderColor:c.divider,elevation:2},
-  count:{position:'absolute',top:-3,right:-3,minWidth:19,height:19,lineHeight:19,paddingHorizontal:4,borderRadius:10,overflow:'hidden',textAlign:'center',fontSize:11,fontWeight:'700',color:'white',backgroundColor:c.brand},
+  bell:{width:38,height:38,borderRadius:19,alignItems:'center',justifyContent:'center',backgroundColor:c.canvas,borderWidth:1,borderColor:c.divider,elevation:2},
+  count:{position:'absolute',top:-3,right:-3,minWidth:19,height:19,lineHeight:17,paddingHorizontal:4,borderRadius:10,overflow:'hidden',textAlign:'center',fontSize:11,fontWeight:'700',color:'white',backgroundColor:c.brand},
   panel:{position:'absolute',right:12,maxHeight:'48%',padding:8,borderRadius:22,backgroundColor:c.canvas,elevation:12,transformOrigin:'top right'},
-  item:{flexDirection:'row',gap:9,padding:9,borderRadius:14,borderWidth:1,borderColor:c.divider,backgroundColor:c.canvas},
-  title:{fontSize:14,lineHeight:19,fontWeight:'600',color:c.textPrimary},
-  enable:{flexDirection:'row',alignItems:'center',gap:9,minHeight:44,paddingHorizontal:10,marginHorizontal:2,marginBottom:7,borderRadius:14,backgroundColor:c.brandTint},
+  item:{flexDirection:'row',gap:7,padding:7,borderRadius:14,borderWidth:1,borderColor:c.divider,backgroundColor:c.canvas},
+  title:{fontSize:13,lineHeight:17,fontWeight:'600',color:c.textPrimary},
+  enable:{flexDirection:'row',alignItems:'center',gap:7,minHeight:40,paddingHorizontal:8,marginHorizontal:2,marginBottom:7,borderRadius:14,backgroundColor:c.brandTint},
   body:{fontSize:12.5,lineHeight:17,color:c.textSecondary},
   when:{fontSize:11.5,lineHeight:16,color:c.textSecondary},
-  empty:{padding:16,textAlign:'center'}
+  empty:{padding:12,textAlign:'center'}
 })

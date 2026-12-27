@@ -4,6 +4,7 @@ import {envelope,invalid} from '../../core/http.js'
 import {body,registered,resourceId,type SignedIn} from '../../core/request.js'
 import {checkKey} from '../../core/transaction.js'
 import {Guard} from '../identity/auth.guard.js'
+import type {RequestInput} from './booking-requests.js'
 import {type BookingInput,BookingsService,type QuoteInput} from './bookings.service.js'
 
 const uuid=(value:unknown)=>resourceId(value).toLowerCase()
@@ -46,6 +47,14 @@ export class BookingsController{
     checkKey(key)
     if(Object.keys(q).length!==1||!matches(schemas.RequestOutcome.properties.operation,q.operation))invalid()
     return envelope(await this.bookings.outcome(ownerId,q.operation,key))
+  }
+  @Get('bookings/:id/requests')
+  async requests(@Req() req:SignedIn,@Param('id') id:string){return envelope(await this.bookings.requests(registered(req),uuid(id)))}
+  @Post('bookings/:id/requests') @HttpCode(200)
+  async send(@Req() req:SignedIn,@Param('id') id:string,@Body() input:RequestInput){
+    const ownerId=registered(req)
+    body(schemas.BookingRequestInput,input)
+    return envelope(await this.bookings.send(ownerId,uuid(id),input))
   }
   @Get('bookings/:id')
   async getBooking(@Req() req:SignedIn,@Param('id') id:string){

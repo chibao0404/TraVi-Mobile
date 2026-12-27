@@ -74,6 +74,7 @@ test('weather notices come from stored forecasts, bookings and places',async t=>
     const sent=at('2027-03-01T07:05:00')
     await forecast(days('2027-03-01'),sent);await weatherNotices(db,sent)
     const row=(await feed(looker,sent)).items.find(x=>x.kind==='DAILY_WEATHER')
+    assert.equal(row.weather.date,'2027-03-01');assert.match(row.weather.locationId,/^[0-9a-f-]{36}$/)
     assert.equal(row.body,body);assert.equal(row.at,at('2027-03-01T07:00:00').toISOString())
     const picked=(await db.notification.findFirstOrThrow({where:{ownerId:looker,deliverAt:new Date(row.at)}})).actions
     for(const p of picked)assert.equal((await db.attraction.findUniqueOrThrow({where:{id:p.id}})).outdoor,false)
@@ -90,7 +91,7 @@ test('weather notices come from stored forecasts, bookings and places',async t=>
     await weatherNotices(db,storm);[row,...more]=await alerts()
     assert.equal(more.length,0);assert.equal(row.kind,'SEVERE');assert.match(row.body,/gió giật tới 75 km\/h\..*bạn hủy được trước ngày nhận phòng 03\/03/)
     const seen=(await feed(guest,storm)).items.find(x=>x.kind==='SEVERE_WEATHER')
-    assert.equal(seen.bookingId,booking.id);assert(!(await feed(looker,storm)).items.some(x=>x.bookingId))
+    assert.equal(seen.bookingId,booking.id);assert.equal(seen.weather,null);assert(!(await feed(looker,storm)).items.some(x=>x.bookingId))
   })
   await t.test('a better forecast or an ended booking removes the warning',async()=>{
     const calm=at('2027-03-01T11:00:00')

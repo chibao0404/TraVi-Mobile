@@ -1,9 +1,8 @@
 import {Text,View} from 'react-native'
 import {useEffect,useState} from 'react'
 import {localDate,vnd} from '../../../core/i18n/vi'
-import {session} from '../../../core/session/native'
+import {roomInfo} from '../../../data/store'
 import type {Booking,Quote} from '../../../domain/booking'
-import type {Room} from '../../../domain/catalog'
 import {dates} from '../../../shared/ui/labels'
 import {catalogImage} from '../../../shared/ui/RoomPhoto'
 import {s} from '../../../shared/ui/styles'
@@ -12,14 +11,16 @@ import {SaleTag} from '../../flash-sale/SaleTag'
 import {SavedRoomItem} from '../../stays/components/SavedRoomItem'
 
 export function Summary({row,compact=false,retry=0}:{retry?:number,row:Booking|Quote,compact?:boolean}){
-  const [room,set]=useState<{name:string,hotel:string,imageId?:string,capacity:number}>()
+  const own='room' in row?row.room:undefined
+  const [read,set]=useState<{name:string,hotel:string,imageId?:string,capacity:number}>()
+  // A booking brings its own names. Only a quote reads the room, which is still on sale.
+  const room=own?{...own,hotel:own.hotelName,imageId:own.imageId??undefined}:read
   useEffect(()=>{
     if(room)return
     let active=true
     void (async()=>{
-      const r=await session.request<Room>('rooms/'+row.roomId)
-      const h=await session.request<{id:string,name:string}>('hotels/'+r.hotelId)
-      if(active&&r.id===row.roomId&&h.id===r.hotelId)set({name:r.name,hotel:h.name,imageId:catalogImage(r)?.id,capacity:r.capacity})
+      const {room:r,hotel}=await roomInfo(row.roomId)
+      if(active)set({name:r.name,hotel,imageId:catalogImage(r)?.id,capacity:r.capacity})
     })().catch(()=>{})
     return ()=>{active=false}
   },[row.roomId,retry])
@@ -28,7 +29,7 @@ export function Summary({row,compact=false,retry=0}:{retry?:number,row:Booking|Q
     <View style={compact?{gap:6}:s.panel}>
       <SavedRoomItem id={row.roomId} room={room??'Phòng '+row.roomId.slice(0,8)}/>
       <Text style={s.label}>{dates(x.checkIn!,x.checkOut!)}</Text>
-      <Text style={s.note}>{price.nights.length} đêm · {row.rooms?row.rooms.reduce((n,r)=>n+r.quantity,0):1} phòng · {x.guests} khách{room&&!row.rooms?' · Tối đa '+room.capacity:''}</Text>
+      <Text style={s.note}>{price.nights.length} đêm · {row.rooms?row.rooms.reduce((n,r)=>n+r.quantity,0):1} phòng · {x.guests} khách{room&&!row.rooms?' · Phòng tối đa '+room.capacity+' khách':''}</Text>
       {row.rooms?.map(r=><View key={r.roomId} style={s.row}><Text style={[s.label,{flexShrink:1}]}>{r.quantity} × {r.name} · {r.guests} khách</Text><Text style={s.note}>{r.percentOff?'−'+r.percentOff+'% · ':''}{vnd(r.totalVnd)}</Text></View>)}
       {row.stayId&&<Text style={s.note}>Liên kết với kỳ đã lưu</Text>}
       <SaleTag sale={price.flashSale} nights={price.nights.length}/>

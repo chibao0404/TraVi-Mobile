@@ -1,0 +1,18 @@
+appId: com.travi.ie307
+---
+- runFlow: open.yaml
+- tapOn: "Tài khoản"
+- runFlow:
+    when:
+      visible: "Đăng nhập"
+    commands:
+      - tapOn: "Đăng nhập"
+      - tapOn: "Email"
+      - inputText: ${EMAIL}
+      - tapOn: "Mật khẩu"
+      - inputText: ${PASSWORD}
+      - hideKeyboard
+      - tapOn: "Đăng nhập"
+- extendedWaitUntil:
+    visible: "Đăng xuất"
+    timeout: 20000

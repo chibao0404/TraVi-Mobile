@@ -12,7 +12,7 @@ export function StayDetail({model,actions}:{model:StaysModel,actions:StayActions
   const {busy,current,load,names,offline,retry,route,setMode,startEdit,transaction,warn}=model
   const {active,askRemove,decide,enter,linked,pendingLink}=actions
   if(!current)return null
-  return <View style={{gap:14}}>
+  return <View style={{gap:10}}>
     <Summary criteria={current.criteria}/>
     <WeatherEntry context={"Theo kỳ "+current.label} origin={{kind:"stay",id:current.id,version:current.revision,locationId:current.criteria.locationId,checkIn:current.criteria.checkIn,checkOut:current.criteria.checkOut}} choose={()=>route?route(current.id,true):void startEdit(current)}/>
     {current.linkedBookingId&&<View style={s.panel}>
@@ -33,16 +33,16 @@ export function StayDetail({model,actions}:{model:StaysModel,actions:StayActions
           <Action title="" icon="trash-can-outline" label={'Bỏ '+name} disabled={disabled}
             onPress={()=>current.candidateRoomIds.length===1?decide('last'):askRemove(id)}/>
         </View>
-        <Text style={s.note}>{current.candidatesNeedRefresh?'Cần kiểm tra lại':'Chưa giữ phòng · Kiểm tra giá khi xem báo giá'}</Text>
+        <Text style={s.note}>{current.candidatesNeedRefresh?'Cần kiểm tra lại':'Chưa giữ phòng · Giá và phòng trống được kiểm tra khi đặt'}</Text>
         <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
           <View style={{flexGrow:1,flexBasis:138}}><Action outline title="Xem chi tiết" disabled={disabled} onPress={()=>void enter('detail',id)}/></View>
-          <View style={{flexGrow:1,flexBasis:138}}><Action solid title={active?'Đặt thêm phòng':'Xem báo giá'} disabled={disabled||pendingLink} onPress={()=>void enter('quote',id)}/></View>
+          <View style={{flexGrow:1,flexBasis:138}}><Action solid title={active?'Đặt thêm phòng':'Đặt ngay'} disabled={disabled||pendingLink} onPress={()=>void enter('quote',id)}/></View>
         </View>
       </View>
     })}
     <StayDialogs model={model} actions={actions}/>
     {offline?<Action outline title="Kết nối lại" onPress={()=>retry?.()}/>:<Text style={s.note}>Đã đồng bộ · {new Date(current.updatedAt).toLocaleString('vi-VN')}</Text>}
-    <Text style={s.note}>{current.watchId?'Đã có theo dõi':'Chưa theo dõi'} · Chưa hỗ trợ dự báo thời tiết</Text>
+    {!!current.watchId&&<Text style={s.note}>Đã theo dõi thời tiết</Text>}
     <Action solid title="Sửa kỳ lưu trú" disabled={busy} onPress={()=>route?route(current.id,true):void startEdit(current)}/>
     <Action outline title="Tìm lại theo kỳ này" disabled={busy||!!offline} onPress={()=>void enter('search')}/>
     <Action outline title="Tiếp tục với trợ lý" disabled={busy||!!offline} onPress={()=>void enter('chat')}/>

@@ -21,9 +21,9 @@ export function Assistant(props:AssistantProps){
  const {fontScale,height}=useWindowDimensions()
  const pin=fontScale<=1.25&&height>540
  return <View style={{flex:1,backgroundColor:c.surfaceSubtle}}>
-  {pin&&<View style={{paddingHorizontal:16,paddingTop:12}}><AssistantHeader chat={chat}/></View>}
+  {pin&&<View style={{paddingHorizontal:12,paddingTop:9}}><AssistantHeader chat={chat}/></View>}
   <View style={styles.frame}>
-  <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:14,gap:14}}
+  <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:10,gap:10}}
    onScrollBeginDrag={()=>{follow.current=false}} onContentSizeChange={()=>{if(follow.current&&turns.length)requestAnimationFrame(()=>{
      if(!follow.current)return
      // An itinerary is long, so open it at its question instead of at the paid card below it.

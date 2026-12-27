@@ -8,5 +8,5 @@ export const shellButton=(busy:boolean)=>(label:string,press:()=>void,primary=fa
   <Pressable accessibilityRole="button" accessibilityState={{disabled:busy||disabled}} disabled={busy||disabled}
     onPress={press} style={({pressed})=>[styles.button,primary&&{backgroundColor:pressed?c.brandPressed:c.brand},
       (busy||disabled)&&{opacity:0.5}]}>
-    <Text style={{textAlign:'center',color:primary?c.surface:c.brand,fontSize:16,fontWeight:'600'}}>{t(label)}</Text>
+    <Text style={{textAlign:'center',color:primary?c.surface:c.brand,fontSize:14,fontWeight:'600'}}>{t(label)}</Text>
   </Pressable>

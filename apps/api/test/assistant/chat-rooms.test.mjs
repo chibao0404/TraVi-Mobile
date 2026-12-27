@@ -1,3 +1,4 @@
+import {cardFit,highlights} from '../../dist/modules/assistant/chat/highlights.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
@@ -9,7 +10,8 @@ import {seedCatalog} from '../../dist/seed/catalog-seed.js'
 import {seedDemoPlaces} from '../../dist/seed/demo-places.js'
 import {FixtureModel} from '../../dist/modules/assistant/model/model-gateway.js'
 import {valid} from '../../dist/modules/assistant/model/json-schema.js'
-import {areaOf,fixtureRoom,mergeWish,readRoom,roomSchema,roomText,withArea} from '../../dist/modules/assistant/chat/room-reader.js'
+import {areaOf,fixtureRoom,mergeWish,readRoom,roomSchema,roomText,withArea,withWords} from '../../dist/modules/assistant/chat/room-reader.js'
+import {facilitiesOf,listed} from '../../dist/modules/assistant/chat/facilities.js'
 import {fitRooms} from '../../dist/modules/assistant/chat/room-fit.js'
 
 const DAY=86400000,day=n=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(Date.now()+n*DAY)
@@ -29,6 +31,14 @@ function errors(rule,x,at='$'){
   const kind=x===null?'null':typeof x,same=rule.type==='integer'?Number.isSafeInteger(x):kind===rule.type
   return same&&(kind!=='string'||x.length<=(rule.maxLength??Infinity))&&(kind!=='number'||x>=(rule.minimum??-Infinity)&&x<=(rule.maximum??Infinity))?[]:[at+' '+kind]
 }
+test('highlights are the hotel\'s own, name no Wi-Fi and never repeat a reason',()=>{
+  const list=['Wifi miễn phí','Giặt là','Nhà hàng','Quầy bar','Bể bơi ngoài trời','Bể bơi vô cực','Spa làm đẹp','Giáp biển']
+  assert.deepEqual(highlights(list),['Giáp biển','Bể bơi vô cực','Spa','Quầy bar']);assert.deepEqual(highlights(['Wifi miễn phí','Giặt là']),[])
+  const about={stars:4,cover:null,highlights:highlights(list)}
+  const fit=cardFit('r',about,['Có bể bơi vô cực','Vừa mức giá bạn hay chọn'])
+  assert.deepEqual([fit.reasons,fit.highlights],[['Có bể bơi vô cực'],['Giáp biển','Spa','Quầy bar']])
+  assert.deepEqual(cardFit('r',undefined,['Vừa mức giá bạn hay chọn']).reasons,['Vừa mức giá bạn hay chọn'])
+})
 test('reader turns a message into wishes and leaves other topics alone',()=>{
   const a=read('Khách sạn nào gần Hồ Xuân Hương có bàn làm việc, dưới 1 triệu mỗi đêm?')
   assert.ok(valid(roomSchema,a))
@@ -44,6 +54,15 @@ test('reader turns a message into wishes and leaves other topics alone',()=>{
     ['Thời tiết ở khách sạn thế nào?',false,false],['Đặt phòng này',false,false]])assert.equal(routes(text,has),want,text)
   const merged=mergeWish(a,read('Rẻ hơn nữa được không?',true),'Rẻ hơn nữa được không?')
   assert.deepEqual([merged.near,merged.amenities,merged.cheapest,merged.capVnd],['p1',['desk'],true,1000000])
+})
+test('facilities of the building are read from the guest words and checked against the source list',()=>{
+  assert.deepEqual(facilitiesOf('Tìm khách sạn có bể bơi tại Đà Lạt'),['pool']);assert.deepEqual(facilitiesOf('khach san co ho boi va cho dau xe'),['pool','parking'])
+  for(const text of ['không cần bể bơi','khách sạn gần Hồ Xuân Hương','phòng view biển','Tìm phòng'])assert.deepEqual(facilitiesOf(text),[],text)
+  assert.equal(listed(['Thang máy','Bể bơi trong nhà'],'pool'),'Bể bơi trong nhà');assert.equal(listed(['Thang máy'],'pool'),undefined)
+  assert.equal(routes('Tìm khách sạn có bể bơi'),true);assert.equal(routes('Có bể bơi không?',true),true)
+  const a=ask('Tìm khách sạn có bể bơi và ban công'),wish=withWords({...readRoom(a),intent:'UNKNOWN',missing:['bể bơi','ban công']},a)
+  assert.deepEqual([wish.intent,wish.facilities,wish.missing],['FIND',['pool'],['ban công']])
+  const then=ask('rẻ hơn',true);assert.deepEqual(mergeWish(wish,withWords(readRoom(then),then),then.text).facilities,['pool'])
 })
 test('surroundings are read from the guest words only',()=>{
   const of=x=>{const a=areaOf(x);return [a.nature,a.far]}
@@ -107,10 +126,12 @@ test('assistant reads the message, adds the profile, then searches',async t=>{
     assert.deepEqual(near.actions.map(a=>a.type).slice(0,2),['OPEN_ROOM','REVIEW_QUOTE'])
     const cheaper=ok(await g.say('Rẻ hơn nữa được không?'))
     assert.match(cheaper.summary,/gần Hồ Xuân Hương, giá thấp nhất trước/)
-    const lowest=near.roomCards.some(x=>x.room.id===cheaper.roomCards[0].room.id)
+    // Paid hotels stand first, so the lowest price is looked for in everything the guest saw.
+    const seen=r=>[...(r.sponsored??[]).map(x=>x.card),...r.roomCards]
+    const cheapest=seen(cheaper).sort((a,b)=>a.price.totalVnd-b.price.totalVnd)[0],lowest=seen(near).some(x=>x.room.id===cheapest.room.id)
     assert.equal(/đã là giá thấp nhất/.test(cheaper.summary),lowest)
     const more=ok(await g.say('Còn khách sạn khác không?'))
-    assert.ok(!more.roomCards.some(x=>cheaper.roomCards.some(y=>y.room.id===x.room.id)))
+    assert.ok(!seen(more).some(x=>seen(cheaper).some(y=>y.room.id===x.room.id)))
     assert.equal(await db.booking.count(),0);assert.equal(await db.quote.count(),0)
   })
   await t.test('close to nature and far from the centre are measured, never called missing data',async()=>{
@@ -135,6 +156,20 @@ test('assistant reads the message, adds the profile, then searches',async t=>{
     assert.match(low.summary,/Phòng chưa được giữ/);assert.equal(await db.booking.count(),0)
     const lost=ok(await k.say('Khách sạn có lễ tân 24h không?'))
     assert.deepEqual([lost.status,lost.roomCards],['NEEDS_INPUT',[]])
+  })
+  await t.test('a wish for a pool shows only hotels that list one, and says so when none does',async()=>{
+    const text='Tìm khách sạn có bể bơi tại Đà Lạt',none=ok(await (await guest()).say(text))
+    assert.match(none.summary,/Chưa có phòng đáp ứng đủ/);assert.doesNotMatch(none.summary,/chưa có dữ liệu/);assert.ok(none.fit.every(f=>f.misses.includes('Chưa xác nhận có bể bơi')))
+    const {hotelId}=await db.roomType.findFirstOrThrow({where:{id:none.roomCards.at(-1).room.id}})
+    await db.hotel.update({where:{id:hotelId},data:{facilities:['Thang máy','Bể bơi trong nhà'],stars:4}})
+    const g=await guest(),r=ok(await g.say(text))
+    assert.match(r.summary,/có bể bơi\. Có 1 khách sạn đáp ứng/);assert.deepEqual([...new Set(r.roomCards.map(x=>x.room.hotelId))],[hotelId])
+    assert.ok(r.fit[0].reasons.includes('Có bể bơi trong nhà'));assert.equal(r.fit[0].stars,4)
+    // A follow-up keeps the pool. A model that calls it missing changes nothing.
+    assert.deepEqual([...new Set(ok(await g.say('Rẻ hơn nữa được không?')).roomCards.map(x=>x.room.hotelId))],[hotelId])
+    const before=model.room;model.room=async()=>({...read('Tìm khách sạn'),missing:['bể bơi']})
+    try{const m=ok(await (await guest()).say(text));assert.equal(m.roomCards[0].room.hotelId,hotelId);assert.doesNotMatch(m.summary,/chưa có dữ liệu/)}finally{model.room=before}
+    await db.hotel.update({where:{id:hotelId},data:{facilities:[],stars:null}})
   })
   await t.test('own history changes the order and is explained, other guests are not affected',async()=>{
     const g=await guest(),plain=await guest(),text='Khách sạn nào phù hợp với mình?',first=ok(await plain.say(text))
@@ -210,7 +245,7 @@ test('assistant reads the message, adds the profile, then searches',async t=>{
   })
   await t.test('a paid hotel must meet the message, and server notes stay on the server',async()=>{
     const g=await guest(),r=await g.say('Tìm phòng dưới 900k mỗi đêm có giường đôi'),v=ok(r)
-    assert.ok(!v.sponsored||v.sponsored.card.price.totalVnd/v.sponsored.card.price.nights.length<=900000)
+    assert.ok((v.sponsored??[]).every(({card})=>card.price.totalVnd/card.price.nights.length<=900000))
     assert.ok(!('finder' in v));assert.ok(!('finder' in (await call(g.key,'contexts/'+g.ctx.id+'/turns')).data.items[0].response))
   })
 })

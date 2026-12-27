@@ -12,6 +12,14 @@ export class PartnerController{
   constructor(private readonly partner:PartnerService){}
   @Get('rooms')
   async rooms(@Req() req:SignedIn){return envelope(await this.partner.rooms(await this.partner.hotels(req)))}
+  @Get('requests')
+  async requests(@Req() req:SignedIn){return envelope(await this.partner.requests(await this.partner.hotels(req)))}
+  @Post('requests/:id/answer') @HttpCode(200)
+  async answer(@Req() req:SignedIn,@Param('id') id:string,@Body() b:{accepted:boolean,reply:string}){
+    const hotels=await this.partner.hotels(req)
+    body(schemas.PartnerAnswer,b)
+    return envelope(await this.partner.answer(req.user.id,hotels,resourceId(id).toLowerCase(),b))
+  }
   @Get('flash-sales')
   async list(@Req() req:SignedIn){return envelope(await this.partner.sales(await this.partner.hotels(req)))}
   @Post('flash-sales')

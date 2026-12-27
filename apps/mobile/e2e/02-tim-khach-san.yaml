@@ -1,0 +1,11 @@
+appId: com.travi.ie307
+---
+- runFlow: open.yaml
+- runFlow: pick-hotel.yaml
+- assertVisible: ".*King.*"
+- scrollUntilVisible:
+    element: "Tất cả phòng.*"
+- scrollUntilVisible:
+    element: "1 giường .*"
+- assertVisible: ".*₫"
+- assertNotVisible: "Đà Lạt.*"

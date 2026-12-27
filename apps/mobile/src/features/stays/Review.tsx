@@ -83,7 +83,7 @@ export function Review({ids,close,open}:Props&{ids:string[]}){
   }
   return <Modal visible animationType="slide" onRequestClose={()=>{if(!busy)close()}}>
     <SafeAreaView style={{flex:1,backgroundColor:c.canvas}}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:20,gap:16}}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16,gap:12}}>
         <Text accessibilityRole="header" style={s.title}>Lưu phương án</Text>
         {pending?<><Text style={s.bad}>Chưa nhận xác nhận cho lần lưu trước</Text><Text style={s.name}>{pending.body.label}</Text><Summary criteria={pending.criteria}/>{pending.body.candidateRoomIds.map((id,i)=><SavedRoomItem key={id} id={id} room={pending.rooms?.[i]??pending.names[i]}/>)}<Text style={s.note}>Chỉ gửi lại yêu cầu cũ. Không tạo bản lưu mới.</Text></>:<>
         {ctx&&<Summary criteria={ctx.criteria}/>}

@@ -1,7 +1,7 @@
 import {vnd} from '../../core/i18n/vi'
 import {session} from '../../core/session/native'
 import type {Combo} from '../../domain/catalog'
-import {tripLines} from './components/Trip'
+import {tripLines} from '../../domain/trip'
 import {meta} from './criteria-text'
 import type {AssistantModel} from './hooks/useAssistant'
 import {comboText,type StayCard} from './stay-card'
@@ -34,12 +34,15 @@ export function turnView(row:Turn,chat:AssistantModel){
  const fresh=validUntil>Math.max(clock,Date.now())&&!blocked&&!conflict&&ctx===session.context&&ctx?.id===row.contextId&&(updated?ctx?.revision===updated.contextRevision:!recorded&&ctx?.revision===row.contextRevision)&&row===turns.at(-1)
  const oldLabel=validUntil<=Math.max(clock,Date.now())?'Kết quả đã cũ':ctx&&(snapshot?.ackRevision??row.contextRevision)!==ctx.revision?'Phản hồi theo tiêu chí cũ':'Phản hồi trước đó'
  const ackText=facts||(updated?receipt:'')
+ // Confirmed criteria bring new results, so the paid hotels of the old ones no longer count.
+ const ads:{campaignId:string,card:StayCard}[]=updated||ctx?.scope.bookingId?[]:r?.sponsored??[]
+ const line=(card:StayCard)=>[comboText(card.combo)||card.room.name,card.hotelName,card.price&&vnd(card.price.totalVnd)].filter(Boolean).join(' · ')
  const copyText=r?[!fresh&&oldLabel,!recorded&&displayCriteria&&r.roomCards.length>0&&meta(displayCriteria),updated&&row.response.summary,ackText,r.summary,
-   ...r.roomCards.map((card:StayCard)=>[comboText(card.combo)||card.room.name,card.hotelName,card.price&&vnd(card.price.totalVnd)].filter(Boolean).join(' · ')),
-   r.roomCards.length>0&&'Giá toàn kỳ · Chưa giữ phòng',
-   ...(r.trip?tripLines(r.trip):[]),
+   ...ads.map(a=>line(a.card)+' · Được tài trợ'),...r.roomCards.filter((card:StayCard)=>!ads.some(a=>a.card.hotelName===card.hotelName)).map(line),
+   r.roomCards.length+ads.length>0&&'Giá toàn kỳ · Chưa giữ phòng',
+   ...(r.trip?tripLines(r.trip.plan):[]),
    ...r.evidence.filter((item:any)=>item.kind==='WEATHER').map((item:any)=>item.excerpt),
    ...(r.warnings??[])
  ].filter(Boolean).join('\n'):''
- return {ackText,copyText,displayCriteria,expired,fresh,oldLabel,p,permits,r,recorded,slots,updated,validUntil}
+ return {ackText,ads,copyText,displayCriteria,expired,fresh,oldLabel,p,permits,r,recorded,slots,updated,validUntil}
 }

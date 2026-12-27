@@ -6,8 +6,8 @@ import {c} from '../../../shared/ui/tokens'
 
 export function SavedRoomItem({id,room}:{id:string,room:SavedRoom|string}){
   const data=typeof room==='string'?{name:room,hotel:'',imageId:''}:room
-  return <View style={{flexDirection:'row',gap:12,alignItems:'center',paddingVertical:8}}>
-    <View style={{width:68,height:68,borderRadius:12,overflow:'hidden',backgroundColor:c.surfaceSubtle,justifyContent:'center'}}>
+  return <View style={{flexDirection:'row',gap:9,alignItems:'center',paddingVertical:8}}>
+    <View style={{width:56,height:56,borderRadius:12,overflow:'hidden',backgroundColor:c.surfaceSubtle,justifyContent:'center'}}>
       {data.imageId?<Image accessible={false} source={imageSource(data.imageId)} style={s.fill}/>:<Text accessibilityLabel="Chưa có ảnh" style={{textAlign:'center'}}>—</Text>}
     </View>
     <View style={{flex:1,gap:4}}>

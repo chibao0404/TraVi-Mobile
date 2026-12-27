@@ -1,5 +1,6 @@
 import {Animated,Text,useWindowDimensions,View} from 'react-native'
 import React from 'react'
+import {bedText} from '../../../domain/beds'
 import {vnd} from '../../../core/i18n/vi'
 import {shortPolicy,whereText} from '../../../domain/catalog'
 import {Action} from '../../../shared/ui/Action'
@@ -22,11 +23,12 @@ export function ComparisonMatrix({items, choose, remove}: {
     ['Tổng toàn kỳ · Đã gồm thuế, phí', item => vnd(item.price.totalVnd)],
     ['Cơ sở', item => item.hotelName],
     ['Vị trí', item => whereText(item) || 'Chưa rõ khoảng cách'],
+    ['Giường', item => bedText(item.room) || 'Chưa rõ'],
     ['Sức chứa', item => item.room.capacity + ' khách'],
     ['Chính sách hủy', item => shortPolicy(item.room.policy.summary)]
   ]
   if (items.some(matches)) rows.push(['Mức độ phù hợp', item => matches(item) || 'Chưa rõ'])
-  for (const key of Object.keys(attr)) rows.push([attr[key], item => attribute(item.room, key)])
+  for (const key of Object.keys(attr).filter(key => !key.endsWith('_bed') || !items.every(item => item.room.beds?.length))) rows.push([attr[key], item => attribute(item.room, key)])
   return <Animated.ScrollView horizontal nestedScrollEnabled accessibilityLabel="Bảng so sánh phòng"
     onLayout={event => {
       const measured = event.nativeEvent.layout.width

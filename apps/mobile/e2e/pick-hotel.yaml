@@ -1,0 +1,20 @@
+# Finds one hotel by a slightly misspelt name and opens it for the first two free nights of next month.
+appId: com.travi.ie307
+---
+- tapOn: "Sửa điểm đến.*"
+- tapOn: "Tìm địa điểm"
+- inputText: "Intercontinential"
+- extendedWaitUntil:
+    visible: "InterContinental Danang Sun Peninsula, Khách sạn.*"
+    timeout: 15000
+- tapOn: "InterContinental Danang Sun Peninsula, Khách sạn.*"
+- extendedWaitUntil:
+    visible: "Tháng sau"
+    timeout: 10000
+- tapOn: "Tháng sau"
+- tapOn: "20[0-9]{2}-[0-9]{2}-10"
+- tapOn: "20[0-9]{2}-[0-9]{2}-12"
+- tapOn: "Áp dụng"
+- extendedWaitUntil:
+    visible: "InterContinental Danang Sun Peninsula"
+    timeout: 20000

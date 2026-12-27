@@ -17,7 +17,7 @@ export function ResultsPage({model,result}:{model:ExploreModel,result:Result}){
   const {busy,cards,criteria,filter,find,form,gate,go,host,ids,inset,limitRoom,nights,owner,paging,pending,select,
     stale,update}=model
   const groups=result.combos??[]
-  return <><PageHeader model={model}/><Text style={s.title}>{form.near?'Gần '+form.near.label:form.label??placeName(form.locationId)??'Điểm đến'} · {cards.length||!groups.length?cards.length+' phòng':groups.length+' cách ghép phòng'}</Text>
+  return <><PageHeader model={model}/><Text style={s.title}>{form.near?'Gần '+form.near.label:form.label??placeName(form.locationId)??'Điểm đến'} · {cards.length||!groups.length?cards.length+(result.nextCursor?'+':'')+' phòng':groups.length+' cách ghép phòng'}</Text>
     <View style={{gap:8,paddingBottom:12,borderBottomWidth:1,borderColor:c.divider}}><DatesButton model={model}/><PeopleButton model={model}/></View>
     <SortBar near={!!form.near} value={filter.sort} inset={inset} choose={sort=>update({...form,filters:{...filter,sort}})}/>
     <Notice model={model}/>

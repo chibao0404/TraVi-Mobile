@@ -92,21 +92,20 @@ export function AuthPanel({register,busy,message,reason,onBack,switchMode,submit
       onPress={()=>{const email=values.email;reset();switchMode(email)}}>
       <Text style={styles.link}>{t(register?'auth.existing':'auth.new')}</Text>
     </Pressable>
-    <Text style={[styles.note,{textAlign:'center'}]}>{t('auth.local')}</Text>
   </ScrollView>
 }
 const touch={minHeight:geometry.minimumTouchHeight,justifyContent:'center' as const}
 const styles=StyleSheet.create({
-  body:{paddingHorizontal:20,paddingTop:8,paddingBottom:36,gap:18},
+  body:{paddingHorizontal:16,paddingTop:8,paddingBottom:36,gap:14},
   back:{...touch,alignSelf:'flex-start',minWidth:80},
   title:{fontSize:typography.screenTitle.size,lineHeight:typography.screenTitle.lineHeight,fontWeight:'700',color:c.textPrimary},
-  reason:{fontSize:16,lineHeight:23,color:c.textSecondary,marginBottom:6},
-  group:{gap:7},label:{fontWeight:'600',fontSize:15,color:c.textPrimary},
+  reason:{fontSize:14,lineHeight:20,color:c.textSecondary,marginBottom:6},
+  group:{gap:7},label:{fontWeight:'600',fontSize:13,color:c.textPrimary},
   box:{flexDirection:'row',borderWidth:1,borderColor:c.controlBorder,borderRadius:12,alignItems:'center'},
-  input:{flex:1,minHeight:52,fontSize:16,padding:12,color:c.textPrimary},
-  toggle:{...touch,minWidth:60,paddingHorizontal:12,alignItems:'center'},
-  primary:{...touch,alignItems:'center',borderRadius:14,padding:16,marginTop:4},
+  input:{flex:1,minHeight:44,fontSize:14,padding:9,color:c.textPrimary},
+  toggle:{...touch,minWidth:60,paddingHorizontal:9,alignItems:'center'},
+  primary:{...touch,alignItems:'center',borderRadius:14,padding:12,marginTop:4},
   cta:{fontSize:typography.primaryControl.size,fontWeight:'600',color:c.canvas,textAlign:'center'},
-  link:{fontSize:16,color:c.brand,fontWeight:'600'},note:{fontSize:14,lineHeight:20,color:c.textSecondary},
-  error:{fontSize:15,lineHeight:21,color:c.danger}
+  link:{fontSize:14,color:c.brand,fontWeight:'600'},note:{fontSize:13,lineHeight:18,color:c.textSecondary},
+  error:{fontSize:13,lineHeight:19,color:c.danger}
 })

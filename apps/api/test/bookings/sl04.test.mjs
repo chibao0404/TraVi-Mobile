@@ -180,6 +180,11 @@ test('SL04 independent HTTP servers and database pools',async t=>{
    const q=await offer(0,{roomId:strict.id})
    const b=(await call('bookings',order(q))).data
    assert.equal(b.cancelAllowed,true)
+   assert.match(b.checkInAt,/^\d{4}-\d\d-\d\dT\d\d:\d\d:00.000Z$/);assert.ok(Date.parse(b.checkInAt)<Date.parse(b.checkOutAt))
+   // The guest keeps the names of a room that stopped being sold.
+   await db.roomType.update({where:{id:b.roomId},data:{active:false}})
+   const kept=(await call('bookings/'+b.id)).data.room;await db.roomType.update({where:{id:b.roomId},data:{active:true}})
+   assert.ok(kept.name&&kept.hotelName);assert.deepEqual(kept,b.room)
    await worker(b.id)
    assert.equal((await cancel(b.id,2)).error.code,'CANCEL_NOT_ALLOWED')
    const row=(await call('bookings/'+b.id)).data
@@ -333,5 +338,17 @@ test('SL04 independent HTTP servers and database pools',async t=>{
        OR i.confirmed<>count(*) FILTER (WHERE n.allocation='CONFIRMED')
        OR i.held+i.confirmed>i.capacity`
    assert.deepEqual(mismatch,[])
+ })
+ await t.test('DB01b ten orders at once for three rooms: three win, seven are refused, nothing is oversold',async()=>{
+   await db.inventoryDay.updateMany({where:{roomId},data:{capacity:3}})
+   const quotes=await Promise.all(Array.from({length:10},(_,n)=>offer(n%2)))
+   const race=await Promise.all(quotes.map((q,n)=>call('bookings',order(q),randomUUID(),n%2,n%3%2)))
+   assert.deepEqual(race.map(r=>r.status).sort(),[...Array(3).fill(201),...Array(7).fill(409)])
+   assert(race.filter(r=>r.status===409).every(r=>r.error.code==='AVAILABILITY_CHANGED'))
+   await stock(3)
+   const won=race.filter(r=>r.status===201).map(r=>r.data.id)
+   await Promise.all(won.map((id,n)=>worker(id,'AUTO_REJECT',n%2?db:other)))
+   await stock(0)
+   await db.inventoryDay.updateMany({where:{roomId},data:{capacity:1}})
  })
 })

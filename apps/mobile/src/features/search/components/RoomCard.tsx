@@ -1,5 +1,6 @@
 import {Pressable,StyleSheet,Text,View} from 'react-native'
 import React from 'react'
+import {bedText} from '../../../domain/beds'
 import {vnd} from '../../../core/i18n/vi'
 import {type Result,type Room,shortPolicy,whereText} from '../../../domain/catalog'
 import {Action} from '../../../shared/ui/Action'
@@ -49,6 +50,7 @@ export function RoomCard({item, open, selected, toggle, save, feedback}: {
         <Text style={s.note}>{item.hotelName}</Text>
         <Text style={styles.capacity}>Tối đa {room.capacity} khách</Text>
       </View>
+      {!!bedText(room)&&<Text style={s.label}>{bedText(room)}</Text>}
       {!!whereText(item)&&<Text style={s.note}>{whereText(item)}</Text>}
       <Text style={s.note}>Đã gồm thuế, phí</Text>
       <Text style={s.note}>{shortPolicy(room.policy.summary)}</Text>
@@ -63,12 +65,12 @@ export function RoomCard({item, open, selected, toggle, save, feedback}: {
 }
 
 export const styles = StyleSheet.create({
-  card: {gap:12, padding:12, borderRadius:22, borderWidth:1, borderColor:c.divider},
+  card: {gap:9, padding:9, borderRadius:22, borderWidth:1, borderColor:c.divider},
   caption: {fontSize:font.roomCaption.size, lineHeight:font.roomCaption.lineHeight, color:c.textSecondary},
-  capacity:{backgroundColor:c.surfaceSubtle,color:c.textPrimary,paddingHorizontal:10,paddingVertical:6,borderRadius:12,fontWeight:'600'},
-  match: {color:c.textPrimary, backgroundColor:c.surfaceSubtle, padding:10, borderRadius:12},
+  capacity:{backgroundColor:c.surfaceSubtle,color:c.textPrimary,paddingHorizontal:8,paddingVertical:6,borderRadius:12,fontWeight:'600'},
+  match: {color:c.textPrimary, backgroundColor:c.surfaceSubtle, padding:8, borderRadius:12},
   row: {flexDirection:'row'},
   cell: {padding:8, gap:8, borderLeftWidth:StyleSheet.hairlineWidth,borderColor:c.divider},
   criterion: {borderTopWidth:1,borderColor:c.divider,paddingVertical:8},
-  heading: {color:c.textPrimary,fontWeight:'600',fontSize:16,paddingHorizontal:8}
+  heading: {color:c.textPrimary,fontWeight:'600',fontSize:14,paddingHorizontal:8}
 })

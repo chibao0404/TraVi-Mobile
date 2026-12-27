@@ -1,19 +1,22 @@
 import type {PrismaClient} from '@prisma/client'
 import {createHash} from 'node:crypto'
 import {applyPrices} from '../modules/pricing/pricing.service.js'
+import type {Bed} from '../modules/catalog/beds.js'
+import {giveBeds} from './demo-beds.js'
 import {places} from './demo-places.js'
 
 type Source={id:string,file:string,sourceUrl:string,licenseNote:string}
 // Extra room types for every hotel, so search, filters and sold-out states have something to show.
 // factor is applied to the hotel's cheapest room. stock is the number of rooms of this type.
+// photos are the interiors that show these beds. The hotel's place in the list picks one.
 const kinds=[
-  {key:'single',name:'Phòng đơn tiêu chuẩn',capacity:1,factor:.7,policy:'POL-FLEX',stock:4,attributes:['wifi','single_bed']},
-  {key:'saver',name:'Phòng đôi tiết kiệm',capacity:2,factor:.85,policy:'POL-STRICT',stock:3,attributes:['wifi','double_bed']},
-  {key:'twin',name:'Phòng hai giường đơn',capacity:2,factor:1,policy:'POL-FLEX',stock:3,attributes:['wifi','single_bed','desk']},
-  {key:'deluxe',name:'Phòng Deluxe cửa sổ lớn',capacity:2,factor:1.35,policy:'POL-FLEX',stock:2,attributes:['wifi','double_bed','large_window','desk']},
-  {key:'family',name:'Phòng gia đình rộng',capacity:4,factor:1.8,policy:'POL-FLEX',stock:2,attributes:['wifi','double_bed','single_bed']},
-  {key:'suite',name:'Suite ban công',capacity:3,factor:2.4,policy:'POL-STRICT',stock:1,attributes:['wifi','double_bed','large_window','desk','wood_material']}
-]
+  {key:'single',name:'Phòng tiêu chuẩn giường Double',capacity:2,factor:.7,policy:'POL-FLEX',stock:4,attributes:['wifi'],photos:['kim'],beds:[{type:'DOUBLE',count:1}]},
+  {key:'saver',name:'Phòng đôi tiết kiệm',capacity:2,factor:.85,policy:'POL-STRICT',stock:3,attributes:['wifi'],photos:['sofitel','trav'],beds:[{type:'QUEEN',count:1}]},
+  {key:'twin',name:'Phòng hai giường đơn',capacity:2,factor:1,policy:'POL-FLEX',stock:3,attributes:['wifi','desk'],photos:['bartis'],beds:[{type:'SINGLE',count:2}]},
+  {key:'deluxe',name:'Phòng Deluxe cửa sổ lớn',capacity:2,factor:1.35,policy:'POL-FLEX',stock:2,attributes:['wifi','large_window','desk'],photos:['jw','novotel-hk','caravelle'],beds:[{type:'KING',count:1}]},
+  {key:'family',name:'Phòng gia đình rộng',capacity:4,factor:1.8,policy:'POL-FLEX',stock:2,attributes:['wifi'],photos:['novotel'],beds:[{type:'DOUBLE',count:2}]},
+  {key:'suite',name:'Suite ban công',capacity:3,factor:2.4,policy:'POL-STRICT',stock:1,attributes:['wifi','large_window','desk','wood_material'],photos:['novotel-yg'],beds:[{type:'KING',count:1},{type:'SOFA',count:1}]}
+] satisfies {key:string,name:string,capacity:number,factor:number,policy:string,stock:number,attributes:string[],photos:string[],beds:Bed[]}[]
 /** A stable UUID, so running the seed again finds the same rows. */
 function uuid(text:string){
   const h=createHash('sha256').update('travi-detail:'+text).digest('hex')
@@ -32,15 +35,20 @@ export async function seedDemoDetail(db:PrismaClient,nights=90){
     const dates=Array.from({length:nights},(_,i)=>new Date(today.getTime()+i*86400000)),skipDuplicates=true
     for(const [n,hotel] of places.hotels.entries()){
       const cheapest=Math.min(...hotel.rooms.map((r:{nightlyVnd:number})=>r.nightlyVnd))
-      for(const [k,kind] of kinds.entries()){
-        const roomId=uuid(hotel.id+':'+kind.key),photo=interiors[(n+k*7)%interiors.length]
+      for(const kind of kinds){
+        const roomId=uuid(hotel.id+':'+kind.key),photo=interiors.find(i=>i.file==='i-'+kind.photos[n%kind.photos.length]+'.webp')!
         await tx.roomType.createMany({skipDuplicates,data:[{id:roomId,hotelId:hotel.id,name:kind.name,capacity:kind.capacity,
           policyId:seed.idMap[kind.policy],policyVersion:1}]})
         await tx.roomAttribute.createMany({skipDuplicates,data:names.map(attribute=>{
           const value=kind.attributes.includes(attribute)?true:null
           return {roomId,attribute,value,provenance:value?'CATALOG_VERIFIED' as const:'UNKNOWN' as const,version:1,sourceNote:'demo-detail'}
         })})
-        await tx.roomImage.createMany({skipDuplicates,data:[{id:uuid(roomId+':photo'),roomId,version:1,alt:kind.name,
+        // Rooms loaded before the beds were known get the beds, the matching photo and a limit that fits both.
+        if(await giveBeds(tx,roomId,kind.beds)){
+          await tx.roomType.updateMany({where:{id:roomId,OR:[{name:{not:kind.name}},{capacity:{not:kind.capacity}}]},data:{name:kind.name,capacity:kind.capacity,version:{increment:1}}})
+          await tx.roomImage.updateMany({where:{roomId},data:{active:false}})
+        }
+        await tx.roomImage.createMany({skipDuplicates,data:[{id:uuid(roomId+':'+photo.file),roomId,version:1,alt:kind.name,
           sourceUrl:photo.sourceUrl,licenseNote:photo.licenseNote,objectKey:'catalog/demo/'+photo.file}]})
         // Every third hotel has its suite full for a month and its family room full this week.
         const full=(day:number)=>n%3===0&&(kind.key==='suite'&&day<30||kind.key==='family'&&day<7)

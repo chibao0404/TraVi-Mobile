@@ -1,6 +1,7 @@
 import type {PrismaClient} from '@prisma/client'
 import {createRequire} from 'node:module'
 import {applyPrices} from '../modules/pricing/pricing.service.js'
+import {giveBeds,photoBeds} from './demo-beds.js'
 
 const local=createRequire(import.meta.url)
 export const places=local('../../../../packages/test-fixtures/data/Demo_Places.json')
@@ -39,6 +40,7 @@ export async function seedDemoPlaces(db:PrismaClient,nights=90){
           const value=room.attributes.includes(attribute)?true:null
           return {roomId,attribute,value,provenance:value?'CATALOG_VERIFIED':'UNKNOWN',version:1,sourceNote:'Demo_Places.json / mô phỏng'}
         })})
+        await giveBeds(tx,roomId,photoBeds[room.images[0].file])
         await tx.roomImage.createMany({skipDuplicates,data:room.images.map((image:Image)=>({...photo(image),roomId}))})
         await tx.inventoryDay.createMany({skipDuplicates,data:dates.map(date=>({roomId,date,capacity:seed.inventoryDefaultCapacity}))})
         // Monday to Thursday stay near the base price. Friday to Sunday cost more. Edit these rows, then run update-prices.mjs.
@@ -62,7 +64,8 @@ export async function seedDemoPlaces(db:PrismaClient,nights=90){
     for(const {location,source:_,...point} of sights.centers)await tx.location.updateMany({where:{label:location,centerName:null},data:point})
     // City covers prefer a photo of a building. Rows someone already chose are kept.
     await tx.$executeRaw`UPDATE location l SET cover_image_id=(SELECT i.id FROM room_image i JOIN room_type r ON r.id=i.room_id JOIN hotel h ON h.id=r.hotel_id
-      WHERE h.location_id=l.id AND i.active ORDER BY i.object_key LIKE '%/h-%' DESC,i.object_key,i.id LIMIT 1) WHERE l.cover_image_id IS NULL`
+      WHERE h.location_id=l.id AND i.active ORDER BY i.alt LIKE h.name||' · %' DESC,i.object_key,i.id LIMIT 1)
+      WHERE l.cover_image_id IS NULL OR EXISTS(SELECT 1 FROM room_image c JOIN room_type r ON r.id=c.room_id JOIN hotel h ON h.id=r.hotel_id WHERE c.id=l.cover_image_id AND c.alt NOT LIKE h.name||' · %')`
     // Photos loaded before their approved bytes were kept.
     for(const {imageId:id,sha256} of seed.approvedAssetBindings)if(id)await tx.roomImage.updateMany({where:{id,sha256:null},data:{sha256}})
     for(const {id,...point} of sights.restaurantPoints)await tx.restaurant.updateMany({where:{id,latitude:null},data:point})
