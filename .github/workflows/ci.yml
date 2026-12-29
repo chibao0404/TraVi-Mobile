@@ -12,7 +12,6 @@ jobs:
   linux:
     name: Linux fixture checks
     if: >-
-      github.event.repository.private &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.draft == false &&
       github.run_attempt == 1

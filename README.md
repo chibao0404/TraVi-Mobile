@@ -378,7 +378,7 @@ node scripts/sl00-ci/contracts.mjs
 
 Xem [Local Development Runbook](docs/Local_Runbook.md) và [Development Checkpoint](CHECKPOINT.md) để biết phạm vi và kết quả kiểm thử đã được ghi nhận.
 
-GitHub Actions workflows được cấu hình cho fixture-based verification. Workflow hiện tại được thiết kế cho private internal Pull Requests và cần điều chỉnh để phù hợp với repository public.
+GitHub Actions được cấu hình cho fixture-based verification trên cả repository public và private. Workflow CI chạy trên Pull Requests nội bộ hướng tới `main`, không sử dụng live provider credentials và không thực hiện native build hay deployment.
 
 ---
 
